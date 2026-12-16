@@ -274,6 +274,7 @@ Texture = ExtResource("10_r")
 Region = Rect2(50, 164, 2718, 214)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
+PreserveAspect = true
 
 [node name="FillArea" type="Control" parent="Canvas/MainPanel/Header/CooperationBar"]
 layout_mode = 1
@@ -311,6 +312,7 @@ Texture = ExtResource("11_r")
 Region = Rect2(530, 188, 194, 830)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
+PreserveAspect = true
 
 [node name="CoopPercent" type="Label" parent="Canvas/MainPanel/Header"]
 layout_mode = 1
@@ -631,6 +633,7 @@ Region = Rect2(236, 0, 782, 1254)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 self_modulate = Color(1, 1, 1, 0.392)
+PreserveAspect = true
 
 [node name="Portrait" type="Control" parent="Canvas/Portrail"]
 layout_mode = 1
@@ -650,6 +653,7 @@ Texture = ExtResource("19_r")
 Region = Rect2(0, 0, 1024, 1536)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
+PreserveAspect = true
 
 [node name="Frame" type="Control" parent="Canvas/Portrail"]
 layout_mode = 1
@@ -669,3 +673,4 @@ Texture = ExtResource("18_r")
 Region = Rect2(236, 0, 782, 1254)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
+PreserveAspect = true

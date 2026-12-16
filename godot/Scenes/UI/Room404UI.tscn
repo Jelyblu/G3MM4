@@ -179,6 +179,7 @@ Region = Rect2(308, 262, 639, 638)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 self_modulate = Color(0.7, 1.0, 1.0, 0.95)
+PreserveAspect = true
 
 [node name="HeaderMarker" type="Control" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
 layout_mode = 1
@@ -199,6 +200,7 @@ Region = Rect2(424, 259, 399, 738)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 self_modulate = Color(1.0, 0.78, 0.36, 0.92)
+PreserveAspect = true
 
 [node name="Title" type="Label" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
 layout_mode = 1
@@ -356,6 +358,7 @@ Region = Rect2(530, 188, 194, 830)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 self_modulate = Color(0.68, 1.0, 1.0, 0.92)
+PreserveAspect = true
 
 [node name="CaseHeader" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
@@ -489,6 +492,7 @@ Region = Rect2(424, 259, 399, 738)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 self_modulate = Color(1.0, 0.86, 0.5, 0.95)
+PreserveAspect = true
 
 [node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel/RoomChip"]
 layout_mode = 1
@@ -548,6 +552,7 @@ Region = Rect2(308, 262, 639, 638)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 self_modulate = Color(0.54, 0.96, 1.0, 0.95)
+PreserveAspect = true
 
 [node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel/SignalChip"]
 layout_mode = 1
@@ -607,6 +612,7 @@ Region = Rect2(530, 188, 194, 830)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 self_modulate = Color(0.98, 0.74, 0.36, 0.95)
+PreserveAspect = true
 
 [node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel/LockChip"]
 layout_mode = 1
@@ -686,6 +692,7 @@ Region = Rect2(308, 262, 639, 638)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 self_modulate = Color(0.55, 1.0, 1.0, 0.85)
+PreserveAspect = true
 
 [node name="Name" type="Label" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
 layout_mode = 1
@@ -770,6 +777,7 @@ Region = Rect2(308, 262, 639, 638)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 self_modulate = Color(0.64, 1.0, 1.0, 0.95)
+PreserveAspect = true
 
 [node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody/VesperSignalChip"]
 layout_mode = 1
@@ -897,6 +905,7 @@ Region = Rect2(234, 142, 777, 849)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 self_modulate = Color(0.58, 1.0, 1.0, 0.92)
+PreserveAspect = true
 
 [node name="TalkToEidolonButton" type="Button" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
 layout_mode = 1
