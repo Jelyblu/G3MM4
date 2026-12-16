@@ -7,3 +7,7 @@ export_presets.cfg
 
 # Unlike Unity, Godot project files are hand-written source: keep them.
 !*.csproj
+
+# LLM model files are gigabytes: they live in user://Models or are pushed to the phone, never committed.
+*.task
+*.litertlm
