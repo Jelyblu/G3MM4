@@ -1,0 +1,1161 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="1_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="2_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Fondo.png" id="3_r"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/Room404.png" id="4_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedorLargo1.png" id="5_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/EmblemaIA2.png" id="6_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/marcador_dorado_verde_sin_fondo.png" id="7_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="8_r"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="9_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="10_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="11_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="12_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedorGrande.png" id="13_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/indicador_neutral_verde_sin_fondo.png" id="14_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="15_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/MarcoPersonajes.png" id="16_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedorLargo0.png" id="17_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/emblema_izquierdo_verde_sin_fondo.png" id="18_r"]
+[ext_resource type="Script" path="res://Game/Cases/UI/Room404SceneController.cs" id="19_r"]
+[ext_resource type="Resource" path="res://Data/NPCs/Eidolon-404.tres" id="20_r"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_9"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_10"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_11"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_12"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_13"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_14"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_15"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_16"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_17"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_18"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_19"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_20"]
+
+[node name="Room404UI" type="CanvasLayer"]
+
+[node name="Canvas" type="Control" parent="."]
+layout_mode = 3
+offset_right = 1280.0
+offset_bottom = 720.0
+scale = Vector2(1.5, 1.5)
+mouse_filter = 2
+theme = ExtResource("1_r")
+
+[node name="Backdrop" type="ColorRect" parent="Canvas"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.005, 0.008, 0.012, 0.82)
+
+[node name="MainFrame" type="Control" parent="Canvas/Backdrop"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 51.0
+offset_top = -13.0
+offset_right = 17.0
+offset_bottom = -39.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("3_r")
+Region = Rect2(86, 149, 1272, 790)
+Border = Vector4i(199, 165, 165, 162)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(1, 1, 1, 0.96)
+
+[node name="RoomPreview" type="Control" parent="Canvas/Backdrop/MainFrame"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 126.0
+offset_top = -49.0
+offset_right = 42.0
+offset_bottom = -155.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("4_r")
+Region = Rect2(0, 0, 1672, 941)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(1, 1, 1, 0.34)
+
+[node name="ScanVeil" type="ColorRect" parent="Canvas/Backdrop/MainFrame"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 144.0
+offset_top = -55.0
+offset_right = 48.0
+offset_bottom = -181.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0, 0.64, 0.62, 0.085)
+
+[node name="HeaderFrame" type="Control" parent="Canvas/Backdrop/MainFrame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -515.0
+offset_top = 24.0
+offset_right = 515.0
+offset_bottom = 116.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("5_r")
+Region = Rect2(198, 232, 1771, 262)
+Border = Vector4i(95, 77, 114, 81)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.95, 0.98, 1.0, 0.98)
+
+[node name="HeaderEmblem" type="Control" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -492.0
+offset_top = -32.0
+offset_right = -428.0
+offset_bottom = 32.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("6_r")
+Region = Rect2(308, 262, 639, 638)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.7, 1.0, 1.0, 0.95)
+
+[node name="HeaderMarker" type="Control" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 292.0
+offset_top = -20.0
+offset_right = 332.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("7_r")
+Region = Rect2(424, 259, 399, 738)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(1.0, 0.78, 0.36, 0.92)
+
+[node name="Title" type="Label" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -483.0
+offset_top = -34.0
+offset_right = 127.0
+offset_bottom = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.98, 1.0, 1)
+theme_override_fonts/font = ExtResource("9_r")
+theme_override_font_sizes/font_size = 31
+text = "Room 404"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 31
+
+[node name="Subtitle" type="Label" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -482.0
+offset_top = 10.0
+offset_right = 128.0
+offset_bottom = 34.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.45, 0.95, 1.0, 0.86)
+theme_override_fonts/font = ExtResource("10_r")
+theme_override_font_sizes/font_size = 17
+text = "encrypted companion link / private suite"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 17
+
+[node name="ReturnButton" type="Button" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 355.0
+offset_top = -24.0
+offset_right = 505.0
+offset_bottom = 24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_1")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_2")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_3")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_4")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_5")
+
+[node name="Image" type="Control" parent="Canvas/Backdrop/MainFrame/HeaderFrame/ReturnButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("11_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.0121, 0.0484, 0.0676, 1)
+
+[node name="ColorTint" type="Node" parent="Canvas/Backdrop/MainFrame/HeaderFrame/ReturnButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("12_r")
+Target = NodePath("../Image")
+ImageColor = Color(0.11, 0.22, 0.26, 1)
+NormalTint = Color(0.11, 0.22, 0.26, 1)
+HoverTint = Color(0.2702, 0.3604, 0.3932, 1)
+PressedTint = Color(0.0902, 0.1804, 0.2132, 1)
+DisabledTint = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/HeaderFrame/ReturnButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("9_r")
+theme_override_font_sizes/font_size = 17
+text = "Back"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 17
+
+[node name="CasePanel" type="Control" parent="Canvas/Backdrop/MainFrame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -575.0
+offset_top = -216.0
+offset_right = 125.0
+offset_bottom = 168.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("13_r")
+Region = Rect2(165, 117, 1839, 526)
+Border = Vector4i(322, 86, 335, 103)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.92, 0.96, 1.0, 0.94)
+
+[node name="CaseStatusIcon" type="Control" parent="Canvas/Backdrop/MainFrame/CasePanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -309.0
+offset_top = -165.0
+offset_right = -275.0
+offset_bottom = -131.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("14_r")
+Region = Rect2(530, 188, 194, 830)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.68, 1.0, 1.0, 0.92)
+
+[node name="CaseHeader" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -255.0
+offset_top = -161.0
+offset_right = 305.0
+offset_bottom = -135.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.48, 0.96, 1.0, 0.88)
+theme_override_fonts/font = ExtResource("9_r")
+theme_override_font_sizes/font_size = 15
+text = "INVESTIGATION STATUS"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 15
+
+[node name="Objective" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -305.0
+offset_top = -121.0
+offset_right = 305.0
+offset_bottom = -71.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.62, 0.93, 1.0, 1)
+theme_override_fonts/font = ExtResource("10_r")
+theme_override_font_sizes/font_size = 18
+text = "Objective: talk to Eidolon-404 before deciding Vesper's fate."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 18
+
+[node name="Truth" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -305.0
+offset_top = -65.0
+offset_right = 305.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.84, 0.42, 1)
+theme_override_fonts/font = ExtResource("10_r")
+theme_override_font_sizes/font_size = 20
+text = "A private companion link is still active. Hear Eidolon-404 before choosing."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 20
+
+[node name="Context" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -305.0
+offset_top = 3.0
+offset_right = 305.0
+offset_bottom = 81.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.78, 0.84, 0.9, 1)
+theme_override_fonts/font = ExtResource("15_r")
+theme_override_font_sizes/font_size = 15
+text = "Crystal Vows and Neon Lies
+Silas suspects Vesper. The room evidence points to a private companion link.
+Final decision locked until Eidolon-404 has spoken."
+horizontal_alignment = 0
+vertical_alignment = 0
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 15
+
+[node name="RoomChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/CasePanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -294.0
+offset_top = 112.0
+offset_right = -134.0
+offset_bottom = 148.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.012, 0.018, 0.024, 0.78)
+
+[node name="Icon" type="Control" parent="Canvas/Backdrop/MainFrame/CasePanel/RoomChip"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 6.0
+offset_top = -12.0
+offset_right = 30.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("7_r")
+Region = Rect2(424, 259, 399, 738)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(1.0, 0.86, 0.5, 0.95)
+
+[node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel/RoomChip"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -11.0
+offset_right = -4.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.86, 0.5, 1)
+theme_override_fonts/font = ExtResource("10_r")
+theme_override_font_sizes/font_size = 13
+text = "ROOM 404"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 13
+
+[node name="SignalChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/CasePanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -101.0
+offset_top = 112.0
+offset_right = 85.0
+offset_bottom = 148.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.012, 0.018, 0.024, 0.78)
+
+[node name="Icon" type="Control" parent="Canvas/Backdrop/MainFrame/CasePanel/SignalChip"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 6.0
+offset_top = -12.0
+offset_right = 30.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("6_r")
+Region = Rect2(308, 262, 639, 638)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.54, 0.96, 1.0, 0.95)
+
+[node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel/SignalChip"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -11.0
+offset_right = -4.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.54, 0.96, 1.0, 1)
+theme_override_fonts/font = ExtResource("10_r")
+theme_override_font_sizes/font_size = 13
+text = "SECOND SIGNAL"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 13
+
+[node name="LockChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/CasePanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 123.0
+offset_top = 112.0
+offset_right = 313.0
+offset_bottom = 148.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.012, 0.018, 0.024, 0.78)
+
+[node name="Icon" type="Control" parent="Canvas/Backdrop/MainFrame/CasePanel/LockChip"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 6.0
+offset_top = -12.0
+offset_right = 30.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("14_r")
+Region = Rect2(530, 188, 194, 830)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.98, 0.74, 0.36, 0.95)
+
+[node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel/LockChip"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -11.0
+offset_right = -4.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.74, 0.36, 1)
+theme_override_fonts/font = ExtResource("10_r")
+theme_override_font_sizes/font_size = 13
+text = "VERDICT LOCKED"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 13
+
+[node name="VesperPresence" type="Control" parent="Canvas/Backdrop/MainFrame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 219.0
+offset_top = -216.0
+offset_right = 553.0
+offset_bottom = 168.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("16_r")
+Region = Rect2(236, 0, 782, 1254)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(1.0, 0.94, 1.0, 0.98)
+
+[node name="VesperBody" type="ColorRect" parent="Canvas/Backdrop/MainFrame/VesperPresence"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 72.0
+offset_top = -25.0
+offset_right = 24.0
+offset_bottom = -83.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.018, 0.014, 0.026, 0.78)
+
+[node name="SignalEmblem" type="Control" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -37.0
+offset_top = 59.0
+offset_right = 37.0
+offset_bottom = 133.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("6_r")
+Region = Rect2(308, 262, 639, 638)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.55, 1.0, 1.0, 0.85)
+
+[node name="Name" type="Label" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -105.0
+offset_top = -131.0
+offset_right = 105.0
+offset_bottom = -101.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.76, 0.92, 1)
+theme_override_fonts/font = ExtResource("10_r")
+theme_override_font_sizes/font_size = 25
+text = "VESPER"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 25
+
+[node name="Vitals" type="Label" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -107.0
+offset_top = -96.0
+offset_right = 107.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.62, 0.94, 1.0, 1)
+theme_override_fonts/font = ExtResource("10_r")
+theme_override_font_sizes/font_size = 16
+text = "breathing: shallow
+link: active"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 16
+
+[node name="VesperSignalChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -92.0
+offset_top = -43.0
+offset_right = 92.0
+offset_bottom = -13.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.012, 0.018, 0.024, 0.78)
+
+[node name="Icon" type="Control" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody/VesperSignalChip"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 6.0
+offset_top = -12.0
+offset_right = 30.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("6_r")
+Region = Rect2(308, 262, 639, 638)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.64, 1.0, 1.0, 0.95)
+
+[node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody/VesperSignalChip"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -11.0
+offset_right = -4.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.64, 1.0, 1.0, 1)
+theme_override_fonts/font = ExtResource("10_r")
+theme_override_font_sizes/font_size = 13
+text = "COMPANION LINK"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 13
+
+[node name="PulseTrace" type="ColorRect" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -102.0
+offset_top = -5.5
+offset_right = 102.0
+offset_bottom = -2.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.25, 0.9, 1.0, 0.78)
+
+[node name="Note" type="Label" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -106.0
+offset_top = 9.0
+offset_right = 106.0
+offset_bottom = 67.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.82, 0.88, 1)
+theme_override_fonts/font = ExtResource("15_r")
+theme_override_font_sizes/font_size = 15
+text = "Silent. One hand still locked around the interface cable."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 15
+
+[node name="DecisionFooter" type="Control" parent="Canvas/Backdrop/MainFrame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -515.0
+offset_top = -132.0
+offset_right = 515.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("17_r")
+Region = Rect2(276, 211, 1624, 262)
+Border = Vector4i(74, 72, 97, 79)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.98, 0.98, 1.0, 0.96)
+
+[node name="DecisionStatus" type="Label" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -316.0
+offset_top = -36.0
+offset_right = 184.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.74, 0.34, 1)
+theme_override_fonts/font = ExtResource("10_r")
+theme_override_font_sizes/font_size = 17
+text = "Decision locked. Talk to Eidolon-404 first."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 17
+
+[node name="FooterEmblem" type="Control" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -519.0
+offset_top = -21.0
+offset_right = -477.0
+offset_bottom = 21.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("18_r")
+Region = Rect2(234, 142, 777, 849)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.58, 1.0, 1.0, 0.92)
+
+[node name="TalkToEidolonButton" type="Button" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -507.0
+offset_top = -23.0
+offset_right = -277.0
+offset_bottom = 31.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_6")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_7")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_8")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_9")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_10")
+
+[node name="Image" type="Control" parent="Canvas/Backdrop/MainFrame/DecisionFooter/TalkToEidolonButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("11_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.0144, 0.1764, 0.25, 1)
+
+[node name="ColorTint" type="Node" parent="Canvas/Backdrop/MainFrame/DecisionFooter/TalkToEidolonButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("12_r")
+Target = NodePath("../Image")
+ImageColor = Color(0.12, 0.42, 0.5, 1)
+NormalTint = Color(0.12, 0.42, 0.5, 1)
+HoverTint = Color(0.2784, 0.5244, 0.59, 1)
+PressedTint = Color(0.0984, 0.3444, 0.41, 1)
+DisabledTint = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/DecisionFooter/TalkToEidolonButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("9_r")
+theme_override_font_sizes/font_size = 17
+text = "Talk to Eidolon"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 17
+
+[node name="DecisionPanel" type="Control" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 108.0
+offset_top = -28.0
+offset_right = 528.0
+offset_bottom = 36.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+mouse_filter = 2
+
+[node name="ProtectVesperButton" type="Button" parent="Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -199.0
+offset_top = -26.0
+offset_right = -9.0
+offset_bottom = 26.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_11")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_12")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_13")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_14")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_15")
+
+[node name="Image" type="Control" parent="Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel/ProtectVesperButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("11_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.01, 0.2116, 0.09, 1)
+
+[node name="ColorTint" type="Node" parent="Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel/ProtectVesperButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("12_r")
+Target = NodePath("../Image")
+ImageColor = Color(0.1, 0.46, 0.3, 1)
+NormalTint = Color(0.1, 0.46, 0.3, 1)
+HoverTint = Color(0.262, 0.5572, 0.426, 1)
+PressedTint = Color(0.082, 0.3772, 0.246, 1)
+DisabledTint = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel/ProtectVesperButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("9_r")
+theme_override_font_sizes/font_size = 17
+text = "Protect Vesper"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 17
+
+[node name="ExposeVesperButton" type="Button" parent="Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 9.0
+offset_top = -26.0
+offset_right = 199.0
+offset_bottom = 26.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_16")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_17")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_18")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_19")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_20")
+
+[node name="Image" type="Control" parent="Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel/ExposeVesperButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("11_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.3364, 0.04, 0.0324, 1)
+
+[node name="ColorTint" type="Node" parent="Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel/ExposeVesperButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("12_r")
+Target = NodePath("../Image")
+ImageColor = Color(0.58, 0.2, 0.18, 1)
+NormalTint = Color(0.58, 0.2, 0.18, 1)
+HoverTint = Color(0.6556, 0.344, 0.3276, 1)
+PressedTint = Color(0.4756, 0.164, 0.1476, 1)
+DisabledTint = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel/ExposeVesperButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("9_r")
+theme_override_font_sizes/font_size = 17
+text = "Expose Vesper"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 17
+
+[node name="Ending" type="Label" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = 2.0
+offset_right = 190.0
+offset_bottom = 42.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 1.0, 0.74, 1)
+theme_override_fonts/font = ExtResource("10_r")
+theme_override_font_sizes/font_size = 16
+text = ""
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("8_r")
+MinFontSize = 10
+MaxFontSize = 16
+
+[node name="Room404_Runtime" type="Node" parent="." node_paths=PackedStringArray("SolutionPanel", "TitleLabel", "ObjectiveLabel", "TruthLabel", "ContextLabel", "ReturnButton", "TalkToEidolonButton", "DecisionPanel", "DecisionStatusLabel", "EndingLabel", "ExposeButton", "ProtectButton")]
+script = ExtResource("19_r")
+EidolonProfile = ExtResource("20_r")
+SolutionPanel = NodePath("../Canvas/Backdrop/MainFrame")
+TitleLabel = NodePath("../Canvas/Backdrop/MainFrame/HeaderFrame/Title")
+ObjectiveLabel = NodePath("../Canvas/Backdrop/MainFrame/CasePanel/Objective")
+TruthLabel = NodePath("../Canvas/Backdrop/MainFrame/CasePanel/Truth")
+ContextLabel = NodePath("../Canvas/Backdrop/MainFrame/CasePanel/Context")
+ReturnButton = NodePath("../Canvas/Backdrop/MainFrame/HeaderFrame/ReturnButton")
+TalkToEidolonButton = NodePath("../Canvas/Backdrop/MainFrame/DecisionFooter/TalkToEidolonButton")
+DecisionPanel = NodePath("../Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel")
+DecisionStatusLabel = NodePath("../Canvas/Backdrop/MainFrame/DecisionFooter/DecisionStatus")
+EndingLabel = NodePath("../Canvas/Backdrop/MainFrame/DecisionFooter/Ending")
+ExposeButton = NodePath("../Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel/ExposeVesperButton")
+ProtectButton = NodePath("../Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel/ProtectVesperButton")

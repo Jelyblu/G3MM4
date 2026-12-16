@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/System/GemmaEngine.tscn" id="1_r"]
+[ext_resource type="Resource" path="res://Data/NPCs/Aegis-7.tres" id="2_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/PrototypeUI/InterrogationUI.tscn" id="3_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/PrototypeUI/TranslationUI.tscn" id="4_r"]
+
+[node name="InterrogationTest" type="Node2D"]
+
+[node name="Main Camera" type="Camera2D" parent="."]
+physics_interpolation_mode = 2
+
+[node name="GemmaEngine" parent="." instance=ExtResource("1_r")]
+
+[node name="InterrogationUI" parent="." node_paths=PackedStringArray("InferenceEngine") instance=ExtResource("3_r")]
+NpcProfile = ExtResource("2_r")
+InferenceEngine = NodePath("../GemmaEngine")
+
+[node name="DecoderUI" parent="." instance=ExtResource("4_r")]
+layer = 20
+HideCanvasOnReady = true

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Test/InterrogationTest.tscn" id="1_r"]
+[ext_resource type="Script" path="res://Game/Interrogation/Diagnostics/InterrogationLiveCheck.cs" id="2_r"]
+
+[node name="InterrogationLiveCheck" type="Node"]
+
+[node name="InterrogationTest" parent="." instance=ExtResource("1_r")]
+
+[node name="Runner" type="Node" parent="." node_paths=PackedStringArray("Interrogation")]
+script = ExtResource("2_r")
+Interrogation = NodePath("../InterrogationTest/InterrogationUI")

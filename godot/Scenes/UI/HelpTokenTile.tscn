@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="1_r"]
+[ext_resource type="Script" path="res://Game/Interrogation/UI/HelpTokenTile.cs" id="2_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="3_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="4_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="5_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="6_r"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5"]
+
+[node name="HelpTokenTile" type="Button" node_paths=PackedStringArray("WordLabel", "TypeLabel", "TypeBadge")]
+custom_minimum_size = Vector2(120.0, 40.0)
+offset_right = 120.0
+offset_bottom = 40.0
+theme = ExtResource("1_r")
+WordLabel = NodePath("Row/WordLabel")
+TypeLabel = NodePath("Row/TypeLabel")
+TypeBadge = NodePath("Row/TypeBadge")
+script = ExtResource("2_r")
+theme_override_styles/normal = SubResource("StyleBoxFlat_1")
+theme_override_styles/hover = SubResource("StyleBoxFlat_2")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_3")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_4")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_5")
+
+[node name="ButtonClickAudio" parent="." instance=ExtResource("3_r")]
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 2.0
+offset_right = -8.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="TypeBadge" type="ColorRect" parent="Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(6.0, 0.0)
+self_modulate = Color(0.2, 0.7, 0.4, 1)
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="TypeLabel" type="Label" parent="Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(30.0, 0.0)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2, 0.7, 0.4, 1)
+theme_override_fonts/font = ExtResource("4_r")
+theme_override_font_sizes/font_size = 10
+text = "VRB"
+horizontal_alignment = 0
+vertical_alignment = 1
+clip_text = true
+
+[node name="WordLabel" type="Label" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 0.95, 1)
+theme_override_fonts/font = ExtResource("6_r")
+theme_override_font_sizes/font_size = 16
+text = "negotiate"
+horizontal_alignment = 0
+vertical_alignment = 1
+script = ExtResource("5_r")
+MinFontSize = 10
+MaxFontSize = 16
