@@ -1,0 +1,597 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Art/Scenarios/Room404.png" id="1_r"]
+[ext_resource type="AudioStream" path="res://Audio/Music/Above_The_Rain.mp3" id="2_r"]
+[ext_resource type="PackedScene" path="res://Scenes/Characters/G3MM4.tscn" id="3_r"]
+[ext_resource type="Texture2D" path="res://Art/Ground_Sprite.png" id="4_r"]
+[ext_resource type="PackedScene" path="res://Scenes/Characters/Eidolon.tscn" id="5_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Room404UI.tscn" id="6_r"]
+[ext_resource type="PackedScene" path="res://Scenes/System/InferenceEngine.tscn" id="7_r"]
+[ext_resource type="Resource" path="res://Data/NPCs/Eidolon-404.tres" id="8_r"]
+[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationAssistController.cs" id="9_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/HelpTokenTile.tscn" id="10_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="11_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="12_r"]
+[ext_resource type="Script" path="res://Game/Translation/UI/WordGridContainer.cs" id="13_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="14_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="15_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="16_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="17_r"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="18_r"]
+[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationHackButton.cs" id="19_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/TranslationUI.tscn" id="20_r"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(1125.0, 147.75)
+
+[sub_resource type="Gradient" id="Gradient_Vesper_HeadTrace"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1.0, 0.54902, 0.819608, 0.819608, 1.0, 0.54902, 0.819608, 0.819608)
+
+[sub_resource type="Gradient" id="Gradient_Vesper_ShoulderTrace"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1.0, 0.54902, 0.819608, 0.819608, 1.0, 0.321569, 0.721569, 0.54902)
+
+[sub_resource type="Gradient" id="Gradient_Vesper_BlanketTrace"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.501961, 0.160784, 0.380392, 0.721569, 0.858824, 0.231373, 0.560784, 0.580392)
+
+[sub_resource type="Gradient" id="Gradient_Vesper_LinkPulse"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.25098, 0.921569, 1.0, 0.8, 0.25098, 0.921569, 1.0, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_assist_panel"]
+bg_color = Color(0.02, 0.025, 0.055, 0.7)
+border_width_left = 1
+expand_margin_left = 1.0
+border_width_top = 1
+expand_margin_top = 1.0
+border_width_right = 1
+expand_margin_right = 1.0
+border_width_bottom = 1
+expand_margin_bottom = 1.0
+border_color = Color(0.5, 0.3, 1.0, 0.0196)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_0"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_1"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_2"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_3"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase1_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_0"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_1"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_2"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_3"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase2_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase3_0"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase3_1"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase3_2"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase3_3"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase3_focus"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hack_0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hack_1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hack_2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hack_3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hack_4"]
+
+[node name="Case01Room404" type="Node2D"]
+
+[node name="CameraClear" type="CanvasLayer" parent="."]
+layer = -100
+
+[node name="Color" type="ColorRect" parent="CameraClear"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.015, 0.018, 0.024, 1.0)
+
+[node name="Room404_0" type="Sprite2D" parent="."]
+z_index = -431
+position = Vector2(-551.0, -75.0)
+scale = Vector2(0.789028, 0.789028)
+texture = ExtResource("1_r")
+
+[node name="BaseScene" type="Node2D" parent="."]
+position = Vector2(0.0, 0.0)
+
+[node name="BGM" type="AudioStreamPlayer" parent="BaseScene"]
+stream = ExtResource("2_r")
+volume_db = -10.342528
+autoplay = true
+
+[node name="G3MM4" parent="BaseScene" instance=ExtResource("3_r")]
+position = Vector2(-999.352, 214.086)
+
+[node name="Ground" type="StaticBody2D" parent="BaseScene"]
+position = Vector2(-485.352, 253.086)
+collision_layer = 256
+collision_mask = 0
+
+[node name="GroundSprite" type="Sprite2D" parent="BaseScene/Ground"]
+z_index = -4096
+texture_filter = 1
+self_modulate = Color(0.18, 0.22, 0.28, 1.0)
+scale = Vector2(70.3125, 9.234375)
+texture = ExtResource("4_r")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BaseScene/Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Main Camera" type="Camera2D" parent="BaseScene"]
+physics_interpolation_mode = 2
+position = Vector2(0.0, 0.0)
+zoom = Vector2(1.443564, 1.443564)
+
+[node name="Characters" type="Node2D" parent="."]
+position = Vector2(-110.359, -126.824)
+
+[node name="Eidolon" parent="Characters" instance=ExtResource("5_r")]
+position = Vector2(-158.0, -27.19)
+scale = Vector2(2.0406, 2.0406)
+
+[node name="Vesper" type="Node2D" parent="."]
+position = Vector2(-205.0, 55.0)
+scale = Vector2(1.05, 1.05)
+
+[node name="Vesper_HeadTrace" type="Line2D" parent="Vesper"]
+z_index = -20
+points = PackedVector2Array(-50.0, -27.0, -50.551586, -30.560335, -52.178685, -33.94214, -54.799707, -36.975837, -58.283224, -39.509304, -62.454558, -41.415502, -67.104539, -42.598847, -72.0, -43.0, -76.895461, -42.598847, -81.545442, -41.415502, -85.716776, -39.509304, -89.200293, -36.975837, -91.821315, -33.94214, -93.448414, -30.560335, -94.0, -27.0, -93.448414, -23.439665, -91.821315, -20.05786, -89.200293, -17.024163, -85.716776, -14.490696, -81.545442, -12.584498, -76.895461, -11.401153, -72.0, -11.0, -67.104539, -11.401153, -62.454558, -12.584498, -58.283224, -14.490696, -54.799707, -17.024163, -52.178685, -20.05786, -50.551586, -23.439665)
+width = 4.5
+gradient = SubResource("Gradient_Vesper_HeadTrace")
+closed = true
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Vesper_ShoulderTrace" type="Line2D" parent="Vesper"]
+z_index = -20
+points = PackedVector2Array(-105.0, -2.0, -64.0, -16.0, -12.0, -11.0, 58.0, 4.0, 108.0, 18.0)
+width = 5.5
+gradient = SubResource("Gradient_Vesper_ShoulderTrace")
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Vesper_BlanketTrace" type="Line2D" parent="Vesper"]
+z_index = -20
+points = PackedVector2Array(-118.0, 18.0, -58.0, 32.0, 18.0, 28.0, 92.0, 44.0, 124.0, 62.0)
+width = 12.0
+gradient = SubResource("Gradient_Vesper_BlanketTrace")
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Vesper_LinkPulse" type="Line2D" parent="Vesper"]
+z_index = -20
+points = PackedVector2Array(58.0, -28.0, 76.0, -28.0, 84.0, -42.0, 94.0, -14.0, 104.0, -28.0, 125.0, -28.0)
+width = 4.0
+gradient = SubResource("Gradient_Vesper_LinkPulse")
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Room404_Canvas" parent="." instance=ExtResource("6_r")]
+
+[node name="EidolonInterrogation" parent="." instance=ExtResource("7_r")]
+
+[node name="InterrogationUI" parent="EidolonInterrogation"]
+NpcProfile = ExtResource("8_r")
+AllowExitAfterFirstResponse = true
+
+[node name="CaseInterrogationBinder" parent="EidolonInterrogation"]
+AdvanceObjectiveOnSuccess = false
+
+[node name="Canvas" parent="EidolonInterrogation/InterrogationUI"]
+visible = false
+
+[node name="ChatScroll" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel"]
+offset_bottom = -340.0
+
+[node name="AssistArea" type="Control" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel" index="3" node_paths=PackedStringArray("Interrogation", "PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "ChatArea", "PhraseButtons")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_r")
+Interrogation = NodePath("../../..")
+DifficultyWhenNoLobby = 2
+PhrasesPanel = NodePath("AssistPanel/PhrasesPanel")
+PhraseButtons = [NodePath("AssistPanel/PhrasesPanel/PhraseOption1"), NodePath("AssistPanel/PhrasesPanel/PhraseOption2"), NodePath("AssistPanel/PhrasesPanel/PhraseOption3")]
+WordBankPanel = NodePath("AssistPanel/WordBankPanel")
+WordBankContainer = NodePath("AssistPanel/WordBankPanel/WordBankGrid")
+WordTileScene = ExtResource("10_r")
+DeleteWordButton = NodePath("AssistPanel/WordBankPanel/DeleteWordButton")
+AssistStatusLabel = NodePath("AssistLabel")
+PanelBackground = NodePath("AssistPanel")
+ChatArea = NodePath("../ChatScroll")
+
+[node name="AssistLabel" type="Label" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -333.0
+offset_right = -30.0
+offset_bottom = -315.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 0.7)
+theme_override_fonts/font = ExtResource("11_r")
+theme_override_font_sizes/font_size = 14
+text = "// AYUDA"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="AssistPanel" type="Panel" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -310.0
+offset_right = -15.0
+offset_bottom = -185.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_assist_panel")
+
+[node name="PhrasesPanel" type="VBoxContainer" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="PhraseOption1" type="Button" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_phrase1_0")
+theme_override_styles/hover = SubResource("StyleBoxFlat_phrase1_1")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase1_2")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase1_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase1_focus")
+
+[node name="Accent" type="ColorRect" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption1"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.0, 0.9, 1.0, 0.9)
+
+[node name="Label" type="Label" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1.0)
+theme_override_fonts/font = ExtResource("12_r")
+theme_override_font_sizes/font_size = 18
+text = "..."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+
+[node name="PhraseOption2" type="Button" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_phrase2_0")
+theme_override_styles/hover = SubResource("StyleBoxFlat_phrase2_1")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase2_2")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase2_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase2_focus")
+
+[node name="Accent" type="ColorRect" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption2"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.0, 0.9, 1.0, 0.9)
+
+[node name="Label" type="Label" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1.0)
+theme_override_fonts/font = ExtResource("12_r")
+theme_override_font_sizes/font_size = 18
+text = "..."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+
+[node name="PhraseOption3" type="Button" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_phrase3_0")
+theme_override_styles/hover = SubResource("StyleBoxFlat_phrase3_1")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase3_2")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase3_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase3_focus")
+
+[node name="Accent" type="ColorRect" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption3"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.0, 0.9, 1.0, 0.9)
+
+[node name="Label" type="Label" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1.0)
+theme_override_fonts/font = ExtResource("12_r")
+theme_override_font_sizes/font_size = 18
+text = "..."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+
+[node name="WordBankPanel" type="Control" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WordBankGrid" type="Container" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = -165.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("13_r")
+CellSize = Vector2(120.0, 46.0)
+Spacing = Vector2(8.0, 8.0)
+ChildAlignment = 0
+FitHeight = false
+
+[node name="DeleteWordButton" type="Button" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -23.0
+offset_right = 0.0
+offset_bottom = 23.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_delete_0")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_delete_1")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_delete_2")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_delete_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_delete_4")
+
+[node name="Image" type="Control" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("14_r")
+Texture = ExtResource("15_r")
+Region = Rect2(31, 1056, 1024, 271)
+Border = Vector4i(135, 92, 130, 87)
+PixelsPerUnitMultiplier = 7.21
+self_modulate = Color(1.0, 1.0, 1.0, 1.0)
+
+[node name="ColorTint" type="Node" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("16_r")
+Target = NodePath("../Image")
+ImageColor = Color(1.0, 1.0, 1.0, 1.0)
+NormalColor = Color(1.0, 1.0, 1.0, 1.0)
+HighlightedColor = Color(0.9607843, 0.9607843, 0.9607843, 1)
+PressedColor = Color(0.78431374, 0.78431374, 0.78431374, 1)
+DisabledColor = Color(0.78431374, 0.78431374, 0.78431374, 0.5019608)
+
+[node name="ButtonClickAudio" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton" instance=ExtResource("17_r")]
+
+[node name="Label" type="Label" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+theme_override_fonts/font = ExtResource("18_r")
+theme_override_font_sizes/font_size = 15
+text = "< BORRAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HackButton" type="Button" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row" index="1" node_paths=PackedStringArray("Interrogation", "Decoder")]
+layout_mode = 2
+custom_minimum_size = Vector2(150.0, 0.0)
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hack_0")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_hack_1")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_hack_2")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hack_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hack_4")
+script = ExtResource("19_r")
+Interrogation = NodePath("../../../../..")
+Decoder = NodePath("../../../../../../../TranslationUI")
+
+[node name="Image" type="Control" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("14_r")
+Texture = ExtResource("15_r")
+Region = Rect2(31, 736, 1024, 270)
+Border = Vector4i(133, 88, 134, 93)
+PixelsPerUnitMultiplier = 7.21
+self_modulate = Color(1.0, 1.0, 1.0, 1.0)
+
+[node name="ColorTint" type="Node" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("16_r")
+Target = NodePath("../Image")
+ImageColor = Color(1.0, 1.0, 1.0, 1.0)
+NormalColor = Color(1.0, 1.0, 1.0, 1.0)
+HighlightedColor = Color(0.9607843, 0.9607843, 0.9607843, 1)
+PressedColor = Color(0.78431374, 0.78431374, 0.78431374, 1)
+DisabledColor = Color(0.78431374, 0.78431374, 0.78431374, 0.5019608)
+
+[node name="ButtonClickAudio" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton" instance=ExtResource("17_r")]
+
+[node name="Label" type="Label" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+theme_override_fonts/font = ExtResource("18_r")
+theme_override_font_sizes/font_size = 15
+text = "> HACKEAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TranslationUI" parent="." instance=ExtResource("20_r")]
+layer = 60
+HideCanvasOnReady = true
+
+[node name="Room404_Runtime" parent="Room404_Canvas" node_paths=PackedStringArray("EidolonInterrogationUI")]
+EidolonInterrogationUI = NodePath("../../EidolonInterrogation/InterrogationUI")
+ReturnScenePath = "res://Scenes/Cases/Case01Test.tscn"
+
+[editable path="EidolonInterrogation"]
+
+[editable path="EidolonInterrogation/InterrogationUI"]
+
+[editable path="Room404_Canvas"]

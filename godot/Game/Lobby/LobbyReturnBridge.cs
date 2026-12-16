@@ -87,7 +87,17 @@ namespace G3MM4.Game.Lobby
                 await ToSignal(GetTree().CreateTimer(ReturnDelaySeconds), SceneTreeTimer.SignalName.Timeout);
             if (!IsInstanceValid(this) || !IsInsideTree() || string.IsNullOrWhiteSpace(LobbyScenePath)) return;
             var error = GetTree().ChangeSceneToFile(LobbyScenePath);
-            if (error != Error.Ok) GD.PushError($"[LobbyReturnBridge] Could not load {LobbyScenePath}: {error}.");
+            if (error != Error.Ok) { GD.PushError($"[LobbyReturnBridge] Could not load {LobbyScenePath}: {error}."); return; }
+            ReleasePersistentController();
+        }
+
+        // A finished case that persisted under the root would otherwise stay Active, and the next time
+        // the case is entered its fresh controller would discard itself in favour of the completed one.
+        private void ReleasePersistentController()
+        {
+            var controller = _caseController;
+            if (controller != null && IsInstanceValid(controller) && controller.GetParent() == GetTree().Root)
+                controller.QueueFree();
         }
     }
 }

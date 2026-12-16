@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cases/Diagnostics/Case01FlowTestDriver.cs" id="1_driver"]
+[ext_resource type="Resource" path="res://Data/Cases/Case01_VotosDeCristal.tres" id="2_data"]
+
+[node name="Case01FlowTest" type="Node"]
+
+[node name="Driver" type="Node" parent="."]
+script = ExtResource("1_driver")
+CaseData = ExtResource("2_data")
