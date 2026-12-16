@@ -15,6 +15,9 @@ namespace G3MM4.Game.Translation.UI
         private const int MaxFontSize = 25;
         private const int MinFontSize = 10;
 
+        /// <summary>Group of the drag preview holder, so world-text scans skip the floating copy.</summary>
+        public const string DragPreviewGroup = "word_tile_drag_preview";
+
         [ExportGroup("UI References")]
         [Export] public ColorRect Bg { get; set; }
         [Export] public Label WordLabel { get; set; }
@@ -65,6 +68,7 @@ namespace G3MM4.Game.Translation.UI
             preview.Size = Size;
             preview.Position = -atPosition;
             var holder = new Control();
+            holder.AddToGroup(DragPreviewGroup);
             holder.AddChild(preview);
             SetDragPreview(holder);
 

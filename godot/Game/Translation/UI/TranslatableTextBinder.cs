@@ -65,7 +65,8 @@ namespace G3MM4.Game.Translation.UI
 
             for (Node n = label.GetParent(); n != null; n = n.GetParent())
             {
-                if (n is BaseButton || n is LineEdit || n is TextEdit || n is WordTile || n is WordDropZone)
+                if (n is BaseButton || n is LineEdit || n is TextEdit || n is WordTile || n is WordDropZone
+                    || n.IsInGroup(WordTile.DragPreviewGroup))
                     return false;
             }
 
