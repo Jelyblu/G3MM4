@@ -33,8 +33,15 @@ namespace G3MM4.Game.Cases.Diagnostics
             var communicator = FindInScene<DetectiveCommunicatorUI>();
             for (int i = 0; i < objects.Length; i++)
             {
-                bool discovered = objects[i].Scan();
-                Check(discovered == objects[i].IsUseful, $"scan '{objects[i].DisplayName}' (shard new: {discovered})");
+                if (i == 0)
+                {
+                    if (!Check(await ClickToScan(objects[0]), $"a click on '{objects[0].DisplayName}' scans it")) return false;
+                }
+                else
+                {
+                    bool discovered = objects[i].Scan();
+                    Check(discovered == objects[i].IsUseful, $"scan '{objects[i].DisplayName}' (shard new: {discovered})");
+                }
                 await Frames(2);
                 if (!await WaitUntil(() => !engine.IsGenerating)) return false;
                 if (i != 0) continue;
@@ -56,10 +63,8 @@ namespace G3MM4.Game.Cases.Diagnostics
 
             var guard = FindInScene<CaseGuardInterrogationTarget2D>();
             if (!Check(guard.CanStartInterrogation(), "Aegis-7 accepts the interrogation")) return false;
-            guard.StartInterrogation();
             var ui = guard.InterrogationUI;
-            await Frames(30);
-            if (!Check(ui.IsInterrogationVisible, "the interrogation opens")) return false;
+            if (!await ClickToInterrogate(guard, inspection)) return false;
             await Shot("case01_interrogation_open.png");
             if (!await InterrogateAegis(ui)) return false;
 

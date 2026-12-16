@@ -69,6 +69,7 @@ namespace G3MM4.Game.Cases.Diagnostics
         private async Task<bool> Run(LobbyController lobby)
         {
             if (!Check(lobby != null, "LobbyController autoload is active")) return false;
+            UseLandscapeWindow();
             lobby.UseSaveSlot(TestSaveSlot);
             lobby.ResetProgress();
             await Frames(1);
