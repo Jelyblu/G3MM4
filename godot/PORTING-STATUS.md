@@ -103,12 +103,12 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyUI.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/MariusGreeting.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/ShardLoadoutRow.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveCharacterController.cs` | `godot/Game/Player/ClickToMoveCharacterController.cs` | done | RigidBody2D; motion in `_IntegrateForces`. Ground = physics layer 9 (same bit 256). `_camera`/`_maxRayDistance` dropped: a point query under the canvas transform replaces the ray. `_isMovingParameter` string → `CharacterAnimator.IsMoving`. Debug target drawn with Debug > Visible Collision Shapes. |
+| `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveCharacterController.cs` | `godot/Game/Player/ClickToMoveCharacterController.cs` | done | RigidBody2D; motion in `_IntegrateForces`. Ground = physics layer 9 (same bit 256). `_camera`/`_maxRayDistance` dropped: a point query under the canvas transform replaces the ray. `_isMovingParameter` string → `CharacterAnimator.IsMoving`. Debug target drawn with Debug > Visible Collision Shapes. Unwired `Sprite`/`Animator`/`FootstepAudio` fall back to the first `AnimatedSprite2D`/`CharacterAnimator` below and the first child `AudioStreamPlayer` (Unity's `GetComponentInChildren`). Free2D's `MovePosition` is a velocity that covers the step, so the solver sweeps it. |
 | `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveMotion.cs` | `godot/Core/Player/ClickToMoveMotion.cs` | done | Engine-free; returns a `MotionStep` the node applies. Tests in `Tests/Player/ClickToMoveMotionTests.cs`. |
-| `Assets/G3MM4/Gameplay/Player/Runtime/PointerInputReader.cs` | `godot/Game/Player/PointerInputReader.cs` | done | `pointer_press` InputMap action (left mouse; touch via mouse emulation). Event-based: callers pass their `InputEvent`. Over-UI = `_UnhandledInput` or `IsPointerOverUi(viewport)`. |
+| `Assets/G3MM4/Gameplay/Player/Runtime/PointerInputReader.cs` | `godot/Game/Player/PointerInputReader.cs` | done | `pointer_press` InputMap action (left mouse; touch via mouse emulation). Event-based: callers pass their `InputEvent`. `TryGetPointerWithPress(event, …)` is the hover + click read (motion or button events), `GetPointerPosition(viewport)` the per-frame hover position. Over-UI = `_UnhandledInput` or `IsPointerOverUi(viewport)`. Unity counted any raycast-target graphic as UI; `_UnhandledInput` is blocked only by Controls with `mouse_filter` Stop, so ported panels that blocked world clicks need Stop. |
 | `Assets/G3MM4/Gameplay/Player/Runtime/SpriteReflection.cs` | `godot/Game/Player/SpriteReflection.cs` | done | Sprite2D copying the source AnimatedSprite2D frame texture and flip, process priority 100 (LateUpdate). |
 | `Assets/G3MM4/Gameplay/Prompts/Data/PromptAsset.cs` | `godot/Game/Prompts/Data/PromptAsset.cs`; Core `Prompts/IPromptAsset.cs`, `PromptRawBuilder.cs` | done | `BuildRaw` writes `\n` line ends on every platform (Unity used the OS newline, `\n` on Linux/Android). |
-| `Assets/G3MM4/Gameplay/Prompts/Runtime/PromptTemplateRenderer.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Prompts/Runtime/PromptTemplateRenderer.cs` | `godot/Core/Prompts/PromptTemplateRenderer.cs` | done | Both overloads; the asset one takes `IPromptAsset` (null renders empty). |
 | `Assets/G3MM4/Gameplay/Reconstruction/Data/ReconstructionPuzzle.cs` | `godot/Game/Reconstruction/Data/ReconstructionPuzzle.cs`; Core `Reconstruction/IReconstructionPuzzle.cs`, `ReconstructionSentences.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionBankBuilder.cs` | `godot/Core/Reconstruction/ReconstructionBankBuilder.cs` | done | Same seeded `System.Random` algorithm as Mono, so seeds give the same banks. |
 | `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionEvaluator.cs` | `godot/Core/Reconstruction/ReconstructionEvaluator.cs` | done |  |
@@ -158,10 +158,10 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Case01/Case01HotelHudBuilder.cs` | `Scenes/UI/CaseHUD.tscn` | done | Banner + motes. CanvasLayer 1: Unity's sortingOrder -5 overlay still drew above the world. PlaceName size tag 60% → `font_size=20`. |
 | `Assets/G3MM4/Editor/Case01/Case01HotelLookBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case01/Case01HotelProps.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Case02/Case02Seeder.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the committed asset lacks. Kept 1:1 with the asset. |
-| `Assets/G3MM4/Editor/Case02/Case02SeederCaseData.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the committed asset lacks. Kept 1:1 with the asset. |
-| `Assets/G3MM4/Editor/Case02/Case02SeederNpcData.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the committed asset lacks. Kept 1:1 with the asset. |
-| `Assets/G3MM4/Editor/Case02/Case02SeederShardData.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the committed asset lacks. Kept 1:1 with the asset. |
+| `Assets/G3MM4/Editor/Case02/Case02Seeder.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the stale committed asset lacks. The converter takes `_objectives` from the seeder (`SEEDER_OVER_ASSET`), as a Unity build after `Seed Case02 (full)` has them. |
+| `Assets/G3MM4/Editor/Case02/Case02SeederCaseData.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the stale committed asset lacks. The converter takes `_objectives` from the seeder (`SEEDER_OVER_ASSET`), as a Unity build after `Seed Case02 (full)` has them. |
+| `Assets/G3MM4/Editor/Case02/Case02SeederNpcData.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the stale committed asset lacks. The converter takes `_objectives` from the seeder (`SEEDER_OVER_ASSET`), as a Unity build after `Seed Case02 (full)` has them. |
+| `Assets/G3MM4/Editor/Case02/Case02SeederShardData.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the stale committed asset lacks. The converter takes `_objectives` from the seeder (`SEEDER_OVER_ASSET`), as a Unity build after `Seed Case02 (full)` has them. |
 | `Assets/G3MM4/Editor/Case02/Case02TestSceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case02/Case02TestSceneSystems.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case02/Case02TestSceneUI.cs` |  | todo | Its decision panel is ported as `Scenes/UI/CaseDecisionPanel.tscn` (`CaseDecisionButton` per ending reads the title from the case); the rest comes with the Case02 scene. |
@@ -190,7 +190,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Lobby/LobbyCaseFileBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyDifficultyUIBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyLoadoutUIBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Lobby/LobbyRegistrySeeder.cs` | `godot/Data/Lobby/LobbyCaseRegistry.tres` (converted) | n/a | Converted from the committed asset (Case01 always available, Case02 gated). Re-running the seeder after Case03 would add Case03 as a third entry; not done, to stay 1:1. |
+| `Assets/G3MM4/Editor/Lobby/LobbyRegistrySeeder.cs` | `godot/Data/Lobby/LobbyCaseRegistry.tres` (converted) | todo | Converted from the committed asset (Case01 always available, Case02 gated). Pending the Case03 scene port (`Case03TestSceneBuilder` row): then run `convert_unity_data.py --register-case03`, which adds Case03 as a third, gated entry like the seeder. Until then a registry entry would offer a case whose scene (`Case03Test`) exists in neither engine. |
 | `Assets/G3MM4/Editor/Lobby/LobbySceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyStyle.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyUIBuilder.cs` |  | todo |  |
@@ -203,7 +203,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Utilities/G3MM4AnimatorControllerBuilder.cs` | `godot/Core/Player/CharacterAnimatorStateMachine.cs` | n/a | Editor tool; the controller it builds runs as CharacterAnimatorStateMachine + CharacterAnimator. |
 | `Assets/G3MM4/Editor/Utilities/G3MM4PrefabCreator.cs` | `godot/Scenes/Characters/G3MM4.tscn` | n/a | Editor tool; replaced by the hand-written scene. |
 | `Assets/G3MM4/Editor/Utilities/GameFontApplier.cs` | `godot/UI/G3MM4Theme.tres` | n/a | Editor tool; the Theme gives Rajdhani by default and Cinzel via `TitleLabel`/`HeaderLabel`/`DisplayButton` variations. |
-| `Assets/G3MM4/Editor/Utilities/GameFonts.cs` | `godot/UI/G3MM4Theme.tres` | n/a | TMP SDF assets are unnecessary: Godot renders the TTFs in `godot/Fonts` directly. |
+| `Assets/G3MM4/Editor/Utilities/GameFonts.cs` | `godot/UI/G3MM4Theme.tres` | n/a | TMP SDF assets are unnecessary: Godot renders the TTFs in `godot/Fonts` directly. TMP's `<i>` slant (`italicStyle: 35`) is the theme's RichTextLabel `italics_font`/`bold_italics_font`, FontVariations slanted 0.35. |
 | `Assets/G3MM4/Editor/Utilities/InferenceDefaultsApplier.cs` | — | n/a | Creates no data asset: it writes MaxTokens 512, Temperature 0.8, TopK 40, seed 0, backend Auto into engine components of scenes/prefabs. Those defaults belong in the Inference engine port. |
 | `Assets/G3MM4/Editor/Utilities/InitialDataAssetCreator.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by the conversion: everything it creates is in the committed Case01 assets. |
 | `Assets/G3MM4/Editor/Utilities/PromptAssetSeeder.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by the conversion: the four prompts and their NPC wiring are in the committed assets. |
@@ -238,7 +238,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/MariusGreetingPickerTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/OllamaEngineResponseParserTests.cs` | `Tests/Inference/OllamaEngineResponseParserTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/OllamaJsonEscapeTests.cs` | `Tests/Inference/OllamaJsonEscapeTests.cs` | done |  |
-| `Assets/G3MM4/Tests/EditMode/PromptTemplateRendererTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/PromptTemplateRendererTests.cs` | `godot/Tests/Prompts/PromptTemplateRendererTests.cs` | done | The nine Unity tests, plus two for the `IPromptAsset` overload. |
 | `Assets/G3MM4/Tests/EditMode/ReconstructionBankBuilderTests.cs` | `godot/Tests/Reconstruction/ReconstructionBankBuilderTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/ReconstructionEvaluatorTests.cs` | `godot/Tests/Reconstruction/ReconstructionEvaluatorTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/ReconstructionFeedbackTextTests.cs` | `godot/Tests/Reconstruction/ReconstructionFeedbackTextTests.cs` | done |  |
@@ -272,7 +272,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
 | `Assets/Gemma/Prefabs/BaseScene.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/Characters/G3MM4.prefab` | `godot/Scenes/Characters/G3MM4.tscn` | done | Root scale 2.397 lives on a `Rig` child (physics bodies must not be scaled); capsule baked at that scale. |
+| `Assets/Gemma/Prefabs/Characters/G3MM4.prefab` | `godot/Scenes/Characters/G3MM4.tscn` | done | Root scale 2.397 lives on a `Rig` child (physics bodies must not be scaled); capsule baked at that scale. Unity's `m_Interpolate: 1` is project-wide `physics/common/physics_interpolation`; `CameraFollow2D` blends the target's last two tick positions (Godot 2D has no interpolated getter), and nodes moved in `_Process` (camera, parallax, UI helpers) turn interpolation off. |
 | `Assets/Gemma/Prefabs/Lobby/CaseSelectionButton.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/Lobby/ShardLoadoutRow.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/PrototypeUI/InterrogationUI.prefab` |  | todo |  |
@@ -293,7 +293,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
 | `Assets/Gemma/Data/Cases/Case01_VotosDeCristal.asset` | `godot/Data/Cases/Case01_VotosDeCristal.tres` | done |  |
-| `Assets/Gemma/Data/Cases/Case02_EcosEnLaCarne.asset` | `godot/Data/Cases/Case02_EcosEnLaCarne.tres` | done | 1:1 with the asset; the Case02 seeder would also add the `obj_reconstruct_extraction` objective (see the Case02 seeder rows). |
+| `Assets/Gemma/Data/Cases/Case02_EcosEnLaCarne.asset` | `godot/Data/Cases/Case02_EcosEnLaCarne.tres` | done | Asset fields, except `Objectives`, which come from the Case02 seeder: seven, with `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction.tres`) sixth, per `documentacion/Case02/design.md`. The Case02 scene port (from `Case02TestSceneBuilder`, not the stub `.unity`) must include the reconstruction UI and `CaseReconstructionBinder`, or the case stops before the decision. |
 | `Assets/Gemma/Data/HelpTokens/could.asset` | `godot/Data/HelpTokens/could.tres` | done |  |
 | `Assets/Gemma/Data/HelpTokens/explain.asset` | `godot/Data/HelpTokens/explain.tres` | done |  |
 | `Assets/Gemma/Data/HelpTokens/hidden.asset` | `godot/Data/HelpTokens/hidden.tres` | done |  |
@@ -307,7 +307,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Data/HelpTokens/secure.asset` | `godot/Data/HelpTokens/secure.tres` | done |  |
 | `Assets/Gemma/Data/HelpTokens/server.asset` | `godot/Data/HelpTokens/server.tres` | done |  |
 | `Assets/Gemma/Data/HelpTokens/therefore.asset` | `godot/Data/HelpTokens/therefore.tres` | done |  |
-| `Assets/Gemma/Data/Lobby/LobbyCaseRegistry.asset` | `godot/Data/Lobby/LobbyCaseRegistry.tres` | done | 1:1 with the asset: no Case03 entry. |
+| `Assets/Gemma/Data/Lobby/LobbyCaseRegistry.asset` | `godot/Data/Lobby/LobbyCaseRegistry.tres` | todo | 1:1 with the asset (no Case03 entry) until the Case03 scene is ported; see the `LobbyRegistrySeeder` row. |
 | `Assets/Gemma/Data/Lobby/MariusLobbyLines.asset` | `godot/Data/Lobby/MariusLobbyLines.tres` | done |  |
 | `Assets/Gemma/Data/NPCs/Aegis-7.asset` | `godot/Data/NPCs/Aegis-7.tres` | done | `LegacySystemPrompt` is cut mid-sentence in the Unity asset too; unused because the prompt asset wins. |
 | `Assets/Gemma/Data/NPCs/Case02/Dr_Solace_Verrin.asset` | `godot/Data/NPCs/Case02/Dr_Solace_Verrin.tres` | done |  |
@@ -344,7 +344,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Data/RuneShards/Case02/case02_vitals.asset` | `godot/Data/RuneShards/Case02/case02_vitals.tres` | done |  |
 | `Assets/Gemma/Data/RuneShards/Case02/case02_waiver.asset` | `godot/Data/RuneShards/Case02/case02_waiver.tres` | done |  |
 | `Assets/Gemma/Data/RuneShards/Case02/case02_whereas.asset` | `godot/Data/RuneShards/Case02/case02_whereas.tres` | done |  |
-| `Assets/Gemma/Data/Shards/RuneShardCatalog.asset` | `godot/Data/Shards/RuneShardCatalog.tres` | done | 1:1 with the asset: no Case03 entry. |
+| `Assets/Gemma/Data/Shards/RuneShardCatalog.asset` | `godot/Data/Shards/RuneShardCatalog.tres` | todo | 1:1 with the asset (22 shards, no Case03) until the Case03 scene is ported; see the `ShardLoadoutSeeder` row. |
 | `Assets/Gemma/Data/Shards/ShardLoadoutConfig.asset` | `godot/Data/Shards/ShardLoadoutConfig.tres` | done |  |
 | (no .asset) `Assets/Gemma/Data/Cases/Case03_RoboDistritoVapor.asset` and Case03 shards/NPCs/prompts | `godot/Data/Cases/Case03_RoboDistritoVapor.tres`, `godot/Data/{RuneShards,NPCs,Prompts/Interrogation}/Case03/*.tres` | done | Built from `Editor/Case03/Case03Seeder*Data.cs`. |
 | (no .asset) `Assets/Gemma/Data/Detective/DetectiveCommunicatorConfig.asset` | `godot/Data/Detective/DetectiveCommunicatorConfig.tres` | done | Built from `DetectiveCommunicatorSeeder.cs`. |

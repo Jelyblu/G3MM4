@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using G3MM4.Game.Lobby;
+using G3MM4.Game.Shards;
 using G3MM4.Lobby;
+using G3MM4.Shards;
 using Godot;
 
 namespace G3MM4.Tools
@@ -30,6 +32,7 @@ namespace G3MM4.Tools
             Collect("res://Data", files);
             foreach (var path in files) Check(path);
             CheckLobbyRules();
+            CheckCatalogCoversRegisteredCases();
 
             foreach (var e in _errors) GD.PrintErr($"ValidateData: {e}");
             GD.Print($"ValidateData: {files.Count} resources, {_errors.Count} problem(s).");
@@ -106,6 +109,28 @@ namespace G3MM4.Tools
                 var actual = rules.Evaluate(entry.CaseData, state, "");
                 if (actual != expected)
                     _errors.Add($"{path}: case {i} ({entry.CaseData?.CaseId}) is {actual}, expected {expected} on a fresh save");
+            }
+        }
+
+        // The loadout turns saved shard ids back into resources through the catalog, so a shard a
+        // registered case offers but the catalog lacks comes back null.
+        private void CheckCatalogCoversRegisteredCases()
+        {
+            const string registryPath = "res://Data/Lobby/LobbyCaseRegistry.tres";
+            const string catalogPath = "res://Data/Shards/RuneShardCatalog.tres";
+            var catalog = ResourceLoader.Load<RuneShardCatalog>(catalogPath);
+            ILobbyCaseRegistry registry = ResourceLoader.Load<LobbyCaseRegistry>(registryPath);
+            if (catalog == null) { _errors.Add($"{catalogPath}: not a RuneShardCatalog"); return; }
+            if (registry == null) return;
+
+            var known = new HashSet<string>();
+            foreach (var shard in ((IRuneShardCatalog)catalog).Shards) if (shard != null) known.Add(shard.RuneId);
+            foreach (var entry in registry.Cases)
+            {
+                if (entry.CaseData == null) continue;
+                foreach (var shard in entry.CaseData.AvailableShards)
+                    if (shard != null && !known.Contains(shard.RuneId))
+                        _errors.Add($"{catalogPath}: lacks {shard.RuneId}, offered by registered case {entry.CaseData.CaseId}");
             }
         }
     }

@@ -42,11 +42,16 @@ namespace G3MM4.Game.Player
         public bool HasTarget => _hasTarget;
         public Vector2 TargetPosition => _targetPosition;
 
+        public override void _EnterTree()
+        {
+            FindMissingParts();
+            if (FootstepAudio != null) FootstepAudio.Finished += OnFootstepFinished;
+        }
+
         public override void _Ready()
         {
             LockRotation = true;
             _motion = new ClickToMoveMotion(MovementMode, MoveSpeed, StoppingDistance, FlipSpriteToDirection);
-            if (FootstepAudio != null) FootstepAudio.Finished += OnFootstepFinished;
         }
 
         public override void _ExitTree()
@@ -89,8 +94,6 @@ namespace G3MM4.Game.Player
                 new System.Numerics.Vector2(_targetPosition.X, _targetPosition.Y), state.Step);
 
             state.LinearVelocity = new Vector2(step.Velocity.X, step.Velocity.Y);
-            if (step.MoveTo is { } moveTo)
-                state.Transform = new Transform2D(state.Transform.Rotation, new Vector2(moveTo.X, moveTo.Y));
             if (step.FlipX is { } flip && Sprite != null) Sprite.FlipH = flip;
             _isMoving = step.IsMoving;
         }
@@ -123,6 +126,28 @@ namespace G3MM4.Game.Player
         }
 
         // ── Internals ────────────────────────────────────────────────────
+
+        // Unity's Awake fell back to GetComponentInChildren/GetComponent for unwired fields, so a
+        // character dropped in without wiring still flips, animates and makes footsteps.
+        private void FindMissingParts()
+        {
+            Sprite ??= FindBelow<AnimatedSprite2D>(this);
+            Animator ??= FindBelow<CharacterAnimator>(this);
+            if (FootstepAudio == null)
+                foreach (var child in GetChildren())
+                    if (child is AudioStreamPlayer player) { FootstepAudio = player; break; }
+        }
+
+        private static T FindBelow<T>(Node root) where T : Node
+        {
+            foreach (var child in root.GetChildren())
+            {
+                if (child is T match) return match;
+                var nested = FindBelow<T>(child);
+                if (nested != null) return nested;
+            }
+            return null;
+        }
 
         private void UpdateFootstepAudio(bool isMoving)
         {

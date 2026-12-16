@@ -67,10 +67,12 @@ namespace G3MM4.Tests.Player
             bool hasTarget = true;
             var far = motion.Tick(ref hasTarget, Vector2.Zero, Vector2.Zero, new Vector2(0f, 100f), Dt);
             Assert.AreEqual(new Vector2(0f, 2f), far.MoveTo);
+            Assert.AreEqual(new Vector2(0f, 100f), far.Velocity, "the step is a velocity, so the solver sweeps it");
             Assert.IsNull(far.FlipX, "straight down has no horizontal facing");
 
             var near = motion.Tick(ref hasTarget, Vector2.Zero, Vector2.Zero, new Vector2(9f, 0f), Dt);
             Assert.AreEqual(1f, near.MoveTo.Value.X, 1e-4f);
+            Assert.AreEqual(1f / Dt, near.Velocity.X, 1e-3f);
         }
 
         [Test]
@@ -90,7 +92,8 @@ namespace G3MM4.Tests.Player
             var motion = new ClickToMoveMotion(MovementMode.HorizontalPlatform, 0f, -5f, true);
             bool hasTarget = true;
             var step = motion.Tick(ref hasTarget, Vector2.Zero, Vector2.Zero, new Vector2(100f, 0f), Dt);
-            Assert.AreEqual(0.1f, step.Velocity.X, 1e-6f);
+            // Unity's 0.1 units/s floor is 10 px/s.
+            Assert.AreEqual(10f, step.Velocity.X, 1e-6f);
         }
     }
 }

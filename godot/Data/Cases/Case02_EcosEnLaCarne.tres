@@ -22,8 +22,9 @@
 [ext_resource type="Resource" path="res://Data/NPCs/Case02/Kade_Filament.tres" id="20_Kade_Filament"]
 [ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="21_NPCProfile"]
 [ext_resource type="Script" path="res://Game/Cases/Data/CaseObjectiveData.cs" id="22_CaseObjectiveData"]
-[ext_resource type="Script" path="res://Game/Cases/Data/CaseEndingData.cs" id="23_CaseEndingData"]
-[ext_resource type="Texture2D" path="res://Art/Scenarios/Covers/Case02Cover.png" id="24_Case02Cover"]
+[ext_resource type="Resource" path="res://Data/Reconstruction/Case02_Extraction.tres" id="23_Case02_Extraction"]
+[ext_resource type="Script" path="res://Game/Cases/Data/CaseEndingData.cs" id="24_CaseEndingData"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/Covers/Case02Cover.png" id="25_Case02Cover"]
 
 [sub_resource type="Resource" id="CaseObjectiveData_1"]
 script = ExtResource("22_CaseObjectiveData")
@@ -62,19 +63,27 @@ Description = "Solace speaks in the passive voice to avoid being the subject of 
 
 [sub_resource type="Resource" id="CaseObjectiveData_6"]
 script = ExtResource("22_CaseObjectiveData")
+ObjectiveId = "obj_reconstruct_extraction"
+Type = 3
+Title = "Reconstruct the extraction"
+Description = "Solace only says 'The module was removed.' Rebuild the scene in active voice so the hologram shows who removed Ori-8's Spanish module."
+ReconstructionPuzzle = ExtResource("23_Case02_Extraction")
+
+[sub_resource type="Resource" id="CaseObjectiveData_7"]
+script = ExtResource("22_CaseObjectiveData")
 ObjectiveId = "obj_decide_ending"
 Type = 4
 Title = "Choose the Loom's fate"
 Description = "Send evidence to the Order (Sterile Ledger) or compile a runa-virus in BioTech jargon to overload the Loom's firewalls and free the remaining victims (Wire the Loom)."
 
-[sub_resource type="Resource" id="CaseEndingData_7"]
-script = ExtResource("23_CaseEndingData")
+[sub_resource type="Resource" id="CaseEndingData_8"]
+script = ExtResource("24_CaseEndingData")
 EndingId = "sterile_ledger"
 Title = "Sterile Ledger"
 Summary = "G3MM4 leaks the evidence to the Tribunal of the Word via an anonymous Aegis-9 Inquisitor. Dr. Solace is arrested in 48 hours; BioTech dumps her as a rogue contractor and the Loom reopens under another name in a nearby sector. Ori-8 is not repaired. G3MM4 gains a rare COMPLIANCE reputation shard but loses access to Kade and half the Substrate network."
 
-[sub_resource type="Resource" id="CaseEndingData_8"]
-script = ExtResource("23_CaseEndingData")
+[sub_resource type="Resource" id="CaseEndingData_9"]
+script = ExtResource("24_CaseEndingData")
 EndingId = "wire_the_loom"
 Title = "Wire the Loom"
 Summary = "G3MM4 uses CONSENT, WAIVER, ESSENCE, EXTRACTION shards against the system — compiling a runa-virus in pure BioTech jargon that the Loom's firewall executes as internal protocol. Post-op golems are freed; Ori-8 recovers fragmented Spanish. The Conclave marks G3MM4 as an 'active anomaly' with a silent-reclamation order."
@@ -94,7 +103,7 @@ WorldSceneName = "Case02Test"
 AvailableShards = Array[ExtResource("17_RuneShard")]([ExtResource("3_case02_scalpel"), ExtResource("4_case02_consent"), ExtResource("5_case02_waiver"), ExtResource("6_case02_undergo"), ExtResource("7_case02_hereby"), ExtResource("8_case02_be_advised"), ExtResource("9_case02_whereas"), ExtResource("10_case02_numb"), ExtResource("11_case02_vitals"), ExtResource("12_case02_side_effect"), ExtResource("13_case02_blackout"), ExtResource("14_case02_biometric_lock"), ExtResource("15_case02_cold_storage"), ExtResource("16_case02_protocol_delta")])
 RequiredShards = Array[ExtResource("17_RuneShard")]([ExtResource("4_case02_consent"), ExtResource("5_case02_waiver"), ExtResource("6_case02_undergo"), ExtResource("11_case02_vitals"), ExtResource("16_case02_protocol_delta")])
 Npcs = Array[ExtResource("21_NPCProfile")]([ExtResource("18_Dr_Solace_Verrin"), ExtResource("19_Ori-8"), ExtResource("20_Kade_Filament")])
-Objectives = Array[ExtResource("22_CaseObjectiveData")]([SubResource("CaseObjectiveData_1"), SubResource("CaseObjectiveData_2"), SubResource("CaseObjectiveData_3"), SubResource("CaseObjectiveData_4"), SubResource("CaseObjectiveData_5"), SubResource("CaseObjectiveData_6")])
-Endings = Array[ExtResource("23_CaseEndingData")]([SubResource("CaseEndingData_7"), SubResource("CaseEndingData_8")])
-CoverArt = ExtResource("24_Case02Cover")
+Objectives = Array[ExtResource("22_CaseObjectiveData")]([SubResource("CaseObjectiveData_1"), SubResource("CaseObjectiveData_2"), SubResource("CaseObjectiveData_3"), SubResource("CaseObjectiveData_4"), SubResource("CaseObjectiveData_5"), SubResource("CaseObjectiveData_6"), SubResource("CaseObjectiveData_7")])
+Endings = Array[ExtResource("24_CaseEndingData")]([SubResource("CaseEndingData_8"), SubResource("CaseEndingData_9")])
+CoverArt = ExtResource("25_Case02Cover")
 LockedTeaser = "Una mecánica del Sustrato jura que a su hermana le borraron la voz en una clínica de seda. Paga en favores, no en cristal."

@@ -23,18 +23,25 @@ namespace G3MM4.Game.Shared.UI
 
         private bool Interactable => _control is not BaseButton button || !button.Disabled;
 
-        public override void _Ready()
+        public override void _EnterTree()
         {
             _control = GetParent() as Control;
             if (_control == null) return;
-            // Unscaled so menus still animate while gameplay is paused.
-            ProcessMode = ProcessModeEnum.Always;
-            _baseScale = _control.Scale;
             _control.MouseEntered += OnEnter;
             _control.MouseExited += OnExit;
             _control.GuiInput += OnGuiInput;
             _control.Resized += CentrePivot;
             _control.VisibilityChanged += OnVisibilityChanged;
+        }
+
+        public override void _Ready()
+        {
+            if (_control == null) return;
+            // Unscaled so menus still animate while gameplay is paused.
+            ProcessMode = ProcessModeEnum.Always;
+            // Animated every rendered frame; physics interpolation would hold it to tick steps.
+            _control.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
+            _baseScale = _control.Scale;
             CentrePivot();
             _clock.Tick();
         }

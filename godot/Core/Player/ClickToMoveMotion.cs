@@ -5,7 +5,10 @@ namespace G3MM4.Player
 {
     public enum MovementMode { HorizontalPlatform, Free2D }
 
-    /// <summary>What one physics step asks of the body. <see cref="MoveTo"/> is set only in Free2D.</summary>
+    /// <summary>
+    /// What one physics step asks of the body. <see cref="MoveTo"/> is set only in Free2D: the point the
+    /// step's <see cref="Velocity"/> reaches, kept for callers and tests.
+    /// </summary>
     public readonly struct MotionStep
     {
         public MotionStep(bool isMoving, Vector2 velocity, Vector2? moveTo, bool? flipX)
@@ -26,7 +29,7 @@ namespace G3MM4.Player
     /// <summary>
     /// 2D motion for the click-to-move character, without the engine. Two modes:
     /// <see cref="MovementMode.HorizontalPlatform"/> drives only the X velocity (Y left to physics —
-    /// gravity, jumping); <see cref="MovementMode.Free2D"/> moves the body directly toward the target.
+    /// gravity, jumping); <see cref="MovementMode.Free2D"/> moves the body straight toward the target.
     /// Facing is decided here so the calling node keeps no motion state.
     /// </summary>
     public sealed class ClickToMoveMotion
@@ -38,10 +41,13 @@ namespace G3MM4.Player
         public ClickToMoveMotion(MovementMode mode, float moveSpeed, float stoppingDistance, bool flipSpriteToDirection)
         {
             Mode = mode;
-            _moveSpeed = Math.Max(0.1f, moveSpeed);
+            _moveSpeed = Math.Max(MinMoveSpeed, moveSpeed);
             _stoppingDistance = Math.Max(0f, stoppingDistance);
             _flipSpriteToDirection = flipSpriteToDirection;
         }
+
+        /// <summary>Unity's floor of 0.1 units/s, in pixels.</summary>
+        public const float MinMoveSpeed = 10f;
 
         public MovementMode Mode { get; }
 
@@ -85,7 +91,10 @@ namespace G3MM4.Player
 
             Vector2 direction = toTarget / distance;
             float step = Math.Min(_moveSpeed * deltaTime, distance - _stoppingDistance);
-            return new MotionStep(step > 0f, velocity, position + direction * step, Facing(direction.X));
+            // Unity's MovePosition goes through the solver (it collides on the way); a velocity that
+            // covers the step in one tick does the same, where writing the transform would tunnel.
+            Vector2 stepVelocity = deltaTime > 0f ? direction * (step / deltaTime) : Vector2.Zero;
+            return new MotionStep(step > 0f, stepVelocity, position + direction * step, Facing(direction.X));
         }
 
         private static MotionStep Stopped(Vector2 velocity) =>

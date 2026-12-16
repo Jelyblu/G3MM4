@@ -10,6 +10,9 @@ Assets/Gemma/Graphics/ to godot/Art/ when missing.
     python3 godot/Tools/convert_unity_data.py              # convert
     python3 godot/Tools/convert_unity_data.py --check-seeders
         # also compare Editor/Case02 seeder data with the committed Case02 assets
+    python3 godot/Tools/convert_unity_data.py --register-case03
+        # also add Case03 to the Lobby registry and its shards to the catalog;
+        # run it when the Case03 scene is ported (see unity_data/registration.py)
 
 Needs PyYAML. Re-running is safe: output is deterministic.
 """
@@ -22,6 +25,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from unity_data import seeders  # noqa: E402
+from unity_data.registration import register_case03  # noqa: E402
 from unity_data.tres import TresWriter  # noqa: E402
 from unity_data.unity_assets import AssetRef, UnityProject  # noqa: E402
 
@@ -54,6 +58,7 @@ def collect(project):
         unity_path = str(path.relative_to(REPO))
         cls, values = project.load_asset(unity_path)
         items.append((unity_path, cls, values))
+    _take_seeder_fields(items, seeders.case_seeder(REPO, "02"), SEEDER_OVER_ASSET)
     existing = {p for p, _, _ in items}
     seeded = seeders.case_seeder(REPO, "03") + seeders.detective_config(REPO) + seeders.reconstruction_puzzles(REPO)
     for unity_path, cls, values in seeded:
@@ -62,6 +67,20 @@ def collect(project):
             continue
         items.append((unity_path, cls, values))
     return items
+
+
+# Fields where the committed asset is older than its seeder. Case02's asset predates the
+# reconstruction objective (obj_reconstruct_extraction, added 2026-12-10 per
+# documentacion/Case02/design.md); a Unity build gets it from "Seed Case02 (full)", and Godot has
+# no seeder to re-run, so the conversion is the only point where it can enter.
+SEEDER_OVER_ASSET = {"Assets/Gemma/Data/Cases/Case02_EcosEnLaCarne.asset": ("_objectives",)}
+
+
+def _take_seeder_fields(items, seeded, fields_by_path):
+    by_path = {p: v for p, _, v in seeded}
+    for unity_path, _, values in items:
+        for field in fields_by_path.get(unity_path, ()):
+            values[field] = by_path[unity_path][field]
 
 
 def check_seeders(project):
@@ -104,10 +123,13 @@ def _short(v):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check-seeders", action="store_true")
+    parser.add_argument("--register-case03", action="store_true")
     args = parser.parse_args()
 
     project = UnityProject(REPO)
     items = collect(project)
+    if args.register_case03:
+        register_case03(items)
     targets = {res_path_of(AssetRef(p)) for p, _, _ in items}
     for unity_path, cls, values in items:
         res = res_path_of(AssetRef(unity_path))
