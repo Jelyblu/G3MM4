@@ -41,7 +41,9 @@ namespace G3MM4.Game.Inference.Diagnostics
                 if (!await WaitForLoad()) { Quit(1); return; }
                 failures += await Check("plain", async () =>
                     await InferenceEngine.GenerateResponseAsync("Reply with one short English sentence that greets a detective robot."));
+                if (!Alive()) { Quit(1); return; }
                 failures += await Check("streaming", Streamed);
+                if (!Alive()) { Quit(1); return; }
                 failures += await Check("structured", async () =>
                 {
                     var result = await InferenceEngine.GenerateStructuredAsync<SmokeAnswer>(
@@ -54,6 +56,7 @@ namespace G3MM4.Game.Inference.Diagnostics
                 GD.PrintErr($"[InferenceSmoke] {ex}");
                 failures++;
             }
+            if (!IsInstanceValid(this)) return;
             GD.Print(failures == 0 ? "[InferenceSmoke] OK" : $"[InferenceSmoke] FAILED ({failures})");
             Quit(failures == 0 ? 0 : 1);
         }
@@ -63,7 +66,10 @@ namespace G3MM4.Game.Inference.Diagnostics
             var clock = Stopwatch.StartNew();
             while (InferenceEngine.State != ModelLoadState.Ready && InferenceEngine.State != ModelLoadState.Failed
                    && clock.Elapsed.TotalSeconds < LoadTimeoutSeconds)
+            {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                if (!Alive()) return false;
+            }
             GD.Print($"[InferenceSmoke] {InferenceEngine.GetType().Name} {InferenceEngine.State} after {clock.Elapsed.TotalSeconds:0.0} s {InferenceEngine.LastError}");
             return InferenceEngine.State == ModelLoadState.Ready;
         }
@@ -104,6 +110,9 @@ namespace G3MM4.Game.Inference.Diagnostics
                 return 1;
             }
         }
+
+        /// <summary>False once this node or its engine was freed during an await.</summary>
+        private bool Alive() => IsInstanceValid(this) && IsInstanceValid(InferenceEngine);
 
         private void Quit(int code)
         {
