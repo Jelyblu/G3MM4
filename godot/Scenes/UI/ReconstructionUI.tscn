@@ -1,0 +1,359 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://Game/Reconstruction/UI/ReconstructionGameUI.cs" id="1_Reconstructi"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/WordTile.tscn" id="2_WordTile"]
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="3_G3MM4Theme"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="4_Rajdhani-Med"]
+[ext_resource type="Script" path="res://Game/Translation/UI/WordDropZone.cs" id="5_WordDropZone"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+bg_color = Color(0.1, 0.1, 0.1, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2"]
+bg_color = Color(0.0, 1.0, 1.0, 1.0)
+
+[sub_resource type="FontVariation" id="FontVariation_3"]
+base_font = ExtResource("4_Rajdhani-Med")
+variation_transform = Transform2D(1, 0, 0.2, 1, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4"]
+bg_color = Color(0.03, 0.04, 0.08, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5"]
+bg_color = Color(0.03, 0.04, 0.08, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6"]
+bg_color = Color(0.2, 0.4, 0.8, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7"]
+bg_color = Color(0.192157, 0.384314, 0.768627, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8"]
+bg_color = Color(0.156863, 0.313725, 0.627451, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_9"]
+bg_color = Color(0.192157, 0.384314, 0.768627, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_10"]
+bg_color = Color(0.156863, 0.313725, 0.627451, 0.501961)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_11"]
+bg_color = Color(0.0, 0.8, 0.4, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_12"]
+bg_color = Color(0.0, 0.768627, 0.384314, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_13"]
+bg_color = Color(0.0, 0.627451, 0.313725, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_14"]
+bg_color = Color(0.0, 0.768627, 0.384314, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_15"]
+bg_color = Color(0.0, 0.627451, 0.313725, 0.501961)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_16"]
+bg_color = Color(0.45, 0.15, 0.2, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_17"]
+bg_color = Color(0.432353, 0.144118, 0.192157, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_18"]
+bg_color = Color(0.352941, 0.117647, 0.156863, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_19"]
+bg_color = Color(0.432353, 0.144118, 0.192157, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_20"]
+bg_color = Color(0.352941, 0.117647, 0.156863, 0.501961)
+
+[node name="ReconstructionUI" type="CanvasLayer" node_paths=PackedStringArray("PanelRoot", "TitleLabel", "InstructionLabel", "SimulationLabel", "VerdictLabel", "AnswerZone", "BankZone", "CheckButton", "RetryButton", "CloseButton", "TracerBar")]
+layer = 70
+script = ExtResource("1_Reconstructi")
+PanelRoot = NodePath("Panel")
+TitleLabel = NodePath("Panel/MainPanel/Title")
+InstructionLabel = NodePath("Panel/MainPanel/Instruction")
+SimulationLabel = NodePath("Panel/MainPanel/SimulationArea/SimulationLine")
+VerdictLabel = NodePath("Panel/MainPanel/Verdict")
+AnswerZone = NodePath("Panel/MainPanel/AnswerZone")
+BankZone = NodePath("Panel/MainPanel/WordBank")
+CheckButton = NodePath("Panel/MainPanel/CheckButton")
+RetryButton = NodePath("Panel/MainPanel/RetryButton")
+CloseButton = NodePath("Panel/MainPanel/CloseButton")
+WordTileScene = ExtResource("2_WordTile")
+TracerBar = NodePath("Panel/MainPanel/TracerBar")
+
+[node name="Panel" type="ColorRect" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_G3MM4Theme")
+color = Color(0.0, 0.0, 0.0, 0.75)
+
+[node name="MainPanel" type="ColorRect" parent="Panel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -550.0
+offset_top = -420.0
+offset_right = 550.0
+offset_bottom = 420.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.07, 0.12, 0.95)
+
+[node name="Border" type="ColorRect" parent="Panel/MainPanel"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 2.0
+offset_bottom = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0, 1.0, 1.0, 0.3)
+
+[node name="Title" type="Label" parent="Panel/MainPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500.0
+offset_top = 40.0
+offset_right = 500.0
+offset_bottom = 90.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HeaderLabel"
+theme_override_colors/font_color = Color(0.0, 1.0, 1.0, 1.0)
+theme_override_font_sizes/font_size = 34
+text = "RECONSTRUCCIÓN DE ESCENA"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Instruction" type="Label" parent="Panel/MainPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500.0
+offset_top = 95.0
+offset_right = 500.0
+offset_bottom = 155.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1.0)
+theme_override_font_sizes/font_size = 20
+text = "Instrucción del puzzle"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TracerBar" type="ProgressBar" parent="Panel/MainPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -450.0
+offset_top = 165.0
+offset_right = 450.0
+offset_bottom = 177.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_1")
+theme_override_styles/fill = SubResource("StyleBoxFlat_2")
+max_value = 1.0
+step = 0.0
+value = 1.0
+show_percentage = false
+
+[node name="SimulationArea" type="ColorRect" parent="Panel/MainPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -475.0
+offset_top = 190.0
+offset_right = 475.0
+offset_bottom = 270.0
+grow_horizontal = 2
+color = Color(0.0, 0.25, 0.3, 0.35)
+
+[node name="SimulationLine" type="Label" parent="Panel/MainPanel/SimulationArea"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_fonts/font = SubResource("FontVariation_3")
+theme_override_colors/font_color = Color(0.0, 1.0, 1.0, 1.0)
+theme_override_font_sizes/font_size = 24
+text = "SIMULACIÓN: sin datos."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Verdict" type="Label" parent="Panel/MainPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500.0
+offset_top = 280.0
+offset_right = 500.0
+offset_bottom = 350.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.8, 0.4, 1.0)
+theme_override_font_sizes/font_size = 20
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="AnswerZone" type="Container" parent="Panel/MainPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -475.0
+offset_top = -45.0
+offset_right = 475.0
+offset_bottom = 85.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("5_WordDropZone")
+CellSize = Vector2(150.0, 50.0)
+Spacing = Vector2(10.0, 10.0)
+ChildAlignment = 4
+MinHeight = 0.0
+FitHeight = true
+Background = SubResource("StyleBoxFlat_4")
+
+[node name="WordBank" type="Container" parent="Panel/MainPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -475.0
+offset_top = -300.0
+offset_right = 475.0
+offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 0
+script = ExtResource("5_WordDropZone")
+CellSize = Vector2(150.0, 50.0)
+Spacing = Vector2(10.0, 10.0)
+ChildAlignment = 4
+MinHeight = 0.0
+FitHeight = true
+Background = SubResource("StyleBoxFlat_5")
+
+[node name="RetryButton" type="Button" parent="Panel/MainPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -370.0
+offset_top = -90.0
+offset_right = -150.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_6")
+theme_override_styles/hover = SubResource("StyleBoxFlat_7")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_8")
+theme_override_styles/focus = SubResource("StyleBoxFlat_9")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_10")
+
+[node name="Label" type="Label" parent="Panel/MainPanel/RetryButton"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HeaderLabel"
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+theme_override_font_sizes/font_size = 18
+text = "REINTENTAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CheckButton" type="Button" parent="Panel/MainPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -90.0
+offset_right = 110.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_11")
+theme_override_styles/hover = SubResource("StyleBoxFlat_12")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_13")
+theme_override_styles/focus = SubResource("StyleBoxFlat_14")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_15")
+
+[node name="Label" type="Label" parent="Panel/MainPanel/CheckButton"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HeaderLabel"
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+theme_override_font_sizes/font_size = 18
+text = "SIMULAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CloseButton" type="Button" parent="Panel/MainPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 150.0
+offset_top = -90.0
+offset_right = 370.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_16")
+theme_override_styles/hover = SubResource("StyleBoxFlat_17")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_18")
+theme_override_styles/focus = SubResource("StyleBoxFlat_19")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_20")
+
+[node name="Label" type="Label" parent="Panel/MainPanel/CloseButton"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HeaderLabel"
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+theme_override_font_sizes/font_size = 18
+text = "CERRAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
