@@ -81,7 +81,8 @@ namespace G3MM4.Game.Lobby.Diagnostics
             if (!Check(file.Title.Text == LobbyCaseFileText.LockedTitle && file.EnterButton.Disabled, "a locked case shows the sealed file")) return false;
             await Shot("lobby_locked_case.png");
 
-            // Through the Lobby UI: Case01's world scene is not ported yet, so the fade must undo itself.
+            // Through the Lobby UI, against a folder with no case scenes: the fade must undo itself.
+            lobby.CaseScenePathFormat = "res://Scenes/Missing/{0}.tscn";
             cards[0].EmitSignal(BaseButton.SignalName.Pressed);
             file.EnterButton.EmitSignal(BaseButton.SignalName.Pressed);
             var transition = FindInScene<LobbyEnterTransition>();

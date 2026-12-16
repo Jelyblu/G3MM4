@@ -30,7 +30,7 @@ namespace G3MM4.Game.Cases.UI
 
         [ExportGroup("Scene")]
         /// <summary>Unity loaded the scene by name; Godot needs the file.</summary>
-        [Export(PropertyHint.File, "*.tscn")] public string TargetScenePath { get; set; } = "res://Scenes/Test/Case01Room404.tscn";
+        [Export(PropertyHint.File, "*.tscn")] public string TargetScenePath { get; set; } = "res://Scenes/Cases/Case01Room404.tscn";
         [Export] public string ButtonText { get; set; } = "Enter Room 404";
 
         private Room404UnlockGate _gate;

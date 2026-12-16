@@ -42,7 +42,7 @@ namespace G3MM4.Game.Cases.UI
 
         [ExportGroup("Scene")]
         /// <summary>Unity loaded the scene by name; Godot needs the file. Empty: just hide the solution panel.</summary>
-        [Export(PropertyHint.File, "*.tscn")] public string ReturnScenePath { get; set; } = "res://Scenes/Test/Case01Test.tscn";
+        [Export(PropertyHint.File, "*.tscn")] public string ReturnScenePath { get; set; } = "res://Scenes/Cases/Case01Test.tscn";
 
         private Room404EidolonSession _eidolonSession;
         private Room404DecisionFlow _decisionFlow;
