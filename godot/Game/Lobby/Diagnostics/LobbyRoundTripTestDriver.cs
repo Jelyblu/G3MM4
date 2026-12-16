@@ -80,6 +80,7 @@ namespace G3MM4.Game.Lobby.Diagnostics
             var file = FindInScene<LobbyCaseFileView>();
             if (!Check(file.Title.Text == LobbyCaseFileText.LockedTitle && file.EnterButton.Disabled, "a locked case shows the sealed file")) return false;
             await Shot("lobby_locked_case.png");
+            if (!await CheckLockedCardKeepsDimAfterHover(cards[1])) return false;
 
             // Through the Lobby UI, against a folder with no case scenes: the fade must undo itself.
             lobby.CaseScenePathFormat = "res://Scenes/Missing/{0}.tscn";
@@ -127,12 +128,35 @@ namespace G3MM4.Game.Lobby.Diagnostics
             await Frames(2);
             var row = FindAllInScene<ShardLoadoutRow>().FirstOrDefault(r => r.Visible);
             if (!Check(row != null && row.Shard == shard, "the loadout lists the discovered shard")) return false;
+            var rowImage = row.ActionButton.GetNodeOrNull<CanvasItem>("Image");
+            if (!Check(rowImage != null && Near(rowImage.SelfModulate, new Color(0.04f, 0.2025f, 0.49f, 1f)),
+                $"the row's action button rests at image colour x normal colour, as Unity ({rowImage?.SelfModulate})")) return false;
             row.ActionButton.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(10);
             if (!Check(LobbySaveService.Load(TestSaveSlot).IsEquipped(shard.RuneId), "installing it saves the loadout")) return false;
             await Shot("lobby_loadout.png");
             return true;
         }
+
+        // The shared ButtonColorTint owns the plate's colour: the dim must survive a hover, as in Unity.
+        private async Task<bool> CheckLockedCardKeepsDimAfterHover(CaseSelectionButton card)
+        {
+            var dim = new Color(0.55f, 0.55f, 0.65f, 1f);
+            MoveMouse(card.GetGlobalRect().GetCenter());
+            await Frames(3);
+            bool hovered = card.IsHovered();
+            MoveMouse(new Vector2(2f, 2f));
+            await ToSignal(GetTree().CreateTimer(0.3f), SceneTreeTimer.SignalName.Timeout);
+            await Shot("lobby_locked_after_hover.png");
+            return Check(hovered && card.Plate != null && Near(card.Plate.SelfModulate, dim),
+                $"a locked card stays dimmed after a hover (hovered: {hovered}, plate {card.Plate?.SelfModulate})");
+        }
+
+        private void MoveMouse(Vector2 position) =>
+            GetViewport().PushInput(new InputEventMouseMotion { Position = position, GlobalPosition = position }, true);
+
+        private static bool Near(Color a, Color b) =>
+            Mathf.Abs(a.R - b.R) < 0.01f && Mathf.Abs(a.G - b.G) < 0.01f && Mathf.Abs(a.B - b.B) < 0.01f && Mathf.Abs(a.A - b.A) < 0.01f;
 
         private CaseData CopyCase(string sceneName)
         {

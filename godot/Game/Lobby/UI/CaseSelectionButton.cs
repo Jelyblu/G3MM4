@@ -58,7 +58,8 @@ namespace G3MM4.Game.Lobby.UI
             TitleLabel?.AddThemeColorOverride("font_color", tint);
 
             // A locked card is still clickable (teaser), so it reads as dormant through a dimmed plate.
-            if (Plate != null) Plate.SelfModulate = locked ? new Color(0.55f, 0.55f, 0.65f, 1f) : Colors.White;
+            // Through the tint, so hover and press multiply the dim as Unity's Image.color does.
+            Shared.UI.ButtonColorTint.SetImageColor(Plate, locked ? new Color(0.55f, 0.55f, 0.65f, 1f) : Colors.White);
             if (LockIcon != null) LockIcon.Visible = locked;
             if (CompletedIcon != null) CompletedIcon.Visible = completed;
             if (SelectedHighlight != null) SelectedHighlight.Visible = state.IsSelected;

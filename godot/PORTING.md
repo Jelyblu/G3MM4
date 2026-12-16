@@ -48,6 +48,7 @@ Namespaces follow folders: `G3MM4.<System>` in Core and `G3MM4.Game.<System>` in
 | Input System, `PointerInputReader` | `InputMap` actions in `project.godot` and `_UnhandledInput`/`_GuiInput`. No polling of raw keys. |
 | SpriteRenderer + Animator | `Sprite2D` / `AnimatedSprite2D` with `SpriteFrames` `.tres`, frame timing copied from the `.anim` clips |
 | URP 2D lights, post Volume | `PointLight2D`/`DirectionalLight2D`, `CanvasModulate`, `WorldEnvironment` (glow, tonemap, adjustments) |
+| Button ColorTint over `Image.color` | A `ButtonColorTint` child of the Button, which owns its graphic's `SelfModulate` (= `ImageColor` × state colour). Code that set `Image.color` calls `ButtonColorTint.SetImageColor(graphic, c)`; a direct `SelfModulate` write is lost on the next hover. |
 | `Debug.LogError`/`LogWarning` | `GD.PushError`/`GD.PushWarning` |
 | `[RequireComponent(InferenceEngineBase)]` + `GetComponent` | See **Inference access** below: an exported `InferenceEngineBase`, else `InferenceEngineBase.Find(this, exported)` |
 

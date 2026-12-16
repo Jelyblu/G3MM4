@@ -121,7 +121,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-self_modulate = Color(0.2, 0.45, 0.7, 1.0)
+self_modulate = Color(0.04, 0.2025, 0.49, 1.0)
 Texture = ExtResource("5_Botones")
 Region = Rect2(31, 104, 1024, 270)
 Border = Vector4i(139, 96, 139, 99)
@@ -152,6 +152,7 @@ clip_text = true
 [node name="ColorTint" type="Node" parent="ActionButton" node_paths=PackedStringArray("Target")]
 script = ExtResource("7_ButtonColorTint")
 Target = NodePath("../Image")
+ImageColor = Color(0.2, 0.45, 0.7, 1.0)
 NormalColor = Color(0.2, 0.45, 0.7, 1.0)
 HighlightedColor = Color(0.344, 0.549, 0.754, 1.0)
 PressedColor = Color(0.164, 0.369, 0.574, 1.0)

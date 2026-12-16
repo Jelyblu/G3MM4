@@ -33,7 +33,7 @@ namespace G3MM4.Game.Lobby.UI
             if (_running) return;
             _running = true;
             if (Label != null)
-                Label.Text = $"[center]CONECTANDO CON EL EXPEDIENTE\n[font_size=21][color=#FFC85C]{caseTitle}[/color][/font_size][/center]";
+                Label.Text = $"[center]CONECTANDO CON EL EXPEDIENTE\n[font_size=21][color=#FFC85C]{LobbyCaseFileView.EscapeBbcode(caseTitle)}[/color][/font_size][/center]";
             _ = Run(onCovered, ++_run);
         }
 
@@ -56,6 +56,7 @@ namespace G3MM4.Game.Lobby.UI
             // Hold the black long enough to read the case name before the load stalls the frame.
             await ToSignal(GetTree().CreateTimer(0.4f, processAlways: true, processInPhysics: false, ignoreTimeScale: true),
                 SceneTreeTimer.SignalName.Timeout);
+            if (!StillRunning(run)) return;
             // Two frames so the black screen and its label are presented before the load stalls.
             if (!await NextFrame(run) || !await NextFrame(run)) return;
             onCovered?.Invoke();
@@ -63,9 +64,12 @@ namespace G3MM4.Game.Lobby.UI
 
         private async Task<bool> NextFrame(int run)
         {
+            if (!StillRunning(run)) return false;
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            return IsInstanceValid(this) && IsInsideTree() && _running && run == _run;
+            return StillRunning(run);
         }
+
+        private bool StillRunning(int run) => IsInstanceValid(this) && IsInsideTree() && _running && run == _run;
 
         /// <summary>Back to the Lobby when the load was refused, instead of leaving a black screen.</summary>
         public void Cancel()

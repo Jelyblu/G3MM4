@@ -42,6 +42,7 @@ namespace G3MM4.Game.Lobby.UI
             if (EasyButton != null) EasyButton.Pressed += SelectEasy;
             if (MediumButton != null) MediumButton.Pressed += SelectMedium;
             if (HardButton != null) HardButton.Pressed += SelectHard;
+            Bind();
         }
 
         public override void _ExitTree()
@@ -101,7 +102,7 @@ namespace G3MM4.Game.Lobby.UI
         private void Paint(Shared.UI.SlicedImage frame, bool selected)
         {
             if (frame == null || !IsInstanceValid(frame)) return;
-            frame.SelfModulate = selected ? SelectedColor : IdleColor;
+            Shared.UI.ButtonColorTint.SetImageColor(frame, selected ? SelectedColor : IdleColor);
             frame.Region = selected ? SelectedRegion : IdleRegion;
             frame.Border = selected ? SelectedBorder : IdleBorder;
         }

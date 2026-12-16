@@ -7,22 +7,68 @@ namespace G3MM4.Game.Shared.UI
     /// (<see cref="ImageColor"/>, Unity's Image.color) multiplied by the colour of the button's
     /// current state, faded over <see cref="FadeDuration"/>. The Room 404 builders set the image
     /// colour and the normal colour to the same value, so a resting button shows that colour squared.
-    /// Put it as a child of the Button; it tints <see cref="Target"/> through SelfModulate.
+    /// Put it as a child of the Button; it owns <see cref="Target"/>'s SelfModulate.
+    /// Scripts that change the graphic's colour (Unity code writing Image.color) must go through
+    /// <see cref="SetImageColor"/>: a direct SelfModulate write is overwritten on the next state change.
     /// </summary>
     [GlobalClass]
     public partial class ButtonColorTint : Node
     {
         [Export] public BaseButton Button { get; set; }
         [Export] public CanvasItem Target { get; set; }
-        [Export] public Color ImageColor { get; set; } = Colors.White;
+
+        [Export]
+        public Color ImageColor
+        {
+            get => _imageColor;
+            set
+            {
+                if (_imageColor == value) return;
+                _imageColor = value;
+                // Unity applies Image.color at once; only the state colour fades.
+                if (_ready) Snap();
+            }
+        }
+
         [Export] public Color NormalColor { get; set; } = Colors.White;
         [Export] public Color HighlightedColor { get; set; } = new(0.9607843f, 0.9607843f, 0.9607843f);
         [Export] public Color PressedColor { get; set; } = new(0.78431374f, 0.78431374f, 0.78431374f);
         [Export] public Color DisabledColor { get; set; } = new(0.78431374f, 0.78431374f, 0.78431374f, 0.5019608f);
         [Export] public float FadeDuration { get; set; } = 0.1f;
 
+        private Color _imageColor = Colors.White;
+        private bool _ready;
         private Tween _fade;
         private Color _shown;
+
+        /// <summary>
+        /// Sets <paramref name="target"/>'s own colour (Unity's <c>Image.color = c</c>). When a tint
+        /// sibling of the target drives it, the colour becomes that tint's <see cref="ImageColor"/>
+        /// and keeps being multiplied by the button state; otherwise it is written to SelfModulate.
+        /// </summary>
+        public static void SetImageColor(CanvasItem target, Color color)
+        {
+            if (target == null || !IsInstanceValid(target)) return;
+            var tint = FindFor(target);
+            if (tint != null) tint.ImageColor = color;
+            else target.SelfModulate = color;
+        }
+
+        /// <summary>The tint whose <see cref="Target"/> is <paramref name="target"/>, looked up
+        /// among the target's siblings and their children (a tint lives under the Button, next to its graphic).</summary>
+        public static ButtonColorTint FindFor(CanvasItem target)
+        {
+            if (target == null || !IsInstanceValid(target)) return null;
+            Node parent = target.GetParent();
+            if (parent == null) return null;
+            foreach (Node sibling in parent.GetChildren())
+            {
+                if (sibling is ButtonColorTint t && t.Target == target) return t;
+                foreach (Node child in sibling.GetChildren())
+                    if (child is ButtonColorTint c && c.Target == target) return c;
+            }
+            return null;
+        }
 
         public override void _EnterTree()
         {
@@ -40,14 +86,22 @@ namespace G3MM4.Game.Shared.UI
 
         public override void _Ready()
         {
-            _shown = ImageColor * StateColor();
-            if (Target != null) Target.SelfModulate = _shown;
+            _ready = true;
+            Snap();
+        }
+
+        private void Snap()
+        {
+            _fade?.Kill();
+            _fade = null;
+            _shown = _imageColor * StateColor();
+            if (Target != null && IsInstanceValid(Target)) Target.SelfModulate = _shown;
         }
 
         private void OnButtonDraw()
         {
             if (Target == null || !IsInstanceValid(Target)) return;
-            Color next = ImageColor * StateColor();
+            Color next = _imageColor * StateColor();
             if (next == _shown) return;
             _shown = next;
             _fade?.Kill();
@@ -62,7 +116,7 @@ namespace G3MM4.Game.Shared.UI
 
         private Color StateColor()
         {
-            if (Button == null) return NormalColor;
+            if (Button == null || !IsInstanceValid(Button)) return NormalColor;
             return Button.GetDrawMode() switch
             {
                 BaseButton.DrawMode.Pressed or BaseButton.DrawMode.HoverPressed => PressedColor,
