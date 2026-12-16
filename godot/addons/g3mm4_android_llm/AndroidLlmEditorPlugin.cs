@@ -33,11 +33,30 @@ namespace G3MM4.Addons.AndroidLlm
     {
         public const string Bin = "res://addons/g3mm4_android_llm/bin/";
 
+        /// <summary>Export option (Android preset) that opts MediaPipe in.</summary>
+        public const string IncludeMediaPipeOption = "g3mm4/include_mediapipe";
+
         /// <summary>
-        /// MediaPipe only goes in when its AAR was built, like the commented-out line in Unity's
-        /// mainTemplate.gradle: it is a comparison runtime, not the game's.
+        /// MediaPipe is opt-in, like the commented-out line in Unity's mainTemplate.gradle: it is
+        /// a comparison runtime, not the game's. It goes in only when the preset ticks the option
+        /// and its AAR was built.
         /// </summary>
-        public static bool IncludeMediaPipe => FileAccess.FileExists(Bin + "G3MM4MediaPipe-release.aar");
+        private bool IncludeMediaPipe =>
+            GetOption(IncludeMediaPipeOption).AsBool() && FileAccess.FileExists(Bin + "G3MM4MediaPipe-release.aar");
+
+        public override Godot.Collections.Array<Godot.Collections.Dictionary> _GetExportOptions(EditorExportPlatform platform) =>
+            new Godot.Collections.Array<Godot.Collections.Dictionary>
+            {
+                new Godot.Collections.Dictionary
+                {
+                    ["option"] = new Godot.Collections.Dictionary
+                    {
+                        ["name"] = IncludeMediaPipeOption,
+                        ["type"] = (int)Variant.Type.Bool
+                    },
+                    ["default_value"] = false
+                }
+            };
 
         public override string _GetName() => "G3MM4AndroidLlm";
 

@@ -1,5 +1,8 @@
-// G3MM4's Godot Android plugins (v2). Build with Gradle 8.11 and JDK 17-21:
-//   gradle -p godot/android/plugins assemble copyAarsToAddon
+// G3MM4's Godot Android plugins (v2). Build with Gradle 8.11 and JDK 17-21. The game needs only LiteRT-LM:
+//   gradle -p godot/android/plugins :litertlm:copyAarsToAddon
+// MediaPipe is an opt-in comparison runtime (Unity kept tasks-genai commented out). To pack it, build
+//   gradle -p godot/android/plugins :mediapipe:copyAarsToAddon
+// and tick the "g3mm4/include_mediapipe" option of the Android export preset.
 // The AARs land in res://addons/g3mm4_android_llm/bin, where the export plugin picks them up.
 pluginManagement {
     repositories {
