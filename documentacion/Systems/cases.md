@@ -170,6 +170,7 @@ Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md) (filas de 
   - **El guardia gana el clic.** En Unity `CaseInterestInput2D` y `CaseGuardInterrogationTarget2D` leían la misma pulsación cada uno por su lado, en orden indefinido. El colisionador de Aegis-7 se solapa con las copas de la barra: un clic abría el interrogatorio y volvía a escanear la copa, y su tarjeta tapaba el interrogatorio. En Godot, si un guardia que puede empezar su interrogatorio está bajo la pulsación, el objeto no se escanea. Lo cubre `Case01FlowTest`.
   - **Controlador persistente.** `LobbyReturnBridge` libera el `CaseController` persistido al volver al Lobby; en Unity seguía vivo y `Active`, y al volver a entrar el caso nuevo se destruía a sí mismo.
 - La cámara traduce el tamaño ortográfico de Unity a zoom con `CameraFollow2D.OrthographicSize`; el posprocesado de Case01 está activo (en Unity la cámara quizá no lo mostraba).
+- El bloom del hotel es el glow de Godot sobre el búfer 2D sin HDR (`hdr_2d` apagado), aunque URP tenía HDR. Con `hdr_2d = true` (probado el 16-dic-2026) el vestíbulo queda a un 40 % de su brillo medio, porque luces y ajustes se igualaron en LDR; se queda apagado.
 - En la Habitación 404 la `PixelPerfectCamera` del BaseScene seguía activa en Unity (PPU 27, 314×173): a 1920×1080 encuadraba con tamaño ortográfico 3,33, no el 3,74 guardado. Godot usa zoom 1,62 para el mismo encuadre a 1080p, sin el pixelado de la textura ampliada.
 
 ## Decisiones vivas
