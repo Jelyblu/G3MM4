@@ -40,6 +40,10 @@ class LiteRtLmPlugin(godot: Godot) : GodotPlugin(godot) {
     )
 
     /** initialize() takes several seconds; answers with load_finished. Sampling is per request here. */
+    /** Checked by AndroidLlmPluginClient.ProtocolVersion; bump both when a method or signal signature changes. */
+    @UsedByGodot
+    fun protocolVersion(): Int = 1
+
     @UsedByGodot
     fun load(modelPath: String, backend: String, maxNumTokens: Int, topK: Int, temperature: Double, seed: Int, cacheDir: String) {
         worker.execute {
@@ -140,7 +144,6 @@ class LiteRtLmPlugin(godot: Godot) : GodotPlugin(godot) {
         }
     }
 
-    private fun emit(signal: String, vararg args: Any) {
-        runOnRenderThread { emitSignal(signal, *args) }
-    }
+    // GodotPlugin.emitSignal already hands the signal to Godot's main (render) thread.
+    private fun emit(signal: String, vararg args: Any) = emitSignal(signal, *args)
 }

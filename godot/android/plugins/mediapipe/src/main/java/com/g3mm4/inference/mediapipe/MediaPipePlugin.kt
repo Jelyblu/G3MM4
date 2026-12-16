@@ -32,6 +32,10 @@ class MediaPipePlugin(godot: Godot) : GodotPlugin(godot) {
         SignalInfo("generation_failed", Int::class.javaObjectType, String::class.java),
     )
 
+    /** Checked by AndroidLlmPluginClient.ProtocolVersion; bump both when a method or signal signature changes. */
+    @UsedByGodot
+    fun protocolVersion(): Int = 1
+
     @UsedByGodot
     fun load(modelPath: String, backend: String, maxNumTokens: Int, topK: Int, temperature: Double, seed: Int, cacheDir: String) {
         worker.execute {
@@ -121,7 +125,6 @@ class MediaPipePlugin(godot: Godot) : GodotPlugin(godot) {
         session = null
     }
 
-    private fun emit(signal: String, vararg args: Any) {
-        runOnRenderThread { emitSignal(signal, *args) }
-    }
+    // GodotPlugin.emitSignal already hands the signal to Godot's main (render) thread.
+    private fun emit(signal: String, vararg args: Any) = emitSignal(signal, *args)
 }
