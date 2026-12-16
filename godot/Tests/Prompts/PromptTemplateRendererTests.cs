@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using G3MM4.Prompts;
+using G3MM4.Tests.Support;
 using NUnit.Framework;
 
 namespace G3MM4.Tests
@@ -101,5 +102,23 @@ namespace G3MM4.Tests
 
         private static string Render(string template, IReadOnlyDictionary<string, string> substitutions)
             => PromptTemplateRenderer.Render(template, substitutions);
+
+        [Test]
+        public void Render_NullAsset_ReturnsEmpty()
+        {
+            Assert.AreEqual("", PromptTemplateRenderer.Render((IPromptAsset)null,
+                new Dictionary<string, string> { { "NPC", "Aegis" } }));
+        }
+
+        [Test]
+        public void Render_Asset_RendersFewShotsAndTemplate()
+        {
+            var asset = new FakePromptAsset { Template = "Hi {NPC}", FewShots = new[] { "shot {NPC}" } };
+            var subs = new Dictionary<string, string> { { "NPC", "Aegis" } };
+            string rendered = PromptTemplateRenderer.Render(asset, subs);
+            Assert.AreEqual(Render(asset.BuildRaw(), subs), rendered);
+            Assert.That(rendered, Does.Contain("shot Aegis"));
+            Assert.That(rendered, Does.EndWith("Hi Aegis"));
+        }
     }
 }

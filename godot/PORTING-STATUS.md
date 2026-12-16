@@ -108,7 +108,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Player/Runtime/PointerInputReader.cs` | `godot/Game/Player/PointerInputReader.cs` | done | `pointer_press` InputMap action (left mouse; touch via mouse emulation). Event-based: callers pass their `InputEvent`. `TryGetPointerWithPress(event, …)` is the hover + click read (motion or button events), `GetPointerPosition(viewport)` the per-frame hover position. Over-UI = `_UnhandledInput` or `IsPointerOverUi(viewport)`. Unity counted any raycast-target graphic as UI; `_UnhandledInput` is blocked only by Controls with `mouse_filter` Stop, so ported panels that blocked world clicks need Stop. |
 | `Assets/G3MM4/Gameplay/Player/Runtime/SpriteReflection.cs` | `godot/Game/Player/SpriteReflection.cs` | done | Sprite2D copying the source AnimatedSprite2D frame texture and flip, process priority 100 (LateUpdate). |
 | `Assets/G3MM4/Gameplay/Prompts/Data/PromptAsset.cs` | `godot/Game/Prompts/Data/PromptAsset.cs`; Core `Prompts/IPromptAsset.cs`, `PromptRawBuilder.cs` | done | `BuildRaw` writes `\n` line ends on every platform (Unity used the OS newline, `\n` on Linux/Android). |
-| `Assets/G3MM4/Gameplay/Prompts/Runtime/PromptTemplateRenderer.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Prompts/Runtime/PromptTemplateRenderer.cs` | `godot/Core/Prompts/PromptTemplateRenderer.cs` | done | Both overloads; the asset one takes `IPromptAsset` (null renders empty). |
 | `Assets/G3MM4/Gameplay/Reconstruction/Data/ReconstructionPuzzle.cs` | `godot/Game/Reconstruction/Data/ReconstructionPuzzle.cs`; Core `Reconstruction/IReconstructionPuzzle.cs`, `ReconstructionSentences.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionBankBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionEvaluator.cs` |  | todo |  |
@@ -238,7 +238,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/MariusGreetingPickerTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/OllamaEngineResponseParserTests.cs` | `Tests/Inference/OllamaEngineResponseParserTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/OllamaJsonEscapeTests.cs` | `Tests/Inference/OllamaJsonEscapeTests.cs` | done |  |
-| `Assets/G3MM4/Tests/EditMode/PromptTemplateRendererTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/PromptTemplateRendererTests.cs` | `godot/Tests/Prompts/PromptTemplateRendererTests.cs` | done | The nine Unity tests, plus two for the `IPromptAsset` overload. |
 | `Assets/G3MM4/Tests/EditMode/ReconstructionBankBuilderTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ReconstructionEvaluatorTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ReconstructionFeedbackTextTests.cs` |  | todo |  |

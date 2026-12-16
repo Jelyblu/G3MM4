@@ -40,5 +40,15 @@ namespace G3MM4.Prompts
             }
             return sb.ToString();
         }
+
+        /// <summary>
+        /// Builds the raw text (few-shots + template) from <paramref name="asset"/> and renders it
+        /// against <paramref name="substitutions"/>. A null asset renders as an empty prompt.
+        /// </summary>
+        public static string Render(IPromptAsset asset, IReadOnlyDictionary<string, string> substitutions)
+        {
+            if (asset == null) return "";
+            return Render(asset.BuildRaw(), substitutions);
+        }
     }
 }
