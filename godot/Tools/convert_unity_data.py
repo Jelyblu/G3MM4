@@ -54,6 +54,7 @@ def collect(project):
         unity_path = str(path.relative_to(REPO))
         cls, values = project.load_asset(unity_path)
         items.append((unity_path, cls, values))
+    _take_seeder_fields(items, seeders.case_seeder(REPO, "02"), SEEDER_OVER_ASSET)
     existing = {p for p, _, _ in items}
     seeded = seeders.case_seeder(REPO, "03") + seeders.detective_config(REPO) + seeders.reconstruction_puzzles(REPO)
     for unity_path, cls, values in seeded:
@@ -62,6 +63,20 @@ def collect(project):
             continue
         items.append((unity_path, cls, values))
     return items
+
+
+# Fields where the committed asset is older than its seeder. Case02's asset predates the
+# reconstruction objective (obj_reconstruct_extraction, added 2026-12-10 per
+# documentacion/Case02/design.md); a Unity build gets it from "Seed Case02 (full)", and Godot has
+# no seeder to re-run, so the conversion is the only point where it can enter.
+SEEDER_OVER_ASSET = {"Assets/Gemma/Data/Cases/Case02_EcosEnLaCarne.asset": ("_objectives",)}
+
+
+def _take_seeder_fields(items, seeded, fields_by_path):
+    by_path = {p: v for p, _, v in seeded}
+    for unity_path, _, values in items:
+        for field in fields_by_path.get(unity_path, ()):
+            values[field] = by_path[unity_path][field]
 
 
 def check_seeders(project):
