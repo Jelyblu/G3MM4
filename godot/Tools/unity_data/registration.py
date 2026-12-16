@@ -1,11 +1,15 @@
 """Registers Case03 in the Lobby registry and the shard catalog, as LobbyRegistrySeeder and
 ShardLoadoutSeeder do once its asset exists.
 
-The committed registry and catalog predate Case03, and Case03Test exists in neither engine, so the
-default conversion leaves them as committed: a registry entry would offer a case that cannot load.
-Run the converter with --register-case03 when the Case03 scene is ported.
+The committed registry and catalog predate Case03, and Unity never generated Case03Test. The
+conversion registers Case03 when --register-case03 is passed or the Godot scene exists, so a
+registry entry never offers a case that cannot load.
 """
+from pathlib import Path
+
 from .unity_assets import AssetRef
+
+CASE03_SCENE = Path(__file__).resolve().parents[2] / "Scenes" / "Cases" / "Case03Test.tscn"
 
 REGISTRY = "Assets/Gemma/Data/Lobby/LobbyCaseRegistry.asset"
 CATALOG = "Assets/Gemma/Data/Shards/RuneShardCatalog.asset"

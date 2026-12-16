@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://Game/Lobby/Data/LobbyCaseEntryData.cs" id="2_LobbyCaseEntryData"]
 [ext_resource type="Resource" path="res://Data/Cases/Case01_VotosDeCristal.tres" id="3_Case01_VotosDeCristal"]
 [ext_resource type="Resource" path="res://Data/Cases/Case02_EcosEnLaCarne.tres" id="4_Case02_EcosEnLaCarne"]
+[ext_resource type="Resource" path="res://Data/Cases/Case03_RoboDistritoVapor.tres" id="5_Case03_RoboDistritoVapor"]
 
 [sub_resource type="Resource" id="LobbyCaseEntryData_1"]
 script = ExtResource("2_LobbyCaseEntryData")
@@ -15,6 +16,11 @@ script = ExtResource("2_LobbyCaseEntryData")
 CaseData = ExtResource("4_Case02_EcosEnLaCarne")
 AlwaysAvailable = false
 
+[sub_resource type="Resource" id="LobbyCaseEntryData_3"]
+script = ExtResource("2_LobbyCaseEntryData")
+CaseData = ExtResource("5_Case03_RoboDistritoVapor")
+AlwaysAvailable = false
+
 [resource]
 script = ExtResource("1_LobbyCaseRegistry")
-Cases = Array[ExtResource("2_LobbyCaseEntryData")]([SubResource("LobbyCaseEntryData_1"), SubResource("LobbyCaseEntryData_2")])
+Cases = Array[ExtResource("2_LobbyCaseEntryData")]([SubResource("LobbyCaseEntryData_1"), SubResource("LobbyCaseEntryData_2"), SubResource("LobbyCaseEntryData_3")])

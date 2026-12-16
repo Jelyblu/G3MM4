@@ -139,7 +139,7 @@ El orden lo define `CaseData.Objectives`. `CompleteCurrentObjective()` avanza al
 | `CaseInterrogationBinder` | ✅ | 63 líneas. Puente eventos → CaseController. |
 | `Room404SceneController` + helpers | ✅ | Split completo — ver [[interrogation]] y arquitectura anterior. |
 | `Case01_VotosDeCristal` .asset | ✅ | Instanciado en `Assets/Gemma/Data/Cases/`. |
-| `Case03_RoboDistritoVapor` (seeder + escena) | 🟡 | `Case03Seeder` y `Case03TestSceneBuilder` listos; falta correrlos en Unity. Diseño en `documentacion/Case03/design.md`. |
+| `Case03_RoboDistritoVapor` (seeder + escena) | 🟡 | `Case03Seeder` y `Case03TestSceneBuilder` listos; falta correrlos en Unity. Diseño en `documentacion/Case03/design.md`. En el port a Godot ya está jugable: `godot/Scenes/Cases/Case03Test.tscn`, registrado en el Lobby, con la prueba de recorrido completo `godot/Scenes/Test/Case03FlowTest.tscn` (detalles y diferencias con Unity en `godot/PORTING-STATUS.md`). |
 | Persistencia entre partidas (save) | 🔴 | No implementado. Estado se pierde al cerrar el juego. |
 | Múltiples casos activos | 🔴 | Un `CaseController.Active` global. Cambiar requiere refactor. |
 

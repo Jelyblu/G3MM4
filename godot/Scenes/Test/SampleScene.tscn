@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/System/GemmaEngine.tscn" id="1_engine"]
+[ext_resource type="Script" path="res://Game/Interrogation/Diagnostics/InterrogationTest.cs" id="2_interrogation"]
+[ext_resource type="Script" path="res://Game/Translation/TranslationPuzzleTest.cs" id="3_translation"]
+[ext_resource type="PackedScene" path="res://Scenes/Test/GemmaChatTest.tscn" id="4_chat"]
+
+[node name="SampleScene" type="Node"]
+
+[node name="InterrogationTester" parent="." instance=ExtResource("1_engine")]
+MaxTokens = 512
+
+[node name="InterrogationTest" type="Node" parent="InterrogationTester"]
+script = ExtResource("2_interrogation")
+SystemPrompt = "You are Kaito, a hostile cyberpunk informant in a neon-lit bar. You distrust corporate agents. The player is trying to extract information about Server Zeta. Respond in Spanish, in character. Score tension_level negatively when the player is rude or grammatically sloppy; positively when they are respectful and use correct grammar. If the player's Spanish grammar has a clear mistake, note it briefly in grammar_feedback (also in Spanish). Otherwise leave grammar_feedback empty."
+PlayerInput = "Oye, necesito información sobre el servidor Zeta. ¿Me ayudarías?"
+TriggerKey = 82
+
+[node name="TranslationPuzzleTest" type="Node" parent="InterrogationTester"]
+script = ExtResource("3_translation")
+Topic = 0
+Difficulty = 1
+GrammarFocus = ""
+
+[node name="GemmaChat" parent="." instance=ExtResource("4_chat")]
