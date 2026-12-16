@@ -39,7 +39,7 @@ Orquesta el ciclo de vida de un caso de detective: desde el briefing inicial has
 - **`RuneShardInventory`** (Core) — objeto C# simple que el `CaseController` posee, sobre `HashSet<IRuneShard>`: `Discover(shard)`, `IsDiscovered(shard)`, `DiscoveredShards` enumerable.
 - **`CaseInterrogationBinder`** — conecta el evento `InterrogationSucceeded` del [[interrogation]] al `MarkNpcInterrogated` + avance opcional de objetivo tipo `InterrogateNpc`.
 - **`CaseDecisionPanel`** (`godot/Scenes/UI/CaseDecisionPanel.tscn`) — se muestra en cada objetivo `MakeDecision`; un `CaseDecisionButton` por final llama a `CaseDecisionRunner.PickEnding`. `HeaderText` se pone por escena.
-- **`CaseReturnToLobbyButton`** (Case02) / **`CaseLobbyReturnButton`** (Case03) — el botón «Return to Lobby» de la cabecera: vuelve al Lobby sin reportar el caso.
+- **`CaseReturnToLobbyButton`** (Case02 y Case03) — el botón «Return to Lobby» de la cabecera: vuelve al Lobby sin reportar el caso.
 - **`CaseReconstructionBinder`** — abre el `ReconstructionPuzzle` del objetivo `ReconstructScene` actual (esperando a que se oculten los nodos de `WaitWhileVisible`) y completa el objetivo al acertar. Ver [[reconstruction]].
 
 ## Arquitectura interna
