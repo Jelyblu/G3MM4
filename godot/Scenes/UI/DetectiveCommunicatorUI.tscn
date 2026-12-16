@@ -1,0 +1,519 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Detective/UI/DetectiveCommunicatorUI.cs" id="1_r"]
+[ext_resource type="Resource" path="res://Data/Detective/DetectiveCommunicatorConfig.tres" id="2_r"]
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="3_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="4_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="5_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="6_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="7_r"]
+
+[sub_resource type="FontVariation" id="FontVariation_italic"]
+base_font = ExtResource("7_r")
+variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_input"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.08, 0.1, 0.15, 1)
+
+[node name="DetectiveCommunicatorUI" type="CanvasLayer" node_paths=PackedStringArray("Window", "OpenButton", "CloseButton", "QuestionLabel", "AnswerLabel", "HintsLabel", "Input", "SendButton", "AcknowledgeButton", "QuickButtons", "TypingAudioSource")]
+layer = 60
+script = ExtResource("1_r")
+Config = ExtResource("2_r")
+Window = NodePath("Root/Window")
+OpenButton = NodePath("Root/OpenButton")
+CloseButton = NodePath("Root/Window/CloseButton")
+QuestionLabel = NodePath("Root/Window/QuestionLabel")
+AnswerLabel = NodePath("Root/Window/AnswerLabel")
+HintsLabel = NodePath("Root/Window/HintsLabel")
+Input = NodePath("Root/Window/InputField")
+SendButton = NodePath("Root/Window/SendButton")
+AcknowledgeButton = NodePath("Root/Window/AcknowledgeButton")
+QuickButtons = [NodePath("Root/Window/QuickButton1"), NodePath("Root/Window/QuickButton2"), NodePath("Root/Window/QuickButton3")]
+TypingAudioSource = NodePath("TypingAudio")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3_r")
+
+[node name="OpenButton" type="Button" parent="Root"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -102.0
+offset_right = -20.0
+offset_bottom = -38.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="Root/OpenButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.98, 0.62, 0.22, 1)
+script = ExtResource("4_r")
+Texture = ExtResource("6_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+
+[node name="Label" type="Label" parent="Root/OpenButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_font_sizes/font_size = 21
+text = "MARIUS"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 1
+
+[node name="Window" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -760.0
+offset_top = -680.0
+offset_right = -40.0
+offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.06, 0.09, 0.94)
+
+[node name="Header" type="Label" parent="Root/Window"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 10.0
+offset_right = -20.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_colors/font_color = Color(0.98, 0.62, 0.22, 1)
+theme_override_font_sizes/font_size = 25
+text = "COMUNICADOR · MARIUS"
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Root/Window"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -62.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = 52.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="Root/Window/CloseButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.12, 0.2, 0.3, 1)
+script = ExtResource("4_r")
+Texture = ExtResource("6_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+
+[node name="Label" type="Label" parent="Root/Window/CloseButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_font_sizes/font_size = 21
+text = "X"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 1
+
+[node name="HintsLabel" type="Label" parent="Root/Window"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 54.0
+offset_right = -20.0
+offset_bottom = 82.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.97, 1)
+theme_override_font_sizes/font_size = 17
+text = "Consultas: 3/3"
+vertical_alignment = 1
+
+[node name="QuestionLabel" type="Label" parent="Root/Window"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 86.0
+offset_right = -20.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.97, 1)
+theme_override_fonts/font = SubResource("FontVariation_italic")
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+
+[node name="AnswerLabel" type="Label" parent="Root/Window"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 136.0
+offset_right = -20.0
+offset_bottom = -236.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.97, 1)
+autowrap_mode = 3
+clip_text = true
+script = ExtResource("5_r")
+MinFontSize = 16
+MaxFontSize = 23
+
+[node name="AcknowledgeButton" type="Button" parent="Root/Window"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -140.0
+offset_top = -222.0
+offset_right = 140.0
+offset_bottom = -170.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="Root/Window/AcknowledgeButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.98, 0.62, 0.22, 1)
+script = ExtResource("4_r")
+Texture = ExtResource("6_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+
+[node name="Label" type="Label" parent="Root/Window/AcknowledgeButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_font_sizes/font_size = 21
+text = "ENTENDIDO"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 1
+
+[node name="QuickButton1" type="Button" parent="Root/Window"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -154.0
+offset_right = 240.0
+offset_bottom = -102.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="Root/Window/QuickButton1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.12, 0.2, 0.3, 1)
+script = ExtResource("4_r")
+Texture = ExtResource("6_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+
+[node name="Label" type="Label" parent="Root/Window/QuickButton1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_font_sizes/font_size = 21
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 1
+
+[node name="QuickButton2" type="Button" parent="Root/Window"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 250.0
+offset_top = -154.0
+offset_right = 470.0
+offset_bottom = -102.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="Root/Window/QuickButton2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.12, 0.2, 0.3, 1)
+script = ExtResource("4_r")
+Texture = ExtResource("6_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+
+[node name="Label" type="Label" parent="Root/Window/QuickButton2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_font_sizes/font_size = 21
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 1
+
+[node name="QuickButton3" type="Button" parent="Root/Window"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 480.0
+offset_top = -154.0
+offset_right = 700.0
+offset_bottom = -102.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="Root/Window/QuickButton3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.12, 0.2, 0.3, 1)
+script = ExtResource("4_r")
+Texture = ExtResource("6_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+
+[node name="Label" type="Label" parent="Root/Window/QuickButton3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_font_sizes/font_size = 21
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 1
+
+[node name="InputField" type="LineEdit" parent="Root/Window"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -80.0
+offset_right = -180.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.97, 1)
+theme_override_colors/font_placeholder_color = Color(0.5, 0.56, 0.65, 0.6)
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("StyleBoxFlat_input")
+theme_override_styles/focus = SubResource("StyleBoxFlat_input")
+placeholder_text = "Pregúntale a Marius..."
+
+[node name="SendButton" type="Button" parent="Root/Window"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -80.0
+offset_right = -20.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="Root/Window/SendButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.12, 0.2, 0.3, 1)
+script = ExtResource("4_r")
+Texture = ExtResource("6_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+
+[node name="Label" type="Label" parent="Root/Window/SendButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_font_sizes/font_size = 21
+text = "ENVIAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 1
+
+[node name="TypingAudio" type="AudioStreamPlayer" parent="."]

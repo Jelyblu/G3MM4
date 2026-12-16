@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="1_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="2_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/UIAmbientMotes.cs" id="3_r"]
+[ext_resource type="Script" path="res://Game/Cases/UI/CaseObjectiveBannerUpdater.cs" id="4_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Generated/SoftGlow.png" id="5_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedorLargo1.png" id="6_r"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="7_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="8_r"]
+
+[sub_resource type="FontVariation" id="FontVariation_italic"]
+base_font = ExtResource("8_r")
+variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
+
+[node name="CaseHUD" type="CanvasLayer"]
+layer = 1
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_r")
+
+[node name="AmbientMotes" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_r")
+Sprite = ExtResource("5_r")
+Count = 22
+MaxAlpha = 0.3
+
+[node name="LocationBanner" type="Control" parent="Root"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 800.0
+offset_bottom = 176.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_r")
+Texture = ExtResource("6_r")
+Region = Rect2(198, 232, 1771, 262)
+Border = Vector4i(95, 77, 114, 81)
+PixelsPerUnitMultiplier = 1.4
+
+[node name="PlaceName" type="RichTextLabel" parent="Root/LocationBanner"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 50.0
+offset_top = -44.0
+offset_right = -50.0
+offset_bottom = 10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+bbcode_enabled = true
+theme_override_fonts/normal_font = ExtResource("7_r")
+theme_override_font_sizes/normal_font_size = 34
+theme_override_colors/default_color = Color(1, 0.78, 0.36, 1)
+text = "HOTEL NEON LOTUS [font_size=20][color=#B79BFF]· VESTÍBULO[/color][/font_size]"
+scroll_active = false
+autowrap_mode = 0
+vertical_alignment = 1
+
+[node name="ObjectiveLine" type="RichTextLabel" parent="Root/LocationBanner"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 50.0
+offset_top = 12.0
+offset_right = -50.0
+offset_bottom = 42.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+bbcode_enabled = true
+theme_override_fonts/normal_font = SubResource("FontVariation_italic")
+theme_override_font_sizes/normal_font_size = 21
+theme_override_colors/default_color = Color(0.9, 0.91, 0.96, 1)
+scroll_active = false
+autowrap_mode = 0
+vertical_alignment = 1
+
+[node name="ObjectiveBanner" type="Node" parent="Root/LocationBanner" node_paths=PackedStringArray("Label")]
+script = ExtResource("4_r")
+Label = NodePath("../ObjectiveLine")
+CompletedText = "[color=#7FE6FF]CASO CERRADO ›[/color] vuelve al Lobby para informar a Marius."
+IdleText = "[color=#7FE6FF]OBJETIVO ›[/color] explora el vestíbulo y escanea lo que te llame la atención."
+ObjectiveFormat = "[color=#7FE6FF]OBJETIVO ›[/color] {0}"

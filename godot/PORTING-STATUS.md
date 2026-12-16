@@ -7,41 +7,41 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
 | `Assets/G3MM4/Gameplay/Cases/Data/CaseData.cs` | `godot/Game/Cases/Data/CaseData.cs`, `CaseObjectiveData.cs`, `CaseEndingData.cs`; Core `Cases/ICaseData.cs`, `CaseObjective.cs`, `CaseEnding.cs`, `CaseDifficulty.cs`, `CaseObjectiveType.cs`, `CaseBriefing.cs` | done | Nested structs are Core value structs, stored as sub-resources. `Prerequisites` has no default array on purpose (a self-typed default leaks the script at exit). |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseController.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseDecisionRunner.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseGuardInterrogationTarget2D.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestInput2D.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestObject2D.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestSpriteHighlighter.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestTextBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterrogationBinder.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseReconstructionBinder.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseRelevantObjectGate.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseRuntimeState.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/RuneShardInventory.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseDebugPanel.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseDecisionPanelVisibility.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseInterestInspectionUI.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseObjectiveBannerUpdater.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/DetectiveNarratorRequest.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404DecisionFlow.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404EidolonSession.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404EntranceButton.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404SceneController.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404TextBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404UnlockGate.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/TypingAudioLoop.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseController.cs` | `Game/Cases/CaseController.cs` | done | Node; same events, methods and static `Active` (falls back to a tree search). `PersistAcrossScenes` moves it under the tree root (deferred, from `_Ready`) instead of DontDestroyOnLoad; a second persistent controller frees itself. `Inventory` is a plain Core object it owns, not a sibling component. Destroy-time cleanup on predelete so the move does not clear `Active`. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseDecisionRunner.cs` | `Game/Cases/CaseDecisionRunner.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseGuardInterrogationTarget2D.cs` | — | todo | Deferred to the Interrogation wave: needs `InterrogationGameUI`. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestInput2D.cs` | `Game/Cases/CaseInterestInput2D.cs` | done | Hover from the viewport mouse position, press from `_UnhandledInput` (`pointer_press`), so clicks a Control took never scan. Interest mask = physics layer bits. `_camera` dropped (canvas transform). |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestObject2D.cs` | `Game/Cases/CaseInterestObject2D.cs` | done | Area2D; hit area = its CollisionShape2D children (point query). `_displayName` → `DisplayNameRaw`. Unity's OnMouseEnter/Exit/Down are not ported: with Input System only they never fired. OnValidate warning moved to `_Ready`. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestSpriteHighlighter.cs` | `Game/Cases/CaseInterestSpriteHighlighter.cs` | done | Built on `SpriteTintCache` (SelfModulate of Sprite2D/AnimatedSprite2D); `FirstSprite` is a Texture2D. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestTextBuilder.cs` | `Core/Cases/CaseInterestTextBuilder.cs` | done | Takes `IRuneShard`/`IPromptAsset`; the override renders `BuildRaw()` like Unity's `Render(PromptAsset, …)`. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterrogationBinder.cs` | — | todo | Deferred to the Interrogation wave: subscribes to `InterrogationGameUI`. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseReconstructionBinder.cs` | — | todo | Deferred: `ReconstructionGameUI` is not ported yet (concurrent Reconstruction port); coding against it would break the build. ~110 lines, straight port once it exists. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseRelevantObjectGate.cs` | `Game/Cases/CaseRelevantObjectGate.cs` | done | Scans the scene for useful objects one deferred call after entering the tree (all objects ready). |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseRuntimeState.cs` | `Core/Cases/CaseRuntimeState.cs` | done | Engine-free over `ICaseData`/`IRuneShard`/`INpcProfile`. Tests: `Tests/Cases/CaseRuntimeStateTests.cs` (new). |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/RuneShardInventory.cs` | `Core/Cases/RuneShardInventory.cs` | done | Plain class owned by `CaseController` (was a MonoBehaviour holding no scene state); event is `Action<IRuneShard>`. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseDebugPanel.cs` | `Game/Cases/UI/CaseDebugPanel.cs` + `Scenes/UI/CaseDebugPanel.tscn`, `Scenes/UI/CaseDebugRow.tscn` | done | OnGUI → real nodes, refreshed from the controller's events; one `CaseDebugRow` per shard/NPC/ending. F2 checked on the key event (no InputMap action, to keep project.godot untouched). Look is not IMGUI's. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseDecisionPanelVisibility.cs` | `Game/Cases/UI/CaseDecisionPanelVisibility.cs` | done | Toggles `Visible`. In Unity the builders put it on the panel and deactivated it, so OnEnable never ran and the panel could never appear; a hidden Godot node keeps listening. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseInterestInspectionUI.cs` | `Game/Cases/UI/CaseInterestInspectionUI.cs` + `Scenes/UI/CaseInterestInspectionUI.tscn` | done | CanvasLayer (layer 240 = sortingOrder). Verified live: scan → shard → Marius streamed (screenshot). |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseObjectiveBannerUpdater.cs` | `Game/Cases/UI/CaseObjectiveBannerUpdater.cs` (in `Scenes/UI/CaseHUD.tscn`) | done | Label is a RichTextLabel; the HUD's formats are the Unity strings with TMP tags rewritten as BBCode. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/DetectiveNarratorRequest.cs` | `Game/Cases/UI/DetectiveNarratorRequest.cs` | done | Targets a `Label`. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404DecisionFlow.cs` | — | todo | Deferred to the Interrogation wave (Room 404 + Eidolon). |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404EidolonSession.cs` | — | todo | Deferred to the Interrogation wave: drives `InterrogationGameUI`. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404EntranceButton.cs` | — | todo | Deferred to the Interrogation wave: subscribes to `InterrogationGameUI`. Its gate logic is ported (`Room404UnlockGate`). |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404SceneController.cs` | — | todo | Deferred to the Interrogation wave: owns the Eidolon `InterrogationGameUI`. Its texts are ported (`Room404TextBuilder`). |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404TextBuilder.cs` | `Core/Cases/Room404TextBuilder.cs` | done | Takes `CaseRuntimeState` + `RuneShardInventory` instead of the controller. Tests: `Tests/Cases/Room404TextBuilderTests.cs` (new). |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404UnlockGate.cs` | `Core/Cases/Room404UnlockGate.cs` | done | `IsUnlocked(CaseRuntimeState, bool)` instead of the controller, so it is now tested too. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/TypingAudioLoop.cs` | `Game/Cases/UI/TypingAudioLoop.cs` | done | AudioStreamPlayer; sets the stream's `loop` flag (Unity's `AudioSource.loop`). |
 | `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatBootstrap.cs` | `Game/Chat/GemmaChatBootstrap.cs` + `Scenes/Test/GemmaChatTest.tscn` | done | Instances `Scenes/UI/GemmaChat.tscn` and sets typed properties instead of `SetPrivateField`. |
 | `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatManager.cs` | `Game/Chat/GemmaChatManager.cs` | done | Verified a send → streamed answer round trip with a screenshot. |
 | `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatUI.cs` | `Game/Chat/GemmaChatUI.cs` + `Scenes/UI/GemmaChat.tscn` + `Scenes/UI/ChatMessageBubble.tscn` | done | UI built in the scene instead of from code; same colors, texts and sizes (no bold button font). |
 | `Assets/G3MM4/Gameplay/Detective/Data/DetectiveCommunicatorConfig.cs` | `godot/Game/Detective/Data/DetectiveCommunicatorConfig.cs`; Core `Detective/IDetectiveCommunicatorConfig.cs`, `DetectiveCommunicatorDefaults.cs` | done | Stored fields are `HintsPerCaseRaw`/`PersonaRaw`; `HintsPerCase`/`Persona` apply the Unity clamp and fallback. |
 | `Assets/G3MM4/Gameplay/Detective/Data/DetectiveQuestionKind.cs` | `godot/Core/Detective/DetectiveQuestionKind.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Detective/Data/DetectiveQuickQuestion.cs` | `godot/Core/Detective/DetectiveQuickQuestion.cs`, `godot/Game/Detective/Data/DetectiveQuickQuestionData.cs` | done | Core value struct; the resource stores one. |
-| `Assets/G3MM4/Gameplay/Detective/Runtime/DetectiveContextCollector.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Detective/Runtime/DetectiveHintBudget.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Detective/Runtime/DetectivePromptBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Detective/Runtime/DetectivePromptContext.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Detective/Runtime/UI/DetectiveCommunicatorUI.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Detective/Runtime/DetectiveContextCollector.cs` | `Core/Detective/DetectiveContextCollector.cs` | done | Takes case data, state, inventory and config instead of the controller. Tests: `Tests/Detective/DetectiveContextCollectorTests.cs` (new). |
+| `Assets/G3MM4/Gameplay/Detective/Runtime/DetectiveHintBudget.cs` | `Core/Detective/DetectiveHintBudget.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Detective/Runtime/DetectivePromptBuilder.cs` | `Core/Detective/DetectivePromptBuilder.cs` | done | Byte-identical prompt text. |
+| `Assets/G3MM4/Gameplay/Detective/Runtime/DetectivePromptContext.cs` | `Core/Detective/DetectivePromptContext.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Detective/Runtime/UI/DetectiveCommunicatorUI.cs` | `Game/Detective/UI/DetectiveCommunicatorUI.cs` (+ `.Wiring.cs`) + `Scenes/UI/DetectiveCommunicatorUI.tscn` | done | Start coroutine → deferred async wait for `CaseController.Active`. Input is a LineEdit. Briefing (offline fallback) verified on screen; a live LLM question was not exercised. |
 | `Assets/G3MM4/Gameplay/Inference/Runtime/Diagnostics/AndroidApiProbe.cs` | `Game/Inference/Diagnostics/AndroidApiProbe.cs` | done | Reflection runs in the G3MM4LiteRtLm plugin (`classExists`/`classMethods`). Not device-tested. |
 | `Assets/G3MM4/Gameplay/Inference/Runtime/Diagnostics/InferenceProbeReport.cs` | `Core/Inference/Diagnostics/InferenceProbeReport.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Inference/Runtime/Diagnostics/InferenceSmokeTest.cs` | `Game/Inference/Diagnostics/InferenceSmokeTest.cs` + `Scenes/Test/AndroidInferenceTest.tscn` | done | OnGUI replaced by real Control nodes. Desktop run verified against Ollama (3/3); not device-tested. Memory via the plugin's `processPssKb`. Headless live check: `Game/Inference/Diagnostics/InferenceSmokeRunner.cs` + `Scenes/Test/InferenceSmoke.tscn`. |
@@ -155,7 +155,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
 | `Assets/G3MM4/Editor/Case01/Case01HotelAtmosphere.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Case01/Case01HotelHudBuilder.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Case01/Case01HotelHudBuilder.cs` | `Scenes/UI/CaseHUD.tscn` | done | Banner + motes. CanvasLayer 1: Unity's sortingOrder -5 overlay still drew above the world. PlaceName size tag 60% → `font_size=20`. |
 | `Assets/G3MM4/Editor/Case01/Case01HotelLookBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case01/Case01HotelProps.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case02/Case02Seeder.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the committed asset lacks. Kept 1:1 with the asset. |
@@ -164,7 +164,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Case02/Case02SeederShardData.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the committed asset lacks. Kept 1:1 with the asset. |
 | `Assets/G3MM4/Editor/Case02/Case02TestSceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case02/Case02TestSceneSystems.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Case02/Case02TestSceneUI.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Case02/Case02TestSceneUI.cs` |  | todo | Its decision panel is ported as `Scenes/UI/CaseDecisionPanel.tscn` (`CaseDecisionButton` per ending reads the title from the case); the rest comes with the Case02 scene. |
 | `Assets/G3MM4/Editor/Case02/Case02TestSceneWorld.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case03/Case03Seeder.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/{RuneShards,NPCs,Prompts/Interrogation}/Case03/`, `godot/Data/Cases/Case03_RoboDistritoVapor.tres` | done | No Case03 .asset exists in Unity; the converter evaluates the seeder literals and writes what `Seed Case03 (full)` would. Not added to the registry or catalog (their committed assets predate Case03). |
 | `Assets/G3MM4/Editor/Case03/Case03SeederCaseData.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/{RuneShards,NPCs,Prompts/Interrogation}/Case03/`, `godot/Data/Cases/Case03_RoboDistritoVapor.tres` | done | No Case03 .asset exists in Unity; the converter evaluates the seeder literals and writes what `Seed Case03 (full)` would. Not added to the registry or catalog (their committed assets predate Case03). |
@@ -174,8 +174,8 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Case03/Case03TestSceneSystems.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case03/Case03TestSceneUI.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case03/Case03TestSceneWorld.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Detective/DetectiveCommunicatorPrefabBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Detective/DetectiveCommunicatorSceneInstaller.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Detective/DetectiveCommunicatorPrefabBuilder.cs` | `Scenes/UI/DetectiveCommunicatorUI.tscn` | done | No prefab was committed; layout from the builder. Labels were LiberationSans (not in GameFontApplier's list): Rajdhani at ×1.15 sizes. No hover/press tint on buttons. |
+| `Assets/G3MM4/Editor/Detective/DetectiveCommunicatorSceneInstaller.cs` | — | n/a | Editor tool: instance `Scenes/UI/DetectiveCommunicatorUI.tscn` and set its `CaseController`. |
 | `Assets/G3MM4/Editor/Detective/DetectiveCommunicatorSeeder.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/Detective/DetectiveCommunicatorConfig.tres` | done | No .asset in Unity; built from the seeder. |
 | `Assets/G3MM4/Editor/GemmaSetupWindow.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Inference/AndroidInferenceTestSceneBuilder.cs` | `Scenes/Test/AndroidInferenceTest.tscn` | n/a | Scene builder replaced by the `.tscn`. |
@@ -198,7 +198,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionTestSceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionUIPrefabBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Shards/ShardLoadoutSeeder.cs` | `godot/Data/Shards/*.tres` (converted) | n/a | Converted from the committed assets: the catalog lists the 22 Case01/Case02 shards (no Case03). |
-| `Assets/G3MM4/Editor/Utilities/EditorUIFactory.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Utilities/EditorUIFactory.cs` | `Game/Shared/UI/SlicedImage.cs`, `AutoSizeLabel.cs` | n/a | Editor factory replaced by hand-written scenes. Its sliced Image (pixels-per-unit multiplier, shrinking borders) and TMP auto size have no Godot node: `SlicedImage` and `AutoSizeLabel` stand in. |
 | `Assets/G3MM4/Editor/Utilities/G3MM4AnimationClipFactory.cs` | `godot/Tools/convert_unity_anims.py` | n/a | Editor tool; its clips are converted to SpriteFrames by the script. |
 | `Assets/G3MM4/Editor/Utilities/G3MM4AnimatorControllerBuilder.cs` | `godot/Core/Player/CharacterAnimatorStateMachine.cs` | n/a | Editor tool; the controller it builds runs as CharacterAnimatorStateMachine + CharacterAnimator. |
 | `Assets/G3MM4/Editor/Utilities/G3MM4PrefabCreator.cs` | `godot/Scenes/Characters/G3MM4.tscn` | n/a | Editor tool; replaced by the hand-written scene. |
@@ -220,9 +220,9 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 |---|---|---|---|
 | `Assets/G3MM4/Tests/EditMode/Case03DesignDataTests.cs` | `godot/Tests/Cases/Case03DesignDataTests.cs` | done | Reads the converted Case03 .tres (via `Tests/Support/TresFile.cs`) instead of the seeder tables, which no longer exist in Godot. |
 | `Assets/G3MM4/Tests/EditMode/CaseDataBriefingTests.cs` | `godot/Tests/Cases/CaseDataBriefingTests.cs` | done |  |
-| `Assets/G3MM4/Tests/EditMode/CaseInterestTextBuilderTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/DetectiveHintBudgetTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/DetectivePromptBuilderTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/CaseInterestTextBuilderTests.cs` | `Tests/Cases/CaseInterestTextBuilderTests.cs` | done | Plus two cases for shard rendering and the prompt override. |
+| `Assets/G3MM4/Tests/EditMode/DetectiveHintBudgetTests.cs` | `Tests/Detective/DetectiveHintBudgetTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/DetectivePromptBuilderTests.cs` | `Tests/Detective/DetectivePromptBuilderTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/EidolonQuestionClassifierTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/InferenceProbeReportTests.cs` | `Tests/Inference/InferenceProbeReportTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/InterrogationAssistParserTests.cs` |  | todo |  |
@@ -243,7 +243,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/ReconstructionEvaluatorTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ReconstructionFeedbackTextTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ReconstructionTokenizerTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/Room404UnlockGateTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/Room404UnlockGateTests.cs` | `Tests/Cases/Room404UnlockGateTests.cs` | done | Plus four `IsUnlocked` cases, possible now that it reads `CaseRuntimeState`. |
 | `Assets/G3MM4/Tests/EditMode/ShardLoadoutTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ShardSynergyResolverTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ShardTestFactory.cs` | `godot/Tests/Shards/ShardTestFactory.cs` | done | Builds `FakeRuneShard`s (`Tests/Support/Fakes.cs`); `DestroyAll` is a no-op. |
@@ -265,6 +265,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Scenes/Test/Case02Test.unity` |  | todo |  |
 | `Assets/Gemma/Scenes/Test/InterrogationTest.unity` |  | todo |  |
 | `Assets/Gemma/Scenes/Test/TranslationTest.unity` |  | todo |  |
+| (no Unity scene) Cases/Detective systems test | `Scenes/Test/CaseSystemsTest.tscn` + `Game/Cases/Diagnostics/CaseSystemsTestDriver.cs` | done | Case01 data, two interest objects, inspection card, HUD, communicator, decision and debug panels. `-- --quit-when-done` scripts briefing → acknowledge → scan WINE → streamed Marius comment and exits 0 on success; `--shot=` / `--shot-briefing=` save screenshots. |
 
 ## Prefabs
 
@@ -280,7 +281,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Prefabs/System/InferenceEngine.prefab` |  | todo | Engine part ported as `Scenes/System/GemmaEngine.tscn` (same settings); the InterrogationGameUI part belongs to the Interrogation port. |
 | `Assets/Gemma/Prefabs/System/InterrogationUI.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/System/UIAudioBus.prefab` | `godot/Scenes/UI/UIAudioBus.tscn` | done |  |
-| `Assets/Gemma/Prefabs/UI/CaseInterestInspectionUI.prefab` |  | todo |  |
+| `Assets/Gemma/Prefabs/UI/CaseInterestInspectionUI.prefab` | `Scenes/UI/CaseInterestInspectionUI.tscn` | done | Layout groups → VBox/HBox with the same paddings, spacings and heights; sliced sprites via `SlicedImage` with the prefab's multipliers; TMP auto size via `AutoSizeLabel`; italic is a FontVariation slant. |
 | `Assets/Gemma/Prefabs/UI/ChatBubble.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/UI/HelpTokenTile.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/UI/TranslationUI.prefab` |  | todo |  |

@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cases/UI/CaseDebugPanel.cs" id="1_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/CaseDebugRow.tscn" id="2_r"]
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="3_r"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.1, 0.1, 0.1, 0.75)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.2, 0.2, 0.2, 0.8)
+
+[node name="CaseDebugPanel" type="CanvasLayer" node_paths=PackedStringArray("Window", "CaseTitleLabel", "CaseIdLabel", "StatusLabel", "StartCaseButton", "ObjectiveSection", "ObjectiveTitleLabel", "ObjectiveTypeLabel", "ObjectiveDescription", "ShardsSection", "ShardRows", "NpcsSection", "NpcRows", "EndingsSection", "EndingRows", "ProgressSection", "ProgressLabel", "CompleteObjectiveButton")]
+layer = 1000
+script = ExtResource("1_r")
+RowScene = ExtResource("2_r")
+Window = NodePath("Window")
+CaseTitleLabel = NodePath("Window/Scroll/Content/CaseTitle")
+CaseIdLabel = NodePath("Window/Scroll/Content/CaseId")
+StatusLabel = NodePath("Window/Scroll/Content/Status")
+StartCaseButton = NodePath("Window/Scroll/Content/StartCase")
+ObjectiveSection = NodePath("Window/Scroll/Content/Objective")
+ObjectiveTitleLabel = NodePath("Window/Scroll/Content/Objective/ObjectiveTitle")
+ObjectiveTypeLabel = NodePath("Window/Scroll/Content/Objective/ObjectiveType")
+ObjectiveDescription = NodePath("Window/Scroll/Content/Objective/ObjectiveDescription")
+ShardsSection = NodePath("Window/Scroll/Content/Shards")
+ShardRows = NodePath("Window/Scroll/Content/Shards/Rows")
+NpcsSection = NodePath("Window/Scroll/Content/Npcs")
+NpcRows = NodePath("Window/Scroll/Content/Npcs/Rows")
+EndingsSection = NodePath("Window/Scroll/Content/Endings")
+EndingRows = NodePath("Window/Scroll/Content/Endings/Rows")
+ProgressSection = NodePath("Window/Scroll/Content/Progress")
+ProgressLabel = NodePath("Window/Scroll/Content/Progress/Counts")
+CompleteObjectiveButton = NodePath("Window/Scroll/Content/Progress/CompleteObjective")
+
+[node name="Window" type="PanelContainer" parent="."]
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 446.0
+offset_bottom = -16.0
+grow_vertical = 2
+theme = ExtResource("3_r")
+theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+
+[node name="Scroll" type="ScrollContainer" parent="Window"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Window/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="PanelTitle" type="Label" parent="Window/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Case Debug Panel"
+autowrap_mode = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_header")
+horizontal_alignment = 1
+
+[node name="CaseTitle" type="Label" parent="Window/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ""
+autowrap_mode = 3
+
+[node name="CaseId" type="Label" parent="Window/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ""
+autowrap_mode = 3
+
+[node name="StartCase" type="Button" parent="Window/Scroll/Content"]
+layout_mode = 2
+focus_mode = 0
+text = "Start Case"
+
+[node name="Status" type="Label" parent="Window/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ""
+autowrap_mode = 3
+
+[node name="Objective" type="VBoxContainer" parent="Window/Scroll/Content"]
+layout_mode = 2
+
+[node name="Space" type="Control" parent="Window/Scroll/Content/Objective"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Header" type="Label" parent="Window/Scroll/Content/Objective"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Current Objective"
+autowrap_mode = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_header")
+horizontal_alignment = 1
+
+[node name="ObjectiveTitle" type="Label" parent="Window/Scroll/Content/Objective"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ""
+autowrap_mode = 3
+
+[node name="ObjectiveType" type="Label" parent="Window/Scroll/Content/Objective"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ""
+autowrap_mode = 3
+
+[node name="ObjectiveDescription" type="TextEdit" parent="Window/Scroll/Content/Objective"]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+editable = false
+wrap_mode = 1
+
+[node name="Shards" type="VBoxContainer" parent="Window/Scroll/Content"]
+layout_mode = 2
+
+[node name="Space" type="Control" parent="Window/Scroll/Content/Shards"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Header" type="Label" parent="Window/Scroll/Content/Shards"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Rune Shards"
+autowrap_mode = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_header")
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="Window/Scroll/Content/Shards"]
+layout_mode = 2
+
+[node name="Npcs" type="VBoxContainer" parent="Window/Scroll/Content"]
+layout_mode = 2
+
+[node name="Space" type="Control" parent="Window/Scroll/Content/Npcs"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Header" type="Label" parent="Window/Scroll/Content/Npcs"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "NPCs"
+autowrap_mode = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_header")
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="Window/Scroll/Content/Npcs"]
+layout_mode = 2
+
+[node name="Endings" type="VBoxContainer" parent="Window/Scroll/Content"]
+layout_mode = 2
+
+[node name="Space" type="Control" parent="Window/Scroll/Content/Endings"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Header" type="Label" parent="Window/Scroll/Content/Endings"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Endings"
+autowrap_mode = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_header")
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="Window/Scroll/Content/Endings"]
+layout_mode = 2
+
+[node name="Progress" type="VBoxContainer" parent="Window/Scroll/Content"]
+layout_mode = 2
+
+[node name="Space" type="Control" parent="Window/Scroll/Content/Progress"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Header" type="Label" parent="Window/Scroll/Content/Progress"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Progress"
+autowrap_mode = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_header")
+horizontal_alignment = 1
+
+[node name="Counts" type="Label" parent="Window/Scroll/Content/Progress"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ""
+autowrap_mode = 3
+
+[node name="CompleteObjective" type="Button" parent="Window/Scroll/Content/Progress"]
+layout_mode = 2
+focus_mode = 0
+text = "Complete Current Objective"

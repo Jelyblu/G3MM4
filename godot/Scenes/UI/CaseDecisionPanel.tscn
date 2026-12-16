@@ -1,0 +1,181 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="1_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="2_r"]
+[ext_resource type="Script" path="res://Game/Cases/UI/CaseDecisionPanelVisibility.cs" id="3_r"]
+[ext_resource type="Script" path="res://Game/Cases/UI/CaseDecisionButton.cs" id="4_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Fondo.png" id="5_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="6_r"]
+
+[node name="DecisionPanel" type="Control"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -500.0
+offset_top = -200.0
+offset_right = 500.0
+offset_bottom = -0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_r")
+self_modulate = Color(0.95, 0.98, 1, 0.96)
+script = ExtResource("2_r")
+Texture = ExtResource("5_r")
+Region = Rect2(86, 149, 1272, 790)
+Border = Vector4i(199, 165, 165, 162)
+PixelsPerUnitMultiplier = 1.0
+
+[node name="Header" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -450.0
+offset_top = 15.0
+offset_right = 450.0
+offset_bottom = 45.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_colors/font_color = Color(0.98, 0.42, 0.28, 1)
+theme_override_font_sizes/font_size = 23
+text = "Decide the Loom's fate"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DecisionRow" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -480.0
+offset_top = -85.0
+offset_right = 480.0
+offset_bottom = 25.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="End_0" type="Button" parent="DecisionRow"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -45.0
+offset_right = -30.0
+offset_bottom = 45.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="DecisionRow/End_0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.2, 0.44, 0.62, 1)
+script = ExtResource("2_r")
+Texture = ExtResource("6_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+
+[node name="Label" type="Label" parent="DecisionRow/End_0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_font_sizes/font_size = 21
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 1
+
+[node name="PickEnding" type="Node" parent="DecisionRow/End_0" node_paths=PackedStringArray("Button", "TitleLabel")]
+script = ExtResource("4_r")
+Button = NodePath("..")
+EndingIndex = 0
+TitleLabel = NodePath("../Label")
+
+[node name="End_1" type="Button" parent="DecisionRow"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 30.0
+offset_top = -45.0
+offset_right = 450.0
+offset_bottom = 45.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="DecisionRow/End_1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.72, 0.3, 0.24, 1)
+script = ExtResource("2_r")
+Texture = ExtResource("6_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+
+[node name="Label" type="Label" parent="DecisionRow/End_1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_font_sizes/font_size = 21
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 1
+
+[node name="PickEnding" type="Node" parent="DecisionRow/End_1" node_paths=PackedStringArray("Button", "TitleLabel")]
+script = ExtResource("4_r")
+Button = NodePath("..")
+EndingIndex = 1
+TitleLabel = NodePath("../Label")
+
+[node name="Visibility" type="Node" parent="." node_paths=PackedStringArray("Panel")]
+script = ExtResource("3_r")
+Panel = NodePath("..")
