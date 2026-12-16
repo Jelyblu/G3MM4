@@ -247,7 +247,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/ShardLoadoutTests.cs` | `godot/Tests/Shards/ShardLoadoutTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/ShardSynergyResolverTests.cs` | `godot/Tests/Shards/ShardSynergyResolverTests.cs` | done | `Synergies(...)` helper returns `ShardSynergy[]` for the Interrogation tests. |
 | `Assets/G3MM4/Tests/EditMode/ShardTestFactory.cs` | `godot/Tests/Shards/ShardTestFactory.cs` | done | Builds `FakeRuneShard`s (`Tests/Support/Fakes.cs`); `DestroyAll` is a no-op. |
-| `Assets/G3MM4/Tests/EditMode/StructuredOutputExtractJsonTests.cs` | `Tests/Inference/StructuredOutputExtractJsonTests.cs` | done | New Core tests too: `LenientJsonTests`, `OllamaRequestBuilderTests`, `InferenceEngineCoreTests`. |
+| `Assets/G3MM4/Tests/EditMode/StructuredOutputExtractJsonTests.cs` | `Tests/Inference/StructuredOutputExtractJsonTests.cs` | done | New Core tests too: `LenientJsonTests`, `OllamaRequestBuilderTests`, `InferenceEngineCoreTests`, `OnDeviceEngineCoreTests`. |
 | `Assets/G3MM4/Tests/EditMode/TestTypeLookup.cs` | — | n/a | Tests call Core directly; no reflection lookup needed. |
 | `Assets/G3MM4/Tests/EditMode/TranslationDirectionPromptTests.cs` | `godot/Tests/Translation/TranslationDirectionPromptTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/TranslationPromptBuilderTests.cs` | `godot/Tests/Translation/TranslationPromptBuilderTests.cs` | done |  |
