@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.g3mm4.inference.litertlm'
+    compileSdk 35
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        minSdk 24
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    // Provided by the Godot app at runtime; only compiled against here.
+    compileOnly "org.godotengine:godot:${rootProject.ext.godotVersion}"
+    implementation 'com.google.ai.edge.litertlm:litertlm-android:0.18.0'
+}
+
+// Copies the AARs to the names the export plugin lists (addons/g3mm4_android_llm).
+tasks.register('copyAarsToAddon', Copy) {
+    dependsOn 'assemble'
+    from(layout.buildDirectory.dir('outputs/aar'))
+    into rootProject.ext.addonBin
+    rename 'litertlm-(debug|release).aar', 'G3MM4LiteRtLm-$1.aar'
+}
