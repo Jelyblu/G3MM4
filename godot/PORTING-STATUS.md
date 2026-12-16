@@ -110,22 +110,22 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Prompts/Data/PromptAsset.cs` | `godot/Game/Prompts/Data/PromptAsset.cs`; Core `Prompts/IPromptAsset.cs`, `PromptRawBuilder.cs` | done | `BuildRaw` writes `\n` line ends on every platform (Unity used the OS newline, `\n` on Linux/Android). |
 | `Assets/G3MM4/Gameplay/Prompts/Runtime/PromptTemplateRenderer.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Reconstruction/Data/ReconstructionPuzzle.cs` | `godot/Game/Reconstruction/Data/ReconstructionPuzzle.cs`; Core `Reconstruction/IReconstructionPuzzle.cs`, `ReconstructionSentences.cs` | done |  |
-| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionBankBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionEvaluator.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionFeedbackText.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionResult.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionTokenizer.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/UI/ReconstructionGameUI.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/UI/ReconstructionTileBoard.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionBankBuilder.cs` | `godot/Core/Reconstruction/ReconstructionBankBuilder.cs` | done | Same seeded `System.Random` algorithm as Mono, so seeds give the same banks. |
+| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionEvaluator.cs` | `godot/Core/Reconstruction/ReconstructionEvaluator.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionFeedbackText.cs` | `godot/Core/Reconstruction/ReconstructionFeedbackText.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionResult.cs` | `godot/Core/Reconstruction/ReconstructionResult.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionTokenizer.cs` | `godot/Core/Reconstruction/ReconstructionTokenizer.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/UI/ReconstructionGameUI.cs` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs` | done | CanvasLayer (layer 70) in group `reconstruction_game_ui`. `Open`/events take `IReconstructionPuzzle` (what `CaseObjective` holds); `OpenPuzzle(ReconstructionPuzzle)` is the signal-bindable overload. Close key → `ui_cancel` action. |
+| `Assets/G3MM4/Gameplay/Reconstruction/Runtime/UI/ReconstructionTileBoard.cs` | `godot/Game/Reconstruction/UI/ReconstructionTileBoard.cs` | done | Instances `WordTile.tscn`. |
 | `Assets/G3MM4/Gameplay/Shards/Data/RuneShard.cs` | `godot/Game/Shards/Data/RuneShard.cs`; Core `Shards/IRuneShard.cs`, `RuneShardCategory.cs`, `RuneShardRarity.cs`, `RuneShardState.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Shards/Data/RuneShardCatalog.cs` | `godot/Game/Shards/Data/RuneShardCatalog.cs`; Core `Shards/IRuneShardCatalog.cs`, `RuneShardLookup.cs` | done |  |
-| `Assets/G3MM4/Gameplay/Shards/Data/ShardLoadoutConfig.cs` | `godot/Game/Shards/Data/ShardLoadoutConfig.cs`; Core `Shards/IShardLoadoutConfig.cs` | done | `CreateLoadout()` is not ported yet: it needs `ShardLoadout` (Shards runtime). The interface exposes the four costs so that port can build it. |
+| `Assets/G3MM4/Gameplay/Shards/Data/ShardLoadoutConfig.cs` | `godot/Game/Shards/Data/ShardLoadoutConfig.cs`; Core `Shards/IShardLoadoutConfig.cs` | done | `CreateLoadout()` added with the Shards runtime port. |
 | `Assets/G3MM4/Gameplay/Shards/Data/ShardSynergy.cs` | `godot/Core/Shards/ShardSynergy.cs`, `godot/Game/Shards/Data/ShardSynergyData.cs` | done | Core value struct with the same constructors and clamps; the resource stores one. |
-| `Assets/G3MM4/Gameplay/Shards/Runtime/ShardLoadout.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shards/Runtime/ShardLoadoutSession.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shards/Runtime/ShardLoadoutSnapshot.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shards/Runtime/ShardSynergyEffectText.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shards/Runtime/ShardSynergyResolver.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Shards/Runtime/ShardLoadout.cs` | `godot/Core/Shards/ShardLoadout.cs`, `ShardLoadoutFactory.cs` | done | Works on `IRuneShard`. `ShardLoadoutConfig.CreateLoadout()` added (and `IShardLoadoutConfig.CreateLoadout()` extension). |
+| `Assets/G3MM4/Gameplay/Shards/Runtime/ShardLoadoutSession.cs` | `godot/Core/Shards/ShardLoadoutSession.cs` | done | No `RuntimeInitializeOnLoadMethod` reset: Godot has no domain-reload-off mode. |
+| `Assets/G3MM4/Gameplay/Shards/Runtime/ShardLoadoutSnapshot.cs` | `godot/Core/Shards/ShardLoadoutSnapshot.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Shards/Runtime/ShardSynergyEffectText.cs` | `godot/Core/Shards/ShardSynergyEffectText.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Shards/Runtime/ShardSynergyResolver.cs` | `godot/Core/Shards/ShardSynergyResolver.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Shared/Runtime/CameraFollow2D.cs` | `godot/Game/Shared/CameraFollow2D.cs` | done | Extends Camera2D. Limits in px (-250/100). Adds `OrthographicSize` (Unity camera size) → zoom. SmoothDamp ported to Core. |
 | `Assets/G3MM4/Gameplay/Shared/Runtime/ParallaxLayer2D.cs` | `godot/Game/Shared/ParallaxLayer2D.cs` | done | Extends Sprite2D; adds `PixelsPerUnit` export since scale carries PPU. Math in `Core/Shared/ParallaxMath.cs`. |
 | `Assets/G3MM4/Gameplay/Shared/Runtime/UI/ButtonClickAudio.cs` | `godot/Game/Shared/UI/ButtonClickAudio.cs` | done | Child node of a BaseButton; ready-made `Scenes/UI/ButtonClickAudio.tscn` with the pop clip, 0.8 volume, 0.94–1.06 pitch. |
@@ -135,20 +135,20 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIAmbientMotes.cs` | `godot/Game/Shared/UI/UIAmbientMotes.cs` | done | Control drawing motes in `_Draw` instead of spawning Images; Y flipped (rise = -Y). |
 | `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIHoverScale.cs` | `godot/Game/Shared/UI/UIHoverScale.cs` | done | Child node of the Control; pivot centred. OnDisable → hidden resets. |
 | `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIKenBurns.cs` | `godot/Game/Shared/UI/UIKenBurns.cs` | done | Child node of the Control; drift default (14, -6) because Y is down. |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationDirection.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPromptBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPuzzle.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPuzzleRequester.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPuzzleTest.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslatableTextBinder.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslatableTextButton.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslationAnswerEvaluator.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslationCanvasVisibility.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslationGameUI.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslationPuzzleTextParser.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslationTracerTimer.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/WordDropZone.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/WordTile.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationDirection.cs` | `godot/Core/Translation/TranslationDirection.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPromptBuilder.cs` | `godot/Core/Translation/TranslationPromptBuilder.cs` | done | Templates byte for byte. Takes `TranslationTopicTag`/`TranslationDifficulty` (Core enums, were nested in `TranslationGameUI`) and an `IPromptAsset` override. |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPuzzle.cs` | `godot/Core/Translation/TranslationPuzzle.cs` | done | Same public fields and schema string. |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPuzzleRequester.cs` | `godot/Core/Translation/TranslationPuzzleRequester.cs` | done | Retry warning goes through `InferenceLog.Warning`. |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPuzzleTest.cs` | `godot/Game/Translation/TranslationPuzzleTest.cs`; prompt in Core `TranslationPuzzleTestPrompt.cs` | done | Trigger is the `translation_new_puzzle` action (T) instead of a raw key. |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslatableTextBinder.cs` | `godot/Game/Translation/UI/TranslatableTextBinder.cs` | done | Real child node of TranslationUI. Scans visible `Label`/`RichTextLabel` every 0.5 s. |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslatableTextButton.cs` | `godot/Game/Translation/UI/TranslatableTextButton.cs`, `Scenes/UI/TranslateButton.tscn` | done | The button is instanced from a scene (Unity built it in code) as child `TranslateButton` of the label. |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslationAnswerEvaluator.cs` | `godot/Game/Translation/UI/TranslationAnswerEvaluator.cs`; rules in Core `TranslationAnswerCheck.cs` | done | Scoring split into Core so it is tested. |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslationCanvasVisibility.cs` | `godot/Game/Translation/UI/TranslationCanvasVisibility.cs` | done | CanvasLayer.Visible replaces CanvasGroup alpha/raycasts; repair skips `ResultPanel`, `*_Template`, tiles and translate buttons. |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslationGameUI.cs` | `godot/Game/Translation/UI/TranslationGameUI.cs` + `TranslationPuzzleBoard.cs`, `TranslationDecoderView.cs`, `TranslationLabels.cs` | done | CanvasLayer in group `translation_game_ui`. Keys → actions `translation_new_puzzle` (T) and `ui_cancel`. Split to 250 lines (Unity 347). Unity named colours kept (yellow ≠ Godot yellow). |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslationPuzzleTextParser.cs` | `godot/Core/Translation/TranslationPuzzleTextParser.cs` | done | Namespace `G3MM4.Translation` (was under Runtime.UI). |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/TranslationTracerTimer.cs` | `godot/Game/Translation/UI/TranslationTracerTimer.cs` | done | Drives a ProgressBar; recolours a private copy of its fill StyleBox. |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/WordDropZone.cs` | `godot/Game/Translation/UI/WordDropZone.cs`, `WordGridContainer.cs` | done | `_CanDropData`/`_DropData`. `WordGridContainer` reproduces GridLayoutGroup + ContentSizeFitter + LayoutElement (cell size, padding, alignment, min height, grow by pivot). |
+| `Assets/G3MM4/Gameplay/Translation/Runtime/UI/WordTile.cs` | `godot/Game/Translation/UI/WordTile.cs`, `Scenes/UI/WordTile.tscn` | done | `_GetDragData` with a 0.75-alpha preview; the tile hides while dragged and reappears on a missed drop (Unity reparented to the canvas root). TMP auto-size 10–25 is reimplemented against the authored label rect. |
 
 ## Editor scripts
 
@@ -195,8 +195,8 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Lobby/LobbyStyle.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyUIBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionPuzzleSeeder.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/Reconstruction/*.tres` | done | No .asset in Unity; both puzzles built from the seeder. |
-| `Assets/G3MM4/Editor/Reconstruction/ReconstructionTestSceneBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Reconstruction/ReconstructionUIPrefabBuilder.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Reconstruction/ReconstructionTestSceneBuilder.cs` | `godot/Scenes/Test/ReconstructionTest.tscn` | n/a | Builder replaced by the scene: tutorial opens on start, launcher buttons bind both puzzles via `OpenPuzzle`. Camera clear colour painted by a layer -1 ColorRect. |
+| `Assets/G3MM4/Editor/Reconstruction/ReconstructionUIPrefabBuilder.cs` | `godot/Scenes/UI/ReconstructionUI.tscn` | n/a | Builder replaced by the scene (no Unity prefab was committed). Drop zones keep their authored height as minimum: in Unity the ContentSizeFitter likely collapsed an empty answer zone to 0 px. |
 | `Assets/G3MM4/Editor/Shards/ShardLoadoutSeeder.cs` | `godot/Data/Shards/*.tres` (converted) | n/a | Converted from the committed assets: the catalog lists the 22 Case01/Case02 shards (no Case03). |
 | `Assets/G3MM4/Editor/Utilities/EditorUIFactory.cs` | `Game/Shared/UI/SlicedImage.cs`, `AutoSizeLabel.cs` | n/a | Editor factory replaced by hand-written scenes. Its sliced Image (pixels-per-unit multiplier, shrinking borders) and TMP auto size have no Godot node: `SlicedImage` and `AutoSizeLabel` stand in. |
 | `Assets/G3MM4/Editor/Utilities/G3MM4AnimationClipFactory.cs` | `godot/Tools/convert_unity_anims.py` | n/a | Editor tool; its clips are converted to SpriteFrames by the script. |
@@ -212,7 +212,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Utilities/Room404UIFactory.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/Room404VesperVisuals.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/SceneDebug.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/TranslationUISetup.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Utilities/TranslationUISetup.cs` | `godot/Scenes/UI/TranslationUI.tscn` | n/a | The known violation is gone: the UI is a real scene, matching the setup prefab `Prefabs/UI/TranslationUI.prefab`. |
 
 ## Tests
 
@@ -239,19 +239,19 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/OllamaEngineResponseParserTests.cs` | `Tests/Inference/OllamaEngineResponseParserTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/OllamaJsonEscapeTests.cs` | `Tests/Inference/OllamaJsonEscapeTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/PromptTemplateRendererTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/ReconstructionBankBuilderTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/ReconstructionEvaluatorTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/ReconstructionFeedbackTextTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/ReconstructionTokenizerTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/ReconstructionBankBuilderTests.cs` | `godot/Tests/Reconstruction/ReconstructionBankBuilderTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/ReconstructionEvaluatorTests.cs` | `godot/Tests/Reconstruction/ReconstructionEvaluatorTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/ReconstructionFeedbackTextTests.cs` | `godot/Tests/Reconstruction/ReconstructionFeedbackTextTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/ReconstructionTokenizerTests.cs` | `godot/Tests/Reconstruction/ReconstructionTokenizerTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/Room404UnlockGateTests.cs` | `Tests/Cases/Room404UnlockGateTests.cs` | done | Plus four `IsUnlocked` cases, possible now that it reads `CaseRuntimeState`. |
-| `Assets/G3MM4/Tests/EditMode/ShardLoadoutTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/ShardSynergyResolverTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/ShardLoadoutTests.cs` | `godot/Tests/Shards/ShardLoadoutTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/ShardSynergyResolverTests.cs` | `godot/Tests/Shards/ShardSynergyResolverTests.cs` | done | `Synergies(...)` helper returns `ShardSynergy[]` for the Interrogation tests. |
 | `Assets/G3MM4/Tests/EditMode/ShardTestFactory.cs` | `godot/Tests/Shards/ShardTestFactory.cs` | done | Builds `FakeRuneShard`s (`Tests/Support/Fakes.cs`); `DestroyAll` is a no-op. |
 | `Assets/G3MM4/Tests/EditMode/StructuredOutputExtractJsonTests.cs` | `Tests/Inference/StructuredOutputExtractJsonTests.cs` | done | New Core tests too: `LenientJsonTests`, `OllamaRequestBuilderTests`, `InferenceEngineCoreTests`. |
 | `Assets/G3MM4/Tests/EditMode/TestTypeLookup.cs` | — | n/a | Tests call Core directly; no reflection lookup needed. |
-| `Assets/G3MM4/Tests/EditMode/TranslationDirectionPromptTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/TranslationPromptBuilderTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/TranslationPuzzleTextParserTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/TranslationDirectionPromptTests.cs` | `godot/Tests/Translation/TranslationDirectionPromptTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/TranslationPromptBuilderTests.cs` | `godot/Tests/Translation/TranslationPromptBuilderTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/TranslationPuzzleTextParserTests.cs` | `godot/Tests/Translation/TranslationPuzzleTextParserTests.cs` | done | `Parse_ThrowsWhenNoTranslationTag…` expects `FormatException` directly (no reflection wrapper). New: `TranslationAnswerCheckTests`, `TranslationPuzzleRequesterTests`. |
 
 ## Scenes
 
@@ -264,7 +264,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Scenes/Test/Case01Test.unity` |  | todo |  |
 | `Assets/Gemma/Scenes/Test/Case02Test.unity` |  | todo |  |
 | `Assets/Gemma/Scenes/Test/InterrogationTest.unity` |  | todo |  |
-| `Assets/Gemma/Scenes/Test/TranslationTest.unity` |  | todo |  |
+| `Assets/Gemma/Scenes/Test/TranslationTest.unity` | `godot/Scenes/Test/TranslationTest.tscn` | done | Camera + PrototypeUI/TranslationUI (EventSystem n/a). Live check: `Scenes/Test/TranslationLiveCheck.tscn` generates and solves an EN→ES and an ES→EN puzzle, exit 0. |
 | (no Unity scene) Cases/Detective systems test | `Scenes/Test/CaseSystemsTest.tscn` + `Game/Cases/Diagnostics/CaseSystemsTestDriver.cs` | done | Case01 data, two interest objects, inspection card, HUD, communicator, decision and debug panels. `-- --quit-when-done` scripts briefing → acknowledge → scan WINE → streamed Marius comment and exits 0 on success; `--shot=` / `--shot-briefing=` save screenshots. |
 
 ## Prefabs
@@ -276,7 +276,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Prefabs/Lobby/CaseSelectionButton.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/Lobby/ShardLoadoutRow.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/PrototypeUI/InterrogationUI.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/PrototypeUI/TranslationUI.prefab` |  | todo |  |
+| `Assets/Gemma/Prefabs/PrototypeUI/TranslationUI.prefab` | `godot/Scenes/UI/PrototypeUI/TranslationUI.tscn` | done | Layout, colours, fonts and texts from the prefab YAML. Slider → ProgressBar (Background/Fill Area become styleboxes); Outline → StyleBoxFlat border; letter spacing/italic → FontVariation. Inactive `WordTile_Template` dropped (the UI references `WordTile.tscn`). Layer 1; case scenes set 60 as Unity did. |
 | `Assets/Gemma/Prefabs/System/EventSystem.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/System/InferenceEngine.prefab` |  | todo | Engine part ported as `Scenes/System/GemmaEngine.tscn` (same settings); the InterrogationGameUI part belongs to the Interrogation port. |
 | `Assets/Gemma/Prefabs/System/InterrogationUI.prefab` |  | todo |  |
@@ -284,9 +284,9 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Prefabs/UI/CaseInterestInspectionUI.prefab` | `Scenes/UI/CaseInterestInspectionUI.tscn` | done | Layout groups → VBox/HBox with the same paddings, spacings and heights; sliced sprites via `SlicedImage` with the prefab's multipliers; TMP auto size via `AutoSizeLabel`; italic is a FontVariation slant. |
 | `Assets/Gemma/Prefabs/UI/ChatBubble.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/UI/HelpTokenTile.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/UI/TranslationUI.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/UI/WordSlot.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/UI/WordTile.prefab` |  | todo |  |
+| `Assets/Gemma/Prefabs/UI/TranslationUI.prefab` | `godot/Scenes/UI/TranslationUI.tscn` | done | Same mapping as the prototype one. |
+| `Assets/Gemma/Prefabs/UI/WordSlot.prefab` | `godot/Scenes/UI/WordSlot.tscn` | done |  |
+| `Assets/Gemma/Prefabs/UI/WordTile.prefab` | `godot/Scenes/UI/WordTile.tscn` | done | Root ColorRect is the border, as the root Image was. |
 
 ## Data assets
 
