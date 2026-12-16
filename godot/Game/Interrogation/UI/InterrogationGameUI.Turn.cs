@@ -81,8 +81,6 @@ namespace G3MM4.Game.Interrogation.UI
             OnSend();
         }
 
-        private void OnInputSubmitted(string _) => OnSend();
-
         private bool ValidateEngineCanRespond(out string blockedReason)
         {
             blockedReason = null;
@@ -180,31 +178,6 @@ namespace G3MM4.Game.Interrogation.UI
             if (success) InterrogationSucceeded?.Invoke(NpcProfile);
             else InterrogationFailed?.Invoke(NpcProfile);
             _statusPresenter.UpdateSendStopButtons(false, _canExit);
-        }
-
-        // ── Stop / exit ──────────────────────────────────────────────────
-
-        private void OnStopOrExit()
-        {
-            if (_canExit && !_isGenerating) { CloseInterrogation(); return; }
-            OnStop();
-        }
-
-        private void OnStop()
-        {
-            _cts?.Cancel();
-            _isGenerating = false;
-            _statusPresenter.UpdateSendStopButtons(false, _canExit);
-        }
-
-        private void CloseInterrogation()
-        {
-            bool succeeded = _interrogationSucceeded;
-            NPCProfile profile = NpcProfile;
-            _cts?.Cancel();
-            _isGenerating = false;
-            SetUiVisible(false);
-            InterrogationClosed?.Invoke(profile, succeeded);
         }
     }
 }

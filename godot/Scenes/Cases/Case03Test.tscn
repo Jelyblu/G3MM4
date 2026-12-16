@@ -53,7 +53,7 @@ border_width_right = 1
 expand_margin_right = 1.0
 border_width_bottom = 1
 expand_margin_bottom = 1.0
-border_color = Color(0.5, 0.3, 1.0, 0.0196)
+border_color = Color(0.5, 0.3, 1.0, 0.0137)
 
 [sub_resource type="StyleBoxFlat" id="Sub_2"]
 bg_color = Color(0.05, 0.06, 0.12, 0.85)
@@ -263,7 +263,6 @@ text = "..."
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
-clip_text = true
 
 [node name="PhraseOption2" type="Button" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
 layout_mode = 2
@@ -300,7 +299,6 @@ text = "..."
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
-clip_text = true
 
 [node name="PhraseOption3" type="Button" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
 layout_mode = 2
@@ -337,7 +335,6 @@ text = "..."
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
-clip_text = true
 
 [node name="WordBankPanel" type="Control" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel"]
 layout_mode = 1

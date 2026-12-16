@@ -18,6 +18,7 @@ namespace G3MM4.Game.Shared.UI
         private Vector4I _border;
         private float _multiplier = 1f;
         private bool _fillCenter = true;
+        private bool _preserveAspect;
 
         [Export] public Texture2D Texture { get => _texture; set { _texture = value; QueueRedraw(); } }
         /// <summary>Sprite rect in texture pixels, top-left origin. Empty = the whole texture.</summary>
@@ -27,6 +28,11 @@ namespace G3MM4.Game.Shared.UI
         [Export(PropertyHint.Range, "0.01,20,0.01,or_greater")]
         public float PixelsPerUnitMultiplier { get => _multiplier; set { _multiplier = Mathf.Max(0.01f, value); QueueRedraw(); } }
         [Export] public bool FillCenter { get => _fillCenter; set { _fillCenter = value; QueueRedraw(); } }
+        /// <summary>
+        /// Unity's <c>Image.preserveAspect</c> on a simple (unsliced) image: the region keeps its
+        /// ratio and is fitted inside the rect, centred. Ignored while <see cref="Border"/> is set.
+        /// </summary>
+        [Export] public bool PreserveAspect { get => _preserveAspect; set { _preserveAspect = value; QueueRedraw(); } }
 
         public override void _Notification(int what)
         {
@@ -37,6 +43,11 @@ namespace G3MM4.Game.Shared.UI
         {
             if (_texture == null) return;
             Rect2 src = _region.HasArea() ? _region : new Rect2(Vector2.Zero, _texture.GetSize());
+            if (_preserveAspect && _border == Vector4I.Zero)
+            {
+                DrawTextureRectRegion(_texture, FitInside(src.Size, Size), src);
+                return;
+            }
 
             // Border in texture px → canvas px, then shrunk per axis when the rect is too small.
             float l = _border.X / _multiplier, t = _border.Y / _multiplier;
@@ -59,6 +70,14 @@ namespace G3MM4.Game.Shared.UI
                 if (dest.Size.X <= 0f || dest.Size.Y <= 0f || part.Size.X <= 0f || part.Size.Y <= 0f) continue;
                 DrawTextureRectRegion(_texture, dest, part);
             }
+        }
+
+        private static Rect2 FitInside(Vector2 source, Vector2 rect)
+        {
+            if (source.X <= 0f || source.Y <= 0f) return new Rect2(Vector2.Zero, rect);
+            float scale = Mathf.Min(rect.X / source.X, rect.Y / source.Y);
+            Vector2 drawn = source * scale;
+            return new Rect2((rect - drawn) * 0.5f, drawn);
         }
     }
 }

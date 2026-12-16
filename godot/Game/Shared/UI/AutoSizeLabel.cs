@@ -4,7 +4,9 @@ namespace G3MM4.Game.Shared.UI
 {
     /// <summary>
     /// A Label that shrinks its font between <see cref="MaxFontSize"/> and <see cref="MinFontSize"/>
-    /// until the wrapped text fits its height: TextMeshPro's "Auto Size", which Godot's Label lacks.
+    /// until the wrapped text fits its height, or, without wrapping, until each line also fits its
+    /// width: TextMeshPro's "Auto Size", which Godot's Label lacks. The width test needs
+    /// <c>clip_text</c> or an overrun behaviour; otherwise the label grows to its text and always fits.
     /// Re-fits whenever the text or the size changes, so streamed text keeps fitting as it grows.
     /// </summary>
     [Tool]
@@ -18,12 +20,11 @@ namespace G3MM4.Game.Shared.UI
         [Export] public bool FitWidth { get; set; }
 
         private string _fittedText;
-        private Vector2 _fittedSize;
-        private bool _fitting;
+        private bool _refitting;
 
-        public override void _EnterTree() => Resized += Refit;
+        public override void _EnterTree() => Resized += OnResized;
 
-        public override void _ExitTree() => Resized -= Refit;
+        public override void _ExitTree() => Resized -= OnResized;
 
         public override void _Ready() => Refit();
 
@@ -32,41 +33,43 @@ namespace G3MM4.Game.Shared.UI
             if (Text != _fittedText) Refit();
         }
 
-        private void Refit()
+        // A font change can resize the label (its minimum size follows the font), which would
+        // re-enter Refit from inside AddThemeFontSizeOverride.
+        private void OnResized()
         {
-            // A font size change can resize the label (its minimum height grows), which calls back here.
-            if (_fitting) return;
-            _fitting = true;
-            try { FitNow(); }
-            finally { _fitting = false; }
+            if (!_refitting) Refit();
         }
 
-        private void FitNow()
+        private void Refit()
         {
+            _refitting = true;
             _fittedText = Text;
-            _fittedSize = Size;
             int size = Mathf.Max(MinFontSize, MaxFontSize);
             AddThemeFontSizeOverride("font_size", size);
-            while (size > MinFontSize && !Fits())
+            while (size > MinFontSize && !Fits(size))
             {
                 size--;
                 AddThemeFontSizeOverride("font_size", size);
             }
+            _refitting = false;
         }
 
-        private bool Fits()
+        // Measured against the live size: a label whose height follows its font (a container child
+        // that shrinks to its minimum) grows with each trial size, as TMP's rect would not need to.
+        private bool Fits(int fontSize)
         {
-            if (FitWidth && AutowrapMode == TextServer.AutowrapMode.Off && _fittedSize.X > 0f)
+            Vector2 size = Size;
+            bool widthIsFixed = ClipText || TextOverrunBehavior != TextServer.OverrunBehavior.NoTrimming;
+            if (AutowrapMode == TextServer.AutowrapMode.Off && (widthIsFixed || FitWidth) && size.X > 1f)
             {
-                var font = GetThemeFont("font");
-                int fontSize = GetThemeFontSize("font_size");
-                if (font != null && font.GetStringSize(Text, HorizontalAlignment.Left, -1, fontSize).X > _fittedSize.X)
-                    return false;
+                float room = size.X - GetThemeStylebox("normal").GetMinimumSize().X;
+                float width = GetThemeFont("font").GetMultilineStringSize(Text, HorizontalAlignment, -1f, fontSize).X;
+                if (width > room) return false;
             }
-            if (_fittedSize.Y <= 0f) return true;
+            if (size.Y <= 0f) return true;
             int lines = GetLineCount();
             float height = lines * GetLineHeight() + Mathf.Max(0, lines - 1) * GetThemeConstant("line_spacing");
-            return height <= _fittedSize.Y;
+            return height <= size.Y;
         }
     }
 }

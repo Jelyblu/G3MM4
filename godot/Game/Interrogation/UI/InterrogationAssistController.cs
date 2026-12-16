@@ -72,6 +72,9 @@ namespace G3MM4.Game.Interrogation.UI
                 if (PhraseButtons[i] != null) PhraseButtons[i].Pressed += handler;
             }
             VisibilityChanged += SyncEnabled;
+            // _ExitTree disabled the assist; Unity's reparenting never ran OnDisable, so a visible
+            // panel comes back enabled. On the first entry _Ready does this.
+            if (IsNodeReady()) SyncEnabled();
         }
 
         public override void _ExitTree()

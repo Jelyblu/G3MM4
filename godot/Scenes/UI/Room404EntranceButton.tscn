@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="5_r"]
 [ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="6_r"]
 [ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="7_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ReferenceCanvasScaler.cs" id="8_r"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1"]
 
@@ -27,11 +28,9 @@ Label = NodePath("Canvas/EnterRoom404Button/Label")
 
 [node name="Canvas" type="Control" parent="."]
 layout_mode = 3
-offset_right = 1280.0
-offset_bottom = 720.0
-scale = Vector2(1.5, 1.5)
 mouse_filter = 2
 theme = ExtResource("2_r")
+script = ExtResource("8_r")
 
 [node name="EnterRoom404Button" type="Button" parent="Canvas"]
 layout_mode = 1
@@ -100,5 +99,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("6_r")
-MinFontSize = 10
+MinFontSize = 13
 MaxFontSize = 17
+theme_override_constants/line_spacing = 0
+clip_text = true

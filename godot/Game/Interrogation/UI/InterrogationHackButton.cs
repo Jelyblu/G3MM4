@@ -27,6 +27,7 @@ namespace G3MM4.Game.Interrogation.UI
         {
             Interrogation ??= FindInterrogation();
             Pressed += OnHack;
+            VisibilityChanged += OnVisibilityChanged;
         }
 
         public override void _Ready() => SubscribeDecoder();
@@ -34,10 +35,17 @@ namespace G3MM4.Game.Interrogation.UI
         public override void _ExitTree()
         {
             Pressed -= OnHack;
+            VisibilityChanged -= OnVisibilityChanged;
             if (_subscribedDecoder != null && IsInstanceValid(_subscribedDecoder))
                 _subscribedDecoder.PuzzleChecked -= OnPuzzleChecked;
             _subscribedDecoder = null;
             _waiting = false;
+        }
+
+        // Unity's OnDisable ran when the interrogation closed: a pending decode no longer fills the input.
+        private void OnVisibilityChanged()
+        {
+            if (!IsVisibleInTree()) _waiting = false;
         }
 
         // The decoder may sit later in the tree than this button, so it is looked up once everything is ready.

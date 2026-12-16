@@ -20,3 +20,7 @@ AvailableTokens = Array[Resource]([ExtResource("2_r"), ExtResource("3_r"), ExtRe
 [node name="CaseInterrogationBinder" type="Node" parent="." node_paths=PackedStringArray("InterrogationUI")]
 script = ExtResource("7_r")
 InterrogationUI = NodePath("../InterrogationUI")
+
+[node name="Portrail" parent="InterrogationUI/Canvas"]
+offset_left = 28.925
+offset_right = -1436.545
