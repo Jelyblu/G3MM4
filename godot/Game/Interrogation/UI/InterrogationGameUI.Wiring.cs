@@ -7,12 +7,18 @@ namespace G3MM4.Game.Interrogation.UI
     /// <summary>Help tokens, input helpers and dependency resolution.</summary>
     public partial class InterrogationGameUI
     {
-        /// <summary>Unity's <c>TMP_InputField.ActivateInputField</c>: focus the field with the caret at the end.</summary>
+        /// <summary>
+        /// Unity's <c>TMP_InputField.ActivateInputField</c> with <c>onFocusSelectAll</c>: an
+        /// unfocused field gains focus with its whole text selected, so the next key replaces it;
+        /// a field that already had focus keeps its caret.
+        /// </summary>
         public void ActivateInputField()
         {
             if (InputField == null || !InputField.IsVisibleInTree()) return;
+            if (InputField.HasFocus()) return;
             InputField.GrabFocus();
             InputField.CaretColumn = InputField.Text.Length;
+            InputField.SelectAll();
         }
 
         private void SpawnHelpTokens()
