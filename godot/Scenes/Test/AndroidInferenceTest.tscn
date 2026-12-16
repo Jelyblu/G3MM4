@@ -1,0 +1,72 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Inference/Diagnostics/InferenceSmokeTest.cs" id="1_test"]
+[ext_resource type="PackedScene" path="res://Scenes/System/GemmaEngine.tscn" id="2_engine"]
+
+[node name="InferenceSmokeTest" type="Control" node_paths=PackedStringArray("InferenceEngine", "RepeatButton", "CopyButton", "ReportLabel")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_test")
+InferenceEngine = NodePath("GemmaEngine")
+RepeatButton = NodePath("Background/Padding/Layout/Buttons/Repeat")
+CopyButton = NodePath("Background/Padding/Layout/Buttons/Copy")
+ReportLabel = NodePath("Background/Padding/Layout/ReportScroll/Report")
+
+[node name="GemmaEngine" parent="." instance=ExtResource("2_engine")]
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.09, 0.12, 1)
+
+[node name="Padding" type="MarginContainer" parent="Background"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Layout" type="VBoxContainer" parent="Background/Padding"]
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Background/Padding/Layout"]
+layout_mode = 2
+
+[node name="Repeat" type="Button" parent="Background/Padding/Layout/Buttons"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "Repetir"
+
+[node name="Copy" type="Button" parent="Background/Padding/Layout/Buttons"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "Copiar resultado"
+
+[node name="ReportScroll" type="ScrollContainer" parent="Background/Padding/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Report" type="Label" parent="Background/Padding/Layout/ReportScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "Preparando la prueba..."
+autowrap_mode = 3

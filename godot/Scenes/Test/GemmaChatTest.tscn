@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Chat/GemmaChatBootstrap.cs" id="1_bootstrap"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/GemmaChat.tscn" id="2_chat"]
+
+[node name="GemmaChat" type="Node"]
+script = ExtResource("1_bootstrap")
+ModelFile = "Models/gemma3-1b-int4.task"
+MaxTokens = 512
+Temperature = 0.8
+TopK = 40
+RandomSeed = 0
+OllamaUrl = "http://localhost:11434"
+OllamaModel = "gemma4:e2b"
+ChatScene = ExtResource("2_chat")

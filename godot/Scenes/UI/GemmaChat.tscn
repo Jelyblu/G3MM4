@@ -1,0 +1,156 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/System/GemmaEngine.tscn" id="1_engine"]
+[ext_resource type="Script" path="res://Game/Chat/GemmaChatUI.cs" id="2_ui"]
+[ext_resource type="Script" path="res://Game/Chat/GemmaChatManager.cs" id="3_manager"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ChatMessageBubble.tscn" id="4_bubble"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_input"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+bg_color = Color(0.25, 0.25, 0.27, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_send"]
+bg_color = Color(0.2, 0.65, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_send_pressed"]
+bg_color = Color(0.15, 0.5, 0.35, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stop"]
+bg_color = Color(0.8, 0.25, 0.25, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stop_pressed"]
+bg_color = Color(0.65, 0.2, 0.2, 1)
+
+[node name="GemmaEngine" instance=ExtResource("1_engine")]
+
+[node name="GemmaChatUI" type="CanvasLayer" parent="." node_paths=PackedStringArray("StatusLabel", "ScrollView", "Content", "InputField", "SendButton", "StopButton")]
+layer = 100
+script = ExtResource("2_ui")
+BubbleScene = ExtResource("4_bubble")
+StatusLabel = NodePath("GemmaChatCanvas/Status/StatusText")
+ScrollView = NodePath("GemmaChatCanvas/ScrollView")
+Content = NodePath("GemmaChatCanvas/ScrollView/Padding/Content")
+InputField = NodePath("GemmaChatCanvas/InputBar/InputBarPadding/InputBarLayout/InputField")
+SendButton = NodePath("GemmaChatCanvas/InputBar/InputBarPadding/InputBarLayout/Send")
+StopButton = NodePath("GemmaChatCanvas/InputBar/InputBarPadding/InputBarLayout/Stop")
+
+[node name="GemmaChatCanvas" type="Control" parent="GemmaChatUI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="GemmaChatUI/GemmaChatCanvas"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.12, 0.12, 0.14, 1)
+
+[node name="Status" type="ColorRect" parent="GemmaChatUI/GemmaChatCanvas"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 60.0
+grow_horizontal = 2
+color = Color(0, 0, 0, 0.4)
+
+[node name="StatusText" type="Label" parent="GemmaChatUI/GemmaChatCanvas/Status"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 22
+text = "Cargando modelo..."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScrollView" type="ScrollContainer" parent="GemmaChatUI/GemmaChatCanvas"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 60.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Padding" type="MarginContainer" parent="GemmaChatUI/GemmaChatCanvas/ScrollView"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="Content" type="VBoxContainer" parent="GemmaChatUI/GemmaChatCanvas/ScrollView/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="InputBar" type="ColorRect" parent="GemmaChatUI/GemmaChatCanvas"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -100.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.16, 0.16, 0.18, 1)
+
+[node name="InputBarPadding" type="MarginContainer" parent="GemmaChatUI/GemmaChatCanvas/InputBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="InputBarLayout" type="HBoxContainer" parent="GemmaChatUI/GemmaChatCanvas/InputBar/InputBarPadding"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InputField" type="TextEdit" parent="GemmaChatUI/GemmaChatCanvas/InputBar/InputBarPadding/InputBarLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_input")
+theme_override_styles/focus = SubResource("StyleBoxFlat_input")
+placeholder_text = "Escribe un mensaje..."
+wrap_mode = 1
+
+[node name="Send" type="Button" parent="GemmaChatUI/GemmaChatCanvas/InputBar/InputBarPadding/InputBarLayout"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_send")
+theme_override_styles/hover = SubResource("StyleBoxFlat_send")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_send_pressed")
+text = "Enviar"
+
+[node name="Stop" type="Button" parent="GemmaChatUI/GemmaChatCanvas/InputBar/InputBarPadding/InputBarLayout"]
+visible = false
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_stop")
+theme_override_styles/hover = SubResource("StyleBoxFlat_stop")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_stop_pressed")
+text = "Parar"
+
+[node name="GemmaChatManager" type="Node" parent="." node_paths=PackedStringArray("ChatUI", "InferenceEngine")]
+script = ExtResource("3_manager")
+ChatUI = NodePath("../GemmaChatUI")
+InferenceEngine = NodePath("..")
