@@ -1,0 +1,29 @@
+[gd_resource type="Animation" format=3]
+
+[resource]
+resource_name = "BG"
+length = 285.41666
+loop_mode = 1
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(-531.0, 0.0, 0.0, 31.71111, 0.0, -531.0, -31.71111, 0.0, 31.71667, 0.0, -531.0, -31.71667, 0.0, 31.711107, 0.0, -531.0, -31.711107, 0.0, 0.0, 0.0),
+"times": PackedFloat32Array(0.0, 95.13333, 190.28334, 285.41666)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:position:y")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(42.0, 0.0, 0.0, 31.71111, 0.0, 12.0, -31.71111, 0.0, 31.71667, 0.0, 102.0, -31.71667, 0.0, 31.711107, 0.0, 42.0, -31.711107, 0.0, 0.0, 0.0),
+"times": PackedFloat32Array(0.0, 95.13333, 190.28334, 285.41666)
+}
+metadata/unity_source = "Assets/Gemma/Graphics/Scenarios/Anim/BG.anim"
