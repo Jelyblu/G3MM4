@@ -1,0 +1,19 @@
+# Python of the wananimate tool (every step except ComfyUI itself, which keeps its own venv).
+# `uv run wananimate.py ...` creates .venv from uv.lock the first time, with these exact versions,
+# so the poses, the matte and the sheet come out the same on every machine. Upgrading: ACTUALIZAR.md.
+[project]
+name = "wananimate"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "numpy==2.5.5",
+  "opencv-python-headless==5.1.0.95",
+  "pillow==13.0.0",
+  "rembg==2.0.93",          # pack: BiRefNet matte ('birefnet-general'), downloads its model on first use
+  "onnxruntime==1.32.0",    # CPU: the same matte on any PC, with or without NVIDIA
+  "aiohttp>=3.9",           # per-node times from ComfyUI's websocket
+  "huggingface_hub",        # instalar: model downloads
+]
+
+[tool.uv]
+package = false

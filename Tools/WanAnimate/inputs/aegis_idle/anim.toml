@@ -1,0 +1,21 @@
+# Reposo de Aegis. Instalado: semilla 7 (16-dic-2026). Fable prefería la 21; Angi eligió la 7.
+#   uv run wananimate.py hacer inputs/aegis_idle/anim.toml
+nombre = "aegis_idle"
+referencia = "../../refs/aegis_ref.png"
+guia = "drive"
+puntos = "dwpose_kps.json"
+indicacion = "prompt.txt"
+negativo = "negative_extra.txt"   # Aegis sí sostiene la espada: este negativo no la prohíbe
+semillas = [7]
+fotogramas = 77
+hoja_pixel = "../../../PaintedAnimation/pixel/AegisIdle.png"
+destino = "../../../../Assets/Gemma/Graphics/Characters/Aegis/AegisIdle.png"
+fps = 12
+
+[poses]
+suavizado = 1.0
+ciclo = "reposo"         # idlepose.py: tobillos fijos, rodillas recolocadas
+reposo_suavizado = 2.5
+
+[limpieza]
+pasos = []               # smoothsway y plantfeet empeoraban los pies: idlepose ya los deja quietos

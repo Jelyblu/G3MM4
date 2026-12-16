@@ -95,3 +95,4 @@ __pycache__/
 
 # Obsidian: per-user window state
 documentacion/G3mm4 world/.obsidian/workspace*.json
+Tools/WanAnimate/.venv/

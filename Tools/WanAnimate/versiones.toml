@@ -1,0 +1,55 @@
+# The ComfyUI side of the tool, pinned: `wananimate.py instalar` sets up exactly this and
+# `wananimate.py revisar` compares the machine against it. The tool's own Python packages are pinned in
+# pyproject.toml / uv.lock. To move to newer versions, follow ACTUALIZAR.md and update this file.
+# Last checked: 16-dic-2026, RTX 5070 12 GB, 46 GB RAM, Linux.
+
+[comfyui]
+repo = "https://github.com/comfyanonymous/ComfyUI.git"
+commit = "35415ae"
+python = "3.12"
+torch = "2.11.0"
+torch_index = "https://download.pytorch.org/whl/cu128"
+
+[nodos]
+ComfyUI-WanVideoWrapper = { repo = "https://github.com/kijai/ComfyUI-WanVideoWrapper.git", commit = "a7439db" }
+comfyui_controlnet_aux = { repo = "https://github.com/Fannovel16/comfyui_controlnet_aux.git", commit = "c2655d2" }
+ComfyUI-VideoHelperSuite = { repo = "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git", commit = "775ae69" }
+ComfyUI-KJNodes = { repo = "https://github.com/kijai/ComfyUI-KJNodes.git", commit = "2a64f59" }
+ComfyUI-GGUF = { repo = "https://github.com/city96/ComfyUI-GGUF.git", commit = "6ea2651" }
+
+# models/<carpeta>/<archivo>, from Hugging Face <repo>/<ruta>. bytes = expected size (a cut download is smaller).
+[[modelos]]
+repo = "Kijai/WanVideo_comfy_fp8_scaled"
+ruta = "Wan22Animate/Wan2_2-Animate-14B_fp8_scaled_e4m3fn_KJ_v2.safetensors"
+carpeta = "diffusion_models/WanVideo"
+bytes = 17317143060
+
+[[modelos]]
+repo = "Kijai/WanVideo_comfy"
+ruta = "Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors"
+carpeta = "loras/WanVideo"
+bytes = 738005744
+
+[[modelos]]
+repo = "Kijai/WanVideo_comfy"
+ruta = "umt5-xxl-enc-bf16.safetensors"
+carpeta = "text_encoders"
+bytes = 11361845464
+
+[[modelos]]
+repo = "Kijai/WanVideo_comfy"
+ruta = "Wan2_1_VAE_bf16.safetensors"
+carpeta = "vae/wanvideo"
+bytes = 253806278
+
+[[modelos]]
+repo = "Comfy-Org/Wan_2.1_ComfyUI_repackaged"
+ruta = "split_files/clip_vision/clip_vision_h.safetensors"
+carpeta = "clip_vision"
+bytes = 1264219396
+
+[requisitos]
+# Below these, generation swaps to disk or runs out of memory. Measured on the machine above.
+vram_gb = 12
+ram_gb = 32
+ram_libre_montar_gb = 8   # pack.py (BiRefNet matte) on top of whatever else is open

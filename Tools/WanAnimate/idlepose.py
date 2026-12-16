@@ -9,10 +9,7 @@ Usage: idlepose.py <pose.smoothed.json> <out dir> <frames_out> [sigma=2.5]
 Writes <out dir>/NNN.png and <out dir>.smoothed.json (feed that one to facecrops.py)."""
 import sys, os, json, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import CONTROLNET_AUX
-sys.path.insert(0, CONTROLNET_AUX)
-from custom_controlnet_aux.dwpose.util import draw_bodypose
-from custom_controlnet_aux.dwpose.types import Keypoint
+from posedraw import draw_bodypose, Keypoint
 import cv2
 
 src, out, n_out = sys.argv[1], sys.argv[2], int(sys.argv[3]); sig = float(sys.argv[4]) if len(sys.argv) > 4 else 2.5

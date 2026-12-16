@@ -1,0 +1,26 @@
+# Caminar de G3MM4. Instalado: semilla 7 (13-dic-2026).
+#   uv run wananimate.py hacer inputs/walk/anim.toml
+nombre = "walk"
+referencia = "../../refs/g3mm4_walk_ref.png"   # la pintura, con la mano vacía (ver cases.md)
+guia = "drive"                                 # 36 fotogramas que marcan el movimiento
+puntos = "dwpose_kps.json"                     # esqueletos ya detectados en la guía
+indicacion = "prompt.txt"
+# sin «negativo»: usa el de animate.py, que pide no dibujar la pistola en la mano
+semillas = [7]
+fotogramas = 77
+hoja_pixel = "../../../PaintedAnimation/pixel/GemmaWalckCicle.png"   # da el tamaño y el apoyo de los pies
+destino = "../../../../Assets/Gemma/Graphics/Characters/G3MM4/GemmaWalckCicle.png"
+fps = 14
+
+[poses]
+suavizado = 1.0
+brazo_espejo = true      # el brazo lejano se reconstruye a partir del cercano
+ciclo = "caminar"        # gaitcycle.py: un ciclo limpio de 2 pasos
+fotogramas_por_paso = 18
+zancada = 1.2
+
+[limpieza]
+pasos = []
+
+[comprobar]
+brazos = true            # arm_identity.py: el brazo cercano tiene que alternar (PASS)

@@ -4,10 +4,7 @@
 Usage: fixposes.py <kps.json> <out_dir> <frames_out> [sigma]"""
 import sys, os, json, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import CONTROLNET_AUX
-sys.path.insert(0, CONTROLNET_AUX)
-from custom_controlnet_aux.dwpose.util import draw_bodypose
-from custom_controlnet_aux.dwpose.types import Keypoint
+from posedraw import draw_bodypose, Keypoint
 
 src, out, n_out = sys.argv[1], sys.argv[2], int(sys.argv[3]); sigma = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
 data = json.load(open(src)); W, H = data[0]['canvas_width'], data[0]['canvas_height']

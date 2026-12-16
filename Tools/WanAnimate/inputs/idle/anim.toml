@@ -1,0 +1,20 @@
+# Reposo de G3MM4 (GemmaIdle0). Generado el 11-dic-2026 con la semilla 42; los pies se plantaron el 16-dic.
+# Se hizo antes de idlepose.py: sus poses son solo fixposes, y la limpieza va después.
+#   uv run wananimate.py hacer inputs/idle/anim.toml
+nombre = "idle"
+referencia = "../../refs/g3mm4_ref.png"
+guia = "drive"
+puntos = "dwpose_kps.json"
+indicacion = "prompt.txt"
+semillas = [42]
+fotogramas = 77
+hoja_pixel = "../../../PaintedAnimation/pixel/GemmaIdle0.png"
+destino = "../../../../Assets/Gemma/Graphics/Characters/G3MM4/GemmaIdle0.png"
+fps = 12
+
+[poses]
+suavizado = 1.5
+ciclo = "ninguno"
+
+[limpieza]
+pasos = ["smoothsway", "plantfeet"]

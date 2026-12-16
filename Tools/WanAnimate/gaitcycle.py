@@ -8,10 +8,7 @@ The pixel-art source holds 5 uneven steps in 36 frames, so no playback speed loo
 Usage: gaitcycle.py <smoothed.json> <out_dir> <frames_out> [frames_per_step=18] [stride=1.2] [step_a step_b]"""
 import sys, os, json, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import CONTROLNET_AUX
-sys.path.insert(0, CONTROLNET_AUX)
-from custom_controlnet_aux.dwpose.util import draw_bodypose
-from custom_controlnet_aux.dwpose.types import Keypoint
+from posedraw import draw_bodypose, Keypoint
 
 src, out, n_out = sys.argv[1], sys.argv[2], int(sys.argv[3])
 N = int(sys.argv[4]) if len(sys.argv) > 4 else 18
