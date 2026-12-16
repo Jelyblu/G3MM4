@@ -28,9 +28,9 @@ namespace G3MM4.Game.Shared.UI
         public float PixelsPerUnitMultiplier { get => _multiplier; set { _multiplier = Mathf.Max(0.01f, value); QueueRedraw(); } }
         [Export] public bool FillCenter { get => _fillCenter; set { _fillCenter = value; QueueRedraw(); } }
 
-        public override void _Ready()
+        public override void _Notification(int what)
         {
-            Resized += QueueRedraw;
+            if (what == NotificationResized) QueueRedraw();
         }
 
         public override void _Draw()
