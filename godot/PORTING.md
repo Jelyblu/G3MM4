@@ -94,6 +94,9 @@ The inference port lives in `Core/Inference` (namespace `G3MM4.Inference`, no Go
   - World text and NPC dialogue are English.
   - Code, identifiers and commits are English.
   - Docs are Spanish.
+- **Connect signals and C# events in `_EnterTree`, disconnect in `_ExitTree`** (Unity's OnEnable/OnDisable symmetry). One-time setup stays in `_Ready`. Connecting in `_Ready` loses the handlers after a reparent, which the scene-change persistence above relies on.
+- **Work in global space when Unity worked in world space** (`GlobalPosition` read and written together); never read global and write local.
+- **Geometry that depends on container layout** (pivots, base positions) is captured on `Resized`/after the first layout, not in `_Ready`.
 - **Event handlers** coming from persistent singletons null-check (`IsInstanceValid`) every node they touch.
 - **A `null` entry in a reference array fails the gate**, never gets skipped (`Prerequisites`).
 
