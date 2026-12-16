@@ -41,8 +41,9 @@ namespace G3MM4.Game.Cases.Diagnostics
                         $"clicking '{shard.DisplayName}' scans {shard.RewardShard.RuneId}")) return false;
                 if (!Check(card.Root.Visible, $"the inspection card shows '{card.TitleLabel.Text}'")) return false;
                 if (shard == shards.Last()) break;
-                // Read Marius's comment before closing, as a player would. Closing every card a few
-                // milliseconds into its request once left Ollama's runner unable to take new requests.
+                // Read Marius's comment before closing, as a player would. Closing cards 26 ms into their
+                // requests once hung Ollama's runner (an Ollama bug the engine now avoids by never
+                // dropping a cancelled request), and a test should not lean on that guard.
                 if (!await WaitUntil(() => card.DetectiveLabel.Text.Trim().Length > 0 && !engine.IsGenerating, TurnTimeoutSeconds)) return false;
                 if (shard == shards.First()) await Shot("case03_inspection.png");
                 await CloseCard(card);
