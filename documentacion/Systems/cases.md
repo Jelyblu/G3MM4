@@ -169,6 +169,7 @@ Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md) (filas de 
   - **Escenas jugables.** Case02 recibió `CaseInterestInspectionUI`, `DetectiveCommunicatorUI` y `CaseInterestInput2D`, que en Unity dependían de menús o pasos manuales; Case01 recibió `DetectiveCommunicatorUI` y un `LobbyReturnBridge`.
   - **Controlador persistente.** `LobbyReturnBridge` libera el `CaseController` persistido al volver al Lobby; en Unity seguía vivo y `Active`, y al volver a entrar el caso nuevo se destruía a sí mismo.
 - La cámara traduce el tamaño ortográfico de Unity a zoom con `CameraFollow2D.OrthographicSize`; el posprocesado de Case01 está activo (en Unity la cámara quizá no lo mostraba).
+- En la Habitación 404 la `PixelPerfectCamera` del BaseScene seguía activa en Unity (PPU 27, 314×173): a 1920×1080 encuadraba con tamaño ortográfico 3,33, no el 3,74 guardado. Godot usa zoom 1,62 para el mismo encuadre a 1080p, sin el pixelado de la textura ampliada.
 
 ## Decisiones vivas
 

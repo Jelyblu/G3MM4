@@ -163,7 +163,7 @@ shape = SubResource("RectangleShape2D_ground")
 [node name="Main Camera" type="Camera2D" parent="BaseScene"]
 physics_interpolation_mode = 2
 position = Vector2(0.0, 0.0)
-zoom = Vector2(1.443564, 1.443564)
+zoom = Vector2(1.62, 1.62)
 
 [node name="Characters" type="Node2D" parent="."]
 position = Vector2(-110.359, -126.824)
