@@ -6,7 +6,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
-| `Assets/G3MM4/Gameplay/Cases/Data/CaseData.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Cases/Data/CaseData.cs` | `godot/Game/Cases/Data/CaseData.cs`, `CaseObjectiveData.cs`, `CaseEndingData.cs`; Core `Cases/ICaseData.cs`, `CaseObjective.cs`, `CaseEnding.cs`, `CaseDifficulty.cs`, `CaseObjectiveType.cs`, `CaseBriefing.cs` | done | Nested structs are Core value structs, stored as sub-resources. `Prerequisites` has no default array on purpose (a self-typed default leaks the script at exit). |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseController.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseDecisionRunner.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseGuardInterrogationTarget2D.cs` |  | todo |  |
@@ -34,9 +34,9 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatBootstrap.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatManager.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatUI.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Detective/Data/DetectiveCommunicatorConfig.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Detective/Data/DetectiveQuestionKind.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Detective/Data/DetectiveQuickQuestion.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Detective/Data/DetectiveCommunicatorConfig.cs` | `godot/Game/Detective/Data/DetectiveCommunicatorConfig.cs`; Core `Detective/IDetectiveCommunicatorConfig.cs`, `DetectiveCommunicatorDefaults.cs` | done | Stored fields are `HintsPerCaseRaw`/`PersonaRaw`; `HintsPerCase`/`Persona` apply the Unity clamp and fallback. |
+| `Assets/G3MM4/Gameplay/Detective/Data/DetectiveQuestionKind.cs` | `godot/Core/Detective/DetectiveQuestionKind.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Detective/Data/DetectiveQuickQuestion.cs` | `godot/Core/Detective/DetectiveQuickQuestion.cs`, `godot/Game/Detective/Data/DetectiveQuickQuestionData.cs` | done | Core value struct; the resource stores one. |
 | `Assets/G3MM4/Gameplay/Detective/Runtime/DetectiveContextCollector.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Detective/Runtime/DetectiveHintBudget.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Detective/Runtime/DetectivePromptBuilder.cs` |  | todo |  |
@@ -60,9 +60,9 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Inference/Runtime/StreamingCallbackCoordinator.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Inference/Runtime/StructuredOutputRetryLoop.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Inference/Runtime/StubEngine.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Data/HelpToken.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Data/InterrogationDifficulty.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Data/NPCProfile.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Interrogation/Data/HelpToken.cs` | `godot/Game/Interrogation/Data/HelpToken.cs`; Core `Interrogation/IHelpToken.cs`, `HelpTokenType.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Interrogation/Data/InterrogationDifficulty.cs` | `godot/Core/Interrogation/InterrogationDifficulty.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Interrogation/Data/NPCProfile.cs` | `godot/Game/Interrogation/Data/NPCProfile.cs`; Core `Interrogation/INpcProfile.cs`, `NPCRole.cs`, `NPCDisposition.cs`, `NpcSystemPrompt.cs` | done | `_systemPrompt` is stored as `LegacySystemPrompt`, so `SystemPrompt` keeps Unity's meaning (resolved prompt). Portrait is a `Texture2D` on the resource only. |
 | `Assets/G3MM4/Gameplay/Interrogation/Runtime/EidolonNarrativeDirectives.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationAssistParser.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationAssistPromptBuilder.cs` |  | todo |  |
@@ -85,10 +85,10 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationGameUI.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationHackButton.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationStatusPresenter.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Data/CaseAvailability.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Data/LobbyCaseRegistry.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Data/LobbyState.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Data/MariusLineSet.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Lobby/Data/CaseAvailability.cs` | `godot/Core/Lobby/CaseAvailability.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Lobby/Data/LobbyCaseRegistry.cs` | `godot/Game/Lobby/Data/LobbyCaseRegistry.cs`, `LobbyCaseEntryData.cs`; Core `Lobby/ILobbyCaseRegistry.cs`, `LobbyCaseEntry.cs`, `LobbyCaseRules.cs` | done | Logic in `LobbyCaseRules` (extension methods); the resource keeps the Unity instance methods. A null prerequisite still fails the gate. |
+| `Assets/G3MM4/Gameplay/Lobby/Data/LobbyState.cs` | `godot/Core/Lobby/LobbyState.cs`, `LobbyStateJson.cs` | done | Same field names and JSON schema. `LobbyStateJson` also holds `MigrateIfNeeded` from `LobbySaveService` (the file IO stays with the Lobby port). |
+| `Assets/G3MM4/Gameplay/Lobby/Data/MariusLineSet.cs` | `godot/Game/Lobby/Data/MariusLineSet.cs`; Core `Lobby/IMariusLineSet.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/LobbyController.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/LobbyLoadoutController.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/LobbyReturnBridge.cs` |  | todo |  |
@@ -107,9 +107,9 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveMotion.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Player/Runtime/PointerInputReader.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Player/Runtime/SpriteReflection.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Prompts/Data/PromptAsset.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Prompts/Data/PromptAsset.cs` | `godot/Game/Prompts/Data/PromptAsset.cs`; Core `Prompts/IPromptAsset.cs`, `PromptRawBuilder.cs` | done | `BuildRaw` writes `\n` line ends on every platform (Unity used the OS newline, `\n` on Linux/Android). |
 | `Assets/G3MM4/Gameplay/Prompts/Runtime/PromptTemplateRenderer.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Reconstruction/Data/ReconstructionPuzzle.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Reconstruction/Data/ReconstructionPuzzle.cs` | `godot/Game/Reconstruction/Data/ReconstructionPuzzle.cs`; Core `Reconstruction/IReconstructionPuzzle.cs`, `ReconstructionSentences.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionBankBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionEvaluator.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionFeedbackText.cs` |  | todo |  |
@@ -117,10 +117,10 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Reconstruction/Runtime/ReconstructionTokenizer.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Reconstruction/Runtime/UI/ReconstructionGameUI.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Reconstruction/Runtime/UI/ReconstructionTileBoard.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shards/Data/RuneShard.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shards/Data/RuneShardCatalog.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shards/Data/ShardLoadoutConfig.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shards/Data/ShardSynergy.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Shards/Data/RuneShard.cs` | `godot/Game/Shards/Data/RuneShard.cs`; Core `Shards/IRuneShard.cs`, `RuneShardCategory.cs`, `RuneShardRarity.cs`, `RuneShardState.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Shards/Data/RuneShardCatalog.cs` | `godot/Game/Shards/Data/RuneShardCatalog.cs`; Core `Shards/IRuneShardCatalog.cs`, `RuneShardLookup.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Shards/Data/ShardLoadoutConfig.cs` | `godot/Game/Shards/Data/ShardLoadoutConfig.cs`; Core `Shards/IShardLoadoutConfig.cs` | done | `CreateLoadout()` is not ported yet: it needs `ShardLoadout` (Shards runtime). The interface exposes the four costs so that port can build it. |
+| `Assets/G3MM4/Gameplay/Shards/Data/ShardSynergy.cs` | `godot/Core/Shards/ShardSynergy.cs`, `godot/Game/Shards/Data/ShardSynergyData.cs` | done | Core value struct with the same constructors and clamps; the resource stores one. |
 | `Assets/G3MM4/Gameplay/Shards/Runtime/ShardLoadout.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Shards/Runtime/ShardLoadoutSession.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Shards/Runtime/ShardLoadoutSnapshot.cs` |  | todo |  |
@@ -158,25 +158,25 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Case01/Case01HotelHudBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case01/Case01HotelLookBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case01/Case01HotelProps.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Case02/Case02Seeder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Case02/Case02SeederCaseData.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Case02/Case02SeederNpcData.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Case02/Case02SeederShardData.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Case02/Case02Seeder.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the committed asset lacks. Kept 1:1 with the asset. |
+| `Assets/G3MM4/Editor/Case02/Case02SeederCaseData.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the committed asset lacks. Kept 1:1 with the asset. |
+| `Assets/G3MM4/Editor/Case02/Case02SeederNpcData.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the committed asset lacks. Kept 1:1 with the asset. |
+| `Assets/G3MM4/Editor/Case02/Case02SeederShardData.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by converting the committed Case02 assets. `convert_unity_data.py --check-seeders` compares: everything matches except `_objectives`, where the seeder adds `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`) that the committed asset lacks. Kept 1:1 with the asset. |
 | `Assets/G3MM4/Editor/Case02/Case02TestSceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case02/Case02TestSceneSystems.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case02/Case02TestSceneUI.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case02/Case02TestSceneWorld.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Case03/Case03Seeder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Case03/Case03SeederCaseData.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Case03/Case03SeederNpcData.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Case03/Case03SeederShardData.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Case03/Case03Seeder.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/{RuneShards,NPCs,Prompts/Interrogation}/Case03/`, `godot/Data/Cases/Case03_RoboDistritoVapor.tres` | done | No Case03 .asset exists in Unity; the converter evaluates the seeder literals and writes what `Seed Case03 (full)` would. Not added to the registry or catalog (their committed assets predate Case03). |
+| `Assets/G3MM4/Editor/Case03/Case03SeederCaseData.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/{RuneShards,NPCs,Prompts/Interrogation}/Case03/`, `godot/Data/Cases/Case03_RoboDistritoVapor.tres` | done | No Case03 .asset exists in Unity; the converter evaluates the seeder literals and writes what `Seed Case03 (full)` would. Not added to the registry or catalog (their committed assets predate Case03). |
+| `Assets/G3MM4/Editor/Case03/Case03SeederNpcData.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/{RuneShards,NPCs,Prompts/Interrogation}/Case03/`, `godot/Data/Cases/Case03_RoboDistritoVapor.tres` | done | No Case03 .asset exists in Unity; the converter evaluates the seeder literals and writes what `Seed Case03 (full)` would. Not added to the registry or catalog (their committed assets predate Case03). |
+| `Assets/G3MM4/Editor/Case03/Case03SeederShardData.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/{RuneShards,NPCs,Prompts/Interrogation}/Case03/`, `godot/Data/Cases/Case03_RoboDistritoVapor.tres` | done | No Case03 .asset exists in Unity; the converter evaluates the seeder literals and writes what `Seed Case03 (full)` would. Not added to the registry or catalog (their committed assets predate Case03). |
 | `Assets/G3MM4/Editor/Case03/Case03TestSceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case03/Case03TestSceneSystems.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case03/Case03TestSceneUI.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Case03/Case03TestSceneWorld.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Detective/DetectiveCommunicatorPrefabBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Detective/DetectiveCommunicatorSceneInstaller.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Detective/DetectiveCommunicatorSeeder.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Detective/DetectiveCommunicatorSeeder.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/Detective/DetectiveCommunicatorConfig.tres` | done | No .asset in Unity; built from the seeder. |
 | `Assets/G3MM4/Editor/GemmaSetupWindow.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Inference/AndroidInferenceTestSceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Inference/AndroidSetupChecker.cs` |  | todo |  |
@@ -190,23 +190,23 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Lobby/LobbyCaseFileBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyDifficultyUIBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyLoadoutUIBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Lobby/LobbyRegistrySeeder.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Lobby/LobbyRegistrySeeder.cs` | `godot/Data/Lobby/LobbyCaseRegistry.tres` (converted) | n/a | Converted from the committed asset (Case01 always available, Case02 gated). Re-running the seeder after Case03 would add Case03 as a third entry; not done, to stay 1:1. |
 | `Assets/G3MM4/Editor/Lobby/LobbySceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyStyle.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyUIBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Reconstruction/ReconstructionPuzzleSeeder.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Reconstruction/ReconstructionPuzzleSeeder.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/Reconstruction/*.tres` | done | No .asset in Unity; both puzzles built from the seeder. |
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionTestSceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionUIPrefabBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Shards/ShardLoadoutSeeder.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Shards/ShardLoadoutSeeder.cs` | `godot/Data/Shards/*.tres` (converted) | n/a | Converted from the committed assets: the catalog lists the 22 Case01/Case02 shards (no Case03). |
 | `Assets/G3MM4/Editor/Utilities/EditorUIFactory.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/G3MM4AnimationClipFactory.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/G3MM4AnimatorControllerBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/G3MM4PrefabCreator.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/GameFontApplier.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/GameFonts.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/InferenceDefaultsApplier.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/InitialDataAssetCreator.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/PromptAssetSeeder.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Utilities/InferenceDefaultsApplier.cs` | — | n/a | Creates no data asset: it writes MaxTokens 512, Temperature 0.8, TopK 40, seed 0, backend Auto into engine components of scenes/prefabs. Those defaults belong in the Inference engine port. |
+| `Assets/G3MM4/Editor/Utilities/InitialDataAssetCreator.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by the conversion: everything it creates is in the committed Case01 assets. |
+| `Assets/G3MM4/Editor/Utilities/PromptAssetSeeder.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by the conversion: the four prompts and their NPC wiring are in the committed assets. |
 | `Assets/G3MM4/Editor/Utilities/Room404FlowSetup.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/Room404SceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/Room404UIFactory.cs` |  | todo |  |
@@ -218,8 +218,8 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
-| `Assets/G3MM4/Tests/EditMode/Case03DesignDataTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/CaseDataBriefingTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/Case03DesignDataTests.cs` | `godot/Tests/Cases/Case03DesignDataTests.cs` | done | Reads the converted Case03 .tres (via `Tests/Support/TresFile.cs`) instead of the seeder tables, which no longer exist in Godot. |
+| `Assets/G3MM4/Tests/EditMode/CaseDataBriefingTests.cs` | `godot/Tests/Cases/CaseDataBriefingTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/CaseInterestTextBuilderTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/DetectiveHintBudgetTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/DetectivePromptBuilderTests.cs` |  | todo |  |
@@ -231,10 +231,10 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/InterrogationLoadoutEffectsTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/InterrogationPromptBuilderTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/InterrogationWordBankTextTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/LobbyCaseRegistryNullPrereqTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/LobbyCaseRegistryTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/LobbyStateMarkCompletedTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/LobbyStateTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/LobbyCaseRegistryNullPrereqTests.cs` | `godot/Tests/Lobby/LobbyCaseRegistryNullPrereqTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/LobbyCaseRegistryTests.cs` | `godot/Tests/Lobby/LobbyCaseRegistryTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/LobbyStateMarkCompletedTests.cs` | `godot/Tests/Lobby/LobbyStateMarkCompletedTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/LobbyStateTests.cs` | `godot/Tests/Lobby/LobbyStateTests.cs` | done | Migration tests parse with `LobbyStateJson` instead of `JsonUtility`. |
 | `Assets/G3MM4/Tests/EditMode/MariusGreetingPickerTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/OllamaEngineResponseParserTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/OllamaJsonEscapeTests.cs` |  | todo |  |
@@ -246,9 +246,9 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/Room404UnlockGateTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ShardLoadoutTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ShardSynergyResolverTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/ShardTestFactory.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/ShardTestFactory.cs` | `godot/Tests/Shards/ShardTestFactory.cs` | done | Builds `FakeRuneShard`s (`Tests/Support/Fakes.cs`); `DestroyAll` is a no-op. |
 | `Assets/G3MM4/Tests/EditMode/StructuredOutputExtractJsonTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/TestTypeLookup.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/TestTypeLookup.cs` | — | n/a | Tests call Core directly; no reflection lookup needed. |
 | `Assets/G3MM4/Tests/EditMode/TranslationDirectionPromptTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/TranslationPromptBuilderTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/TranslationPuzzleTextParserTests.cs` |  | todo |  |
@@ -291,60 +291,63 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
-| `Assets/Gemma/Data/Cases/Case01_VotosDeCristal.asset` |  | todo |  |
-| `Assets/Gemma/Data/Cases/Case02_EcosEnLaCarne.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/could.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/explain.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/hidden.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/however.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/information.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/location.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/negotiate.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/perhaps.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/please.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/provide.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/secure.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/server.asset` |  | todo |  |
-| `Assets/Gemma/Data/HelpTokens/therefore.asset` |  | todo |  |
-| `Assets/Gemma/Data/Lobby/LobbyCaseRegistry.asset` |  | todo |  |
-| `Assets/Gemma/Data/Lobby/MariusLobbyLines.asset` |  | todo |  |
-| `Assets/Gemma/Data/NPCs/Aegis-7.asset` |  | todo |  |
-| `Assets/Gemma/Data/NPCs/Case02/Dr_Solace_Verrin.asset` |  | todo |  |
-| `Assets/Gemma/Data/NPCs/Case02/Kade_Filament.asset` |  | todo |  |
-| `Assets/Gemma/Data/NPCs/Case02/Ori-8.asset` |  | todo |  |
-| `Assets/Gemma/Data/NPCs/Eidolon-404.asset` |  | todo |  |
-| `Assets/Gemma/Data/NPCs/Marius.asset` |  | todo |  |
-| `Assets/Gemma/Data/Prompts/Cases/marius_detective_default.asset` |  | todo |  |
-| `Assets/Gemma/Data/Prompts/Interrogation/Case02/npc_kade_default.asset` |  | todo |  |
-| `Assets/Gemma/Data/Prompts/Interrogation/Case02/npc_ori8_default.asset` |  | todo |  |
-| `Assets/Gemma/Data/Prompts/Interrogation/Case02/npc_solace_default.asset` |  | todo |  |
-| `Assets/Gemma/Data/Prompts/Interrogation/npc_aegis_default.asset` |  | todo |  |
-| `Assets/Gemma/Data/Prompts/Interrogation/npc_eidolon_default.asset` |  | todo |  |
-| `Assets/Gemma/Data/Prompts/Interrogation/npc_kaito_default.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case01/BOOKED.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case01/CLEAN.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case01/ILLEGAL.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case01/ROOM.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case01/SERVICE.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case01/SURGERY.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case01/TWO GLASSES.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case01/WINE.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_be_advised.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_biometric_lock.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_blackout.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_cold_storage.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_consent.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_hereby.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_numb.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_protocol_delta.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_scalpel.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_side_effect.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_undergo.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_vitals.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_waiver.asset` |  | todo |  |
-| `Assets/Gemma/Data/RuneShards/Case02/case02_whereas.asset` |  | todo |  |
-| `Assets/Gemma/Data/Shards/RuneShardCatalog.asset` |  | todo |  |
-| `Assets/Gemma/Data/Shards/ShardLoadoutConfig.asset` |  | todo |  |
+| `Assets/Gemma/Data/Cases/Case01_VotosDeCristal.asset` | `godot/Data/Cases/Case01_VotosDeCristal.tres` | done |  |
+| `Assets/Gemma/Data/Cases/Case02_EcosEnLaCarne.asset` | `godot/Data/Cases/Case02_EcosEnLaCarne.tres` | done | 1:1 with the asset; the Case02 seeder would also add the `obj_reconstruct_extraction` objective (see the Case02 seeder rows). |
+| `Assets/Gemma/Data/HelpTokens/could.asset` | `godot/Data/HelpTokens/could.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/explain.asset` | `godot/Data/HelpTokens/explain.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/hidden.asset` | `godot/Data/HelpTokens/hidden.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/however.asset` | `godot/Data/HelpTokens/however.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/information.asset` | `godot/Data/HelpTokens/information.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/location.asset` | `godot/Data/HelpTokens/location.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/negotiate.asset` | `godot/Data/HelpTokens/negotiate.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/perhaps.asset` | `godot/Data/HelpTokens/perhaps.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/please.asset` | `godot/Data/HelpTokens/please.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/provide.asset` | `godot/Data/HelpTokens/provide.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/secure.asset` | `godot/Data/HelpTokens/secure.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/server.asset` | `godot/Data/HelpTokens/server.tres` | done |  |
+| `Assets/Gemma/Data/HelpTokens/therefore.asset` | `godot/Data/HelpTokens/therefore.tres` | done |  |
+| `Assets/Gemma/Data/Lobby/LobbyCaseRegistry.asset` | `godot/Data/Lobby/LobbyCaseRegistry.tres` | done | 1:1 with the asset: no Case03 entry. |
+| `Assets/Gemma/Data/Lobby/MariusLobbyLines.asset` | `godot/Data/Lobby/MariusLobbyLines.tres` | done |  |
+| `Assets/Gemma/Data/NPCs/Aegis-7.asset` | `godot/Data/NPCs/Aegis-7.tres` | done | `LegacySystemPrompt` is cut mid-sentence in the Unity asset too; unused because the prompt asset wins. |
+| `Assets/Gemma/Data/NPCs/Case02/Dr_Solace_Verrin.asset` | `godot/Data/NPCs/Case02/Dr_Solace_Verrin.tres` | done |  |
+| `Assets/Gemma/Data/NPCs/Case02/Kade_Filament.asset` | `godot/Data/NPCs/Case02/Kade_Filament.tres` | done |  |
+| `Assets/Gemma/Data/NPCs/Case02/Ori-8.asset` | `godot/Data/NPCs/Case02/Ori-8.tres` | done |  |
+| `Assets/Gemma/Data/NPCs/Eidolon-404.asset` | `godot/Data/NPCs/Eidolon-404.tres` | done |  |
+| `Assets/Gemma/Data/NPCs/Marius.asset` | `godot/Data/NPCs/Marius.tres` | done |  |
+| `Assets/Gemma/Data/Prompts/Cases/marius_detective_default.asset` | `godot/Data/Prompts/Cases/marius_detective_default.tres` | done |  |
+| `Assets/Gemma/Data/Prompts/Interrogation/Case02/npc_kade_default.asset` | `godot/Data/Prompts/Interrogation/Case02/npc_kade_default.tres` | done |  |
+| `Assets/Gemma/Data/Prompts/Interrogation/Case02/npc_ori8_default.asset` | `godot/Data/Prompts/Interrogation/Case02/npc_ori8_default.tres` | done |  |
+| `Assets/Gemma/Data/Prompts/Interrogation/Case02/npc_solace_default.asset` | `godot/Data/Prompts/Interrogation/Case02/npc_solace_default.tres` | done |  |
+| `Assets/Gemma/Data/Prompts/Interrogation/npc_aegis_default.asset` | `godot/Data/Prompts/Interrogation/npc_aegis_default.tres` | done |  |
+| `Assets/Gemma/Data/Prompts/Interrogation/npc_eidolon_default.asset` | `godot/Data/Prompts/Interrogation/npc_eidolon_default.tres` | done |  |
+| `Assets/Gemma/Data/Prompts/Interrogation/npc_kaito_default.asset` | `godot/Data/Prompts/Interrogation/npc_kaito_default.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case01/BOOKED.asset` | `godot/Data/RuneShards/Case01/BOOKED.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case01/CLEAN.asset` | `godot/Data/RuneShards/Case01/CLEAN.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case01/ILLEGAL.asset` | `godot/Data/RuneShards/Case01/ILLEGAL.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case01/ROOM.asset` | `godot/Data/RuneShards/Case01/ROOM.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case01/SERVICE.asset` | `godot/Data/RuneShards/Case01/SERVICE.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case01/SURGERY.asset` | `godot/Data/RuneShards/Case01/SURGERY.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case01/TWO GLASSES.asset` | `godot/Data/RuneShards/Case01/TWO GLASSES.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case01/WINE.asset` | `godot/Data/RuneShards/Case01/WINE.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_be_advised.asset` | `godot/Data/RuneShards/Case02/case02_be_advised.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_biometric_lock.asset` | `godot/Data/RuneShards/Case02/case02_biometric_lock.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_blackout.asset` | `godot/Data/RuneShards/Case02/case02_blackout.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_cold_storage.asset` | `godot/Data/RuneShards/Case02/case02_cold_storage.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_consent.asset` | `godot/Data/RuneShards/Case02/case02_consent.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_hereby.asset` | `godot/Data/RuneShards/Case02/case02_hereby.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_numb.asset` | `godot/Data/RuneShards/Case02/case02_numb.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_protocol_delta.asset` | `godot/Data/RuneShards/Case02/case02_protocol_delta.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_scalpel.asset` | `godot/Data/RuneShards/Case02/case02_scalpel.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_side_effect.asset` | `godot/Data/RuneShards/Case02/case02_side_effect.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_undergo.asset` | `godot/Data/RuneShards/Case02/case02_undergo.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_vitals.asset` | `godot/Data/RuneShards/Case02/case02_vitals.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_waiver.asset` | `godot/Data/RuneShards/Case02/case02_waiver.tres` | done |  |
+| `Assets/Gemma/Data/RuneShards/Case02/case02_whereas.asset` | `godot/Data/RuneShards/Case02/case02_whereas.tres` | done |  |
+| `Assets/Gemma/Data/Shards/RuneShardCatalog.asset` | `godot/Data/Shards/RuneShardCatalog.tres` | done | 1:1 with the asset: no Case03 entry. |
+| `Assets/Gemma/Data/Shards/ShardLoadoutConfig.asset` | `godot/Data/Shards/ShardLoadoutConfig.tres` | done |  |
+| (no .asset) `Assets/Gemma/Data/Cases/Case03_RoboDistritoVapor.asset` and Case03 shards/NPCs/prompts | `godot/Data/Cases/Case03_RoboDistritoVapor.tres`, `godot/Data/{RuneShards,NPCs,Prompts/Interrogation}/Case03/*.tres` | done | Built from `Editor/Case03/Case03Seeder*Data.cs`. |
+| (no .asset) `Assets/Gemma/Data/Detective/DetectiveCommunicatorConfig.asset` | `godot/Data/Detective/DetectiveCommunicatorConfig.tres` | done | Built from `DetectiveCommunicatorSeeder.cs`. |
+| (no .asset) `Assets/Gemma/Data/Reconstruction/{Tutorial_BrokenWindow,Case02_Extraction}.asset` | `godot/Data/Reconstruction/*.tres` | done | Built from `ReconstructionPuzzleSeeder.cs`. |
 
 ## Animations
 
