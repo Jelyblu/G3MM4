@@ -31,6 +31,7 @@ namespace G3MM4.Game.Cases.Diagnostics
         private async Task<bool> ScanAllShards(CaseController controller)
         {
             var card = FindInScene<CaseInterestInspectionUI>();
+            var engine = GetTree().CurrentScene.GetNodeOrNull<InferenceEngineBase>("Case03Interrogation/GemmaEngine");
             if (!Check(card != null, "the scene has an inspection card")) return false;
             var shards = FindAllInScene<CaseInterestObject2D>();
             foreach (var shard in shards)
@@ -39,8 +40,12 @@ namespace G3MM4.Game.Cases.Diagnostics
                 if (!Check(shard.HasBeenScanned && controller.Inventory.IsDiscovered(shard.RewardShard),
                         $"clicking '{shard.DisplayName}' scans {shard.RewardShard.RuneId}")) return false;
                 if (!Check(card.Root.Visible, $"the inspection card shows '{card.TitleLabel.Text}'")) return false;
+                if (shard == shards.Last()) break;
+                // Read Marius's comment before closing, as a player would. Closing every card a few
+                // milliseconds into its request once left Ollama's runner unable to take new requests.
+                if (!await WaitUntil(() => card.DetectiveLabel.Text.Trim().Length > 0 && !engine.IsGenerating, TurnTimeoutSeconds)) return false;
                 if (shard == shards.First()) await Shot("case03_inspection.png");
-                if (shard != shards.Last()) await CloseCard(card);
+                await CloseCard(card);
             }
             var gate = FindInScene<CaseRelevantObjectGate>();
             bool ok = Check(gate.IsUnlocked, "the Holloway gate unlocks after the six scans");
@@ -49,7 +54,6 @@ namespace G3MM4.Game.Cases.Diagnostics
             ok &= Check(controller.State.CurrentObjective.ObjectiveId == "obj_interrogate_cinder",
                 $"the gate moves the case to the Cinder interrogation ({controller.State.CurrentObjective.ObjectiveId})");
             ok &= Check(Guard("Guard_Holloway").CanStartInterrogation(), "Holloway can now be questioned");
-            var engine = GetTree().CurrentScene.GetNodeOrNull<InferenceEngineBase>("Case03Interrogation/GemmaEngine");
             return ok && await WaitUntil(() => !engine.IsGenerating, TurnTimeoutSeconds);
         }
 
