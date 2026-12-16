@@ -8,6 +8,10 @@ config/name="G3MM4"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
 run/main_scene="res://Scenes/Boot.tscn"
 
+[autoload]
+
+LobbyController="*res://Scenes/System/LobbyController.tscn"
+
 [display]
 
 window/size/viewport_width=1920
