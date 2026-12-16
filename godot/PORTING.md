@@ -9,6 +9,7 @@ Every agent porting a system follows this file. The Unity source stays in `Asset
 - Game build: `cd godot && dotnet build G3MM4.csproj`, which must give 0 errors and 0 new warnings.
 - Import and smoke-run: `godot --headless --path godot --import`, then `godot --headless --path godot --quit-after 30 res://Scenes/<X>.tscn` with no `ERROR`/`SCRIPT ERROR` lines.
 - Screenshot of a scene (needs the desktop display; do not use `--headless`): `godot --path godot --resolution 1920x1080 res://Tools/Screenshot.tscn -- --scene=res://Scenes/X.tscn --out=/abs/path.png --frames=60`.
+  On a tiling window manager (Hyprland) the window is tiled to whatever size it gets and the PNG comes out that size. Make it float at 1920x1080 for the run with a temporary, uncommitted `godot/override.cfg` holding `[display]` / `window/size/resizable=false`, and delete it afterwards.
 - Ollama runs at `http://localhost:11434` with `gemma4:e2b`, so live inference can be exercised.
 
 ## Layout
@@ -52,6 +53,19 @@ Unity-only code with no Godot counterpart is not ported, but every case must be 
 - `InitializeOnLoad` seeders: replaced by the `.tres` conversion.
 - Editor scene builders: replaced by `.tscn` files.
 - `SetPrivateField` reflection.
+
+## World scale
+
+**1 Unity unit = 100 Godot pixels, and Y points down.** A Unity position `(x, y)` is `(100x, -100y)` in Godot; speeds, distances and sizes scale by 100 (G3MM4 walks at 1.96 u/s = 196 px/s). Rotations change sign. Unity's gravity (9.81 u/s²) is Godot's default 980 px/s², so `gravity_scale` copies across unchanged.
+
+- **Sprite size.** Unity draws a texture at `pixels / PPU` units. In Godot a node's scale is `100 / PPU` times its Unity scale: PPU 100 → 1, PPU 200 (G3MM4, Aegis, hotel props) → 0.5, PPU 16 (`Ground_Sprite`, `InterestObject_Square`) → 6.25. Read the PPU from the texture's `.meta` (`spritePixelsToUnits`). Converted SpriteFrames carry it as `metadata/pixels_per_unit`.
+- **Pivot.** Unity draws a sprite around its pivot; Godot's `centered` sprites draw around the texture centre. The animation converter pads every frame (AtlasTexture `margin`) so its pivot sits at the centre: put the node where Unity's transform was. For single sprites with the default centre pivot nothing changes; with another pivot use `offset`.
+- **Filter.** Godot 4 has no per-texture filter in the import settings; it is `CanvasItem.texture_filter` on the node. The project default is linear (Unity's `filterMode` 1/2). Textures with `filterMode: 0` need `texture_filter = 1` (Nearest) on their node: `EidolonIdle`, `Ground_Sprite`, `InterestObject_Square`, `Items01`, `Items03`, `LH3Layers`, `LHBG`, `LHFront`, `LHMID`. SpriteFrames carry it as `metadata/texture_filter`. Mipmaps stay off, as in Unity.
+- **Draw order.** `sortingOrder` becomes `z_index` (same number); equal values fall back to tree order.
+- **Physics layers.** Unity layer N is Godot physics layer N + 1, so the bit value is the same: `Ground` (Unity 8) is layer 9, mask 256.
+- **Camera.** The game renders at 1920x1080 with `canvas_items`/`expand`, like the 1920x1080 CanvasScaler. A Unity orthographic size S shows 2·S·100 px of world vertically: `CameraFollow2D.OrthographicSize` sets the Camera2D zoom to `viewport height / (200·S)` (Case01's 3.74 → zoom 1.444 at 1080 p).
+- **Scaled physics bodies.** Godot bodies must not be scaled. A prefab root scale (G3MM4's 2.397) goes on a child `Rig` that holds the visuals, and collision shapes are sized with the scale baked in.
+- **Animations.** `godot/Tools/convert_unity_anims.py` writes the SpriteFrames (one animation per controller state, state speed baked into fps, `metadata/default_animation` and `metadata/cycle_offsets`) and the transform clips as `Animation`/`AnimationLibrary` in pixels. Re-run it after changing a clip; do not edit its output by hand.
 
 ## Team rules that still apply
 

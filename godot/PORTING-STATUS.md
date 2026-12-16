@@ -103,10 +103,10 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyUI.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/MariusGreeting.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/ShardLoadoutRow.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveCharacterController.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveMotion.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Player/Runtime/PointerInputReader.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Player/Runtime/SpriteReflection.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveCharacterController.cs` | `godot/Game/Player/ClickToMoveCharacterController.cs` | done | RigidBody2D; motion in `_IntegrateForces`. Ground = physics layer 9 (same bit 256). `_camera`/`_maxRayDistance` dropped: a point query under the canvas transform replaces the ray. `_isMovingParameter` string → `CharacterAnimator.IsMoving`. Debug target drawn with Debug > Visible Collision Shapes. |
+| `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveMotion.cs` | `godot/Core/Player/ClickToMoveMotion.cs` | done | Engine-free; returns a `MotionStep` the node applies. Tests in `Tests/Player/ClickToMoveMotionTests.cs`. |
+| `Assets/G3MM4/Gameplay/Player/Runtime/PointerInputReader.cs` | `godot/Game/Player/PointerInputReader.cs` | done | `pointer_press` InputMap action (left mouse; touch via mouse emulation). Event-based: callers pass their `InputEvent`. Over-UI = `_UnhandledInput` or `IsPointerOverUi(viewport)`. |
+| `Assets/G3MM4/Gameplay/Player/Runtime/SpriteReflection.cs` | `godot/Game/Player/SpriteReflection.cs` | done | Sprite2D copying the source AnimatedSprite2D frame texture and flip, process priority 100 (LateUpdate). |
 | `Assets/G3MM4/Gameplay/Prompts/Data/PromptAsset.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Prompts/Runtime/PromptTemplateRenderer.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Reconstruction/Data/ReconstructionPuzzle.cs` |  | todo |  |
@@ -126,15 +126,15 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Shards/Runtime/ShardLoadoutSnapshot.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Shards/Runtime/ShardSynergyEffectText.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Shards/Runtime/ShardSynergyResolver.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/CameraFollow2D.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/ParallaxLayer2D.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/ButtonClickAudio.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/ButtonClickAudioBus.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/CanvasFadeIn.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/SpriteTintCache.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIAmbientMotes.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIHoverScale.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIKenBurns.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/CameraFollow2D.cs` | `godot/Game/Shared/CameraFollow2D.cs` | done | Extends Camera2D. Limits in px (-250/100). Adds `OrthographicSize` (Unity camera size) → zoom. SmoothDamp ported to Core. |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/ParallaxLayer2D.cs` | `godot/Game/Shared/ParallaxLayer2D.cs` | done | Extends Sprite2D; adds `PixelsPerUnit` export since scale carries PPU. Math in `Core/Shared/ParallaxMath.cs`. |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/ButtonClickAudio.cs` | `godot/Game/Shared/UI/ButtonClickAudio.cs` | done | Child node of a BaseButton; ready-made `Scenes/UI/ButtonClickAudio.tscn` with the pop clip, 0.8 volume, 0.94–1.06 pitch. |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/ButtonClickAudioBus.cs` | `godot/Game/Shared/UI/ButtonClickAudioBus.cs` | done | AudioStreamPlayer + AudioStreamPolyphonic (PlayOneShot with per-voice volume/pitch); found via static or group `button_click_audio_bus`. |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/CanvasFadeIn.cs` | `godot/Game/Shared/UI/CanvasFadeIn.cs` | done | Full-rect last child of the screen root: fades the parent Modulate and blocks clicks until done (no CanvasGroup in Godot). |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/SpriteTintCache.cs` | `godot/Game/Shared/UI/SpriteTintCache.cs` | done | SpriteRenderer.color → SelfModulate on Sprite2D/AnimatedSprite2D under the host (host included). |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIAmbientMotes.cs` | `godot/Game/Shared/UI/UIAmbientMotes.cs` | done | Control drawing motes in `_Draw` instead of spawning Images; Y flipped (rise = -Y). |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIHoverScale.cs` | `godot/Game/Shared/UI/UIHoverScale.cs` | done | Child node of the Control; pivot centred. OnDisable → hidden resets. |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIKenBurns.cs` | `godot/Game/Shared/UI/UIKenBurns.cs` | done | Child node of the Control; drift default (14, -6) because Y is down. |
 | `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationDirection.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPromptBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPuzzle.cs` |  | todo |  |
@@ -199,11 +199,11 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionUIPrefabBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Shards/ShardLoadoutSeeder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/EditorUIFactory.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/G3MM4AnimationClipFactory.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/G3MM4AnimatorControllerBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/G3MM4PrefabCreator.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/GameFontApplier.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/GameFonts.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Utilities/G3MM4AnimationClipFactory.cs` | `godot/Tools/convert_unity_anims.py` | n/a | Editor tool; its clips are converted to SpriteFrames by the script. |
+| `Assets/G3MM4/Editor/Utilities/G3MM4AnimatorControllerBuilder.cs` | `godot/Core/Player/CharacterAnimatorStateMachine.cs` | n/a | Editor tool; the controller it builds runs as CharacterAnimatorStateMachine + CharacterAnimator. |
+| `Assets/G3MM4/Editor/Utilities/G3MM4PrefabCreator.cs` | `godot/Scenes/Characters/G3MM4.tscn` | n/a | Editor tool; replaced by the hand-written scene. |
+| `Assets/G3MM4/Editor/Utilities/GameFontApplier.cs` | `godot/UI/G3MM4Theme.tres` | n/a | Editor tool; the Theme gives Rajdhani by default and Cinzel via `TitleLabel`/`HeaderLabel`/`DisplayButton` variations. |
+| `Assets/G3MM4/Editor/Utilities/GameFonts.cs` | `godot/UI/G3MM4Theme.tres` | n/a | TMP SDF assets are unnecessary: Godot renders the TTFs in `godot/Fonts` directly. |
 | `Assets/G3MM4/Editor/Utilities/InferenceDefaultsApplier.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/InitialDataAssetCreator.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/PromptAssetSeeder.cs` |  | todo |  |
@@ -271,7 +271,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
 | `Assets/Gemma/Prefabs/BaseScene.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/Characters/G3MM4.prefab` |  | todo |  |
+| `Assets/Gemma/Prefabs/Characters/G3MM4.prefab` | `godot/Scenes/Characters/G3MM4.tscn` | done | Root scale 2.397 lives on a `Rig` child (physics bodies must not be scaled); capsule baked at that scale. |
 | `Assets/Gemma/Prefabs/Lobby/CaseSelectionButton.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/Lobby/ShardLoadoutRow.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/PrototypeUI/InterrogationUI.prefab` |  | todo |  |
@@ -279,7 +279,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Prefabs/System/EventSystem.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/System/InferenceEngine.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/System/InterrogationUI.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/System/UIAudioBus.prefab` |  | todo |  |
+| `Assets/Gemma/Prefabs/System/UIAudioBus.prefab` | `godot/Scenes/UI/UIAudioBus.tscn` | done |  |
 | `Assets/Gemma/Prefabs/UI/CaseInterestInspectionUI.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/UI/ChatBubble.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/UI/HelpTokenTile.prefab` |  | todo |  |
@@ -350,24 +350,24 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
-| `Assets/Gemma/Graphics/Characters/Aegis/Animations/A7Idle.anim` |  | todo |  |
-| `Assets/Gemma/Graphics/Characters/Aegis/Animations/AegisIdle_0.controller` |  | todo |  |
-| `Assets/Gemma/Graphics/Characters/Eidolon/EidolonIdle.anim` |  | todo |  |
-| `Assets/Gemma/Graphics/Characters/Eidolon/EidolonIdle_0.controller` |  | todo |  |
-| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4.controller` |  | todo |  |
-| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4_Dance.anim` |  | todo |  |
-| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4_Idle0.anim` |  | todo |  |
-| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4_Idle1.anim` |  | todo |  |
-| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4_Idle2.anim` |  | todo |  |
-| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4_Walk.anim` |  | todo |  |
-| `Assets/Gemma/Graphics/Scenarios/Anim/BG.anim` |  | todo |  |
-| `Assets/Gemma/Graphics/Scenarios/Anim/LHBG_0.controller` |  | todo |  |
+| `Assets/Gemma/Graphics/Characters/Aegis/Animations/A7Idle.anim` | `godot/Art/Characters/Aegis/Animations/AegisIdle_0.tres` | done | State `A7Idle`; sprite scene `Scenes/Characters/Aegis.tscn`. |
+| `Assets/Gemma/Graphics/Characters/Aegis/Animations/AegisIdle_0.controller` | `godot/Art/Characters/Aegis/Animations/AegisIdle_0.tres` | done | SpriteFrames, PPU 200, linear. |
+| `Assets/Gemma/Graphics/Characters/Eidolon/EidolonIdle.anim` | `godot/Art/Characters/Eidolon/EidolonIdle_0.tres` | done | State `EidolonIdle`; sprite scene `Scenes/Characters/Eidolon.tscn`. |
+| `Assets/Gemma/Graphics/Characters/Eidolon/EidolonIdle_0.controller` | `godot/Art/Characters/Eidolon/EidolonIdle_0.tres` | done | SpriteFrames, PPU 100, nearest. |
+| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4.controller` | `godot/Art/Characters/G3MM4/Animations/G3MM4.tres` | done | Idle/Walk/Dance; Walk speed ×2.142857 baked (30 fps), cycle offset 0.26 in metadata. Logic in CharacterAnimator. |
+| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4_Dance.anim` | `godot/Art/Characters/G3MM4/Animations/G3MM4.tres` | done | Animation `Dance`. |
+| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4_Idle0.anim` | `godot/Art/Characters/G3MM4/Animations/G3MM4.tres` | done | Animation `Idle`. |
+| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4_Idle1.anim` | `godot/Art/Characters/G3MM4/Animations/G3MM4_Idle1.tres` | done | Unused by the controller; own SpriteFrames (PPU 100, unlike Idle0). |
+| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4_Idle2.anim` | `godot/Art/Characters/G3MM4/Animations/G3MM4_Idle2.tres` | done | Unused by the controller; own SpriteFrames (PPU 100). |
+| `Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4_Walk.anim` | `godot/Art/Characters/G3MM4/Animations/G3MM4.tres` | done | Animation `Walk`; pivot (0.573, 0.5) kept via AtlasTexture margins. |
+| `Assets/Gemma/Graphics/Scenarios/Anim/BG.anim` | `godot/Art/Scenarios/Anim/BG.tres` | done | Animation with bezier `position:x/y` tracks (Unity Hermite tangents → handles), px, Y flipped. |
+| `Assets/Gemma/Graphics/Scenarios/Anim/LHBG_0.controller` | `godot/Art/Scenarios/Anim/LHBG_0.tres` | done | AnimationLibrary {BG}; play `LHBG_0/BG` on an AnimationPlayer (autoplay). |
 
 ## Other assets
 
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
-| `Assets/Gemma/Physics/CharacterNoFriction.physicsMaterial2D` |  | todo |  |
+| `Assets/Gemma/Physics/CharacterNoFriction.physicsMaterial2D` | `godot/Scenes/Characters/G3MM4.tscn` | done | PhysicsMaterial sub-resource (friction 0, bounce 0) on the body. |
 | `Assets/Gemma/Rendering/Case01HotelVolume.asset` |  | todo |  |
 | `Assets/Plugins/Android/LiteRtLmBridge.java` |  | todo |  |
 | `Assets/Plugins/Android/README.txt` |  | todo |  |
