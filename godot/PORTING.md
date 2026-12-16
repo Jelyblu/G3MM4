@@ -94,6 +94,15 @@ The inference port lives in `Core/Inference` (namespace `G3MM4.Inference`, no Go
 - `EnterCase` loads `CaseData.WorldSceneName` (or `{0}Test` on the case id) through `CaseScenePathFormat` = `res://Scenes/Cases/{0}.tscn`: put case scenes there under their Unity names, `Case01Test.tscn`, `Case02Test.tscn`, `Case03Test.tscn`. A missing file is refused with a `GD.PushError`, and nothing is saved.
 - Every case scene carries a `LobbyReturnBridge` node after its `CaseController`; it returns to `res://Scenes/Lobby.tscn`.
 - Check a change with `godot --headless --path godot res://Scenes/Test/LobbyRoundTripTest.tscn -- --quit-when-done` (exit 0), which uses save slot 90, not the player's.
+- A whole case is checked by `res://Scenes/Test/Case03FlowTest.tscn -- --quit-when-done` (save slot 91): Lobby → Case03 → shards, live and forced interrogations, ending → Lobby. Its `CooperativeNpcEngine` is a test-only engine whose NPC always cooperates; never put it in a game scene.
+
+## Setup guide
+
+Unity's `Gemma > Setup Guide` window (`GemmaSetupWindow`) and `SceneDebug` have no editor counterpart; this is where each step lives now.
+
+- **Desktop and editor:** `GemmaEngine` talks to Ollama. `ollama pull gemma4:e2b`, then `Scenes/Test/InferenceSmoke.tscn` checks it. `Scenes/Test/GemmaChatTest.tscn` is the "add GemmaChatBootstrap to the scene" button: a ready chat with its engine.
+- **Android:** the tool menu **G3MM4: Check Android Setup** lists what is missing (model, built plugin AAR, export preset). Device steps, including where `adb push` puts the model, are in `documentacion/Systems/android-device-test.md`, «En el port a Godot». The `.task` + MediaPipe AAR steps of the old window are obsolete: the default on-device runtime is LiteRT-LM.
+- **Seeing a scene's tree** (what `SceneDebug` logged on every reload): a `.tscn` is text, so `grep '^\[node' godot/Scenes/X.tscn` lists its nodes; while the game runs, the editor's Remote tab shows the live tree.
 
 ## Team rules that still apply
 
