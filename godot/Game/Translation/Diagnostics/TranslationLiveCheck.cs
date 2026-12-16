@@ -11,7 +11,7 @@ namespace G3MM4.Game.Translation.Diagnostics
     /// <summary>
     /// Headless live check (Scenes/Test/TranslationLiveCheck.tscn) of the decoder in
     /// TranslationTest: presses the new-puzzle action, waits for the live model's puzzle,
-    /// drags the right tiles into the answer, presses DECODE and expects success; then
+    /// drags the right tiles into the answer (the first with real mouse events), presses DECODE and expects success; then
     /// does the same for a Spanish-to-English hack request. Exits 0 when both pass.
     /// </summary>
     public partial class TranslationLiveCheck : Node
@@ -39,8 +39,9 @@ namespace G3MM4.Game.Translation.Diagnostics
             try
             {
                 var engine = TranslationUi.InferenceEngine;
-                if (!await WaitUntil(() => engine.State == ModelLoadState.Ready || engine.State == ModelLoadState.Failed)
-                    || engine.State != ModelLoadState.Ready)
+                bool settled = await WaitUntil(() => engine.State == ModelLoadState.Ready || engine.State == ModelLoadState.Failed);
+                if (!IsInstanceValid(this)) return;
+                if (!settled || engine.State != ModelLoadState.Ready)
                 {
                     GD.PrintErr($"[TranslationLiveCheck] Engine {engine.State} {engine.LastError}");
                     GetTree().Quit(1);
@@ -49,10 +50,11 @@ namespace G3MM4.Game.Translation.Diagnostics
 
                 Input.ParseInputEvent(new InputEventAction { Action = TranslationUi.NewPuzzleAction, Pressed = true });
                 failures += await SolveCurrent("free generation EN→ES", null);
-                if (!RunToCompletion) return;
+                if (!IsInstanceValid(this) || !RunToCompletion) return;
 
                 TranslationUi.TranslateText("¿Dónde estabas anoche?", TranslationDirection.SpanishToEnglish);
                 failures += await SolveCurrent("hack ES→EN", "¿Dónde estabas anoche?");
+                if (!IsInstanceValid(this)) return;
             }
             catch (Exception ex)
             {
@@ -60,6 +62,9 @@ namespace G3MM4.Game.Translation.Diagnostics
                 failures++;
             }
             GD.Print(failures == 0 ? "[TranslationLiveCheck] OK" : $"[TranslationLiveCheck] FAILED ({failures})");
+            // Let the DECODE click sound end so its player stops before quitting (no leak report at exit).
+            await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+            if (!IsInstanceValid(this)) return;
             GetTree().Quit(failures == 0 ? 0 : 1);
         }
 
@@ -67,12 +72,15 @@ namespace G3MM4.Game.Translation.Diagnostics
         {
             var previous = TranslationUi.CurrentPuzzle;
             var clock = Stopwatch.StartNew();
-            if (!await WaitUntil(() => TranslationUi.CurrentPuzzle != previous && TranslationUi.CurrentPuzzle != null))
+            bool generated = await WaitUntil(() => TranslationUi.CurrentPuzzle != previous && TranslationUi.CurrentPuzzle != null);
+            if (!IsInstanceValid(this)) return 1;
+            if (!generated)
             {
                 GD.PrintErr($"[TranslationLiveCheck] {label}: no puzzle. Status: {TranslationUi.StatusLabel?.Text}");
                 return 1;
             }
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (!IsInstanceValid(this)) return 1;
 
             var p = TranslationUi.CurrentPuzzle;
             GD.Print($"[TranslationLiveCheck] {label} in {clock.Elapsed.TotalSeconds:0.0} s\n  source: {p.source_text}\n" +
@@ -85,11 +93,20 @@ namespace G3MM4.Game.Translation.Diagnostics
             }
 
             int placed = RunToCompletion ? p.correct_words.Length : p.correct_words.Length - 1;
-            foreach (string word in p.correct_words[..placed])
+            for (int i = 0; i < placed; i++)
             {
+                string word = p.correct_words[i];
                 var tile = TranslationUi.BankZone.GetTiles().Find(t => string.Equals(t.Word, word, StringComparison.OrdinalIgnoreCase));
                 if (tile == null) { GD.PrintErr($"[TranslationLiveCheck] {label}: no tile for \"{word}\""); return 1; }
-                tile.AcceptDrop(TranslationUi.AnswerZone);
+                // The first word goes through a real mouse drag so _GetDragData/_DropData are exercised.
+                if (i > 0) { tile.AcceptDrop(TranslationUi.AnswerZone); continue; }
+                await MouseDrag(tile, TranslationUi.AnswerZone);
+                if (!IsInstanceValid(this)) return 1;
+                if (tile.GetParent() != TranslationUi.AnswerZone || !tile.Visible)
+                {
+                    GD.PrintErr($"[TranslationLiveCheck] {label}: mouse drag of \"{word}\" did not land in the answer zone");
+                    return 1;
+                }
             }
 
             if (!RunToCompletion) return 0;
@@ -101,11 +118,35 @@ namespace G3MM4.Game.Translation.Diagnostics
 
         private void OnPuzzleChecked(TranslationPuzzle puzzle, TranslationDirection direction, bool correct) => _lastCheck = correct;
 
+        private async Task MouseDrag(Control tile, Control target)
+        {
+            Vector2 from = tile.GetGlobalRect().GetCenter();
+            Vector2 to = target.GetGlobalRect().GetCenter();
+            await Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = from, GlobalPosition = from });
+            const int steps = 12;
+            for (int i = 1; i <= steps && IsInstanceValid(this); i++)
+            {
+                Vector2 at = from.Lerp(to, i / (float)steps);
+                await Push(new InputEventMouseMotion { ButtonMask = MouseButtonMask.Left, Position = at, GlobalPosition = at, Relative = (to - from) / steps });
+            }
+            if (!IsInstanceValid(this)) return;
+            await Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = to, GlobalPosition = to });
+        }
+
+        private async Task Push(InputEvent e)
+        {
+            GetViewport().PushInput(e, true);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+
         private async Task<bool> WaitUntil(Func<bool> condition)
         {
             var clock = Stopwatch.StartNew();
             while (!condition() && clock.Elapsed.TotalSeconds < TimeoutSeconds)
+            {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                if (!IsInstanceValid(this)) return false;
+            }
             return condition();
         }
     }

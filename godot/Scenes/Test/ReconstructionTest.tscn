@@ -38,6 +38,7 @@ bg_color = Color(0.094118, 0.219608, 0.329412, 0.501961)
 [node name="ReconstructionTest" type="Node2D"]
 
 [node name="Main Camera" type="Camera2D" parent="."]
+physics_interpolation_mode = 2
 
 [node name="CameraBackground" type="CanvasLayer" parent="."]
 layer = -1
