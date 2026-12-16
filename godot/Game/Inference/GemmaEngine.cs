@@ -13,9 +13,16 @@ namespace G3MM4.Game.Inference
     {
         public const string DefaultAndroidModel = "Models/gemma-4-E2B-it.litertlm";
 
-        /// <summary>Path relative to res://, or already copied to user:// on the phone.</summary>
+        private string _androidModelFileName = DefaultAndroidModel;
+
+        /// <summary>Path relative to res://, or already copied to user:// on the phone. Read at each load.</summary>
         [ExportGroup("Android (LiteRT-LM)")]
-        [Export] public string AndroidModelFileName { get; set; } = DefaultAndroidModel;
+        [Export]
+        public string AndroidModelFileName
+        {
+            get => _androidModelFileName;
+            set { _androidModelFileName = value; if (Core is OnDeviceEngineCore c) c.PlatformModelFile = value; }
+        }
 
         public static bool RunsOnDevice => OS.HasFeature("android");
 

@@ -7,9 +7,16 @@ namespace G3MM4.Game.Inference
     [GlobalClass]
     public partial class StubEngine : InferenceEngineBase
     {
-        /// <summary>Simulated delay in ms between tokens.</summary>
+        private int _tokenDelayMs = 45;
+
+        /// <summary>Simulated delay in ms between tokens. Reaches the live core, as Unity read it per request.</summary>
         [ExportGroup("Stub Settings")]
-        [Export] public int TokenDelayMs { get; set; } = 45;
+        [Export]
+        public int TokenDelayMs
+        {
+            get => _tokenDelayMs;
+            set { _tokenDelayMs = value; if (Core is StubEngineCore c) c.TokenDelayMs = value; }
+        }
 
         protected override InferenceEngineCore CreateCore() => new StubEngineCore { TokenDelayMs = TokenDelayMs };
     }

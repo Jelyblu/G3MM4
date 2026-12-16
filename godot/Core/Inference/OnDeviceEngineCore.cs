@@ -11,7 +11,6 @@ namespace G3MM4.Inference
     public sealed class OnDeviceEngineCore : InferenceEngineCore
     {
         private readonly IOnDeviceLlm _llm;
-        private readonly string _platformModelFile;
 
         /// <param name="platformModelFile">
         /// File to load instead of the scene's configured one (Gemma loads a .litertlm on Android),
@@ -20,11 +19,14 @@ namespace G3MM4.Inference
         public OnDeviceEngineCore(IOnDeviceLlm llm, string platformModelFile = null)
         {
             _llm = llm ?? throw new ArgumentNullException(nameof(llm));
-            _platformModelFile = platformModelFile;
+            PlatformModelFile = platformModelFile;
         }
 
+        /// <summary>File loaded instead of the configured one, or null/empty to keep it. Read at each load.</summary>
+        public string PlatformModelFile { get; set; }
+
         protected override string PlatformModelFileName(string configured) =>
-            string.IsNullOrEmpty(_platformModelFile) ? configured : _platformModelFile;
+            string.IsNullOrEmpty(PlatformModelFile) ? configured : PlatformModelFile;
 
         protected override void LoadModelNative(string absoluteModelPath, InferenceConfig config) =>
             _llm.Load(absoluteModelPath, config);
