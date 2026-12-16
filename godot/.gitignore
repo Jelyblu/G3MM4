@@ -1,0 +1,6 @@
+.godot/
+.import/
+bin/
+obj/
+*.user
+export_presets.cfg

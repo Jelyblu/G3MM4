@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="Core/G3MM4.Core.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/G3MM4.Core.Tests.csproj" />
+  </Folder>
+  <Project Path="G3MM4.csproj" />
+</Solution>
