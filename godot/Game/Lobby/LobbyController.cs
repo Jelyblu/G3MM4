@@ -85,8 +85,8 @@ namespace G3MM4.Game.Lobby
         {
             if (caseData == null || !IsAvailable(caseData)) return false;
 
-            // Unity set InterrogationDifficultySession here; that type comes with the Interrogation
-            // port (see PORTING-STATUS, LobbyController row).
+            // Before the load, as Unity did: the case's interrogation assist reads it on entering.
+            LobbyDifficultyHandoff.Apply(State);
 
             // Load first, so a case whose scene is missing never becomes the save's active case.
             var scene = LoadCaseScene(caseData);
