@@ -10,7 +10,9 @@ namespace G3MM4.Game.Inference
     /// Port of Unity's <c>StreamingAssetsResolver</c>. Turns a relative model path into a real
     /// file the native runtime can open:
     /// <list type="number">
-    /// <item>user://&lt;path&gt; if present (a model pushed to the phone, or already extracted);</item>
+    /// <item>on Android, the app's external files folder (Unity's persistentDataPath), where the
+    /// device guide has the model pushed with <c>adb push</c>;</item>
+    /// <item>user://&lt;path&gt; if present (a model already extracted);</item>
     /// <item>res://&lt;path&gt; on disk when running from the editor;</item>
     /// <item>otherwise res:// lives inside the APK/PCK, so it is copied to user:// once.</item>
     /// </list>
@@ -25,6 +27,13 @@ namespace G3MM4.Game.Inference
             string userPath = "user://" + relativePath;
             string resPath = "res://" + relativePath;
 
+            string pushed = AndroidExternalPath(relativePath);
+            if (pushed != null && File.Exists(pushed))
+            {
+                progress?.Report(0.4f);
+                return pushed;
+            }
+
             if (Godot.FileAccess.FileExists(userPath))
             {
                 progress?.Report(0.4f);
@@ -33,7 +42,7 @@ namespace G3MM4.Game.Inference
 
             if (!Godot.FileAccess.FileExists(resPath))
                 throw new FileNotFoundException(
-                    $"Model file not found in res:// or user://: {relativePath}", resPath);
+                    $"Model file not found in res:// or user://{(pushed != null ? " or " + pushed : "")}: {relativePath}", resPath);
 
             if (OS.HasFeature("editor"))
             {
@@ -42,14 +51,35 @@ namespace G3MM4.Game.Inference
             }
 
             string destPath = ProjectSettings.GlobalizePath(userPath);
-            await CopyAsync(resPath, destPath, progress, ct);
+            // The worker copies; this thread polls its progress, as Unity polled the web request.
+            var copied = new CopyProgress();
+            Task copy = Task.Run(() => Copy(resPath, destPath, copied, ct), ct);
+            while (!copy.IsCompleted)
+            {
+                progress?.Report(0.4f * copied.Fraction);
+                await Task.WhenAny(copy, Task.Delay(50));
+            }
+            await copy;
             progress?.Report(0.4f);
             return destPath;
         }
 
-        // Runs on the main thread a chunk per frame, like Unity's UnityWebRequest loop, and leaves
-        // no half-written model behind if it fails or is cancelled.
-        private static async Task CopyAsync(string resPath, string destPath, IProgress<float> progress, CancellationToken ct)
+        /// <summary>
+        /// /sdcard/Android/data/&lt;package&gt;/files/&lt;path&gt; on Android, else null. Godot's
+        /// non-shared system dirs are subfolders of getExternalFilesDir, so their parent is that
+        /// folder; the app reads it without any storage permission.
+        /// </summary>
+        private static string AndroidExternalPath(string relativePath)
+        {
+            if (!OS.HasFeature("android")) return null;
+            string documents = OS.GetSystemDir(OS.SystemDir.Documents, sharedStorage: false);
+            string filesDir = string.IsNullOrEmpty(documents) ? null : Path.GetDirectoryName(documents.TrimEnd('/'));
+            return string.IsNullOrEmpty(filesDir) ? null : Path.Combine(filesDir, relativePath);
+        }
+
+        // Off the main thread, like Unity's UnityWebRequest + DownloadHandlerFile, so a 2.6 GB
+        // model does not hitch hundreds of frames. Leaves no half-written model behind.
+        private static void Copy(string resPath, string destPath, CopyProgress copied, CancellationToken ct)
         {
             string destDir = Path.GetDirectoryName(destPath);
             if (!string.IsNullOrEmpty(destDir)) Directory.CreateDirectory(destDir);
@@ -58,20 +88,23 @@ namespace G3MM4.Game.Inference
             try
             {
                 using (var source = Godot.FileAccess.Open(resPath, Godot.FileAccess.ModeFlags.Read))
-                using (var dest = new FileStream(partial, FileMode.Create, System.IO.FileAccess.Write))
                 {
                     if (source == null)
                         throw new FileNotFoundException(
                             $"Failed to extract model from the package: {Godot.FileAccess.GetOpenError()}", resPath);
 
+                    using var dest = new FileStream(partial, FileMode.Create, System.IO.FileAccess.Write);
                     ulong length = source.GetLength();
                     while (source.GetPosition() < length)
                     {
                         ct.ThrowIfCancellationRequested();
                         byte[] chunk = source.GetBuffer(ChunkBytes);
+                        // An empty chunk would never advance the position: fail instead of looping.
+                        if (chunk.Length == 0 || source.GetError() != Error.Ok && source.GetError() != Error.FileEof)
+                            throw new IOException(
+                                $"Failed to extract model from the package: read error {source.GetError()} at byte {source.GetPosition()} of {length}");
                         dest.Write(chunk, 0, chunk.Length);
-                        progress?.Report(length == 0 ? 0f : 0.4f * source.GetPosition() / length);
-                        await Task.Yield();
+                        copied.Fraction = (float)source.GetPosition() / length;
                     }
                 }
                 File.Move(partial, destPath, overwrite: true);
@@ -81,6 +114,12 @@ namespace G3MM4.Game.Inference
                 if (File.Exists(partial)) File.Delete(partial);
                 throw;
             }
+        }
+
+        private sealed class CopyProgress
+        {
+            private volatile float _fraction;
+            public float Fraction { get => _fraction; set => _fraction = value; }
         }
     }
 }

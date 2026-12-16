@@ -39,6 +39,31 @@ Saber, en un teléfono real, si Gemma 4 E2B carga con LiteRT-LM, cuánto tarda e
 
 Después de la prueba, vuelve a marcar las escenas del juego en Build Profiles. El modelo queda en el teléfono; no hace falta copiarlo otra vez.
 
+## En el port a Godot
+
+El port a Godot 4.8 (`godot/`, rama `godot`) hace la misma prueba con la escena `res://Scenes/Test/AndroidInferenceTest.tscn`. Los pasos que cambian:
+
+1. **Plugin.** Compila el AAR de LiteRT-LM (JDK 17-21, Gradle 8.11):
+
+   ```
+   gradle -p godot/android/plugins :litertlm:copyAarsToAddon
+   ```
+
+   MediaPipe es opcional, como en Unity: solo entra si compilas `:mediapipe:copyAarsToAddon` **y** marcas la opción `g3mm4/include_mediapipe` del preset de exportación Android.
+2. En el editor de Godot (el plugin **G3MM4 Android LLM** ya viene activado en `project.godot`), usa **Proyecto > Herramientas > G3MM4: Check Android Setup**. Todo debe salir en OK.
+3. **Exportar.** El preset Android necesita **Use Gradle Build** y la arquitectura **arm64-v8a**. Pon `AndroidInferenceTest.tscn` como escena principal solo para esta prueba. Instala y abre la app una vez para que se cree su carpeta.
+4. **Modelo.** La misma ruta que en Unity; `GemmaEngine` la busca antes que `user://` y `res://` (cambia `<paquete>` por el Unique Name del preset):
+
+   ```
+   adb shell mkdir -p /sdcard/Android/data/<paquete>/files/Models
+   adb push gemma-4-E2B-it.litertlm /sdcard/Android/data/<paquete>/files/Models/
+   ```
+
+   No pongas el modelo en `godot/Models/`: entraría al APK. Si de todos modos está en `res://`, la app lo copia una vez a `user://` (almacenamiento interno) al primer arranque.
+5. El reporte es el mismo. Si la app se cierra sola, el log sale con `adb logcat -s godot`. Si la carga falla con «speaks protocol», el AAR está viejo: vuelve a compilarlo (paso 1).
+
+Solo puede haber **un motor on-device cargado a la vez** por plugin: el plugin guarda un único modelo nativo, y un segundo `GemmaEngine` que intente cargar falla con un error claro hasta que el primero se libere.
+
 ## Si el build de Gradle falla
 
 `Assets/Plugins/Android/mainTemplate.gradle` es una plantilla vieja. Si Unity 6 marca errores en ella, en **Player Settings > Publishing Settings** desmarca y vuelve a marcar **Custom Main Gradle Template** para que Unity la regenere, y agrega en `dependencies` la línea:

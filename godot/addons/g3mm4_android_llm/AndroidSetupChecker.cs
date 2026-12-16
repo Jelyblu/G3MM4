@@ -35,16 +35,16 @@ namespace G3MM4.Addons.AndroidLlm
             if (FileAccess.FileExists(model))
             {
                 using var file = FileAccess.Open(model, FileAccess.ModeFlags.Read);
-                lines.Add($"REVISAR: el modelo está en res:// ({file.GetLength() / (1024 * 1024)} MB) y entra al APK; es más rápido pasarlo con adb (ver guía)");
+                lines.Add($"REVISAR: el modelo está en res:// ({file.GetLength() / (1024 * 1024)} MB) y entra al APK; es más rápido pasarlo con adb (ver documentacion/Systems/android-device-test.md, «En el port a Godot»)");
             }
             else
             {
-                lines.Add("OK el modelo no va en el APK; pásalo al teléfono con adb (ver guía)");
+                lines.Add("OK el modelo no va en el APK; pásalo al teléfono con adb a /sdcard/Android/data/<paquete>/files/Models/ (ver documentacion/Systems/android-device-test.md, «En el port a Godot»)");
             }
 
             lines.Add(FileAccess.FileExists(AndroidLlmExportPlugin.Bin + "G3MM4LiteRtLm-release.aar")
                 ? "OK plugin G3MM4LiteRtLm compilado"
-                : "FALTA compilar el plugin: gradle -p android/plugins copyAarsToAddon");
+                : "FALTA compilar el plugin: gradle -p android/plugins :litertlm:copyAarsToAddon");
 
             var preset = FindAndroidPreset();
             if (preset == null)
