@@ -1,0 +1,23 @@
+[gd_resource type="Theme" load_steps=5 format=3]
+
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="1_body"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-SemiBold.ttf" id="2_strong"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="3_bold"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="4_display"]
+
+[resource]
+default_font = ExtResource("1_body")
+default_font_size = 28
+BodyBoldLabel/base_type = &"Label"
+BodyBoldLabel/fonts/font = ExtResource("3_bold")
+BodyStrongLabel/base_type = &"Label"
+BodyStrongLabel/fonts/font = ExtResource("2_strong")
+DisplayButton/base_type = &"Button"
+DisplayButton/fonts/font = ExtResource("4_display")
+HeaderLabel/base_type = &"Label"
+HeaderLabel/fonts/font = ExtResource("4_display")
+RichTextLabel/fonts/bold_font = ExtResource("3_bold")
+RichTextLabel/fonts/normal_font = ExtResource("1_body")
+TitleLabel/base_type = &"Label"
+TitleLabel/font_sizes/font_size = 48
+TitleLabel/fonts/font = ExtResource("4_display")

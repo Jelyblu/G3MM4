@@ -1,0 +1,142 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://Game/Shared/CameraFollow2D.cs" id="1_cam"]
+[ext_resource type="Script" path="res://Game/Shared/ParallaxLayer2D.cs" id="2_parallax"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/Hotel/HotelLobbyBack.png" id="3_back"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/Hotel/HotelLobbyMid.png" id="4_mid"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/Hotel/HotelLobbyFront.png" id="5_front"]
+[ext_resource type="Texture2D" path="res://Art/Ground_Sprite.png" id="6_ground"]
+[ext_resource type="PackedScene" path="res://Scenes/Characters/G3MM4.tscn" id="7_g3mm4"]
+[ext_resource type="PackedScene" path="res://Scenes/Characters/Eidolon.tscn" id="8_eidolon"]
+[ext_resource type="PackedScene" path="res://Scenes/Characters/Aegis.tscn" id="9_aegis"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/UIAudioBus.tscn" id="10_bus"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="11_click"]
+[ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="12_hover"]
+[ext_resource type="Script" path="res://Game/Shared/UI/UIAmbientMotes.cs" id="13_motes"]
+[ext_resource type="Texture2D" path="res://Art/UI/Generated/SoftGlow.png" id="14_glow"]
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="15_theme"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(4000, 100)
+
+[node name="PlayerTest" type="Node2D"]
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("1_cam")
+Target = NodePath("../G3MM4")
+OrthographicSize = 3.7407408
+
+[node name="HotelLobby_Back" type="Sprite2D" parent="." node_paths=PackedStringArray("Camera")]
+z_index = -20
+position = Vector2(-75, 75)
+scale = Vector2(1.27, 1.27)
+texture = ExtResource("3_back")
+script = ExtResource("2_parallax")
+DesignScale = 1.27
+Camera = NodePath("../Camera")
+
+[node name="HotelLobby_Mid" type="Sprite2D" parent="." node_paths=PackedStringArray("Camera")]
+z_index = -10
+position = Vector2(-75, -15)
+scale = Vector2(1.27, 1.27)
+texture = ExtResource("4_mid")
+script = ExtResource("2_parallax")
+Follow = -0.12
+DesignScale = 1.27
+Camera = NodePath("../Camera")
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(0, 240)
+collision_layer = 256
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+position = Vector2(0, 50)
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="GroundTiles" type="Sprite2D" parent="Floor"]
+modulate = Color(1, 1, 1, 0.55)
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(0, 50)
+scale = Vector2(6.25, 6.25)
+texture = ExtResource("6_ground")
+region_enabled = true
+region_rect = Rect2(0, 0, 640, 16)
+
+[node name="Eidolon" parent="." instance=ExtResource("8_eidolon")]
+position = Vector2(330, 186)
+
+[node name="Aegis" parent="." instance=ExtResource("9_aegis")]
+position = Vector2(-560, 176)
+
+[node name="G3MM4" parent="." instance=ExtResource("7_g3mm4")]
+position = Vector2(-100, 240)
+
+[node name="HotelLobby_Front" type="Sprite2D" parent="." node_paths=PackedStringArray("Camera")]
+z_index = 40
+position = Vector2(-75, 75)
+scale = Vector2(1.27, 1.27)
+texture = ExtResource("5_front")
+script = ExtResource("2_parallax")
+Follow = -0.3
+DesignScale = 1.27
+Camera = NodePath("../Camera")
+
+[node name="UIAudioBus" parent="." instance=ExtResource("10_bus")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("15_theme")
+
+[node name="AmbientMotes" type="Control" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("13_motes")
+Sprite = ExtResource("14_glow")
+
+[node name="Title" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 24.0
+offset_right = 900.0
+offset_bottom = 90.0
+theme_type_variation = &"TitleLabel"
+text = "Prueba del jugador"
+
+[node name="Hint" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 92.0
+offset_right = 1100.0
+offset_bottom = 130.0
+text = "Haz clic en el suelo para mover a G3MM4. Áéíóú ñ ¿¡"
+
+[node name="DanceButton" type="Button" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 1640.0
+offset_top = 32.0
+offset_right = 1880.0
+offset_bottom = 96.0
+theme_type_variation = &"DisplayButton"
+text = "BAILAR"
+
+[node name="ButtonClickAudio" parent="HUD/Root/DanceButton" instance=ExtResource("11_click")]
+
+[node name="HoverScale" type="Node" parent="HUD/Root/DanceButton"]
+script = ExtResource("12_hover")
+
+[connection signal="pressed" from="HUD/Root/DanceButton" to="G3MM4/Animator" method="TriggerDance"]

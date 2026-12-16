@@ -1,0 +1,62 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://Game/Player/ClickToMoveCharacterController.cs" id="1_ctrl"]
+[ext_resource type="Script" path="res://Game/Player/CharacterAnimator.cs" id="2_anim"]
+[ext_resource type="Script" path="res://Game/Player/SpriteReflection.cs" id="3_refl"]
+[ext_resource type="SpriteFrames" path="res://Art/Characters/G3MM4/Animations/G3MM4.tres" id="4_frames"]
+[ext_resource type="AudioStream" path="res://Audio/SFX/audio-Pisadas-metalicas-lentas-contra-suelo-de-marmol-co.mp3" id="5_steps"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_nofriction"]
+resource_name = "CharacterNoFriction"
+friction = 0.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
+radius = 50.336052
+height = 282.84067
+
+[node name="G3MM4" type="RigidBody2D" node_paths=PackedStringArray("Animator", "Sprite", "FootstepAudio")]
+collision_mask = 257
+physics_material_override = SubResource("PhysicsMaterial_nofriction")
+gravity_scale = 3.0
+can_sleep = false
+lock_rotation = true
+continuous_cd = 2
+linear_damp_mode = 1
+script = ExtResource("1_ctrl")
+MoveSpeed = 196.0
+Animator = NodePath("Animator")
+Sprite = NodePath("Rig/Visual")
+FootstepAudio = NodePath("Footsteps")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -141.42033)
+shape = SubResource("CapsuleShape2D_body")
+
+[node name="Rig" type="Node2D" parent="."]
+scale = Vector2(2.3969548, 2.3969548)
+
+[node name="GemmaShadow" type="Sprite2D" parent="Rig" node_paths=PackedStringArray("Source")]
+self_modulate = Color(0.2392157, 0, 0.2627451, 0.8509804)
+z_index = 10
+texture_filter = 2
+position = Vector2(4.8, 53)
+scale = Vector2(0.5, -0.4375)
+script = ExtResource("3_refl")
+Source = NodePath("../Visual")
+
+[node name="Visual" type="AnimatedSprite2D" parent="Rig"]
+z_index = 10
+texture_filter = 2
+position = Vector2(4.8, -56.8)
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("4_frames")
+animation = &"Idle"
+autoplay = "Idle"
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("Sprite")]
+script = ExtResource("2_anim")
+Sprite = NodePath("../Rig/Visual")
+
+[node name="Footsteps" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_steps")
+volume_db = -6.0206
