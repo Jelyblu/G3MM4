@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Lobby/UI/ShardLoadoutRow.cs" id="1_ShardLoadoutRow"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="2_Cinzel_Bold"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="3_Rajdhani_Medium"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="4_Rajdhani_Bold"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="5_Botones"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="6_SlicedImage"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="7_ButtonColorTint"]
+
+[node name="ShardLoadoutRow" type="Control" node_paths=PackedStringArray("WordLabel", "DetailLabel", "ActionButton", "ActionLabel", "EquippedHighlight")]
+script = ExtResource("1_ShardLoadoutRow")
+custom_minimum_size = Vector2(400, 70)
+offset_right = 400.0
+offset_bottom = 70.0
+mouse_filter = 2
+WordLabel = NodePath("WordLabel")
+DetailLabel = NodePath("DetailLabel")
+ActionButton = NodePath("ActionButton")
+ActionLabel = NodePath("ActionButton/Label")
+EquippedHighlight = NodePath("EquippedHighlight")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.06, 0.08, 0.11, 0.9)
+
+[node name="EquippedHighlight" type="ColorRect" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.3, 0.75, 1.0, 0.25)
+
+[node name="WordLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 91.0
+offset_top = 0.0
+offset_right = -59.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("4_Rajdhani_Bold")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.95, 0.96, 1.0, 1.0)
+text = "WORD"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+
+[node name="DetailLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 91.0
+offset_top = 0.0
+offset_right = -59.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("3_Rajdhani_Medium")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1.0)
+text = "Común · 1 RAM"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+
+[node name="ActionButton" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -128.0
+offset_top = -23.0
+offset_right = -8.0
+offset_bottom = 23.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="ActionButton"]
+script = ExtResource("6_SlicedImage")
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.2, 0.45, 0.7, 1.0)
+Texture = ExtResource("5_Botones")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+
+[node name="Label" type="Label" parent="ActionButton"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("2_Cinzel_Bold")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+text = "Instalar"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 1
+clip_text = true
+
+[node name="ColorTint" type="Node" parent="ActionButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("7_ButtonColorTint")
+Target = NodePath("../Image")
+NormalColor = Color(0.2, 0.45, 0.7, 1.0)
+HighlightedColor = Color(0.344, 0.549, 0.754, 1.0)
+PressedColor = Color(0.164, 0.369, 0.574, 1.0)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
