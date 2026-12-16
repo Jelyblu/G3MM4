@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DetectiveCommunicatorConfig" format=3]
+
+[ext_resource type="Script" path="res://Game/Detective/Data/DetectiveCommunicatorConfig.cs" id="1_DetectiveCommunicatorConfig"]
+[ext_resource type="Script" path="res://Game/Detective/Data/DetectiveQuickQuestionData.cs" id="2_DetectiveQuickQuestionData"]
+
+[sub_resource type="Resource" id="DetectiveQuickQuestionData_1"]
+script = ExtResource("2_DetectiveQuickQuestionData")
+Label = "¿Qué hago ahora?"
+Question = "Estoy atascado. ¿Qué debería revisar ahora?"
+Kind = 0
+
+[sub_resource type="Resource" id="DetectiveQuickQuestionData_2"]
+script = ExtResource("2_DetectiveQuickQuestionData")
+Label = "Vocabulario"
+Question = "¿Qué significa la última palabra que descifré y cómo la uso en una frase?"
+Kind = 1
+
+[sub_resource type="Resource" id="DetectiveQuickQuestionData_3"]
+script = ExtResource("2_DetectiveQuickQuestionData")
+Label = "Gramática"
+Question = "¿Cómo armo una pregunta en inglés para el interrogatorio?"
+Kind = 2
+
+[resource]
+script = ExtResource("1_DetectiveCommunicatorConfig")
+HintsPerCaseRaw = 3
+PersonaRaw = "You are Marius, G3MM4's detective mentor. G3MM4 is a robot detective learning English. You talk to G3MM4 only through a secure communicator, with a calm cyberpunk noir voice."
+OutOfHintsLine = "Marius: Ya no te quedan consultas en este caso. Confía en tus módulos y en lo que escaneaste."
+OfflineLine = "Marius no responde: el modelo de lenguaje todavía no está listo."
+BusyLine = "Marius está ocupado. Espera a que termine la respuesta anterior."
+QuickQuestions = Array[ExtResource("2_DetectiveQuickQuestionData")]([SubResource("DetectiveQuickQuestionData_1"), SubResource("DetectiveQuickQuestionData_2"), SubResource("DetectiveQuickQuestionData_3")])

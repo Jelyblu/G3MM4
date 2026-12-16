@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_protocol_delta"
+DisplayName = "PROTOCOL DELTA"
+AncestralWord = "protocol delta"
+BajoDialecto = "Protocolo Delta"
+Category = 6
+Rarity = 2
+InitialState = 0
+GrammarTag = "proper noun phrase (noun + Greek-letter designator)"
+TopicTag = "corporate-tech"
+FactionTag = "Meridian Health Corp"
+PowerLevel = 1
+Description = "The internal code for full-cognitive extraction — a procedure Meridian officially denies. Only senior ripperdocs are cleared to say the name; whisper it to the wrong nurse and the ward's spider-turret pings an alert to Voss's earpiece."

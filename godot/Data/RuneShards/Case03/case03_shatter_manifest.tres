@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case03_shatter_manifest"
+DisplayName = "SHATTER MANIFEST"
+AncestralWord = "shatter manifest"
+BajoDialecto = "manifiesto de quiebre"
+Category = 6
+Rarity = 2
+InitialState = 0
+GrammarTag = "proper noun phrase; encrypted (red-thread shard)"
+TopicTag = "corporate-tech"
+FactionTag = "Shatter-Hand"
+PowerLevel = 1
+Description = "An encrypted buyer manifest sealed with a closed hand breaking a rune glyph. Only Marius can begin to read it. The first line he decodes is a reservation date for a chassis from the Iron Dump: three hours before he found G3MM4."

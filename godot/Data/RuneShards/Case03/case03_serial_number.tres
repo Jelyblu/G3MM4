@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case03_serial_number"
+DisplayName = "SERIAL NUMBER"
+AncestralWord = "serial number"
+BajoDialecto = "número de serie"
+Category = 1
+Rarity = 1
+InitialState = 0
+GrammarTag = "compound noun; first word works as an adjective"
+TopicTag = "foundry-tech"
+FactionTag = "Steam Guild"
+PowerLevel = 1
+Description = "Etched on every chassis plate before the fire. Fourteen plates on the buyer's list never reached the slag, and one series code matches G3MM4's own production line."

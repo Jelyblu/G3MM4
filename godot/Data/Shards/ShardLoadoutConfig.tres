@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="ShardLoadoutConfig" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/ShardLoadoutConfig.cs" id="1_ShardLoadoutConfig"]
+[ext_resource type="Script" path="res://Game/Shards/Data/ShardSynergyData.cs" id="2_ShardSynergyData"]
+
+[sub_resource type="Resource" id="ShardSynergyData_1"]
+script = ExtResource("2_ShardSynergyData")
+SynergyId = "syn_corporate"
+Tag = "corporate"
+MinEquipped = 2
+Title = "Jerga corporativa"
+PromptHint = "G3MM4 handles corporate and legal English with ease; corporate staff and systems treat her as someone who belongs in their offices."
+NpcFactions = PackedStringArray("conclave_vida_sintetica")
+StartingCooperationBonus = 0.1
+PenaltyReduction = 0.0
+
+[sub_resource type="Resource" id="ShardSynergyData_2"]
+script = ExtResource("2_ShardSynergyData")
+SynergyId = "syn_medical"
+Tag = "medical"
+MinEquipped = 2
+Title = "Vocabulario clínico"
+PromptHint = "G3MM4 understands clinical vocabulary; medical staff explain procedures and side effects to her more openly."
+NpcFactions = PackedStringArray("conclave_vida_sintetica")
+StartingCooperationBonus = 0.05
+PenaltyReduction = 0.25
+
+[sub_resource type="Resource" id="ShardSynergyData_3"]
+script = ExtResource("2_ShardSynergyData")
+SynergyId = "syn_hotel"
+Tag = "hotel"
+MinEquipped = 2
+Title = "Protocolo de hotel"
+PromptHint = "G3MM4 knows hotel booking and service vocabulary; hotel staff answer her like a trusted guest."
+NpcFactions = PackedStringArray("Order of Cenit-Script", "Illegal Companion AI")
+StartingCooperationBonus = 0.1
+PenaltyReduction = 0.2
+
+[sub_resource type="Resource" id="ShardSynergyData_4"]
+script = ExtResource("2_ShardSynergyData")
+SynergyId = "syn_street"
+Tag = "street"
+MinEquipped = 1
+Title = "Calle"
+PromptHint = "G3MM4 knows street slang; people in bars, ports and alleys talk to her less guardedly."
+NpcFactions = PackedStringArray("mercado_negro_substrato", "los_sin_gremio", "Substrate")
+StartingCooperationBonus = 0.0
+PenaltyReduction = 0.35
+
+[resource]
+script = ExtResource("1_ShardLoadoutConfig")
+RamCapacity = 6
+CommonCost = 1
+RareCost = 2
+EpicCost = 3
+Synergies = Array[ExtResource("2_ShardSynergyData")]([SubResource("ShardSynergyData_1"), SubResource("ShardSynergyData_2"), SubResource("ShardSynergyData_3"), SubResource("ShardSynergyData_4")])

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NPCProfile" format=3]
+
+[ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="1_NPCProfile"]
+[ext_resource type="Resource" path="res://Data/Prompts/Interrogation/Case02/npc_solace_default.tres" id="2_npc_solace_default"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="3_RuneShard"]
+
+[resource]
+script = ExtResource("1_NPCProfile")
+NpcId = "case02_dr_solace_verrin"
+DisplayName = "Dr. Solace Verrin"
+Role = 3
+FactionTag = "conclave_vida_sintetica"
+Disposition = 2
+BaseTension = 0.0
+StartingCooperation = 0.15
+GrammarFocus = "passive voice ↔ active voice (agent restoration)"
+SystemPromptAsset = ExtResource("2_npc_solace_default")
+LegacySystemPrompt = ""
+ShortBio = "Bio-alquimista humana con manos aumentadas y guantes de cerámica autoclave. Ex-residente del hospital del Cónclave en Cénit-Script; fue reasignada al Substrato tras un incidente con un donante que no fue registrado como 'incidente' en su expediente. Cree en la caridad estructural: si nadie hace este trabajo, dice, los pobres nunca podrán comprar golems nuevos. Nunca ha usado la primera persona en pasiva para hablar de sí misma en tres años."
+RewardShards = Array[ExtResource("3_RuneShard")]([])

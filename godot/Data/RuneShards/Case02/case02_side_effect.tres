@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_side_effect"
+DisplayName = "SIDE EFFECT"
+AncestralWord = "side effect"
+BajoDialecto = "efecto secundario"
+Category = 1
+Rarity = 1
+InitialState = 0
+GrammarTag = "countable compound noun (side effect / side effects)"
+TopicTag = "medical-tech"
+FactionTag = "Ward Staff"
+PowerLevel = 1
+Description = "What the intake form calls memory loss, tremors, and phantom grief. Voss lists them fast in a monotone; Cora will list them slowly if you already know the phrase and press."

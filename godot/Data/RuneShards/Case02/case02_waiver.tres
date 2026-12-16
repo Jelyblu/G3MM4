@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_waiver"
+DisplayName = "WAIVER"
+AncestralWord = "waiver"
+BajoDialecto = "renuncia"
+Category = 1
+Rarity = 0
+InitialState = 0
+GrammarTag = "countable noun (waiver / waivers); from verb 'to waive'"
+TopicTag = "corporate-legal"
+FactionTag = "Meridian Health Corp"
+PowerLevel = 1
+Description = "A document by which a patient surrenders the right to sue. Dockworkers sign it in the queue with one hand on the pen and the other clutching their pay chit."

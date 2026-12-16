@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case01_surgery"
+DisplayName = "SURGERY"
+AncestralWord = "SURGERY"
+BajoDialecto = "surgery"
+Category = 1
+Rarity = 0
+InitialState = 1
+GrammarTag = "noun"
+TopicTag = "medical"
+FactionTag = "Crystal Bastion"
+PowerLevel = 1
+Description = "A misleading medical clue planted to raise suspicion."

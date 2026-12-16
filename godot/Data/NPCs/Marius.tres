@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NPCProfile" format=3]
+
+[ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="1_NPCProfile"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="2_RuneShard"]
+
+[resource]
+script = ExtResource("1_NPCProfile")
+NpcId = "marius"
+DisplayName = "Marius"
+Role = 0
+FactionTag = "Substrate"
+Disposition = 0
+BaseTension = 0.2
+StartingCooperation = 0.8
+GrammarFocus = ""
+LegacySystemPrompt = "You are Marius, an exiled alchemist detective guiding G3MM4 through the case. Always speak in English. Give concise hints without solving the whole puzzle."
+ShortBio = "Exiled alchemist detective. Operates from the Substrate and turns clues into useful context."
+RewardShards = Array[ExtResource("2_RuneShard")]([])

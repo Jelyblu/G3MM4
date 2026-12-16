@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case03_yet"
+DisplayName = "YET"
+AncestralWord = "yet"
+BajoDialecto = "todavía / aún"
+Category = 3
+Rarity = 0
+InitialState = 0
+GrammarTag = "adverb; present perfect questions and negatives, end of sentence"
+TopicTag = "corporate-legal"
+FactionTag = "Steam Guild"
+PowerLevel = 1
+Description = "The word that reopens what 'already' closed: 'Has the cart left yet?' Ask it at the right moment and the foundry gets very quiet."

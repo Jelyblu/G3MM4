@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_consent"
+DisplayName = "CONSENT"
+AncestralWord = "consent"
+BajoDialecto = "consentimiento"
+Category = 1
+Rarity = 0
+InitialState = 0
+GrammarTag = "uncountable noun; also verb 'to consent to'"
+TopicTag = "corporate-legal"
+FactionTag = "Meridian Health Corp"
+PowerLevel = 1
+Description = "The single word that turns a violation into a service. Meridian's intake tablet has twenty-three checkboxes; every tapped one counts as 'informed consent' in corp court."

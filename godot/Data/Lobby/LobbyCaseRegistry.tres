@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LobbyCaseRegistry" format=3]
+
+[ext_resource type="Script" path="res://Game/Lobby/Data/LobbyCaseRegistry.cs" id="1_LobbyCaseRegistry"]
+[ext_resource type="Script" path="res://Game/Lobby/Data/LobbyCaseEntryData.cs" id="2_LobbyCaseEntryData"]
+[ext_resource type="Resource" path="res://Data/Cases/Case01_VotosDeCristal.tres" id="3_Case01_VotosDeCristal"]
+[ext_resource type="Resource" path="res://Data/Cases/Case02_EcosEnLaCarne.tres" id="4_Case02_EcosEnLaCarne"]
+
+[sub_resource type="Resource" id="LobbyCaseEntryData_1"]
+script = ExtResource("2_LobbyCaseEntryData")
+CaseData = ExtResource("3_Case01_VotosDeCristal")
+AlwaysAvailable = true
+
+[sub_resource type="Resource" id="LobbyCaseEntryData_2"]
+script = ExtResource("2_LobbyCaseEntryData")
+CaseData = ExtResource("4_Case02_EcosEnLaCarne")
+AlwaysAvailable = false
+
+[resource]
+script = ExtResource("1_LobbyCaseRegistry")
+Cases = Array[ExtResource("2_LobbyCaseEntryData")]([SubResource("LobbyCaseEntryData_1"), SubResource("LobbyCaseEntryData_2")])

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case01_clean"
+DisplayName = "CLEAN"
+AncestralWord = "CLEAN"
+BajoDialecto = "clean"
+Category = 0
+Rarity = 0
+InitialState = 1
+GrammarTag = "imperative_verb"
+TopicTag = "action"
+FactionTag = "Order of Cenit-Script"
+PowerLevel = 1
+Description = "Action rune used to justify maintenance access."

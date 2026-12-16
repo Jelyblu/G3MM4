@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="HelpToken" format=3]
+
+[ext_resource type="Script" path="res://Game/Interrogation/Data/HelpToken.cs" id="1_HelpToken"]
+
+[resource]
+script = ExtResource("1_HelpToken")
+Word = "location"
+TokenType = 1
+Description = "A particular place or position"

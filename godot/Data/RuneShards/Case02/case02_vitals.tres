@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_vitals"
+DisplayName = "VITALS"
+AncestralWord = "vitals"
+BajoDialecto = "signos vitales"
+Category = 5
+Rarity = 0
+InitialState = 0
+GrammarTag = "plural-only noun (always 'vitals', no singular in this sense)"
+TopicTag = "medical-tech"
+FactionTag = "Ward Staff"
+PowerLevel = 1
+Description = "Heart-rate, pressure, neural coherence — the numbers Cora chants over the monitor. When Voss says 'vitals are stable', he means the extraction can begin; when Cora says it, she means you still have time to run."

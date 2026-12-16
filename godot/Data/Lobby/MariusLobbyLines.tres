@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MariusLineSet" format=3]
+
+[ext_resource type="Script" path="res://Game/Lobby/Data/MariusLineSet.cs" id="1_MariusLineSet"]
+
+[resource]
+script = ExtResource("1_MariusLineSet")
+FirstVisit = PackedStringArray("Bienvenida al taller, chatarra. No toques los viales verdes.", "Tengo un caso que paga en cristal. Siéntate, preciosa, y escucha.")
+CaseInProgress = PackedStringArray("¿Otra vez aquí, chatarra? El Bastión no se va a investigar solo.", "Dejaste el caso a medias. Yo también lo hacía, y mira dónde acabé.", "El vino se acaba antes que mis casos. Vuelve al trabajo, preciosa.")
+AfterCase = PackedStringArray("Buen trabajo. No te acostumbres a oírmelo decir.", "Un caso cerrado. La ciudad no se ha enterado, pero yo sí.", "Hay un cliente nuevo esperando. Mala cara, buen dinero.")
+AllCasesDone = PackedStringArray("No queda nada en la mesa, chatarra. Por ahora.", "Se acabaron los casos. Disfruta del silencio; no dura.")

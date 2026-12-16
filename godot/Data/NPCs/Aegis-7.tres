@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="NPCProfile" format=3]
+
+[ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="1_NPCProfile"]
+[ext_resource type="Texture2D" path="res://Art/Characters/Aegis/RetratoA7.png" id="2_RetratoA7"]
+[ext_resource type="Resource" path="res://Data/Prompts/Interrogation/npc_aegis_default.tres" id="3_npc_aegis_default"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case01/SERVICE.tres" id="4_SERVICE"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case01/CLEAN.tres" id="5_CLEAN"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="6_RuneShard"]
+
+[resource]
+script = ExtResource("1_NPCProfile")
+NpcId = "aegis_7"
+DisplayName = "Aegis-7"
+Role = 3
+FactionTag = "Order of Cenit-Script"
+Portrait = ExtResource("2_RetratoA7")
+Disposition = 1
+BaseTension = -0.35
+StartingCooperation = 0.5
+GrammarFocus = "formal requests and service protocol"
+SystemPromptAsset = ExtResource("3_npc_aegis_default")
+LegacySystemPrompt = "You are Aegis-7, an elite rune-inquisitor guarding Room 404 at the Crystal Bastion. Always speak in English. You judge formal service protocol and"
+ShortBio = "Humanoid firewall of the Order. Aegis-7 evaluates English as an access credential, but once persuaded it becomes a precise witness for the Crystal Bastion case."
+RewardShards = Array[ExtResource("6_RuneShard")]([ExtResource("4_SERVICE"), ExtResource("5_CLEAN")])

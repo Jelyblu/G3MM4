@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case01_service"
+DisplayName = "SERVICE"
+AncestralWord = "SERVICE"
+BajoDialecto = "service"
+Category = 6
+Rarity = 1
+InitialState = 1
+GrammarTag = "protocol_noun"
+TopicTag = "protocol"
+FactionTag = "Order of Cenit-Script"
+PowerLevel = 1
+Description = "Formal hotel protocol vocabulary used to pass as staff."
