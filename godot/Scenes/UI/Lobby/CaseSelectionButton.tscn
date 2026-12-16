@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="9_ButtonColorTint"]
 [ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="10_UIHoverScale"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="11_ButtonClickAudio"]
+[ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="12_AutoSizeLabel"]
 
 [sub_resource type="AtlasTexture" id="Atlas_LockIcon"]
 atlas = ExtResource("5_Iconos")
@@ -129,6 +130,10 @@ text = "Case Title"
 horizontal_alignment = 0
 vertical_alignment = 1
 text_overrun_behavior = 3
+script = ExtResource("12_AutoSizeLabel")
+MinFontSize = 21
+MaxFontSize = 25
+FitWidth = true
 
 [node name="StatusLabel" type="Label" parent="."]
 layout_mode = 1
