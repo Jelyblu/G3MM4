@@ -13,7 +13,7 @@ summary: (una línea que resuma de qué trata este documento — se muestra en �
 
 ## Contrato público
 
-(Interfaces, DTOs y clases visibles desde fuera del sistema. Con qué habla el resto del juego. Enlazar archivos con `Assets/Gemma/…/Foo.cs`.)
+(Interfaces, DTOs y clases visibles desde fuera del sistema. Con qué habla el resto del juego. Enlazar archivos con `godot/Core/<Sistema>/Foo.cs` o `godot/Game/<Sistema>/Foo.cs`.)
 
 ## Arquitectura interna
 
@@ -23,7 +23,7 @@ summary: (una línea que resuma de qué trata este documento — se muestra en �
 
 - Dependencias hacia arriba (quién lo usa): `[[otro-sistema]]`.
 - Dependencias hacia abajo (qué usa): `[[otro-sistema]]`.
-- Terceros: paquetes Unity, librerías, servicios externos (Ollama, MediaPipe, etc.).
+- Terceros: addons de Godot, paquetes NuGet, plugins Android, servicios externos (Ollama, LiteRT-LM, etc.).
 
 ## Estado de implementación
 
@@ -47,6 +47,6 @@ summary: (una línea que resuma de qué trata este documento — se muestra en �
 
 ## Referencias
 
-- Código: `Assets/Gemma/…`
+- Código: `godot/Core/<Sistema>/`, `godot/Game/<Sistema>/`; tests en `godot/Tests/<Sistema>/`
 - Diseño (GDD): [[GDD]]#sección
 - Lore relacionado: [[G3mm4 world/…]]

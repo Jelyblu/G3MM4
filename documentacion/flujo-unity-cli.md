@@ -7,6 +7,8 @@ summary: Cómo trabajar con el proyecto desde la terminal y con agentes usando l
 
 # Flujo de trabajo con la Unity CLI y el MCP oficiales
 
+> **Solo para el proyecto Unity de la rama `main`.** El juego en la rama `godot` se compila y se prueba con `dotnet` y `godot` desde la terminal: ver `CLAUDE.md` en la raíz.
+
 Desde el 11-dic-2026 el proyecto usa las herramientas **oficiales** de Unity para manejar el
 Editor desde fuera. Sustituyen al plugin `com.ivanmurzak.unity.mcp` (servidor
 `ai-game-developer`), que se quitó entero.
