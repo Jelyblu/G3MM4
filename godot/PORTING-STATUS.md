@@ -9,12 +9,12 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Cases/Data/CaseData.cs` | `godot/Game/Cases/Data/CaseData.cs`, `CaseObjectiveData.cs`, `CaseEndingData.cs`; Core `Cases/ICaseData.cs`, `CaseObjective.cs`, `CaseEnding.cs`, `CaseDifficulty.cs`, `CaseObjectiveType.cs`, `CaseBriefing.cs` | done | Nested structs are Core value structs, stored as sub-resources. `Prerequisites` has no default array on purpose (a self-typed default leaks the script at exit). |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseController.cs` | `Game/Cases/CaseController.cs` | done | Node; same events, methods and static `Active` (falls back to a tree search). `PersistAcrossScenes` moves it under the tree root (deferred, from `_Ready`) instead of DontDestroyOnLoad; a second persistent controller frees itself. `Inventory` is a plain Core object it owns, not a sibling component. Destroy-time cleanup on predelete so the move does not clear `Active`. |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseDecisionRunner.cs` | `Game/Cases/CaseDecisionRunner.cs` | done |  |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseGuardInterrogationTarget2D.cs` | — | todo | Deferred to the Interrogation wave: needs `InterrogationGameUI`. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseGuardInterrogationTarget2D.cs` | `Game/Cases/CaseGuardInterrogationTarget2D.cs` | done | Now an `Area2D`: hover follows the viewport mouse, the press is an unhandled input event (a click a Control took never reaches it), as `CaseInterestInput2D`. Point query on its own shapes replaces `Collider2D.OverlapPoint`. |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestInput2D.cs` | `Game/Cases/CaseInterestInput2D.cs` | done | Hover from the viewport mouse position, press from `_UnhandledInput` (`pointer_press`), so clicks a Control took never scan. Interest mask = physics layer bits. `_camera` dropped (canvas transform). |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestObject2D.cs` | `Game/Cases/CaseInterestObject2D.cs` | done | Area2D; hit area = its CollisionShape2D children (point query). `_displayName` → `DisplayNameRaw`. Unity's OnMouseEnter/Exit/Down are not ported: with Input System only they never fired. OnValidate warning moved to `_Ready`. |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestSpriteHighlighter.cs` | `Game/Cases/CaseInterestSpriteHighlighter.cs` | done | Built on `SpriteTintCache` (SelfModulate of Sprite2D/AnimatedSprite2D); `FirstSprite` is a Texture2D. |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestTextBuilder.cs` | `Core/Cases/CaseInterestTextBuilder.cs` | done | Takes `IRuneShard`/`IPromptAsset`; the override renders `BuildRaw()` like Unity's `Render(PromptAsset, …)`. |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterrogationBinder.cs` | — | todo | Deferred to the Interrogation wave: subscribes to `InterrogationGameUI`. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterrogationBinder.cs` | `Game/Cases/CaseInterrogationBinder.cs` | done | Subscribes in `_EnterTree`; re-resolves `CaseController.Active` on success because the UI can outlive the case scene. In `Scenes/System/InferenceEngine.tscn`. |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseReconstructionBinder.cs` | — | todo | Deferred: `ReconstructionGameUI` is not ported yet (concurrent Reconstruction port); coding against it would break the build. ~110 lines, straight port once it exists. |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseRelevantObjectGate.cs` | `Game/Cases/CaseRelevantObjectGate.cs` | done | Scans the scene for useful objects one deferred call after entering the tree (all objects ready). |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/CaseRuntimeState.cs` | `Core/Cases/CaseRuntimeState.cs` | done | Engine-free over `ICaseData`/`IRuneShard`/`INpcProfile`. Tests: `Tests/Cases/CaseRuntimeStateTests.cs` (new). |
@@ -24,10 +24,10 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseInterestInspectionUI.cs` | `Game/Cases/UI/CaseInterestInspectionUI.cs` + `Scenes/UI/CaseInterestInspectionUI.tscn` | done | CanvasLayer (layer 240 = sortingOrder). Verified live: scan → shard → Marius streamed (screenshot). |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseObjectiveBannerUpdater.cs` | `Game/Cases/UI/CaseObjectiveBannerUpdater.cs` (in `Scenes/UI/CaseHUD.tscn`) | done | Label is a RichTextLabel; the HUD's formats are the Unity strings with TMP tags rewritten as BBCode. |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/UI/DetectiveNarratorRequest.cs` | `Game/Cases/UI/DetectiveNarratorRequest.cs` | done | Targets a `Label`. |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404DecisionFlow.cs` | — | todo | Deferred to the Interrogation wave (Room 404 + Eidolon). |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404EidolonSession.cs` | — | todo | Deferred to the Interrogation wave: drives `InterrogationGameUI`. |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404EntranceButton.cs` | — | todo | Deferred to the Interrogation wave: subscribes to `InterrogationGameUI`. Its gate logic is ported (`Room404UnlockGate`). |
-| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404SceneController.cs` | — | todo | Deferred to the Interrogation wave: owns the Eidolon `InterrogationGameUI`. Its texts are ported (`Room404TextBuilder`). |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404DecisionFlow.cs` | `Game/Cases/UI/Room404DecisionFlow.cs` | done | Reads `ICaseData` (data or runtime case). Unity's unused `Subscribe`/`Unsubscribe` (the controller wires the buttons itself) are dropped. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404EidolonSession.cs` | `Game/Cases/UI/Room404EidolonSession.cs` | done | `Resolve` takes the `SceneTree` for the UI lookup (`SceneQuery.FindAll`). |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404EntranceButton.cs` | `Game/Cases/UI/Room404EntranceButton.cs` + `Scenes/UI/Room404EntranceButton.tscn` | done | Loads `TargetScenePath` (`res://Scenes/Test/Case01Room404.tscn`, not ported yet) with `ChangeSceneToFile` instead of a scene name. Subscribes to the UI whenever it resolves one, since it may appear late. |
+| `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404SceneController.cs` | `Game/Cases/UI/Room404SceneController.cs` + `Scenes/UI/Room404UI.tscn` | done | Return goes to `ReturnScenePath` (`res://Scenes/Test/Case01Test.tscn`, not ported yet); while that file is missing it hides the solution panel, Unity's non-play-mode branch. |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404TextBuilder.cs` | `Core/Cases/Room404TextBuilder.cs` | done | Takes `CaseRuntimeState` + `RuneShardInventory` instead of the controller. Tests: `Tests/Cases/Room404TextBuilderTests.cs` (new). |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404UnlockGate.cs` | `Core/Cases/Room404UnlockGate.cs` | done | `IsUnlocked(CaseRuntimeState, bool)` instead of the controller, so it is now tested too. |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/UI/TypingAudioLoop.cs` | `Game/Cases/UI/TypingAudioLoop.cs` | done | AudioStreamPlayer; sets the stream's `loop` flag (Unity's `AudioSource.loop`). |
@@ -63,28 +63,28 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Interrogation/Data/HelpToken.cs` | `godot/Game/Interrogation/Data/HelpToken.cs`; Core `Interrogation/IHelpToken.cs`, `HelpTokenType.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Interrogation/Data/InterrogationDifficulty.cs` | `godot/Core/Interrogation/InterrogationDifficulty.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Interrogation/Data/NPCProfile.cs` | `godot/Game/Interrogation/Data/NPCProfile.cs`; Core `Interrogation/INpcProfile.cs`, `NPCRole.cs`, `NPCDisposition.cs`, `NpcSystemPrompt.cs` | done | `_systemPrompt` is stored as `LegacySystemPrompt`, so `SystemPrompt` keeps Unity's meaning (resolved prompt). Portrait is a `Texture2D` on the resource only. |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/EidolonNarrativeDirectives.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationAssistParser.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationAssistPromptBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationAssistRequester.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationDifficultySession.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationGrammarFilter.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationLoadoutContext.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationLoadoutEffects.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationPromptBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationResponse.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationSessionResetter.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationTest.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationTurnContext.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationWordBankText.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/ChatBubble.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/HelpTokenTile.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationAssistController.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationChatView.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationCooperationBar.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationGameUI.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationHackButton.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationStatusPresenter.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/EidolonNarrativeDirectives.cs` | `Core/Interrogation/EidolonNarrativeDirectives.cs` | done | Text verbatim. Tests: `Tests/Interrogation/EidolonQuestionClassifierTests.cs`. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationAssistParser.cs` | `Core/Interrogation/InterrogationAssistParser.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationAssistPromptBuilder.cs` | `Core/Interrogation/InterrogationAssistPromptBuilder.cs` | done | Override slot is `IPromptAsset`. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationAssistRequester.cs` | `Core/Interrogation/InterrogationAssistRequester.cs` | done | Tested with a fake engine (`InterrogationSessionAndAssistTests`). |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationDifficultySession.cs` | `Core/Interrogation/InterrogationDifficultySession.cs` | done | `Clear()` replaces the `RuntimeInitializeOnLoadMethod` reset. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationGrammarFilter.cs` | `Core/Interrogation/InterrogationGrammarFilter.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationLoadoutContext.cs` | `Core/Interrogation/InterrogationLoadoutContext.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationLoadoutEffects.cs` | `Core/Interrogation/InterrogationLoadoutEffects.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationPromptBuilder.cs` | `Core/Interrogation/InterrogationPromptBuilder.cs` | done | `AppendLine` spelled `'\n'` (Unity on Linux/Android). Golden tests: `Tests/Interrogation/InterrogationPromptGoldenTests.cs` (expected text derived by hand from the Unity source; no Editor was available to capture it). |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationResponse.cs` | `Core/Interrogation/InterrogationResponse.cs` | done | Schema verbatim. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationSessionResetter.cs` | `Core/Interrogation/InterrogationSessionResetter.cs` | done | Warning sink is an `Action<string>`. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationTest.cs` | `Game/Interrogation/Diagnostics/InterrogationTest.cs` | done | Key press via `_UnhandledInput` instead of polling. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationTurnContext.cs` | `Core/Interrogation/InterrogationTurnContext.cs` | done | Carries `ICaseData`, `CaseRuntimeState` and `RuneShardInventory` instead of the `CaseController`. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationWordBankText.cs` | `Core/Interrogation/InterrogationWordBankText.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/ChatBubble.cs` | `Game/Interrogation/UI/ChatBubble.cs` + `Scenes/UI/ChatBubble.tscn` | done | Root `PanelContainer`; background colour is its self-modulate. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/HelpTokenTile.cs` | `Game/Interrogation/UI/HelpTokenTile.cs` + `Scenes/UI/HelpTokenTile.tscn` | done | The tile is the `Button`. Also used for the word bank. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationAssistController.cs` | `Game/Interrogation/UI/InterrogationAssistController.cs` (+ `.Fetch.cs`) | done | OnEnable/OnDisable follow the node becoming visible in the tree. Easy/Medium not run live. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationChatView.cs` | `Game/Interrogation/UI/InterrogationChatView.cs` | done | Scroll-to-bottom waits for the scroll bar range instead of the next frame. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationCooperationBar.cs` | `Game/Interrogation/UI/InterrogationCooperationBar.cs` + `CooperationSlider.cs` | done | `CooperationSlider` stands in for the uGUI Slider (fill and handle anchors). |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationGameUI.cs` | `Game/Interrogation/UI/InterrogationGameUI.cs` (+ `.Turn.cs`, `.Wiring.cs`) | done | Root `CanvasLayer` of `Scenes/UI/InterrogationUI.tscn`; `UiRoot` is its `Canvas` control. `LineEdit` replaces TMP_InputField (Enter = `text_submitted`; read-only folds into `Editable`). Live check: `Scenes/Test/InterrogationLiveCheck.tscn`. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationHackButton.cs` | `Game/Interrogation/UI/InterrogationHackButton.cs` | done | Finds the decoder through group `translation_game_ui`. Not exercised live end to end. |
+| `Assets/G3MM4/Gameplay/Interrogation/Runtime/UI/InterrogationStatusPresenter.cs` | `Game/Interrogation/UI/InterrogationStatusPresenter.cs` | done | Text in `Core/Interrogation/InterrogationStatusText.cs` (tested). |
 | `Assets/G3MM4/Gameplay/Lobby/Data/CaseAvailability.cs` | `godot/Core/Lobby/CaseAvailability.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Lobby/Data/LobbyCaseRegistry.cs` | `godot/Game/Lobby/Data/LobbyCaseRegistry.cs`, `LobbyCaseEntryData.cs`; Core `Lobby/ILobbyCaseRegistry.cs`, `LobbyCaseEntry.cs`, `LobbyCaseRules.cs` | done | Logic in `LobbyCaseRules` (extension methods); the resource keeps the Unity instance methods. A null prerequisite still fails the gate. |
 | `Assets/G3MM4/Gameplay/Lobby/Data/LobbyState.cs` | `godot/Core/Lobby/LobbyState.cs`, `LobbyStateJson.cs` | done | Same field names and JSON schema. `LobbyStateJson` also holds `MigrateIfNeeded` from `LobbySaveService` (the file IO stays with the Lobby port). |
@@ -180,11 +180,11 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/GemmaSetupWindow.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Inference/AndroidInferenceTestSceneBuilder.cs` | `Scenes/Test/AndroidInferenceTest.tscn` | n/a | Scene builder replaced by the `.tscn`. |
 | `Assets/G3MM4/Editor/Inference/AndroidSetupChecker.cs` | `addons/g3mm4_android_llm/AndroidSetupChecker.cs` | done | Tool menu "G3MM4: Check Android Setup". Checks model, built AAR, Android export preset (Gradle build, arm64, min SDK) and test scene; IL2CPP has no Godot counterpart. |
-| `Assets/G3MM4/Editor/Interrogation/InterrogationAssistStyle.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Interrogation/InterrogationAssistUIBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Interrogation/InterrogationHeaderBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Interrogation/InterrogationLayoutBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Interrogation/InterrogationUISetup.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Interrogation/InterrogationAssistStyle.cs` | `Scenes/UI/PrototypeUI/InterrogationUI.tscn` (AssistArea) | done | Builder replaced by the scene. |
+| `Assets/G3MM4/Editor/Interrogation/InterrogationAssistUIBuilder.cs` | `Scenes/UI/PrototypeUI/InterrogationUI.tscn` (AssistArea) | done | Builder replaced by the scene. |
+| `Assets/G3MM4/Editor/Interrogation/InterrogationHeaderBuilder.cs` | `Scenes/UI/InterrogationUI.tscn`, `Scenes/UI/PrototypeUI/InterrogationUI.tscn` | done | Builder replaced by the scenes. |
+| `Assets/G3MM4/Editor/Interrogation/InterrogationLayoutBuilder.cs` | `Scenes/UI/InterrogationUI.tscn`, `Scenes/UI/PrototypeUI/InterrogationUI.tscn` | done | Builder replaced by the scenes. |
+| `Assets/G3MM4/Editor/Interrogation/InterrogationUISetup.cs` | `Scenes/UI/InterrogationUI.tscn`, `Scenes/UI/PrototypeUI/InterrogationUI.tscn` | done | Builder replaced by the scenes, reproduced from the generated prefab and InterrogationTest.unity. |
 | `Assets/G3MM4/Editor/Lobby/LobbyAmbienceBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyCaseButtonPrefabBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyCaseFileBuilder.cs` |  | todo |  |
@@ -207,10 +207,10 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Utilities/InferenceDefaultsApplier.cs` | — | n/a | Creates no data asset: it writes MaxTokens 512, Temperature 0.8, TopK 40, seed 0, backend Auto into engine components of scenes/prefabs. Those defaults belong in the Inference engine port. |
 | `Assets/G3MM4/Editor/Utilities/InitialDataAssetCreator.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by the conversion: everything it creates is in the committed Case01 assets. |
 | `Assets/G3MM4/Editor/Utilities/PromptAssetSeeder.cs` | `godot/Tools/convert_unity_data.py` | n/a | Replaced by the conversion: the four prompts and their NPC wiring are in the committed assets. |
-| `Assets/G3MM4/Editor/Utilities/Room404FlowSetup.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/Room404SceneBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/Room404UIFactory.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Utilities/Room404VesperVisuals.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Utilities/Room404FlowSetup.cs` | `Scenes/UI/Room404EntranceButton.tscn` | done | Builder replaced by the scene (from Case01Test.unity). |
+| `Assets/G3MM4/Editor/Utilities/Room404SceneBuilder.cs` |  | todo | Builds the Case01Room404 world (room sprite, Eidolon, Vesper traces); goes with that scene. Its UI is `Scenes/UI/Room404UI.tscn`. |
+| `Assets/G3MM4/Editor/Utilities/Room404UIFactory.cs` | `Scenes/UI/Room404UI.tscn` | done | Builder replaced by the scene (from Case01Room404.unity). The 1280x720 canvas is a 1280x720 Control at scale 1.5. |
+| `Assets/G3MM4/Editor/Utilities/Room404VesperVisuals.cs` |  | todo | Vesper LineRenderer traces of the Case01Room404 world; goes with that scene. |
 | `Assets/G3MM4/Editor/Utilities/SceneDebug.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/TranslationUISetup.cs` | `godot/Scenes/UI/TranslationUI.tscn` | n/a | The known violation is gone: the UI is a real scene, matching the setup prefab `Prefabs/UI/TranslationUI.prefab`. |
 
@@ -223,14 +223,14 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/CaseInterestTextBuilderTests.cs` | `Tests/Cases/CaseInterestTextBuilderTests.cs` | done | Plus two cases for shard rendering and the prompt override. |
 | `Assets/G3MM4/Tests/EditMode/DetectiveHintBudgetTests.cs` | `Tests/Detective/DetectiveHintBudgetTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/DetectivePromptBuilderTests.cs` | `Tests/Detective/DetectivePromptBuilderTests.cs` | done |  |
-| `Assets/G3MM4/Tests/EditMode/EidolonQuestionClassifierTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/EidolonQuestionClassifierTests.cs` | `Tests/Interrogation/EidolonQuestionClassifierTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/InferenceProbeReportTests.cs` | `Tests/Inference/InferenceProbeReportTests.cs` | done |  |
-| `Assets/G3MM4/Tests/EditMode/InterrogationAssistParserTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/InterrogationGrammarFilterTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/InterrogationLoadoutContextTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/InterrogationLoadoutEffectsTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/InterrogationPromptBuilderTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/InterrogationWordBankTextTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/InterrogationAssistParserTests.cs` | `Tests/Interrogation/InterrogationAssistParserTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/InterrogationGrammarFilterTests.cs` | `Tests/Interrogation/InterrogationGrammarFilterTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/InterrogationLoadoutContextTests.cs` | `Tests/Interrogation/InterrogationLoadoutContextTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/InterrogationLoadoutEffectsTests.cs` | `Tests/Interrogation/InterrogationLoadoutEffectsTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/InterrogationPromptBuilderTests.cs` | `Tests/Interrogation/InterrogationPromptBuilderTests.cs` | done | Plus `InterrogationPromptGoldenTests.cs` and `InterrogationSessionAndAssistTests.cs` (new). |
+| `Assets/G3MM4/Tests/EditMode/InterrogationWordBankTextTests.cs` | `Tests/Interrogation/InterrogationWordBankTextTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/LobbyCaseRegistryNullPrereqTests.cs` | `godot/Tests/Lobby/LobbyCaseRegistryNullPrereqTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/LobbyCaseRegistryTests.cs` | `godot/Tests/Lobby/LobbyCaseRegistryTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/LobbyStateMarkCompletedTests.cs` | `godot/Tests/Lobby/LobbyStateMarkCompletedTests.cs` | done |  |
@@ -260,10 +260,10 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Scenes/Lobby.unity` |  | todo |  |
 | `Assets/Gemma/Scenes/Prototype/SampleScene.unity` |  | todo |  |
 | `Assets/Gemma/Scenes/Prototype/algo.unity` |  | todo |  |
-| `Assets/Gemma/Scenes/Test/Case01Room404.unity` |  | todo |  |
+| `Assets/Gemma/Scenes/Test/Case01Room404.unity` |  | todo | Pieces ready: `Scenes/UI/Room404UI.tscn` (canvas + controller) and `Scenes/UI/PrototypeUI/InterrogationUI.tscn` with the Eidolon-404 profile. World (room sprite, characters, Vesper traces) still to do. |
 | `Assets/Gemma/Scenes/Test/Case01Test.unity` |  | todo |  |
 | `Assets/Gemma/Scenes/Test/Case02Test.unity` |  | todo |  |
-| `Assets/Gemma/Scenes/Test/InterrogationTest.unity` |  | todo |  |
+| `Assets/Gemma/Scenes/Test/InterrogationTest.unity` | `Scenes/Test/InterrogationTest.tscn` | done | Plays against live Ollama. `Scenes/Test/InterrogationLiveCheck.tscn` sends two turns through the SEND button and exits 0 when both parse and move the bar (`-- --stay` keeps it open). |
 | `Assets/Gemma/Scenes/Test/TranslationTest.unity` | `godot/Scenes/Test/TranslationTest.tscn` | done | Camera + PrototypeUI/TranslationUI (EventSystem n/a). Live check: `Scenes/Test/TranslationLiveCheck.tscn` generates and solves an EN→ES and an ES→EN puzzle, exit 0. |
 | (no Unity scene) Cases/Detective systems test | `Scenes/Test/CaseSystemsTest.tscn` + `Game/Cases/Diagnostics/CaseSystemsTestDriver.cs` | done | Case01 data, two interest objects, inspection card, HUD, communicator, decision and debug panels. `-- --quit-when-done` scripts briefing → acknowledge → scan WINE → streamed Marius comment and exits 0 on success; `--shot=` / `--shot-briefing=` save screenshots. |
 
@@ -275,15 +275,15 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Prefabs/Characters/G3MM4.prefab` | `godot/Scenes/Characters/G3MM4.tscn` | done | Root scale 2.397 lives on a `Rig` child (physics bodies must not be scaled); capsule baked at that scale. Unity's `m_Interpolate: 1` is project-wide `physics/common/physics_interpolation`; `CameraFollow2D` blends the target's last two tick positions (Godot 2D has no interpolated getter), and nodes moved in `_Process` (camera, parallax, UI helpers) turn interpolation off. |
 | `Assets/Gemma/Prefabs/Lobby/CaseSelectionButton.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/Lobby/ShardLoadoutRow.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/PrototypeUI/InterrogationUI.prefab` |  | todo |  |
+| `Assets/Gemma/Prefabs/PrototypeUI/InterrogationUI.prefab` | `Scenes/UI/PrototypeUI/InterrogationUI.tscn` | done | The InterrogationTest/Room 404 look, with assist panel and HACK button. |
 | `Assets/Gemma/Prefabs/PrototypeUI/TranslationUI.prefab` | `godot/Scenes/UI/PrototypeUI/TranslationUI.tscn` | done | Layout, colours, fonts and texts from the prefab YAML. Slider → ProgressBar (Background/Fill Area become styleboxes); Outline → StyleBoxFlat border; letter spacing/italic → FontVariation. Inactive `WordTile_Template` dropped (the UI references `WordTile.tscn`). Layer 1; case scenes set 60 as Unity did. |
 | `Assets/Gemma/Prefabs/System/EventSystem.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/System/InferenceEngine.prefab` |  | todo | Engine part ported as `Scenes/System/GemmaEngine.tscn` (same settings); the InterrogationGameUI part belongs to the Interrogation port. |
-| `Assets/Gemma/Prefabs/System/InterrogationUI.prefab` |  | todo |  |
+| `Assets/Gemma/Prefabs/System/InferenceEngine.prefab` | `Scenes/System/InferenceEngine.tscn` | done | GemmaEngine + styled InterrogationUI (Aegis-7, 3 tokens) + CaseInterrogationBinder. |
+| `Assets/Gemma/Prefabs/System/InterrogationUI.prefab` | `Scenes/UI/InterrogationUI.tscn` | done | Sprite buttons tint through `Game/Shared/UI/ButtonColorTint.cs` (uGUI ColorTint over a SlicedImage). |
 | `Assets/Gemma/Prefabs/System/UIAudioBus.prefab` | `godot/Scenes/UI/UIAudioBus.tscn` | done |  |
 | `Assets/Gemma/Prefabs/UI/CaseInterestInspectionUI.prefab` | `Scenes/UI/CaseInterestInspectionUI.tscn` | done | Layout groups → VBox/HBox with the same paddings, spacings and heights; sliced sprites via `SlicedImage` with the prefab's multipliers; TMP auto size via `AutoSizeLabel`; italic is a FontVariation slant. |
-| `Assets/Gemma/Prefabs/UI/ChatBubble.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/UI/HelpTokenTile.prefab` |  | todo |  |
+| `Assets/Gemma/Prefabs/UI/ChatBubble.prefab` | `Scenes/UI/ChatBubble.tscn` | done |  |
+| `Assets/Gemma/Prefabs/UI/HelpTokenTile.prefab` | `Scenes/UI/HelpTokenTile.tscn` | done | Auto-size word via `AutoSizeLabel`. |
 | `Assets/Gemma/Prefabs/UI/TranslationUI.prefab` | `godot/Scenes/UI/TranslationUI.tscn` | done | Same mapping as the prototype one. |
 | `Assets/Gemma/Prefabs/UI/WordSlot.prefab` | `godot/Scenes/UI/WordSlot.tscn` | done |  |
 | `Assets/Gemma/Prefabs/UI/WordTile.prefab` | `godot/Scenes/UI/WordTile.tscn` | done | Root ColorRect is the border, as the root Image was. |
