@@ -11,7 +11,7 @@
 
 [sub_resource type="FontVariation" id="FontVariation_italic"]
 base_font = ExtResource("8_r")
-variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
+variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
 
 [node name="CaseHUD" type="CanvasLayer"]
 layer = 1
