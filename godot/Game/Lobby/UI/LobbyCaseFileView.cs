@@ -56,7 +56,7 @@ namespace G3MM4.Game.Lobby.UI
             if (LockedMark != null) LockedMark.Visible = locked;
         }
 
-        private static string EscapeBbcode(string text) => (text ?? "").Replace("[", "[lb]");
+        internal static string EscapeBbcode(string text) => (text ?? "").Replace("[", "[lb]");
 
         private static void Set(Label label, string text)
         {

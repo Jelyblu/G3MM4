@@ -92,14 +92,19 @@ namespace G3MM4.Game.Lobby
             var scene = LoadCaseScene(caseData);
             if (scene == null) return false;
 
+            string previousCaseId = State.lastActiveCaseId;
             State.lastActiveCaseId = caseData.CaseId;
             Persist();
             // Before the change: Godot takes the Lobby scene out of the tree at once, and its
             // listeners (LobbyLoadoutController) must still hear this, as in Unity's deferred load.
             CaseEntered?.Invoke(caseData);
             var error = GetTree().ChangeSceneToPacked(scene);
-            if (error != Error.Ok) GD.PushError($"[LobbyController] Could not change to {scene.ResourcePath}: {error}.");
-            return true;
+            if (error == Error.Ok) return true;
+            GD.PushError($"[LobbyController] Could not change to {scene.ResourcePath}: {error}.");
+            // The scene never loaded: the case must not stay the save's active case, and the fade must undo itself.
+            State.lastActiveCaseId = previousCaseId;
+            Persist();
+            return false;
         }
 
         /// <summary>Called when a case ends with an ending. Re-completing overwrites the recorded ending.</summary>

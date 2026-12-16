@@ -49,7 +49,8 @@ namespace G3MM4.Game.Lobby
 
         public override void _Process(double delta)
         {
-            if (TryBind()) SetProcess(false);
+            // A node that overrides _Process is switched on when it becomes ready, so the guard is here too.
+            if (Catalog == null || Config == null || TryBind()) SetProcess(false);
         }
 
         public override void _ExitTree()
@@ -68,10 +69,12 @@ namespace G3MM4.Game.Lobby
             if (_lobby != null) return true;
             var lobby = LobbyController.Active;
             if (lobby == null) return false;
+            if (Catalog == null || Config == null) return true;
+            // Built before subscribing, so a failing config never leaves a handler that throws on every StateChanged.
+            _loadout ??= Config.CreateLoadout();
             _lobby = lobby;
             _lobby.CaseEntered += HandleCaseEntered;
             _lobby.StateChanged += HandleStateChanged;
-            _loadout ??= Config.CreateLoadout();
             Reload();
             return true;
         }
