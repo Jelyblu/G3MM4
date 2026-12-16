@@ -15,6 +15,7 @@ namespace G3MM4.Game.Shared.UI
 
         private static ButtonClickAudioBus _instance;
         private static readonly System.Random Random = new();
+        private static readonly StringName SilentAtMeta = "_one_shots_silent_at_msec";
 
         public override void _EnterTree()
         {
@@ -45,7 +46,34 @@ namespace G3MM4.Game.Shared.UI
             if (player.GetStreamPlayback() is not AudioStreamPlaybackPolyphonic playback) return false;
             float pitch = UIMotionMath.RandomPitch(pitchRange.X, pitchRange.Y, Random);
             playback.PlayStream(clip, 0f, Mathf.LinearToDb(volume), pitch);
+            StopWhenSilent(player, clip.GetLength() / Mathf.Max(pitch, 0.01f));
             return true;
+        }
+
+        // A polyphonic player keeps running once started, and a running playback still
+        // holds its streams at quit (reported as leaked instances). Stop it once the
+        // last overlapping one-shot has ended; the next click starts it again.
+        private static void StopWhenSilent(AudioStreamPlayer player, double seconds)
+        {
+            if (!player.IsInsideTree()) return;
+            seconds = (seconds > 0 ? seconds : 1.0) + 0.1;
+            ulong until = Time.GetTicksMsec() + (ulong)(seconds * 1000);
+            ulong pending = player.HasMeta(SilentAtMeta) ? player.GetMeta(SilentAtMeta).AsUInt64() : 0;
+            if (until > pending) player.SetMeta(SilentAtMeta, until);
+            ArmStop(player, seconds);
+        }
+
+        private static void ArmStop(AudioStreamPlayer player, double seconds)
+        {
+            player.GetTree().CreateTimer(seconds, processAlways: true, ignoreTimeScale: true).Timeout += () =>
+            {
+                if (!IsInstanceValid(player) || !player.IsInsideTree() || !player.HasMeta(SilentAtMeta)) return;
+                ulong now = Time.GetTicksMsec(), silentAt = player.GetMeta(SilentAtMeta).AsUInt64();
+                // Not silent yet: a later one-shot moved the mark, or this timer ran a little early.
+                if (now < silentAt) { ArmStop(player, (silentAt - now) / 1000.0); return; }
+                player.RemoveMeta(SilentAtMeta);
+                player.Stop();
+            };
         }
 
         private bool PlayOneShot(AudioStream clip, float volume, Vector2 pitchRange) =>
