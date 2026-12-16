@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case03_furnace"
+DisplayName = "FURNACE"
+AncestralWord = "furnace"
+BajoDialecto = "horno de fundición"
+Category = 1
+Rarity = 0
+InitialState = 0
+GrammarTag = "countable noun (furnace / furnaces)"
+TopicTag = "foundry-tech"
+FactionTag = "Steam Guild"
+PowerLevel = 1
+Description = "Cauldron Three, the Order-sanctioned furnace for defective automata. Its flame runs on amber Flux and it has not been cleaned in eight months, which nobody can explain."

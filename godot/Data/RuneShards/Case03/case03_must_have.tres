@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case03_must_have"
+DisplayName = "MUST HAVE"
+AncestralWord = "must have"
+BajoDialecto = "debe haber / tiene que haber"
+Category = 4
+Rarity = 1
+InitialState = 0
+GrammarTag = "modal of deduction: must/might/can't + have + past participle"
+TopicTag = "street"
+FactionTag = "Substrate"
+PowerLevel = 1
+Description = "Chalked on the scale housing by a frightened hand: 'Someone must have changed the weights.' The detective's tense: a confident guess about the past, backed by evidence."

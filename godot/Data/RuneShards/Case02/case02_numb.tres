@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_numb"
+DisplayName = "NUMB"
+AncestralWord = "numb"
+BajoDialecto = "entumecido"
+Category = 2
+Rarity = 0
+InitialState = 0
+GrammarTag = "adjective; also regular verb 'to numb'"
+TopicTag = "medical-tech"
+FactionTag = "Ward Staff"
+PowerLevel = 1
+Description = "What patients feel after the induction cocktail: body still there but faraway, as if listening to your own heart through thick glass. Rook uses the word for everything now — his hands, his memories, the years."

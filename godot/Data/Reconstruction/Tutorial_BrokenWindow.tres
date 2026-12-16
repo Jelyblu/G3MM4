@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ReconstructionPuzzle" format=3]
+
+[ext_resource type="Script" path="res://Game/Reconstruction/Data/ReconstructionPuzzle.cs" id="1_ReconstructionPuzzle"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="2_RuneShard"]
+
+[resource]
+script = ExtResource("1_ReconstructionPuzzle")
+PuzzleId = "tutorial_broken_window"
+Title = "Simulación de prueba"
+Instruction = "Pistas capturadas: un sospechoso, una ventana rota. Ordena las palabras para que el holograma reproduzca lo que pasó."
+TargetSentence = "The suspect broke the window."
+AcceptedVariants = PackedStringArray()
+TrapWords = PackedStringArray("broken")
+KeepFirstWordCase = false
+GrammarTag = "past_simple"
+TimeLimitSeconds = 60.0
+MaxAttempts = 0
+SuccessText = "El holograma muestra al sospechoso rompiendo la ventana."
+RelatedShards = Array[ExtResource("2_RuneShard")]([])

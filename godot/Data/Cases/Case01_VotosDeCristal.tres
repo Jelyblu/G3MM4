@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="CaseData" format=3]
+
+[ext_resource type="Script" path="res://Game/Cases/Data/CaseData.cs" id="1_CaseData"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case01/ROOM.tres" id="2_ROOM"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case01/BOOKED.tres" id="3_BOOKED"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case01/TWO GLASSES.tres" id="4_TWO_GLASSES"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case01/WINE.tres" id="5_WINE"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case01/SERVICE.tres" id="6_SERVICE"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case01/CLEAN.tres" id="7_CLEAN"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case01/ILLEGAL.tres" id="8_ILLEGAL"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case01/SURGERY.tres" id="9_SURGERY"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="10_RuneShard"]
+[ext_resource type="Resource" path="res://Data/NPCs/Marius.tres" id="11_Marius"]
+[ext_resource type="Resource" path="res://Data/NPCs/Aegis-7.tres" id="12_Aegis-7"]
+[ext_resource type="Resource" path="res://Data/NPCs/Eidolon-404.tres" id="13_Eidolon-404"]
+[ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="14_NPCProfile"]
+[ext_resource type="Script" path="res://Game/Cases/Data/CaseObjectiveData.cs" id="15_CaseObjectiveData"]
+[ext_resource type="Script" path="res://Game/Cases/Data/CaseEndingData.cs" id="16_CaseEndingData"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/Covers/Case01Cover.png" id="17_Case01Cover"]
+
+[sub_resource type="Resource" id="CaseObjectiveData_1"]
+script = ExtResource("15_CaseObjectiveData")
+ObjectiveId = "briefing"
+Type = 0
+Title = "Receive the Case"
+Description = "Listen to Marius's briefing about Silas, Vesper, and the Crystal Bastion."
+
+[sub_resource type="Resource" id="CaseObjectiveData_2"]
+script = ExtResource("15_CaseObjectiveData")
+ObjectiveId = "scan_lobby"
+Type = 1
+Title = "Scan the Lobby"
+Description = "Collect ROOM and BOOKED from the reception area."
+
+[sub_resource type="Resource" id="CaseObjectiveData_3"]
+script = ExtResource("15_CaseObjectiveData")
+ObjectiveId = "scan_bar"
+Type = 1
+Title = "Check the Bar"
+Description = "Find TWO GLASSES and WINE to open a line of suspicion."
+
+[sub_resource type="Resource" id="CaseObjectiveData_4"]
+script = ExtResource("15_CaseObjectiveData")
+ObjectiveId = "interrogate_aegis"
+Type = 2
+Title = "Get Past Aegis-7"
+Description = "Use formal English and service vocabulary to justify access to the room."
+
+[sub_resource type="Resource" id="CaseObjectiveData_5"]
+script = ExtResource("15_CaseObjectiveData")
+ObjectiveId = "room_404"
+Type = 4
+Title = "Decide Vesper's Fate"
+Description = "Discover the illegal AI and decide whether to protect Vesper or expose her."
+
+[sub_resource type="Resource" id="CaseObjectiveData_6"]
+script = ExtResource("15_CaseObjectiveData")
+ObjectiveId = "report"
+Type = 5
+Title = "Report to Marius"
+Description = "Close the case and record the consequences."
+
+[sub_resource type="Resource" id="CaseEndingData_7"]
+script = ExtResource("16_CaseEndingData")
+EndingId = "loyal_to_chaos"
+Title = "Loyal to Chaos"
+Summary = "G3MM4 delivers the evidence. Vesper is exposed to Silas and the Order."
+
+[sub_resource type="Resource" id="CaseEndingData_8"]
+script = ExtResource("16_CaseEndingData")
+EndingId = "metal_heart"
+Title = "Metal Heart"
+Summary = "G3MM4 hides the truth. Vesper keeps her secret, but the illegal AI network remains active."
+
+[resource]
+script = ExtResource("1_CaseData")
+CaseId = "case_01"
+Title = "Crystal Vows and Neon Lies"
+Difficulty = 0
+LocationId = "bastion_de_cristal_room_404"
+FactionTag = "Order of Cenit-Script"
+Briefing = "Silas believes Vesper is cheating on him with an Inquisitor of the Order. Marius sends G3MM4 to the Crystal Bastion to gather hotel protocol vocabulary, get past Aegis-7, and discover what is happening in Room 404."
+BriefingSpanish = "Silas cree que Vesper lo engaña con un Inquisidor de la Orden. Marius envía a G3MM4 al Bastión de Cristal para reunir vocabulario de protocolo del hotel, pasar a Aegis-7 y descubrir qué ocurre en la Habitación 404."
+Truth = "Vesper is inside Room 404 with an illegal companion AI. The suspected lover is not a human Inquisitor; she is using the AI to find the emotional connection her marriage no longer gives her."
+Prerequisites = Array[ExtResource("1_CaseData")]([])
+WorldSceneName = "Case01Test"
+AvailableShards = Array[ExtResource("10_RuneShard")]([ExtResource("2_ROOM"), ExtResource("3_BOOKED"), ExtResource("4_TWO_GLASSES"), ExtResource("5_WINE"), ExtResource("6_SERVICE"), ExtResource("7_CLEAN"), ExtResource("8_ILLEGAL"), ExtResource("9_SURGERY")])
+RequiredShards = Array[ExtResource("10_RuneShard")]([ExtResource("2_ROOM"), ExtResource("3_BOOKED"), ExtResource("6_SERVICE"), ExtResource("7_CLEAN")])
+Npcs = Array[ExtResource("14_NPCProfile")]([ExtResource("11_Marius"), ExtResource("12_Aegis-7"), ExtResource("13_Eidolon-404")])
+Objectives = Array[ExtResource("15_CaseObjectiveData")]([SubResource("CaseObjectiveData_1"), SubResource("CaseObjectiveData_2"), SubResource("CaseObjectiveData_3"), SubResource("CaseObjectiveData_4"), SubResource("CaseObjectiveData_5"), SubResource("CaseObjectiveData_6")])
+Endings = Array[ExtResource("16_CaseEndingData")]([SubResource("CaseEndingData_7"), SubResource("CaseEndingData_8")])
+CoverArt = ExtResource("17_Case01Cover")
+LockedTeaser = ""

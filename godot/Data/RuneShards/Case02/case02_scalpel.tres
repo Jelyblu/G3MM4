@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_scalpel"
+DisplayName = "SCALPEL"
+AncestralWord = "scalpel"
+BajoDialecto = "bisturí"
+Category = 1
+Rarity = 0
+InitialState = 0
+GrammarTag = "countable noun (scalpel / scalpels)"
+TopicTag = "medical-tech"
+FactionTag = "Ward Staff"
+PowerLevel = 1
+Description = "The old-tongue name for the ripperdoc's blade. Meridian's monomolecular scalpels don't leave scars, which is exactly why the bodies come out of the ward looking clean."

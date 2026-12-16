@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case03_ledger"
+DisplayName = "LEDGER"
+AncestralWord = "ledger"
+BajoDialecto = "libro de registro"
+Category = 1
+Rarity = 0
+InitialState = 0
+GrammarTag = "countable noun (ledger / ledgers)"
+TopicTag = "corporate-legal"
+FactionTag = "Steam Guild"
+PowerLevel = 1
+Description = "The brass-bound book where the Seven Cauldrons records every unit that enters the furnace. Foreman Holloway signs each page himself, and every page balances a little too well."

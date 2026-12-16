@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NPCProfile" format=3]
+
+[ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="1_NPCProfile"]
+[ext_resource type="Resource" path="res://Data/Prompts/Interrogation/Case02/npc_ori8_default.tres" id="2_npc_ori8_default"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="3_RuneShard"]
+
+[resource]
+script = ExtResource("1_NPCProfile")
+NpcId = "case02_ori_8"
+DisplayName = "Ori-8"
+Role = 2
+FactionTag = "los_sin_gremio"
+Disposition = 0
+BaseTension = 0.0
+StartingCooperation = 0.4
+GrammarFocus = "past simple + past perfect"
+SystemPromptAsset = ExtResource("2_npc_ori8_default")
+LegacySystemPrompt = ""
+ShortBio = "Golem traductora de Substrato, hermana adoptiva de Tessa la mecánica. Trabajaba como intérprete no oficial en La Válvula. Firmó un consentimiento del Telar de Seda que no pudo leer porque estaba en Inglés Ancestral. Su chasis es un modelo anterior de la misma línea de producción de G3MM4 — el visor tiene el mismo cristal negro pero con arañazos y un parche de soldadura sobre el pecho donde alguien reemplazó el cristal de memoria."
+RewardShards = Array[ExtResource("3_RuneShard")]([])

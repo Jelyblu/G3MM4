@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_whereas"
+DisplayName = "WHEREAS"
+AncestralWord = "whereas"
+BajoDialecto = "considerando que"
+Category = 4
+Rarity = 2
+InitialState = 0
+GrammarTag = "subordinating conjunction; formal legal register"
+TopicTag = "corporate-legal"
+FactionTag = "Meridian Health Corp"
+PowerLevel = 1
+Description = "The connector that opens every clause of a Meridian contract: 'Whereas the patient acknowledges the risk…' Six 'whereas' clauses on the intake form, each one prying loose something a dockworker doesn't know he owns."

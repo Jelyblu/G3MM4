@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_undergo"
+DisplayName = "UNDERGO"
+AncestralWord = "undergo"
+BajoDialecto = "someterse a"
+Category = 0
+Rarity = 1
+InitialState = 0
+GrammarTag = "irregular verb (undergo / underwent / undergone)"
+TopicTag = "medical-tech"
+FactionTag = "Meridian Health Corp"
+PowerLevel = 1
+Description = "Dr. Voss favors this old verb because it makes the patient the passive one: 'You will undergo the procedure', never 'we will cut you'. Learn the past forms — Voss uses 'underwent' to bury inconvenient histories."

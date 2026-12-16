@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NPCProfile" format=3]
+
+[ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="1_NPCProfile"]
+[ext_resource type="Resource" path="res://Data/Prompts/Interrogation/Case03/npc_holloway_default.tres" id="2_npc_holloway_default"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="3_RuneShard"]
+
+[resource]
+script = ExtResource("1_NPCProfile")
+NpcId = "case03_brask_holloway"
+DisplayName = "Foreman Brask Holloway"
+Role = 3
+FactionTag = "forjadores_de_vapor"
+Disposition = 2
+BaseTension = 0.0
+StartingCooperation = 0.15
+GrammarFocus = "present perfect vs past simple (finished time)"
+SystemPromptAsset = ExtResource("2_npc_holloway_default")
+LegacySystemPrompt = ""
+ShortBio = "Capataz nocturno del Gremio de los Forjadores de Vapor, con un brazo de latón que pierde vapor ámbar cuando se pone nervioso. Lleva veintidós años en la Fundición de las Siete Calderas. Firma cada página del libro de registro con la misma frase: 'ha sido fundido'. Nunca pone la fecha."
+RewardShards = Array[ExtResource("3_RuneShard")]([])

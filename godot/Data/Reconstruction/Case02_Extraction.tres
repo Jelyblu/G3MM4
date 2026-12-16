@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ReconstructionPuzzle" format=3]
+
+[ext_resource type="Script" path="res://Game/Reconstruction/Data/ReconstructionPuzzle.cs" id="1_ReconstructionPuzzle"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case02/case02_scalpel.tres" id="2_case02_scalpel"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case02/case02_undergo.tres" id="3_case02_undergo"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="4_RuneShard"]
+
+[resource]
+script = ExtResource("1_ReconstructionPuzzle")
+PuzzleId = "case02_extraction"
+Title = "Reconstrucción: la extracción"
+Instruction = "La Dra. Solace solo dice \"The module was removed.\" Reconstruye quién lo hizo, en voz activa."
+TargetSentence = "Solace removed Ori's Spanish module."
+AcceptedVariants = PackedStringArray()
+TrapWords = PackedStringArray("was", "by", "removes")
+KeepFirstWordCase = true
+GrammarTag = "active_voice"
+TimeLimitSeconds = 75.0
+MaxAttempts = 3
+SuccessText = "El holograma muestra a Solace con el módulo de Ori-8 en la mano."
+RelatedShards = Array[ExtResource("4_RuneShard")]([ExtResource("2_case02_scalpel"), ExtResource("3_case02_undergo")])

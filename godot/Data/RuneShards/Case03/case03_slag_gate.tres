@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case03_slag_gate"
+DisplayName = "SLAG GATE"
+AncestralWord = "slag gate"
+BajoDialecto = "compuerta de escoria"
+Category = 1
+Rarity = 0
+InitialState = 0
+GrammarTag = "compound noun"
+TopicTag = "foundry-tech"
+FactionTag = "Steam Guild"
+PowerLevel = 1
+Description = "The service exit where waste leaves the foundry. No guard, no ledger, and fresh cart tracks that lead toward the Iron Dump."

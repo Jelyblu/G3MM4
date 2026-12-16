@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NPCProfile" format=3]
+
+[ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="1_NPCProfile"]
+[ext_resource type="Resource" path="res://Data/Prompts/Interrogation/Case03/npc_nim_default.tres" id="2_npc_nim_default"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="3_RuneShard"]
+
+[resource]
+script = ExtResource("1_NPCProfile")
+NpcId = "case03_nim_tallow"
+DisplayName = "Nim Tallow"
+Role = 2
+FactionTag = "los_sin_gremio"
+Disposition = 0
+BaseTension = 0.0
+StartingCooperation = 0.4
+GrammarFocus = "reported speech (said that / told me that, tense backshift)"
+SystemPromptAsset = ExtResource("2_npc_nim_default")
+LegacySystemPrompt = ""
+ShortBio = "Empleada de la báscula sin contrato del Gremio, con guantes de asbesto remendados y un cuaderno donde anota cada peso dos veces. Fue ella quien le mandó a Marius el recibo anónimo. Tiene miedo de perder el único trabajo que encontró fuera del Vertedero."
+RewardShards = Array[ExtResource("3_RuneShard")]([])

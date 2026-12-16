@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NPCProfile" format=3]
+
+[ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="1_NPCProfile"]
+[ext_resource type="Resource" path="res://Data/Prompts/Interrogation/Case03/npc_cinder_default.tres" id="2_npc_cinder_default"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="3_RuneShard"]
+
+[resource]
+script = ExtResource("1_NPCProfile")
+NpcId = "case03_cinder_vale"
+DisplayName = "Cinder Vale"
+Role = 1
+FactionTag = "los_fragmentadores"
+Disposition = 3
+BaseTension = 0.0
+StartingCooperation = 0.05
+GrammarFocus = "modal verbs of deduction (must have / might have / can't have)"
+SystemPromptAsset = ExtResource("2_npc_cinder_default")
+LegacySystemPrompt = ""
+ShortBio = "Comprador de 'chatarra artística' con abrigo de lona encerada y un collar que distorsiona su voz. Un Quebrador de los Fragmentadores. Bajo el guante izquierdo esconde el tatuaje de una mano cerrada quebrando un glifo rúnico. Siempre tiene escoria fresca en las botas."
+RewardShards = Array[ExtResource("3_RuneShard")]([])

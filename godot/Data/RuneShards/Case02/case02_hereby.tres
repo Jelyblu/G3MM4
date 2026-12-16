@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_hereby"
+DisplayName = "HEREBY"
+AncestralWord = "hereby"
+BajoDialecto = "por la presente"
+Category = 3
+Rarity = 1
+InitialState = 0
+GrammarTag = "formal adverb; sentence-initial or post-subject in legal register"
+TopicTag = "corporate-legal"
+FactionTag = "Meridian Health Corp"
+PowerLevel = 1
+Description = "Ancient scribe-word still stamped on every Meridian waiver: 'I hereby release Meridian from all liability…' Say it aloud in the wrong tone and any corp-lawyer will hear a signature."

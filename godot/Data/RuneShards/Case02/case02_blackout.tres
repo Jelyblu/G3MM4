@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_blackout"
+DisplayName = "BLACKOUT"
+AncestralWord = "blackout"
+BajoDialecto = "apagón de memoria"
+Category = 1
+Rarity = 0
+InitialState = 0
+GrammarTag = "countable noun (blackout / blackouts); also verb 'to black out'"
+TopicTag = "street"
+FactionTag = "Port District"
+PowerLevel = 1
+Description = "What the dockworkers call the gap after a Meridian visit — hours, sometimes days, that never come back. In old-street slang it also meant a power cut; now it means both, and neither is an accident."

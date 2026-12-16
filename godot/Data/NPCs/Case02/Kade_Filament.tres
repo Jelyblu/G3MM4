@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NPCProfile" format=3]
+
+[ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="1_NPCProfile"]
+[ext_resource type="Resource" path="res://Data/Prompts/Interrogation/Case02/npc_kade_default.tres" id="2_npc_kade_default"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="3_RuneShard"]
+
+[resource]
+script = ExtResource("1_NPCProfile")
+NpcId = "case02_kade_filament"
+DisplayName = "Kade \"Filament\" Rhyzek"
+Role = 1
+FactionTag = "mercado_negro_substrato"
+Disposition = 3
+BaseTension = 0.0
+StartingCooperation = 0.05
+GrammarFocus = "first & second conditional"
+SystemPromptAsset = ExtResource("2_npc_kade_default")
+LegacySystemPrompt = ""
+ShortBio = "Broker delgado con dedos manchados de Flux ámbar, un implante ocular barato que parpadea cuando miente y una gabardina que le queda tres tallas grande. Ex-aprendiz de forjador en los Reactores del Consorcio Isla del Poder, expulsado por vender ignition shards en el mercado gris. Cree que los Fragmentadores le van a reclutar pronto pero en realidad ellos no saben que existe."
+RewardShards = Array[ExtResource("3_RuneShard")]([])

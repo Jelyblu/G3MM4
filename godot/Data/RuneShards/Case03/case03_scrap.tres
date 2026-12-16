@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case03_scrap"
+DisplayName = "SCRAP"
+AncestralWord = "scrap"
+BajoDialecto = "chatarra"
+Category = 1
+Rarity = 0
+InitialState = 0
+GrammarTag = "uncountable noun; also verb 'to scrap' (scrapped)"
+TopicTag = "street"
+FactionTag = "Substrate"
+PowerLevel = 1
+Description = "Street word for anything the city has finished with. In the Substrate, people still call G3MM4 'the scrap that talks'."

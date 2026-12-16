@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case02_biometric_lock"
+DisplayName = "BIOMETRIC LOCK"
+AncestralWord = "biometric lock"
+BajoDialecto = "cerradura biométrica"
+Category = 1
+Rarity = 0
+InitialState = 0
+GrammarTag = "compound noun (adjective + noun)"
+TopicTag = "corporate-tech"
+FactionTag = "Meridian Health Corp"
+PowerLevel = 1
+Description = "A door that opens only for the right heartbeat, iris, or neural signature. The vault holding the memory-racks has three of them stacked, and Cora's stolen palm-print will only carry you past the first."

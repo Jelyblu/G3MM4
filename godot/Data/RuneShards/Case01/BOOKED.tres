@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneShard" format=3]
+
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="1_RuneShard"]
+
+[resource]
+script = ExtResource("1_RuneShard")
+RuneId = "case01_booked"
+DisplayName = "BOOKED"
+AncestralWord = "BOOKED"
+BajoDialecto = "booked"
+Category = 0
+Rarity = 0
+InitialState = 1
+GrammarTag = "past_participle"
+TopicTag = "hotel-tech"
+FactionTag = "Order of Cenit-Script"
+PowerLevel = 1
+Description = "Marks a room or service as formally reserved by protocol."
