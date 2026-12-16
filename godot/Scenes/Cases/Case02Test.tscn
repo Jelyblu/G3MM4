@@ -1045,3 +1045,5 @@ InferenceEngine = NodePath("../Case02Interrogation/GemmaEngine")
 [node name="DetectiveCommunicatorUI" parent="." node_paths=PackedStringArray("CaseController", "InferenceEngine") instance=ExtResource("comm")]
 CaseController = NodePath("../Case02_Runtime")
 InferenceEngine = NodePath("../Case02Interrogation/GemmaEngine")
+
+[connection signal="pressed" from="Case02_Canvas/Canvas/ReopenReconstructionButton" to="Case02_ReconstructionBinder" method="OpenCurrentPuzzle"]

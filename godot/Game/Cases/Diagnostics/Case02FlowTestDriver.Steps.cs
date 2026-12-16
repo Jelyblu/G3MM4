@@ -83,6 +83,7 @@ namespace G3MM4.Game.Cases.Diagnostics
             if (!Check(recon.CurrentPuzzle == puzzle, $"it opens the objective's puzzle ({puzzle?.PuzzleId})")) return false;
             await Frames(10);
             await Shot("case02_reconstruction.png");
+            if (!await CloseAndReopen(recon, puzzle)) return false;
 
             // Drop the target words into the answer line in order, as a drag would.
             foreach (string word in ReconstructionTokenizer.Tokenize(puzzle.TargetSentence))
@@ -99,6 +100,20 @@ namespace G3MM4.Game.Cases.Diagnostics
             recon.CloseButton.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(2);
             return Check(!recon.IsOpen, "the simulation closes");
+        }
+
+        // Closing an unsolved simulation must not dead-end the case: the reopen button brings it back.
+        private async Task<bool> CloseAndReopen(ReconstructionGameUI recon, IReconstructionPuzzle puzzle)
+        {
+            Click(recon.CloseButton.GetGlobalRect().GetCenter());
+            await Frames(3);
+            var reopen = FindNode<BaseButton>("Case02_Canvas/Canvas/ReopenReconstructionButton");
+            if (!Check(!recon.IsOpen && reopen != null && reopen.IsVisibleInTree(), "closing the simulation shows 'Abrir simulación'")) return false;
+            Click(reopen.GetGlobalRect().GetCenter());
+            await Frames(3);
+            if (!Check(recon.IsOpen && recon.CurrentPuzzle == puzzle, "a click on 'Abrir simulación' reopens the objective's puzzle")) return false;
+            await Frames(2);
+            return Check(!reopen.IsVisibleInTree(), "the reopen button hides while the simulation is open");
         }
 
         private bool ExpectObjective(CaseController controller, string objectiveId) =>
