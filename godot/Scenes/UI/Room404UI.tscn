@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://Art/UI/emblema_izquierdo_verde_sin_fondo.png" id="18_r"]
 [ext_resource type="Script" path="res://Game/Cases/UI/Room404SceneController.cs" id="19_r"]
 [ext_resource type="Resource" path="res://Data/NPCs/Eidolon-404.tres" id="20_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ReferenceCanvasScaler.cs" id="21_r"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1"]
 
@@ -62,14 +63,13 @@
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_20"]
 
 [node name="Room404UI" type="CanvasLayer"]
+layer = 10
 
 [node name="Canvas" type="Control" parent="."]
 layout_mode = 3
-offset_right = 1280.0
-offset_bottom = 720.0
-scale = Vector2(1.5, 1.5)
 mouse_filter = 2
 theme = ExtResource("1_r")
+script = ExtResource("21_r")
 
 [node name="Backdrop" type="ColorRect" parent="Canvas"]
 layout_mode = 1
@@ -82,7 +82,7 @@ offset_right = 0.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
+mouse_filter = 2
 color = Color(0.005, 0.008, 0.012, 0.82)
 
 [node name="MainFrame" type="Control" parent="Canvas/Backdrop"]
@@ -223,8 +223,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 28
 MaxFontSize = 31
+theme_override_constants/line_spacing = 0
+text_overrun_behavior = 3
 
 [node name="Subtitle" type="Label" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
 layout_mode = 1
@@ -247,8 +249,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 13
 MaxFontSize = 17
+theme_override_constants/line_spacing = 0
+text_overrun_behavior = 3
 
 [node name="ReturnButton" type="Button" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
 layout_mode = 1
@@ -316,8 +320,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 13
 MaxFontSize = 17
+theme_override_constants/line_spacing = 0
+clip_text = true
 
 [node name="CasePanel" type="Control" parent="Canvas/Backdrop/MainFrame"]
 layout_mode = 1
@@ -381,8 +387,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 11
 MaxFontSize = 15
+theme_override_constants/line_spacing = 0
+text_overrun_behavior = 3
 
 [node name="Objective" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
@@ -405,8 +413,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 14
 MaxFontSize = 18
+theme_override_constants/line_spacing = 0
+text_overrun_behavior = 3
 
 [node name="Truth" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
@@ -429,8 +439,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 15
 MaxFontSize = 20
+theme_override_constants/line_spacing = 0
+text_overrun_behavior = 3
 
 [node name="Context" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
@@ -455,8 +467,10 @@ horizontal_alignment = 0
 vertical_alignment = 0
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 12
 MaxFontSize = 15
+theme_override_constants/line_spacing = 0
+text_overrun_behavior = 3
 
 [node name="RoomChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
@@ -515,8 +529,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 12
 MaxFontSize = 13
+theme_override_constants/line_spacing = 0
+clip_text = true
 
 [node name="SignalChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
@@ -575,8 +591,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 12
 MaxFontSize = 13
+theme_override_constants/line_spacing = 0
+clip_text = true
 
 [node name="LockChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
@@ -635,8 +653,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 12
 MaxFontSize = 13
+theme_override_constants/line_spacing = 0
+clip_text = true
 
 [node name="VesperPresence" type="Control" parent="Canvas/Backdrop/MainFrame"]
 layout_mode = 1
@@ -715,8 +735,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 21
 MaxFontSize = 25
+theme_override_constants/line_spacing = 0
+text_overrun_behavior = 3
 
 [node name="Vitals" type="Label" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
 layout_mode = 1
@@ -740,8 +762,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 12
 MaxFontSize = 16
+theme_override_constants/line_spacing = 0
+text_overrun_behavior = 3
 
 [node name="VesperSignalChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
 layout_mode = 1
@@ -800,8 +824,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 12
 MaxFontSize = 13
+theme_override_constants/line_spacing = 0
+clip_text = true
 
 [node name="PulseTrace" type="ColorRect" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
 layout_mode = 1
@@ -839,8 +865,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 12
 MaxFontSize = 15
+theme_override_constants/line_spacing = 0
+text_overrun_behavior = 3
 
 [node name="DecisionFooter" type="Control" parent="Canvas/Backdrop/MainFrame"]
 layout_mode = 1
@@ -883,8 +911,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 13
 MaxFontSize = 17
+theme_override_constants/line_spacing = 0
+text_overrun_behavior = 3
 
 [node name="FooterEmblem" type="Control" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
 layout_mode = 1
@@ -973,8 +1003,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 13
 MaxFontSize = 17
+theme_override_constants/line_spacing = 0
+clip_text = true
 
 [node name="DecisionPanel" type="Control" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
 layout_mode = 1
@@ -1057,8 +1089,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 13
 MaxFontSize = 17
+theme_override_constants/line_spacing = 0
+clip_text = true
 
 [node name="ExposeVesperButton" type="Button" parent="Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel"]
 layout_mode = 1
@@ -1126,8 +1160,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 13
 MaxFontSize = 17
+theme_override_constants/line_spacing = 0
+clip_text = true
 
 [node name="Ending" type="Label" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
 layout_mode = 1
@@ -1150,8 +1186,10 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 script = ExtResource("8_r")
-MinFontSize = 10
+MinFontSize = 12
 MaxFontSize = 16
+theme_override_constants/line_spacing = 0
+text_overrun_behavior = 3
 
 [node name="Room404_Runtime" type="Node" parent="." node_paths=PackedStringArray("SolutionPanel", "TitleLabel", "ObjectiveLabel", "TruthLabel", "ContextLabel", "ReturnButton", "TalkToEidolonButton", "DecisionPanel", "DecisionStatusLabel", "EndingLabel", "ExposeButton", "ProtectButton")]
 script = ExtResource("19_r")
