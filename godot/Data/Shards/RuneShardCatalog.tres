@@ -23,8 +23,22 @@
 [ext_resource type="Resource" path="res://Data/RuneShards/Case02/case02_vitals.tres" id="21_case02_vitals"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case02/case02_waiver.tres" id="22_case02_waiver"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case02/case02_whereas.tres" id="23_case02_whereas"]
-[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="24_RuneShard"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_already.tres" id="24_case03_already"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_discrepancy.tres" id="25_case03_discrepancy"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_furnace.tres" id="26_case03_furnace"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_ledger.tres" id="27_case03_ledger"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_melt.tres" id="28_case03_melt"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_must_have.tres" id="29_case03_must_have"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_scrap.tres" id="30_case03_scrap"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_serial_number.tres" id="31_case03_serial_number"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_shatter_manifest.tres" id="32_case03_shatter_manifest"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_shipment.tres" id="33_case03_shipment"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_since.tres" id="34_case03_since"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_slag_gate.tres" id="35_case03_slag_gate"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_tonnage.tres" id="36_case03_tonnage"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_yet.tres" id="37_case03_yet"]
+[ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="38_RuneShard"]
 
 [resource]
 script = ExtResource("1_RuneShardCatalog")
-Shards = Array[ExtResource("24_RuneShard")]([ExtResource("2_BOOKED"), ExtResource("3_CLEAN"), ExtResource("4_ILLEGAL"), ExtResource("5_ROOM"), ExtResource("6_SERVICE"), ExtResource("7_SURGERY"), ExtResource("8_TWO_GLASSES"), ExtResource("9_WINE"), ExtResource("10_case02_be_advised"), ExtResource("11_case02_biometric_lock"), ExtResource("12_case02_blackout"), ExtResource("13_case02_cold_storage"), ExtResource("14_case02_consent"), ExtResource("15_case02_hereby"), ExtResource("16_case02_numb"), ExtResource("17_case02_protocol_delta"), ExtResource("18_case02_scalpel"), ExtResource("19_case02_side_effect"), ExtResource("20_case02_undergo"), ExtResource("21_case02_vitals"), ExtResource("22_case02_waiver"), ExtResource("23_case02_whereas")])
+Shards = Array[ExtResource("38_RuneShard")]([ExtResource("2_BOOKED"), ExtResource("3_CLEAN"), ExtResource("4_ILLEGAL"), ExtResource("5_ROOM"), ExtResource("6_SERVICE"), ExtResource("7_SURGERY"), ExtResource("8_TWO_GLASSES"), ExtResource("9_WINE"), ExtResource("10_case02_be_advised"), ExtResource("11_case02_biometric_lock"), ExtResource("12_case02_blackout"), ExtResource("13_case02_cold_storage"), ExtResource("14_case02_consent"), ExtResource("15_case02_hereby"), ExtResource("16_case02_numb"), ExtResource("17_case02_protocol_delta"), ExtResource("18_case02_scalpel"), ExtResource("19_case02_side_effect"), ExtResource("20_case02_undergo"), ExtResource("21_case02_vitals"), ExtResource("22_case02_waiver"), ExtResource("23_case02_whereas"), ExtResource("24_case03_already"), ExtResource("25_case03_discrepancy"), ExtResource("26_case03_furnace"), ExtResource("27_case03_ledger"), ExtResource("28_case03_melt"), ExtResource("29_case03_must_have"), ExtResource("30_case03_scrap"), ExtResource("31_case03_serial_number"), ExtResource("32_case03_shatter_manifest"), ExtResource("33_case03_shipment"), ExtResource("34_case03_since"), ExtResource("35_case03_slag_gate"), ExtResource("36_case03_tonnage"), ExtResource("37_case03_yet")])
