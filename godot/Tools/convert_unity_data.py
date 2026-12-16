@@ -11,8 +11,9 @@ Assets/Gemma/Graphics/ to godot/Art/ when missing.
     python3 godot/Tools/convert_unity_data.py --check-seeders
         # also compare Editor/Case02 seeder data with the committed Case02 assets
     python3 godot/Tools/convert_unity_data.py --register-case03
-        # also add Case03 to the Lobby registry and its shards to the catalog;
-        # run it when the Case03 scene is ported (see unity_data/registration.py)
+        # also add Case03 to the Lobby registry and its shards to the catalog.
+        # Implied once godot/Scenes/Cases/Case03Test.tscn exists, so a plain
+        # re-run keeps the registration (see unity_data/registration.py)
 
 Needs PyYAML. Re-running is safe: output is deterministic.
 """
@@ -25,7 +26,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from unity_data import seeders  # noqa: E402
-from unity_data.registration import register_case03  # noqa: E402
+from unity_data.registration import CASE03_SCENE, register_case03  # noqa: E402
 from unity_data.tres import TresWriter  # noqa: E402
 from unity_data.unity_assets import AssetRef, UnityProject  # noqa: E402
 
@@ -128,7 +129,7 @@ def main():
 
     project = UnityProject(REPO)
     items = collect(project)
-    if args.register_case03:
+    if args.register_case03 or CASE03_SCENE.exists():
         register_case03(items)
     targets = {res_path_of(AssetRef(p)) for p, _, _ in items}
     for unity_path, cls, values in items:
