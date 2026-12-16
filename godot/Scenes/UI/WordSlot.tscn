@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+bg_color = Color(0.06, 0.07, 0.12, 0.6)
+border_width_left = 2
+expand_margin_left = 2.0
+border_width_top = 2
+expand_margin_top = 2.0
+border_width_right = 2
+expand_margin_right = 2.0
+border_width_bottom = 2
+expand_margin_bottom = 2.0
+border_color = Color(0.0, 0.7, 1.0, 0.15)
+
+[node name="WordSlot" type="Panel"]
+offset_right = 130.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1")

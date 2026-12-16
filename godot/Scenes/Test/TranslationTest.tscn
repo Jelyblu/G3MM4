@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/UI/PrototypeUI/TranslationUI.tscn" id="1_TranslationU"]
+
+[node name="TranslationTest" type="Node2D"]
+
+[node name="Main Camera" type="Camera2D" parent="."]
+
+[node name="TranslationUI" parent="." instance=ExtResource("1_TranslationU")]

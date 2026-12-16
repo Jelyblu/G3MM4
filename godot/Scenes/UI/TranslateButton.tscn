@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="1_G3MM4Theme"]
+[ext_resource type="Script" path="res://Game/Translation/UI/TranslatableTextButton.cs" id="2_Translatable"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+bg_color = Color(0.02, 0.16, 0.22, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2"]
+bg_color = Color(0.0192, 0.1536, 0.2112, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3"]
+bg_color = Color(0.01568, 0.12544, 0.17248, 0.95)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4"]
+
+[node name="TranslateButton" type="Button"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -88.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 30.0
+grow_horizontal = 0
+theme = ExtResource("1_G3MM4Theme")
+theme_override_styles/normal = SubResource("StyleBoxFlat_1")
+theme_override_styles/hover = SubResource("StyleBoxFlat_2")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_4")
+script = ExtResource("2_Translatable")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BodyBoldLabel"
+theme_override_colors/font_color = Color(0.55, 0.95, 1.0, 1.0)
+theme_override_font_sizes/font_size = 12
+text = "Traducir"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

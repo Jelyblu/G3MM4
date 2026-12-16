@@ -1,0 +1,61 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace G3MM4.Game.Translation.UI
+{
+    /// <summary>
+    /// Generic drop zone used for both the answer strip and the word bank.
+    /// Accepts <see cref="WordTile"/> nodes dragged onto it, including drops on
+    /// its tiles, which pass the drop up because their mouse filter is Pass.
+    /// </summary>
+    [GlobalClass]
+    public partial class WordDropZone : WordGridContainer
+    {
+        public override bool _CanDropData(Vector2 atPosition, Variant data) =>
+            data.VariantType == Variant.Type.Object && data.AsGodotObject() is WordTile;
+
+        public override void _DropData(Vector2 atPosition, Variant data)
+        {
+            if (data.AsGodotObject() is not WordTile tile || !IsInstanceValid(tile)) return;
+            tile.DetachForDrop();
+            int idx = GetInsertIndex(GetGlobalMousePosition());
+            tile.AcceptDrop(this, idx);
+        }
+
+        public List<string> GetOrderedWords()
+        {
+            var words = new List<string>();
+            foreach (var tile in GetTiles()) words.Add(tile.Word);
+            return words;
+        }
+
+        public List<WordTile> GetTiles()
+        {
+            var tiles = new List<WordTile>();
+            foreach (Node child in GetChildren())
+                if (child is WordTile tile) tiles.Add(tile);
+            return tiles;
+        }
+
+        public void Clear()
+        {
+            foreach (Node child in GetChildren())
+            {
+                RemoveChild(child);
+                child.QueueFree();
+            }
+        }
+
+        // Unity compared against each child's pivot, the centre of the tile.
+        private int GetInsertIndex(Vector2 globalPos)
+        {
+            int count = GetChildCount();
+            for (int i = 0; i < count; i++)
+            {
+                if (GetChild(i) is Control c && globalPos.X < c.GlobalPosition.X + c.Size.X * 0.5f)
+                    return i;
+            }
+            return count;
+        }
+    }
+}
