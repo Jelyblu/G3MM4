@@ -46,12 +46,28 @@ Namespaces follow folders: `G3MM4.<System>` in Core and `G3MM4.Game.<System>` in
 | SpriteRenderer + Animator | `Sprite2D` / `AnimatedSprite2D` with `SpriteFrames` `.tres`, frame timing copied from the `.anim` clips |
 | URP 2D lights, post Volume | `PointLight2D`/`DirectionalLight2D`, `CanvasModulate`, `WorldEnvironment` (glow, tonemap, adjustments) |
 | `Debug.LogError`/`LogWarning` | `GD.PushError`/`GD.PushWarning` |
-| `[RequireComponent(InferenceEngineBase)]` + `GetComponent` | The engine is a child node of the scene or the `Inference` autoload; consumers find it through an exported `NodePath` or `Inference.Active` |
+| `[RequireComponent(InferenceEngineBase)]` + `GetComponent` | See **Inference access** below: an exported `InferenceEngineBase`, else `InferenceEngineBase.Find(this, exported)` |
 
 Unity-only code with no Godot counterpart is not ported, but every case must be listed in `godot/PORTING-STATUS.md` with a reason:
 - `InitializeOnLoad` seeders: replaced by the `.tres` conversion.
 - Editor scene builders: replaced by `.tscn` files.
 - `SetPrivateField` reflection.
+
+## Inference access
+
+The inference port lives in `Core/Inference` (namespace `G3MM4.Inference`, no Godot) and `Game/Inference` (nodes).
+
+- **Talk only to `IInferenceEngine`** (`G3MM4.Inference`): `GenerateResponseAsync`, `GenerateResponseStreaming`, `GenerateStructuredAsync<T>`, `ResetSession`, `State`, `IsGenerating`, `LastError`. Same signatures as Unity. Builders and requesters in Core take `IInferenceEngine`; tests fake it.
+- **The engine is a node in the scene.** Case and test scenes instance `res://Scenes/System/GemmaEngine.tscn` (a `GemmaEngine`: Ollama on desktop and in the editor, LiteRT-LM on Android; same defaults as Unity's prefab). Use `StubEngine` to work on UI without a model. There is no autoload.
+- **Finding it**, in place of `GetComponent` / `GetComponentInParent` / `FindFirstObjectByType`:
+  ```csharp
+  [Export] public InferenceEngineBase InferenceEngine { get; set; }   // wire it in the scene when you can
+  _engine = InferenceEngineBase.Find(this, InferenceEngine);           // exported, else nearest ancestor engine, else Active
+  ```
+  `InferenceEngineBase.Active` is the engine that entered the tree most recently. The engine keeps its model when reparented (for example under `GetTree().Root` across a scene change) and unloads it only when freed.
+- **Threads.** Streaming callbacks (`onToken`, `onComplete`, `onError`) and every `await` continuation arrive on the main thread, as in Unity. A node may be freed while a request runs: check `IsInstanceValid(this)` in callbacks and after each `await`.
+- **Structured output.** DTOs keep Unity's shape (public fields named like the JSON, `npc_dialogue`) or use `[JsonPropertyName]`. They are parsed with `G3MM4.Inference.LenientJson`, which mirrors JsonUtility: fields included, case-sensitive names, unknown members ignored, missing members keep their default or initializer, enums take any integer. Known differences: a value of the wrong JSON type (a string where a number goes) throws `JsonException`, where JsonUtility did not validate types; a JSON `null` leaves a string field `null`; and malformed JSON throws `JsonException` instead of `ArgumentException`. Catch `Exception`, not a specific type. The JSON Schema strings stay hand-written constants on each DTO (`InterrogationResponse.JsonSchema`, `TranslationPuzzle.JsonSchema`), copied byte for byte.
+- **Live check:** `godot --headless --path godot res://Scenes/Test/InferenceSmoke.tscn` runs a plain, a streamed and a structured request against Ollama and exits 0 when all three succeed.
 
 ## Team rules that still apply
 

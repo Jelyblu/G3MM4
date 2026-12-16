@@ -50,7 +50,7 @@ namespace G3MM4.Game.Inference
         {
             InferenceLog.Warning = GD.PushWarning;
             InferenceLog.Error = GD.PushError;
-            _exitCts = new CancellationTokenSource();
+            _exitCts ??= new CancellationTokenSource();
             if (Core == null)
             {
                 Core = CreateCore();
@@ -68,7 +68,7 @@ namespace G3MM4.Game.Inference
             {
                 await LoadModelAsync(ModelFileName, ExportedConfig(), ct: _exitCts.Token);
             }
-            catch (OperationCanceledException) { /* node left the tree before the load finished */ }
+            catch (OperationCanceledException) { /* node freed before the load finished */ }
             catch (Exception ex)
             {
                 GD.PushError($"[InferenceEngine] Auto-load failed: {ex.Message}");
@@ -77,11 +77,18 @@ namespace G3MM4.Game.Inference
 
         public override void _ExitTree()
         {
+            if (Active == this) Active = null;
+        }
+
+        // Unity unloaded in OnDestroy, not on disable: reparenting the engine across a scene
+        // change (exit + enter tree) must keep the model loaded.
+        public override void _Notification(int what)
+        {
+            if (what != NotificationPredelete) return;
             _exitCts?.Cancel();
             _exitCts?.Dispose();
             _exitCts = null;
             Core?.UnloadModel();
-            if (Active == this) Active = null;
         }
 
         // IInferenceEngine.Dispose is GodotObject.Dispose; it must also free the native model.
