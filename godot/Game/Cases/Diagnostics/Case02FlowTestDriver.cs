@@ -14,7 +14,7 @@ using Godot;
 namespace G3MM4.Game.Cases.Diagnostics
 {
     /// <summary>
-    /// Scripted Case02 run from Scenes/Test/Case02FlowTest.tscn, on save slot 91: Case01 marked done so
+    /// Scripted Case02 run from Scenes/Test/Case02FlowTest.tscn, on save slot 92: Case01 marked done so
     /// Case02 unlocks, Medium difficulty, Lobby → Case02 through the case file's ENTER button, Marius's
     /// briefing acknowledged, the five objects scanned (the first by a mouse click), Kade and Solace
     /// interrogated with live turns through SEND, the reconstruction solved by dropping tiles and
@@ -30,7 +30,7 @@ namespace G3MM4.Game.Cases.Diagnostics
 
         [Export] public CaseData Case01 { get; set; }
         [Export] public CaseData Case02 { get; set; }
-        [Export] public int TestSaveSlot { get; set; } = 91;
+        [Export] public int TestSaveSlot { get; set; } = 92;
         [Export] public InterrogationDifficulty Difficulty { get; set; } = InterrogationDifficulty.Medium;
         [Export] public int LiveTurnsPerInterrogation { get; set; } = 2;
         [Export] public int EndingIndex { get; set; } = 1;

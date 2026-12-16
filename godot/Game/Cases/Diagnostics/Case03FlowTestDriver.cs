@@ -28,7 +28,7 @@ namespace G3MM4.Game.Cases.Diagnostics
         [Export] public CaseData Case01 { get; set; }
         [Export] public CaseData Case02 { get; set; }
         [Export] public CaseData Case03 { get; set; }
-        [Export] public int TestSaveSlot { get; set; } = 91;
+        [Export] public int TestSaveSlot { get; set; } = 93;
         [Export] public int EndingIndex { get; set; } = 1;
         [Export(PropertyHint.File, "*.tscn")] public string LobbyScenePath { get; set; } = "res://Scenes/Lobby.tscn";
         [Export] public float TimeoutSeconds { get; set; } = 30f;
