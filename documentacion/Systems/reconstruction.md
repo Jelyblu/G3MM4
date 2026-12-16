@@ -11,23 +11,23 @@ summary: Modo Simulación (GDD §5.3) — el jugador ordena palabras en inglés 
 
 Es la mecánica de "reconstrucción de escena" del GDD §5.3. Con las pistas del caso, G3MM4 entra en Modo Simulación y el jugador ordena palabras en inglés para componer la frase que describe lo que pasó. La línea de simulación repite exactamente lo que el jugador armó, así que un orden incorrecto muestra la escena absurda ("the window broke the suspect"). Hay Tracer (tiempo), palabras virus (trampas) y un número de intentos por puzzle.
 
-A diferencia de Translation, el contenido es **autoría, no LLM**: cada puzzle es un ScriptableObject con la frase objetivo. La evaluación es determinista y está cubierta por tests EditMode.
+A diferencia de Translation, el contenido es **autoría, no LLM**: cada puzzle es un recurso `.tres` con la frase objetivo. La evaluación es determinista, vive en Core y está cubierta por tests.
 
 ## Contrato público
 
-- **`ReconstructionPuzzle`** (SO, menú `G3MM4/Data/Reconstruction Puzzle`) — frase objetivo, variantes aceptadas, palabras trampa, límite de tiempo, intentos (0 = ilimitados), texto de éxito, etiqueta gramatical y shards relacionados. Ver [`ReconstructionPuzzle.cs`](../../Assets/G3MM4/Gameplay/Reconstruction/Data/ReconstructionPuzzle.cs).
-- **`ReconstructionGameUI`** (MonoBehaviour) — `Open(puzzle)`, `Close()`, `Check()`, `Retry()`; eventos `ReconstructionSucceeded` y `ReconstructionFailed`. Va en la raíz del canvas; `_panelRoot` es un hijo que se oculta en `Awake`.
+- **`ReconstructionPuzzle`** (Resource `[GlobalClass]`, `.tres` en `godot/Data/Reconstruction/`; Core lee `IReconstructionPuzzle`) — frase objetivo, variantes aceptadas, palabras trampa, límite de tiempo, intentos (0 = ilimitados), texto de éxito, etiqueta gramatical y shards relacionados. Ver [`ReconstructionPuzzle.cs`](../../godot/Game/Reconstruction/Data/ReconstructionPuzzle.cs).
+- **`ReconstructionGameUI`** (`CanvasLayer`, capa 70, grupo `reconstruction_game_ui`; escena `godot/Scenes/UI/ReconstructionUI.tscn`) — `Open(IReconstructionPuzzle)` (y `OpenPuzzle(ReconstructionPuzzle)` para conectar señales), `Close()`, `Check()`, `Retry()`; eventos `ReconstructionSucceeded` y `ReconstructionFailed`. `PanelRoot` es un hijo que se oculta al arrancar; cierra con la acción `ui_cancel`.
 - **`CaseObjective.ReconstructionPuzzle`** — un objetivo `ReconstructScene` de `CaseData` apunta a su puzzle.
-- **`CaseReconstructionBinder`** (en Cases) — abre el puzzle cuando el objetivo actual es `ReconstructScene` (espera a que se cierren los paneles de `_waitWhileActive`, p. ej. el interrogatorio), completa el objetivo al acertar y muestra `_reopenButton` mientras el panel esté cerrado.
+- **`CaseReconstructionBinder`** (en Cases) — abre el puzzle cuando el objetivo actual es `ReconstructScene` (espera a que se oculten los nodos de `WaitWhileVisible`, p. ej. el interrogatorio), completa el objetivo al acertar y muestra `ReopenButton` mientras el panel esté cerrado. Sus decisiones están en Core (`CaseReconstructionRules`, con tests).
 
 ## Arquitectura interna
 
 ```
-UI (Runtime/UI/)                         Dominio (Runtime/, sin MonoBehaviour)
+UI (godot/Game/Reconstruction/UI/)       Dominio (godot/Core/Reconstruction/, sin Godot)
 ──────────────────────────               ─────────────────────────────────────
 ReconstructionGameUI                     ReconstructionTokenizer   (palabras, normalización, render)
   ├── ReconstructionTileBoard            ReconstructionBankBuilder (banco barajado con semilla)
-  │     └── WordTile / WordDropZone      ReconstructionEvaluator   (aciertos por posición, trampas)
+  │     └── WordTile.tscn / WordDropZone ReconstructionEvaluator   (aciertos por posición, trampas)
   │         (reutilizados de Translation) ReconstructionResult
   └── TranslationTracerTimer             ReconstructionFeedbackText (línea de simulación y veredicto)
 ```
@@ -37,27 +37,22 @@ El evaluador compara contra la frase objetivo y cada variante, elige la coincide
 ## Dependencias
 
 - Hacia arriba: [[cases]] vía `CaseReconstructionBinder`.
-- Hacia abajo: [[translation]] (`WordTile`, `WordDropZone`, `TranslationTracerTimer`), [[shards]] (`RuneShard` en `_relatedShards`).
-- Terceros: TextMeshPro, UnityEngine.UI, Input System (tecla de cierre).
+- Hacia abajo: [[translation]] (`WordTile`, `WordDropZone`, `TranslationTracerTimer`), [[shards]] (`RuneShard` en `RelatedShards`).
+- Terceros: solo Godot (arrastrar y soltar con `_GetDragData`/`_DropData`, acción `ui_cancel`).
 
-## Herramientas de editor
+## Escena de prueba
 
-| Menú | Qué hace |
-|---|---|
-| `G3MM4/Data/Seed Reconstruction Puzzles` | Crea o actualiza `Assets/Gemma/Data/Reconstruction/` (tutorial del GDD y extracción de Case02). Idempotente. |
-| `G3MM4/UI/Build Reconstruction UI Prefab` | Escribe `Assets/Gemma/Prefabs/UI/ReconstructionUI.prefab`. Necesita `WordTile.prefab` (lo crea `Gemma/Setup Translation UI`). |
-| `G3MM4/Scenes/Build ReconstructionTest (safe)` / `REBUILD … (destructive)` | Escena `Assets/Gemma/Scenes/Test/ReconstructionTest.unity` con el panel abierto en el tutorial y botones para cada puzzle. Se niega si hay escenas sin guardar. |
-| `G3MM4/Data/Seed Case02 (full)` | Ahora también siembra los puzzles y añade el objetivo `obj_reconstruct_extraction`. |
+`godot/Scenes/Test/ReconstructionTest.tscn` abre el tutorial al arrancar y tiene un botón por puzzle. Se ve con `godot --path godot res://Scenes/Test/ReconstructionTest.tscn` o en captura con `Tools/Screenshot.tscn` (ver `CLAUDE.md`).
 
 ## Estado de implementación
 
 | Componente | Estado | Notas |
 |---|---|---|
-| Dominio (tokenizer, banco, evaluador, feedback) | ✅ | 26 tests EditMode. |
-| `ReconstructionGameUI` + `ReconstructionTileBoard` | ✅ | 219 líneas en el UI, algo por encima del ≤200. |
+| Dominio (tokenizer, banco, evaluador, feedback) | ✅ | Tests en `godot/Tests/Reconstruction/`. Mismo `System.Random` con semilla que Mono, así una semilla da el mismo banco. |
+| `ReconstructionGameUI` + `ReconstructionTileBoard` | ✅ | 194 + 37 (`.Exports.cs`) + 76 líneas. |
 | `CaseReconstructionBinder` | ✅ | |
-| Prefab, seeder y escena de prueba | ✅ | Generados por menú; no se suben assets generados. |
-| Integración en Case02Test | ✅ | Requiere volver a sembrar Case02 y reconstruir la escena. |
+| Escena, datos y escena de prueba | ✅ | `Scenes/UI/ReconstructionUI.tscn`, `Data/Reconstruction/{Tutorial_BrokenWindow,Case02_Extraction}.tres`, `Scenes/Test/ReconstructionTest.tscn` (tutorial abierto y un botón por puzzle). |
+| Integración en Case02Test | ✅ | Objetivo `obj_reconstruct_extraction` en `Case02_EcosEnLaCarne.tres`; `Case02FlowTest` la resuelve soltando fichas y pulsando CHECK. |
 | Feedback visual del holograma (sprites/animación) | ⏳ | Hoy la "simulación" es una línea de texto. |
 | Escalado gramatical por shards del loadout | ⏳ | Depende del sistema de loadout. |
 | `CrimeReconstruction` DTO generado por LLM | ⏳ | No hace falta mientras los puzzles sean de autoría. |
@@ -67,6 +62,13 @@ El evaluador compara contra la frase objetivo y cada variante, elige la coincide
 - **2026-12-10** — Puzzles de autoría en vez de LLM. La gramática tiene una respuesta correcta y `gemma4:e2b` agrupa palabras de forma inconsistente (ver post-mortem de [[translation]]); el LLM queda para generar variantes más adelante.
 - **2026-12-10** — En Case02 la reconstrucción va después de los interrogatorios y antes de la decisión. Antes de ellos, `CaseRelevantObjectGate` la saltaría al avanzar hasta `InterrogateNpc`.
 
+## Diferencias con Unity
+
+- Los menús de siembra, prefab y escena de prueba no existen: los puzzles se convirtieron desde el seeder y la UI y la escena de prueba son `.tscn`.
+- Una zona de respuesta vacía conserva su altura de diseño como mínimo. En Unity el ContentSizeFitter la colapsaba a 0 px y no se podía soltar la primera ficha. Efecto secundario: el banco es una caja fija con las fichas centradas en vertical.
+- Escape: Unity sondeaba el teclado en `Update`, así que una pulsación cerraba todos los paneles abiertos; con `_UnhandledInput` cierra uno solo, y un `Control` con foco que consuma la tecla lo bloquea.
+- La ficha arrastrada es una vista previa al 75 % de opacidad; la original se oculta y reaparece si se suelta fuera.
+
 ## Post-mortems
 
 > [!bug] Intercambio con tuplas en el barajado
@@ -75,6 +77,7 @@ El evaluador compara contra la frase objetivo y cada variante, elige la coincide
 
 ## Referencias
 
-- Código: `Assets/G3MM4/Gameplay/Reconstruction/`, `Assets/G3MM4/Editor/Reconstruction/`
+- Código: `godot/Game/Reconstruction/`, `godot/Core/Reconstruction/`; tests en `godot/Tests/Reconstruction/`
+- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Reconstruction/`
 - Diseño (GDD): [[GDD]]#5.3
 - Caso: [[Case02/design]]
