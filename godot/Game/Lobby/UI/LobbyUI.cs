@@ -32,36 +32,59 @@ namespace G3MM4.Game.Lobby.UI
         private CaseData _selected;
         private readonly List<CaseSelectionButton> _spawned = new List<CaseSelectionButton>();
 
+        private bool _bound;
+        private bool _built;
+
+        // Unity bound in OnEnable; events follow the tree so a reparented canvas keeps working.
+        public override void _EnterTree()
+        {
+            Subscribe();
+            if (_bound && _built) HandleStateChanged(_controller.State);
+        }
+
         public override void _Ready()
         {
-            _controller = LobbyController.Active;
             // The autoload is normally there; Unity waited a frame at a time for it, and so do we.
-            if (_controller == null) { SetProcess(true); return; }
+            if (!_bound) { SetProcess(true); return; }
             SetProcess(false);
-            BindController();
+            Build();
         }
 
         public override void _Process(double delta)
         {
-            _controller = LobbyController.Active;
-            if (_controller == null) return;
+            Subscribe();
+            if (!_bound) return;
             SetProcess(false);
-            BindController();
-        }
-
-        private void BindController()
-        {
-            if (EnterButton != null) EnterButton.Pressed += OnEnterCaseClicked;
-            _controller.StateChanged += HandleStateChanged;
-            RebuildCaseList();
-            HandleStateChanged(_controller.State);
+            Build();
         }
 
         public override void _ExitTree()
         {
+            if (!_bound) return;
+            _bound = false;
             if (EnterButton != null && IsInstanceValid(EnterButton)) EnterButton.Pressed -= OnEnterCaseClicked;
             if (_controller != null && IsInstanceValid(_controller)) _controller.StateChanged -= HandleStateChanged;
             foreach (var b in _spawned) if (b != null && IsInstanceValid(b)) b.SelectionRequested -= HandleCaseSelected;
+        }
+
+        private void Subscribe()
+        {
+            if (_bound) return;
+            _controller = LobbyController.Active;
+            if (_controller == null) return;
+            _bound = true;
+            if (EnterButton != null) EnterButton.Pressed += OnEnterCaseClicked;
+            _controller.StateChanged += HandleStateChanged;
+            foreach (var b in _spawned) if (b != null && IsInstanceValid(b)) b.SelectionRequested += HandleCaseSelected;
+        }
+
+        // One-time setup: the cards are instanced once, not on every re-entry.
+        private void Build()
+        {
+            if (_built) return;
+            _built = true;
+            RebuildCaseList();
+            HandleStateChanged(_controller.State);
         }
 
         // ── Wiring ───────────────────────────────────────────────────────
