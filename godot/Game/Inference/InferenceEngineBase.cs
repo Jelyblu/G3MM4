@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using G3MM4.Inference;
@@ -14,10 +15,25 @@ namespace G3MM4.Game.Inference
     /// </summary>
     public abstract partial class InferenceEngineBase : Node, IInferenceEngine
     {
+        // Engines in the tree, oldest first. Unity's FindFirstObjectByType returned any remaining
+        // engine, so when the newest one leaves, the previous one becomes Active again.
+        private static readonly List<InferenceEngineBase> InTree = new List<InferenceEngineBase>();
+
         private CancellationTokenSource _exitCts;
 
-        /// <summary>The engine that most recently entered the tree; replaces FindFirstObjectByType.</summary>
-        public static InferenceEngineBase Active { get; private set; }
+        /// <summary>The engine in the tree that entered it most recently; replaces FindFirstObjectByType.</summary>
+        public static InferenceEngineBase Active
+        {
+            get
+            {
+                for (int i = InTree.Count - 1; i >= 0; i--)
+                {
+                    if (IsInstanceValid(InTree[i])) return InTree[i];
+                    InTree.RemoveAt(i);
+                }
+                return null;
+            }
+        }
 
         /// <summary>Path relative to res:// or user:// (e.g. Models/gemma3-1b-int4.task).</summary>
         [ExportGroup("Model")]
@@ -58,7 +74,8 @@ namespace G3MM4.Game.Inference
                 Core.ModelPathResolver = ModelPathResolver.ResolveAsync;
             }
             Core.MainThreadContext = SynchronizationContext.Current;
-            Active = this;
+            InTree.Remove(this);
+            InTree.Add(this);
         }
 
         public override async void _Ready()
@@ -77,7 +94,7 @@ namespace G3MM4.Game.Inference
 
         public override void _ExitTree()
         {
-            if (Active == this) Active = null;
+            InTree.Remove(this);
         }
 
         // Unity unloaded in OnDestroy, not on disable: reparenting the engine across a scene
@@ -91,7 +108,18 @@ namespace G3MM4.Game.Inference
             Core?.UnloadModel();
         }
 
-        // IInferenceEngine.Dispose is GodotObject.Dispose; it must also free the native model.
+        /// <summary>
+        /// <see cref="IInferenceEngine"/>'s Dispose, as in Unity: cancels the auto-load and unloads the
+        /// model, but leaves the node usable. Without this the interface would map to
+        /// GodotObject.Dispose and release the managed wrapper of a node still in the tree.
+        /// </summary>
+        void IDisposable.Dispose()
+        {
+            _exitCts?.Cancel();
+            UnloadModel();
+        }
+
+        // When Godot does release the wrapper, the native model must go with it.
         protected override void Dispose(bool disposing)
         {
             if (disposing) Core?.Dispose();
