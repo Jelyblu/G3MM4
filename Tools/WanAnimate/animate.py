@@ -11,7 +11,9 @@ W, H = 544, 736
 # Base negative of WanVideoWrapper's wanvideo_WanAnimate_example_01.json (commit a7439db), kept here so an
 # update of the node can't change the result.
 NEG = '色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走'
-NEG += ', 3d render, plastic doll, toy figure, glossy cgi, holding gun, weapon in hand, pistol, handgun, object in hand, blurry, deformed limbs, extra limbs, missing limbs, flicker, changing clothes, background change'
+# Added to the base negative. The default fought G3MM4's painted pistol; a character who should hold
+# something (Aegis's sword) passes its own through NEG_EXTRA.
+NEG += os.environ.get('NEG_EXTRA', ', 3d render, plastic doll, toy figure, glossy cgi, holding gun, weapon in hand, pistol, handgun, object in hand, blurry, deformed limbs, extra limbs, missing limbs, flicker, changing clothes, background change')
 g = {
  'model': {'class_type': 'WanVideoModelLoader', 'inputs': {'model': 'WanVideo/Wan2_2-Animate-14B_fp8_scaled_e4m3fn_KJ_v2.safetensors', 'base_precision': 'bf16', 'quantization': 'disabled', 'load_device': 'offload_device', 'attention_mode': 'sdpa'}},
  'loras': {'class_type': 'WanVideoLoraSelectMulti', 'inputs': {'lora_0': 'WanVideo/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors', 'strength_0': 1.0, 'lora_1': 'none', 'strength_1': 1, 'lora_2': 'none', 'strength_2': 1, 'lora_3': 'none', 'strength_3': 1, 'lora_4': 'none', 'strength_4': 1, 'merge_loras': False}},

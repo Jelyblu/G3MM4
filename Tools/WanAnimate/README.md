@@ -41,6 +41,7 @@ pasa sus 40 bloques a la RAM y codifica el texto en la CPU: unos 4 minutos por a
 | 2 | `dwpose.py <dir guía> <nombre>` | Detecta el esqueleto de cada fotograma (DWPose en ComfyUI). | |
 | 3 | `fixposes.py <kps.json> <dir pose> 77 1.0` (`MIRROR_ARM=1` si camina) | Corrige izquierda/derecha en todo el ciclo, rehace el brazo tapado y suaviza en bucle. | DWPose confunde las piernas de perfil y se inventa el brazo lejano. |
 | 4 | `gaitcycle.py <pose.smoothed.json> <dir ciclo> 77 18 1.2` | **Solo para caminar.** Un ciclo limpio de 2 pasos: pie apoyado a velocidad constante, pie que sube, rodillas por cinemática inversa, talón y punta, brazos opuestos a las piernas. | La fuente tenía 5 pasos desiguales y el esqueleto no tiene pies. |
+| 4b | `idlepose.py <pose.smoothed.json> <dir pose> 77 [2.5]` | **Solo reposo.** Suaviza el esqueleto en bucle, fija los tobillos en su posición media y recoloca las rodillas (cinemática inversa, un solo lado de flexión por pierna, trayectoria suavizada). Después, `facecrops.py` con su `.smoothed.json`. | Wan copia el esqueleto: si los tobillos se mueven, los pies patinan. El reposo de Aegis traía 33 px de deriva en los tobillos y tirones de 7 px. |
 | 5 | `facecrops.py <dir guía> <pose.smoothed.json> <dir caras> 77 [<ciclo>.times.json]` | Recortes de la cara que siguen al esqueleto. | Wan los usa para la expresión. |
 | 6 | `animate.py <nombre> <ref en ComfyUI/input> <dir pose> <dir caras> "<indicación>" <semilla> 77` | Genera 77 fotogramas (dos vueltas y algo). | Se usa la 2.ª vuelta: la 1.ª arranca menos estable. |
 | 7 | `arm_identity.py <prefijo de salida> <pose.smoothed.json>` | **Caminar:** ¿alterna el brazo cercano? Si da FAIL, prueba otra semilla. | Según la semilla, Wan pinta el mismo brazo delante en cada paso. |
@@ -63,7 +64,8 @@ pasa sus 40 bloques a la RAM y codifica el texto en la CPU: unos 4 minutos por a
    sirve tal cual, pero la idea sí: un ciclo que cierre exacto, sin poses que no existan en un cuerpo real.
 6. **Indicación:** estilo («2D anime illustration, hand-painted cel shading»), el personaje, lo que debe
    hacer el cuerpo, «plain flat green background, static camera». `animate.py` ya lleva un negativo contra
-   el aspecto de muñeca de plástico y los objetos en la mano.
+   el aspecto de muñeca de plástico y los objetos en la mano; si el personaje debe sostener algo (la espada de
+   Aegis), pasa tu propio añadido en la variable `NEG_EXTRA` (ejemplo en `inputs/aegis_idle/negative_extra.txt`).
 7. **Prueba varias semillas** y compara las tiras. Guarda en `inputs/<animación>/` los fotogramas guía, los
    puntos de DWPose y la indicación, y anota la semilla en `documentacion/Systems/cases.md`, para que se pueda
    rehacer.
