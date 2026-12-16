@@ -42,6 +42,7 @@
 [ext_resource type="Resource" path="res://Data/NPCs/Case03/Nim_Tallow.tres" id="40_r"]
 [ext_resource type="Resource" path="res://Data/NPCs/Case03/Cinder_Vale.tres" id="41_r"]
 [ext_resource type="Script" path="res://Game/Cases/CaseInterestInput2D.cs" id="42_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ReferenceCanvasScaler.cs" id="s_scaler"]
 
 [sub_resource type="StyleBoxFlat" id="Sub_1"]
 bg_color = Color(0.02, 0.025, 0.055, 0.7)
@@ -489,11 +490,9 @@ layer = 40
 
 [node name="Canvas" type="Control" parent="Case03_Canvas"]
 layout_mode = 3
-offset_right = 1280.0
-offset_bottom = 720.0
-scale = Vector2(1.5, 1.5)
 mouse_filter = 2
 theme = ExtResource("1_r")
+script = ExtResource("s_scaler")
 
 [node name="HeaderFrame" type="Control" parent="Case03_Canvas/Canvas"]
 layout_mode = 1
