@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7b8f9edc1b63004581f38a89dafb48d, type: 3}
+  m_Name: case02_protocol_delta
+  m_EditorClassIdentifier: Assembly-CSharp::G3MM4.Gameplay.Shards.Data.RuneShard
+  _runeId: case02_protocol_delta
+  _displayName: PROTOCOL DELTA
+  _ancestralWord: protocol delta
+  _bajoDialecto: Protocolo Delta
+  _category: 6
+  _rarity: 2
+  _initialState: 0
+  _grammarTag: proper noun phrase (noun + Greek-letter designator)
+  _topicTag: corporate-tech
+  _factionTag: Meridian Health Corp
+  _powerLevel: 1
+  _description: "The internal code for full-cognitive extraction \u2014 a procedure
+    Meridian officially denies. Only senior ripperdocs are cleared to say the name;
+    whisper it to the wrong nurse and the ward's spider-turret pings an alert to
+    Voss's earpiece."

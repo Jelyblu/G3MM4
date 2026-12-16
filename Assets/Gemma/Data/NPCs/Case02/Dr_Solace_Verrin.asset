@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a1a9920dbc27374eb67563ed3799008, type: 3}
+  m_Name: Dr_Solace_Verrin
+  m_EditorClassIdentifier: Assembly-CSharp::G3MM4.Gameplay.Interrogation.Data.NPCProfile
+  _npcId: case02_dr_solace_verrin
+  _displayName: Dr. Solace Verrin
+  _role: 3
+  _factionTag: conclave_vida_sintetica
+  _portrait: {fileID: 0}
+  _disposition: 2
+  _baseTension: 0
+  _startingCooperation: 0.15
+  _grammarFocus: "passive voice \u2194 active voice (agent restoration)"
+  _systemPromptAsset: {fileID: 11400000, guid: 63cdb8d0f026ff04ab3a0c8c3072b2bb, type: 2}
+  _systemPrompt: 
+  _shortBio: "Bio-alquimista humana con manos aumentadas y guantes de cer\xE1mica
+    autoclave. Ex-residente del hospital del C\xF3nclave en C\xE9nit-Script; fue
+    reasignada al Substrato tras un incidente con un donante que no fue registrado
+    como 'incidente' en su expediente. Cree en la caridad estructural: si nadie hace
+    este trabajo, dice, los pobres nunca podr\xE1n comprar golems nuevos. Nunca ha
+    usado la primera persona en pasiva para hablar de s\xED misma en tres a\xF1os."
+  _rewardShards: []

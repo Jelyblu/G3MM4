@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd49a8cac944f904cb936d6c2c668df9, type: 3}
+  m_Name: marius_detective_default
+  m_EditorClassIdentifier: Assembly-CSharp::G3MM4.Gameplay.Prompts.Data.PromptAsset
+  _promptId: cases.marius_narrator
+  _purpose: "Narrador detective \u2014 comentario de Marius al escanear cualquier
+    objeto. Placeholders: {DisplayName}, {Classification}, {ShardLine}, {NewShard},
+    {ScanInformation}. Se asigna en CaseInterestObject2D._detectivePromptOverride."
+  _template: '[CaseInterestInspection]
+
+    Act as Marius, G3MM4''s detective mentor.
+    Respond in English, with a cyberpunk noir voice, maximum 2 sentences. Stay in
+    character and do not mention that you are a model.
+
+
+    Inspected object: {DisplayName}
+
+    Classification:
+    {Classification}
+
+    {ShardLine}
+
+    New shard in inventory: {NewShard}
+
+    Scan
+    information: {ScanInformation}'
+  _dtoName: 
+  _difficulty: 
+  _theme: 
+  _grammarFocus: 
+  _fewShots: []

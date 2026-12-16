@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c795820755e46c38fb6d77b3788e035, type: 3}
+  m_Name: ShardLoadoutConfig
+  m_EditorClassIdentifier: Assembly-CSharp::G3MM4.Gameplay.Shards.Data.ShardLoadoutConfig
+  _ramCapacity: 6
+  _commonCost: 1
+  _rareCost: 2
+  _epicCost: 3
+  _synergies:
+  - _synergyId: syn_corporate
+    _tag: corporate
+    _minEquipped: 2
+    _title: Jerga corporativa
+    _promptHint: G3MM4 handles corporate and legal English with ease; corporate staff and systems treat her as someone who belongs in their offices.
+    _npcFactions:
+    - conclave_vida_sintetica
+    _startingCooperationBonus: 0.1
+    _penaltyReduction: 0
+  - _synergyId: syn_medical
+    _tag: medical
+    _minEquipped: 2
+    _title: "Vocabulario cl\xEDnico"
+    _promptHint: G3MM4 understands clinical vocabulary; medical staff explain procedures and side effects to her more openly.
+    _npcFactions:
+    - conclave_vida_sintetica
+    _startingCooperationBonus: 0.05
+    _penaltyReduction: 0.25
+  - _synergyId: syn_hotel
+    _tag: hotel
+    _minEquipped: 2
+    _title: Protocolo de hotel
+    _promptHint: G3MM4 knows hotel booking and service vocabulary; hotel staff answer her like a trusted guest.
+    _npcFactions:
+    - Order of Cenit-Script
+    - Illegal Companion AI
+    _startingCooperationBonus: 0.1
+    _penaltyReduction: 0.2
+  - _synergyId: syn_street
+    _tag: street
+    _minEquipped: 1
+    _title: Calle
+    _promptHint: G3MM4 knows street slang; people in bars, ports and alleys talk to her less guardedly.
+    _npcFactions:
+    - mercado_negro_substrato
+    - los_sin_gremio
+    - Substrate
+    _startingCooperationBonus: 0
+    _penaltyReduction: 0.35

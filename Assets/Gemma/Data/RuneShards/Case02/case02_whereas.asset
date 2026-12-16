@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7b8f9edc1b63004581f38a89dafb48d, type: 3}
+  m_Name: case02_whereas
+  m_EditorClassIdentifier: Assembly-CSharp::G3MM4.Gameplay.Shards.Data.RuneShard
+  _runeId: case02_whereas
+  _displayName: WHEREAS
+  _ancestralWord: whereas
+  _bajoDialecto: considerando que
+  _category: 4
+  _rarity: 2
+  _initialState: 0
+  _grammarTag: subordinating conjunction; formal legal register
+  _topicTag: corporate-legal
+  _factionTag: Meridian Health Corp
+  _powerLevel: 1
+  _description: "The connector that opens every clause of a Meridian contract: 'Whereas
+    the patient acknowledges the risk\u2026' Six 'whereas' clauses on the intake
+    form, each one prying loose something a dockworker doesn't know he owns."

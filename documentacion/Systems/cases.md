@@ -1,0 +1,156 @@
+---
+type: architecture
+project: G3MM4
+status: maintained
+summary: Sistema de casos — orquestador de estado de investigación (StartCase → Discover shards → Interrogate NPCs → MakeDecision → Report → Reward) con persistencia cross-scene.
+---
+
+# Cases
+
+## Propósito
+
+Orquesta el ciclo de vida de un caso de detective: desde el briefing inicial hasta la decisión final del jugador. Publica eventos que los demás sistemas suscriben (interrogatorios, entrada a Room 404, escaneos de escena) y mantiene el estado runtime del caso a través de cambios de escena. El `Case01Test.unity` es la vertical slice actual.
+
+## Contrato público
+
+- **`CaseController`** ([Runtime/CaseController.cs](../../Assets/G3MM4/Gameplay/Cases/Runtime/CaseController.cs)) — MonoBehaviour singleton por escena (con `DontDestroyOnLoad` si `_persistAcrossScenes`). Estado propio en `State` (`CaseRuntimeState`), inventario en `Inventory` (`RuneShardInventory`). Acceso global: `CaseController.Active`.
+
+  API principal:
+  ```csharp
+  void StartCase(CaseData caseData);            // arranca / reinicia el caso
+  bool DiscoverShard(RuneShard);                // añade shard al inventario y marca estado
+  bool MarkNpcInterrogated(NPCProfile);
+  void CompleteCurrentObjective();
+  bool SelectEnding(int index);
+  ```
+
+  Eventos:
+  ```csharp
+  event Action<CaseData>       CaseStarted;
+  event Action<CaseObjective>  ObjectiveChanged, ObjectiveCompleted;
+  event Action<RuneShard>      ShardDiscovered;
+  event Action<NPCProfile>     NpcInterrogated;
+  event Action<CaseEnding>     EndingSelected;
+  event Action<CaseData>       CaseCompleted;
+  ```
+
+- **`CaseData`** (ScriptableObject) — asset editable con: título, briefing (inglés, para prompts), briefing en español (`_briefingSpanish`, comunicador sin modelo), verdad, `AvailableShards[]`, `RequiredShards[]`, `Npcs[]`, `Objectives[]`, `Endings[]`. Data-driven según AGENTS §2.3.
+- **`CaseRuntimeState`** — snapshot del progreso: `IsStarted`, `IsCompleted`, `CurrentObjective`, `CompletedObjectiveIds`, `DiscoveredShardIds`, `InterrogatedNpcIds`, `SelectedEndingId`, `HasInterrogated(NPCProfile)`.
+- **`RuneShardInventory`** — MonoBehaviour delgado sobre `HashSet<RuneShard>`: `Discover(shard)`, `IsDiscovered(shard)`, `DiscoveredShards` enumerable.
+- **`CaseInterrogationBinder`** — conecta el evento `InterrogationSucceeded` del [[interrogation]] al `MarkNpcInterrogated` + avance opcional de objetivo tipo `InterrogateNpc`.
+- **`CaseReconstructionBinder`** — abre el `ReconstructionPuzzle` del objetivo `ReconstructScene` actual (esperando a que se cierren los paneles de `_waitWhileActive`) y completa el objetivo al acertar. Ver [[reconstruction]].
+
+## Arquitectura interna
+
+```
+World scene (Case01Test)                    Room 404 scene
+──────────────────────────────              ─────────────────────────────
+CaseController (DontDestroyOnLoad)          Room404SceneController
+  ├── CaseRuntimeState                        └── uses CaseController.Active
+  ├── RuneShardInventory                          + Room404EidolonSession
+  ├── CaseData (ref)                              + Room404DecisionFlow
+  └── events → subscribers:                       + Room404TextBuilder
+      ├── CaseInterestObject2D                    + Room404UnlockGate
+      │     └── DiscoverShard on Scan()
+      ├── CaseGuardInterrogationTarget2D
+      │     └── BeginInterrogation gate
+      ├── CaseInterrogationBinder
+      │     └── MarkNpcInterrogated hook
+      ├── Room404EntranceButton
+      │     └── unlock check via Room404UnlockGate
+      └── CaseInterestInspectionUI (view)
+            └── DetectiveNarratorRequest
+                streams Marius commentary via LLM
+```
+
+## Objetivos (`CaseObjectiveType`)
+
+- `DiscoverShard` — recoger vocabulario específico en escena
+- `InterrogateNpc` — completar duelo dialectal con éxito
+- `MakeDecision` — expose/protect al final (Case01: Vesper)
+- `Report` — cierre narrativo tras la decisión
+
+El orden lo define `CaseData.Objectives`. `CompleteCurrentObjective()` avanza al siguiente; si no hay más, se emite `CaseCompleted`.
+
+## Aspecto de la escena del Caso 01 (2026-12-11)
+
+`G3MM4/Scenes/Case01 Apply Hotel Look (safe)` (`Editor/Case01/Case01HotelLookBuilder.cs`) le da a `Case01Test` el estilo pintado del Lobby. Se puede repetir: solo toca lo que crea (`HotelLook`, `CaseHUD`), la cámara y la colocación de cuatro objetos. Las capas antiguas de pixel art (`LHBG_0`, `LHMID_*`, `LHFront_0`, `LH3Layers_0`) quedan desactivadas, no borradas.
+
+- **Resolución completa:** se desactiva la `PixelPerfectCamera`. Dibujaba toda la escena a 314×173 y la ampliaba, y de ahí salía casi todo el emborronado.
+- **Fondo pintado en tres capas:** `Graphics/Scenarios/Hotel/HotelLobbyBack.png` (la sala), `HotelLobbyMid.png` (lámparas de araña y faroles colgantes) y `HotelLobbyFront.png` (columnas y palmeras). Se generaron en local con Z-Image Turbo, como el fondo del Lobby, y las dos últimas se recortaron de un fondo verde.
+- **`ParallaxLayer2D`:** el fondo va pegado al mundo (`_follow = 0`), porque la recepción sostiene objetos de la escena y no puede deslizarse bajo ellos. Las lámparas (`-0.12`) y la capa delantera (`-0.3`) se mueven en sentido contrario, a distinto ritmo, y dan la profundidad. Las dos crecen solas si la pantalla es más ancha que unos 21:9, así nunca asoma el color de fondo.
+- **`CameraFollow2D`:** la cámara sigue a G3MM4 en X entre -2,5 y 1.
+- **Luces 2D y posprocesado:** una luz global algo tenue y cuatro puntos de color sobre el loto, el ascensor, el bar y los ventanales (`Case01HotelAtmosphere`). El volumen `Rendering/Case01HotelVolume.asset` lleva bloom, viñeta y un poco de contraste. Se crea una sola vez, así que lo ajustado en el Inspector se conserva.
+- **Objetos:** el terminal, la campanilla, la placa del 404 y la caja de señales se recolocan sobre el dibujo nuevo (`Case01HotelProps`). El resto de objetos conserva su posición.
+- **Personajes repintados** desde su pixel art con img2img de Z-Image (`/sdapi/v1/img2img`; el endpoint `/v1/images/edits` del servidor se cae con una violación de segmento):
+  - **Caminar y reposo de G3MM4 (`GemmaWalckCicle`, `GemmaIdle0`): Wan 2.2 Animate**, un modelo de vídeo que anima UNA pintura de referencia con el movimiento de un vídeo de pose. Genera todos los fotogramas juntos, así que el diseño no cambia de uno a otro (no repinta cada fotograma por separado) y el cuerpo se deforma como un cuerpo: nada de piezas rígidas ni cortes en las articulaciones. Corre en local, en ComfyUI (carpeta en `COMFYUI_DIR`), en unos 4 minutos por animación. Herramientas y pasos en `Tools/WanAnimate/README.md`.
+    - El movimiento sale del pixel art original: las poses se detectan con DWPose sobre los fotogramas pintados que lo siguen. DWPose confunde la pierna izquierda con la derecha en las vistas laterales y se inventa el brazo tapado; `fixposes.py` elige el etiquetado de toda la secuencia que mantiene cada extremidad en su trayectoria y cierra el ciclo, rehace el brazo lejano con el cercano desfasado medio ciclo y suaviza el movimiento.
+    - Se generan 77 fotogramas (dos ciclos y algo) y se usa el segundo: el primero arranca menos estable. La misma pose en la vuelta siguiente difiere en 3,3 de media, frente a 8 entre dos fotogramas seguidos, y los 5 primeros fotogramas del ciclo se funden con los de la vuelta siguiente moviéndolos con flujo óptico (fundirlos sin más dejaba piernas fantasma), así que el último pasa al primero sin salto.
+    - **Las dos animaciones salen de la misma pintura de referencia** (`Tools/WanAnimate/refs/g3mm4_ref.png`, de frente y con su melena corta; el caminar, de su variante con la mano vacía). La primera versión del caminar usó otra referencia de perfil y le salió una trenza hasta la cintura que el reposo no tiene: al echar a andar cambiaba de peinado. El pixel art original lleva la misma melena en ambas.
+    - **Para rehacerlo:** `Tools/WanAnimate/rehacer_caminar.sh` lo reconstruye con las entradas guardadas en `Tools/WanAnimate/inputs/walk/` (fotogramas guía, puntos de DWPose e indicación final); las versiones de ComfyUI y sus nodos están en `Tools/WanAnimate/versions.md`. Desde esas entradas, poses y caras salen idénticas byte a byte a las de la versión instalada (comprobado el 15-dic-2026). Antes solo estaban en el disco de un PC, mezcladas con unas quince pruebas.
+    - Caminar instalado: semilla 7 (la indicación exacta está en `Tools/WanAnimate/inputs/walk/prompt.txt`), con una indicación que pide ilustración anime pintada a mano, traje mate con detalle y manos vacías, y un negativo contra «render 3D, muñeca de plástico, pistola en la mano». La versión anterior (semilla 42, sin ese negativo) parecía una figura de plástico brillante y Angi pidió rehacerla.
+    - El fondo se quita con BiRefNet (segmentación) más el recorte por color en los bordes: el traje negro refleja el verde y el recorte por color solo lo volvía semitransparente.
+    - Wan a veces mueve el cuerpo entero de golpe entre dos fotogramas: `pack.py` rehace con flujo óptico el fotograma siguiente a partir de sus vecinos, y en el reposo `smoothsway.py` suaviza el balanceo de todo el cuerpo (quedaba un tirón de 0,67 px; ahora el mayor paso es 0,28 px).
+    - El personaje se encaja con una única escala y posición para todo el ciclo, igual de alto y apoyado donde lo estaba en la hoja anterior.
+  - **Velocidad del caminar:** el clip `G3MM4_Walk` tiene 36 fotogramas (2 pasos) a 14 fps; el estado `Walk` lo reproduce a 30/14 (1,2 s por ciclo, 100 pasos por minuto). El pie apoyado retrocede unos 5,4 px de la hoja por sprite, que son 1,96 u/s, y ese es el `_moveSpeed` del prefab `G3MM4`. Si se cambia uno, el otro se ajusta en proporción. El estado `Walk` empieza en `cycleOffset` 0,26 (la pose de paso) para que arrancar no abra la zancada de golpe, y los sprites del caminar tienen el pivote en x = 0,573 (se recalcula con cada hoja nueva: cabeza del caminar sobre la del reposo) para que la cabeza quede donde estaba en el reposo y no salte al empezar a andar. `G3MM4PrefabCreator` y `G3MM4AnimatorControllerBuilder` reproducen todo esto (interpolación, material sin rozamiento, posición de `Visual`, reflejo `GemmaShadow`, velocidad y desfase del estado); antes regenerar el prefab lo perdía.
+  - **Pies:** el esqueleto de 18 puntos no tiene pies y Wan pintaba la bota plana y rozando el suelo. `gaitcycle.py` da a cada pie un ángulo a lo largo del paso (apoya el talón con la punta arriba, plano, despega rodando sobre la punta) y dibuja talón y punta sobre la pose.
+  - **Piernas (revisión del 14-dic-2026):** la pierna que avanzaba no se levantaba; en 7 de cada 18 fotogramas las dos botas estaban en el suelo y se fundían, y parecía que arrastraba los pies. `gaitcycle.py` ahora sube el pie al vuelo (pico al principio del vuelo), calcula las rodillas con cinemática inversa (longitudes de muslo y espinilla de la fuente, doblando hacia delante) y suaviza su trayectoria para no pasar de 15° por fotograma. En el aire la bota sigue a la espinilla; al despegar, la punta se queda clavada y retrocede con el suelo (doble apoyo, sin flotar ni resbalar; esa corrección se desvanece en el 40 % del vuelo para que la rodilla se doble a tiempo), y la cadera va 9 px más alta para que la pierna de apoyo vaya casi recta.
+  - **Qué brazo va delante:** con los hombros superpuestos el esqueleto no dice cuál es el brazo cercano, y según la semilla Wan pinta el mismo brazo delante en cada paso. `Tools/WanAnimate/arm_identity.py <prefijo de fotogramas> <pose .smoothed.json>` lo comprueba en segundos: hay que generar varias semillas y quedarse con una que dé PASS.
+  - **Reflejo:** `GemmaShadow` lleva `SpriteReflection`, que copia el sprite y `flipX` del `Visual` en cada `LateUpdate`; antes era el primer sprite del reposo congelado.
+  - **Por qué antes «iba a saltos»** (revisión de Fable, 12-dic-2026):
+    1. Las hojas conservaban los rectángulos ajustados y el pivote centrado del pixel art: el cuerpo se desplazaba hasta 18 px en pantalla de un sprite a otro y a veces se cortaba el brazo. Ahora las seis hojas de 6×6 (G3MM4 y Aegis) se cortan en celdas completas con el mismo pivote.
+    2. El ciclo heredado del pixel art tenía 5 pasos irregulares en 36 fotogramas, así que ninguna velocidad funcionaba. `Tools/WanAnimate/gaitcycle.py` construye un ciclo real de 2 pasos: copia un paso de contacto a contacto, lo retemporiza para que el pie apoyado retroceda a velocidad constante, alarga la zancada, hace el segundo paso intercambiando solo las extremidades, apoya la cadera en el pie plantado, da al pie en el aire un arco suave que aterriza en el contacto y rehace los brazos opuestos a las piernas.
+    3. Física: el `Rigidbody2D` del prefab ahora interpola y lleva un material sin rozamiento (`Assets/Gemma/Physics/CharacterNoFriction`), así que avanza a `_moveSpeed` real y sin tirones de 50 Hz.
+  - **La pistola en la mano:** la pintura de referencia la tenía en la mano derecha, y Wan la dibujaba al mover el brazo. El caminar usa `Tools/WanAnimate/refs/g3mm4_walk_ref.png`, la misma pintura con la mano repintada vacía y sin la placa del muslo (cambiaba de tono a cada paso); el reposo sigue con la original.
+  - **Aegis** (`AegisIdle`) sigue con un único dibujo movido con el flujo óptico de su pixel art (`Tools/PaintedAnimation/propagate.py`), sin repintar nada, y el cierre del ciclo fundido. **Bailar** (`GemmaDance`) sigue con 6 maestros pintados y fotogramas intermedios retocados: estable, pero no al nivel de caminar; se puede rehacer con Wan Animate.
+  - **Descartado:** pintar fotograma a fotograma o fila a fila (parpadea); encadenar cada fotograma desde el anterior (los errores se acumulan); mover un maestro con el flujo para caminar (manchas donde se cruzan las piernas); un dibujo fijo con un vaivén en código; y un muñeco recortable de piezas rígidas («se ve robótico, no se ve fluido, se cortan las extremidades»). En este PC no caben FLUX.2 Klein ni los modelos de 20 GB o más; Wan Animate entra pasando sus 40 bloques a la RAM.
+  - El fondo verde se quita por cromaticidad, no por brillo, para que las sombras verdes oscuras no se queden en la imagen. Ningún píxel puede ser más verde que su rojo o su azul, y el borde transparente toma el color del vecino opaco, para que el filtrado no deje halos. Cada celda deja libres 2 px de margen para que el filtrado no mezcle fotogramas vecinos.
+  - Las hojas son el doble de grandes. Sus recortes y sus píxeles por unidad se multiplicaron por 2 sin cambiar nombres ni identificadores, así que las animaciones y el tamaño en el mundo no cambian. Las hojas pixel art originales siguen en git.
+- **Objetos repintados:** los diez sprites de `Items01-03` que usa la escena tienen su versión pintada en `Graphics/Scenarios/Hotel/Props/<sprite>.png`, al doble de resolución. `Case01HotelProps` los importa con el mismo pivote y el doble de píxeles por unidad, y los asigna, así que tamaño, colliders y posición no cambian. El terminal y la placa se pintaron con menos intensidad (0,35) para conservar su texto.
+- **Marco de pantalla (`CaseHUD`):** el nombre del lugar y el objetivo, con `CaseObjectiveBannerUpdater`, que ahora tiene formato configurable, y las motas del Lobby. Va debajo de los demás canvas y no tiene raycaster, así que no tapa clics.
+
+**Verificado en Play Mode**, con capturas a 2329×1011 y 1920×1080: el seguimiento de la cámara, el parallax y el interrogatorio abierto encima. **Sin verificar:** el juego en un teléfono real y las animaciones vistas en movimiento a velocidad real (se revisaron fotograma a fotograma, en tiras). La Habitación 404 y el Caso 02 siguen con su fondo pixel art, aunque ya muestran a los personajes pintados.
+
+> [!bug] La escena se veía borrosa y con píxeles irregulares
+> **Causa:** la `PixelPerfectCamera` tenía una resolución de referencia de 314×173 con `UpscaleRenderTexture`, así que todo se dibujaba a ese tamaño y se ampliaba unas 7 veces. Encima, las texturas estaban comprimidas y escaladas con proporciones no enteras.
+> **Arreglo:** se renderiza a resolución completa, con arte pintado sin compresión de baja calidad y escala uniforme.
+> **Verificado:** con capturas en Play Mode.
+
+## Dependencias
+
+- **Hacia arriba** (quién lo usa): todas las UIs de escena (Room 404 controller, entrance button), objetos interactuables 2D, [[interrogation]] via binder.
+- **Hacia abajo**: [[shards]] (RuneShard, RuneShardInventory), [[interrogation]] Data (NPCProfile), Cases/Data (CaseData).
+- **Terceros**: solo UnityEngine.
+
+## Estado de implementación
+
+| Componente | Estado | Notas |
+|---|---|---|
+| `CaseController` | ✅ | 170 líneas. Singleton por escena, persiste con DontDestroyOnLoad. |
+| `CaseData` | ✅ | ScriptableObject con Objectives/Endings/Shards. `CreateAssetMenu`. |
+| `CaseRuntimeState` | ✅ | 95 líneas. Snapshot inmutable-por-ronda del progreso. |
+| `RuneShardInventory` | ✅ | 55 líneas. HashSet<RuneShard>. |
+| `CaseInterestObject2D` | ✅ | 202 líneas. Scanner 2D con Highlighter + TextBuilder extraídos. |
+| `CaseInterestInput2D` | ✅ | 162 líneas. Input reader para clicks en escena. |
+| `CaseGuardInterrogationTarget2D` | ✅ | 181 líneas. Trigger de interrogatorio gateado por CaseRelevantObjectGate. |
+| `CaseRelevantObjectGate` | ✅ | 167 líneas. Bloqueador contextual. |
+| `CaseInterrogationBinder` | ✅ | 63 líneas. Puente eventos → CaseController. |
+| `Room404SceneController` + helpers | ✅ | Split completo — ver [[interrogation]] y arquitectura anterior. |
+| `Case01_VotosDeCristal` .asset | ✅ | Instanciado en `Assets/Gemma/Data/Cases/`. |
+| `Case03_RoboDistritoVapor` (seeder + escena) | 🟡 | `Case03Seeder` y `Case03TestSceneBuilder` listos; falta correrlos en Unity. Diseño en `documentacion/Case03/design.md`. |
+| Persistencia entre partidas (save) | 🔴 | No implementado. Estado se pierde al cerrar el juego. |
+| Múltiples casos activos | 🔴 | Un `CaseController.Active` global. Cambiar requiere refactor. |
+
+## Decisiones vivas
+
+- **2026-07-12** — Singleton `s_activeController` + `DontDestroyOnLoad` cuando `_persistAcrossScenes`. Razón: la escena Room 404 se carga aparte y necesita acceso al mismo state. Alternativa considerada: pasar refs por evento — descartada porque el binding cross-scene con Unity es doloroso.
+- **2026-07-12** — Objetivos como array indexado en `CaseData` con avance secuencial. Alternativa: grafo de dependencias. Descartada como YAGNI — Case01 es lineal.
+- **2026-12-11** — Case03 copia la estructura de Case02 (seeder + 4 archivos de escena) y la misma secuencia de tipos de objetivo, para reusar el avance que ya funciona. Se eligió el arco "El Robo en el Distrito de Vapor" de la fase Sospecha; gramática nueva: presente perfecto vs pasado simple, estilo indirecto y modales de deducción.
+- **2026-07-12** — `RuneShardInventory` es MonoBehaviour, no ScriptableObject. Razón: el inventario es runtime state, no data editable. Reset al `StartCase`.
+
+## Referencias
+
+- Código: [`Assets/G3MM4/Gameplay/Cases/`](../../Assets/G3MM4/Gameplay/Cases/)
+- Diseño: [[GDD]] §4 (bucle principal), §5.5 (Data Shards/Loadout), [[TDD]] §4.3 (Case Flow)
+- Sistemas conectados: [[interrogation]], [[shards]], [[translation]]
+- Datos activos: `Assets/Gemma/Data/Cases/Case01_VotosDeCristal.asset`

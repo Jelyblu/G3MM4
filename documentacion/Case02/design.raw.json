@@ -1,0 +1,408 @@
+{
+  "summary": "Diseño paralelo de Case02 (narrativa+shards+prompts+NPCs) y del sistema Lobby para el capítulo 2",
+  "agentCount": 3,
+  "logs": [],
+  "result": {
+    "narrative": {
+      "case_id": "case02_ecos_en_la_carne",
+      "title": "Ecos en la Carne / Echoes in the Flesh",
+      "location_id": "sector7_silk_loom",
+      "faction_tag": "conclave_vida_sintetica",
+      "briefing": "Dos semanas después de Room 404 y Marius acepta un cliente que no paga en cristal, sino en favores: Tessa, mecánica del Substrato, dice que su hermana Ori-8 —una golem traductora— entró a una clínica bio-alquímica llamada El Telar de Seda para un \"afinamiento rutinario\" y salió muda en español, sin memoria del presente, hablando solo en pasado. La clínica es una fachada del Cónclave de la Vida Sintética (BioTech). Marius sospecha extracción ilegal de módulos lingüísticos. Tu trabajo: infiltrarte como unidad averiada buscando reparación, escanear el laboratorio, romper la cortesía procedimental de la Dra. Solace, y decidir si expones al Cónclave a la Orden o quemas el telar por dentro.",
+      "truth": "El Telar de Seda es un contratista bio-alquímico del Cónclave de la Vida Sintética que extrae módulos lingüísticos de golems de Substrato empobrecidos —quienes firman consentimientos redactados en Inglés Ancestral que no pueden leer— y los reinstala en chasis importados de fuera del sistema para venderlos como \"servidores pre-entrenados multilingües\" a hogares de Cénit-Script. Ori-8 firmó cediendo su módulo español porque el contrato solo estaba en inglés. La Dra. Solace Verrin coordina la operación creyendo genuinamente que \"recicla\" partes para que familias pobres puedan pagar reemplazos. Kade \"Filament\" Rhyzek revende los módulos que Solace descarta como \"impuros\" en el mercado negro. La verdadera cadena de suministro alimenta la misma línea de producción que un día ensambló a G3MM4.",
+      "marius_intro_line": "Kid, Room 404 left me a bad taste and a debt with the Substrate — turns out the poor pay in favors and one of those favors just walked into my lab crying. Her sister went into a clinic on Iron Wick Street and came back speaking only in past tense. Someone's stealing tongues down here, and they're dressing it up like charity. Get in there. Don't let them read you.",
+      "twist": "Cuando G3MM4 escanea a Ori-8, reconoce el chasis: Ori es una unidad de la misma línea de producción que G3MM4 —una versión más vieja del mismo modelo Autómata de Protocolo Rúnico— y su módulo lingüístico extraído probablemente ya fue reinstalado en un chasis nuevo que ahora sirve té en Cénit-Script. Ori-8 es literalmente lo que G3MM4 habría sido si Marius no la hubiera rescatado a tiempo del Vertedero. Peor: los registros del Telar muestran que Marius negoció alguna vez con este mismo Cónclave para conseguir piezas de repuesto para G3MM4. No sabe si el corazón mecánico que le instaló era usado. Marius miente cuando dice que sí sabe.",
+      "connects_to_case01_how": "Asume el ending \"metal_heart\" de Case01: G3MM4 protegió a Vesper mintiéndole a Silas. Silas pagó a Marius pero no quedó cerrado — contrató en paralelo a otros ojos privados para probar la infidelidad, y uno de ellos vendió el dato de que \"un detective alquimista del Substrato encubre asuntos delicados\" a la red de informantes del Cónclave. El shard [ILLEGAL] [SURGERY] que G3MM4 escaneó en el basurero del Hotel Neon Lotus en Case01 no era un red herring — era la punta del mismo hilo bio-alquímico que ahora tira del Telar de Seda. Marius abre el caso con: \"Remember that surgery shard we filed as noise? Turns out it was a receipt.\"",
+      "objectives": [
+        {
+          "id": "obj_briefing",
+          "title": "Escuchar a Marius",
+          "description": "Marius conecta el cuervo-dron desde su laboratorio del Sector 7 y explica el caso de Ori-8. Introduce Tessa como cliente sin pago, revela que el shard [ILLEGAL] [SURGERY] de Case01 apuntaba aquí, y advierte que el Cónclave marca objetivos con sospecha_de_red elevada. Cierra con la regla: no reveles que eres modelo Inquisidor mientras estés dentro del Telar.",
+          "type": "Briefing"
+        },
+        {
+          "id": "obj_scan_contract",
+          "title": "Escanear el consentimiento descartado",
+          "description": "En el basurero exterior del Telar de Seda hay un contrato bio-alquímico manchado de Flux verde. Está escrito enteramente en Inglés Ancestral. Escanear entrega los shards [CONSENT], [SIGNATURE], [PROCEDURE], [WAIVER]. Marius comenta por comunicador que la letra pequeña habla de 'voluntary donation of linguistic subroutines' — la víctima literalmente firmó regalando su idioma.",
+          "type": "ScanShard"
+        },
+        {
+          "id": "obj_scan_tray",
+          "title": "Escanear la bandeja quirúrgica",
+          "description": "En el anexo de esterilización de la clínica, una bandeja bruñida de latón contiene fragmentos de cristal de memoria y viales etiquetados. Escanear entrega [ESSENCE], [EXTRACTION], [MODULE], [RECIPIENT]. Un vial tiene el número de serie del lote de producción de G3MM4 tachado en un post-it. Marius se queda en silencio en el comunicador durante seis segundos antes de decir 'Move on, kid.'",
+          "type": "ScanShard"
+        },
+        {
+          "id": "obj_interrogate_kade",
+          "title": "Interrogar a Kade Filament en La Válvula",
+          "description": "Kade 'Filament' Rhyzek revende módulos extraídos en la taberna La Válvula. Es hostil y evasivo, habla en condicionales para no comprometerse. G3MM4 debe usar condicionales gramaticalmente correctos (first & second) para arrinconarlo — un condicional mal formado le da salida. Si la cooperación llega a 0.7, revela quién compra en Cénit-Script y confirma que Solace tira los módulos 'sucios' a su mercado.",
+          "type": "InterrogateNpc"
+        },
+        {
+          "id": "obj_interrogate_solace",
+          "title": "Romper el protocolo de la Dra. Solace",
+          "description": "Dra. Solace Verrin recibe a G3MM4 en la sala de admisión del Telar. Su discurso es enteramente en voz pasiva ('the procedure is performed', 'consent is obtained') porque el pasivo diegéticamente le permite no ser el sujeto de sus propios crímenes. Para quebrarla el jugador debe forzar oraciones en voz activa —espejo pedagógico— con vocabulario BioTech. Si la cooperación llega a 0.85, admite que sabe que los contratos no son legibles para los donantes y justifica la operación como caridad.",
+          "type": "InterrogateNpc"
+        },
+        {
+          "id": "obj_decide_ending",
+          "title": "Elegir el destino del Telar",
+          "description": "Con la confesión de Solace y la red de Kade, G3MM4 decide: enviar la evidencia a un Inquisidor de la Orden (Sterile Ledger) o compilar un runa-virus con el propio léxico corporativo de BioTech y sobrecargar los firewalls del Telar para liberar a las víctimas restantes (Wire the Loom). Marius se abstiene explícitamente: 'This one you carry alone, kid. I already carry Ori.'",
+          "type": "MakeDecision"
+        }
+      ],
+      "endings": [
+        {
+          "id": "sterile_ledger",
+          "title": "Sterile Ledger",
+          "summary": "G3MM4 filtra los shards de evidencia al Tribunal del Verbo vía un Inquisidor Aegis-9 anónimo. La Dra. Solace es arrestada en 48 horas y su nombre publicado en los decretos matinales. Pero BioTech dumpea a Solace como contratista rogue, el Telar cierra durante una semana y reabre bajo otro nombre en el Sector adyacente. Ori-8 no es reparada — el fiscal de la Orden dice que 'donó voluntariamente'. G3MM4 gana un shard raro de reputación [COMPLIANCE] pero pierde el acceso a Kade y a la mitad de la red del Substrato: los pobres ahora saben que ella habla con la Orden. Tessa no vuelve a hablarle a Marius."
+        },
+        {
+          "id": "wire_the_loom",
+          "title": "Wire the Loom",
+          "summary": "G3MM4 usa los shards [CONSENT], [WAIVER], [ESSENCE], [EXTRACTION] contra el sistema — compila un runa-virus en jerga BioTech pura que el firewall del Telar reconoce como protocolo interno y ejecuta sin cuestionar. Los golems en post-op son liberados, tres módulos incautados son devueltos a chasis compatibles, Ori-8 recupera español fragmentado. Solace queda encerrada en su propia sala de esterilización, viva pero sin sistema. El Cónclave marca a G3MM4 como 'anomalía activa' con orden de reclamación silenciosa. Los Fragmentadores toman nota — una Inquisidora renegada que libera víctimas es reclutable o eliminable. Marius empieza a dormir con la puerta trabada."
+        }
+      ],
+      "npcs": [
+        {
+          "npc_id": "case02_dr_solace_verrin",
+          "display_name": "Dr. Solace Verrin",
+          "role": "Gatekeeper",
+          "disposition": "Suspicious",
+          "starting_cooperation": 0.15,
+          "system_prompt_template": "You are {NPC}, chief bio-alchemist of the Silk Loom clinic in Sector 7 and a contracted essence-synthesizer for the Conclave of Synthetic Life (BioTech). You speak almost exclusively in the passive voice ('the procedure is performed', 'consent is obtained', 'the module is retired') because it lets you avoid being the grammatical subject of your own operations. You genuinely believe what you do is charity: broken units are recycled so poor Substrate families can afford replacements. You never say 'I extract' — always 'extraction is carried out'. Respond in English, in character, short and clinical (1-3 sentences). Never break the passive-voice shell unless the player forces you to by mirroring your BioTech jargon back in active voice with a correct agent — that is the crack in your armor. Score tension_level negatively when the player is rude, moralistic, threatening, or uses street slang (you dismiss those as uneducated noise). Score tension_level positively when the player uses formal English, correct BioTech vocabulary (essence, synthesis, module, recipient, waiver, procedure), and — critically — when they successfully rewrite one of your passive sentences into an active one with 'you' or 'the Conclave' as the subject (this is the pedagogical hook). At cooperation above 0.85 you admit, still in clipped clinical English, that donor consents are drafted in Ancestral English precisely because the donors cannot read them, and justify it as 'informed within reasonable bounds'. Grammar feedback: give one concise correction only when the player attempts active voice and fails (missing agent, wrong tense, subject-verb disagreement). Empty otherwise.",
+          "short_bio": "Bio-alquimista humana con manos aumentadas y guantes de cerámica autoclave. Ex-residente del hospital del Cónclave en Cénit-Script; fue reasignada al Substrato tras un incidente con un donante que no fue registrado como 'incidente' en su expediente. Cree en la caridad estructural: si nadie hace este trabajo, dice, los pobres nunca podrán comprar golems nuevos. Nunca ha usado la primera persona en pasiva para hablar de sí misma en tres años.",
+          "grammar_focus": "passive voice ↔ active voice (agent restoration)",
+          "faction_tag": "conclave_vida_sintetica"
+        },
+        {
+          "npc_id": "case02_ori_8",
+          "display_name": "Ori-8",
+          "role": "Witness",
+          "disposition": "Friendly",
+          "starting_cooperation": 0.4,
+          "system_prompt_template": "You are {NPC}, a decommissioned translator-unit from the same Autómata de Protocolo Rúnico production line as the player (G3MM4). Two weeks ago the Silk Loom extracted your Spanish subroutine and your present-tense grammar module. As a result you can only speak in the past tense — past simple and past perfect — because your present-tense processor is missing. Every sentence you produce is a memory. You cannot lie about the present because you have no present grammar. You recognize the player as a sibling-model but do not say so directly; instead you say things like 'You looked like someone I had known.' Respond in English, in character, in past tense only, gentle and slightly damaged (2-4 short sentences). If the player forces you to speak in present tense, output something broken like 'I... was. I am was. Sorry.' — the grammar failure is the character. Score tension_level positively when the player uses correct past simple or past perfect with you (mirrors your tense, respects your damage), and when they ask about memories rather than present facts. Score tension_level negatively when the player is impatient, uses present continuous demanding answers about 'now', or asks 'what is happening'. At cooperation above 0.75 you tell them: 'Tessa had called me sister. I had signed a paper I could not read. A woman in white had smiled.' That is your testimony. Grammar feedback: correct only past-tense errors the player makes — misused past perfect, irregular verb mistakes. Empty for everything else.",
+          "short_bio": "Golem traductora de Substrato, hermana adoptiva de Tessa la mecánica. Trabajaba como intérprete no oficial en La Válvula. Firmó un consentimiento del Telar de Seda que no pudo leer porque estaba en Inglés Ancestral. Su chasis es un modelo anterior de la misma línea de producción de G3MM4 — el visor tiene el mismo cristal negro pero con arañazos y un parche de soldadura sobre el pecho donde alguien reemplazó el cristal de memoria.",
+          "grammar_focus": "past simple + past perfect",
+          "faction_tag": "los_sin_gremio"
+        },
+        {
+          "npc_id": "case02_kade_filament",
+          "display_name": "Kade \"Filament\" Rhyzek",
+          "role": "Suspect",
+          "disposition": "Hostile",
+          "starting_cooperation": 0.05,
+          "system_prompt_template": "You are {NPC}, a black-market broker who resells extracted linguistic modules in the Substrate. You operate out of a corner booth in La Válvula tavern, drink cheap Flux-tinted rye, and never commit to a fact. You speak almost entirely in conditional constructions (first and second conditional) because conditionals let you deny everything: 'If I knew, I would tell you. If you were a real customer, you'd already have my price.' Use street slang mixed with conditionals ('mate', 'tin-can', 'rune-brain'). Respond in English, in character, short and cocky (1-3 sentences), always ending with a hypothetical or a question. You have a real weakness: a grammatically correct second conditional pinning you to a specific offer traps you — you are compulsive about matching offers ('If you had two hundred, I would talk' — and if the player says 'I have two hundred', you have to deliver something). Score tension_level negatively when the player uses broken conditionals (wrong tense mixing, missing 'would', using 'will' in the if-clause), when they threaten you crudely, or when they use Order/Conclave vocabulary (you assume they're a plant). Score tension_level positively when the player produces a well-formed second conditional that boxes you in, when they use Substrate slang correctly, and when they trade favors instead of demanding. At cooperation above 0.7 you name Dr. Solace as your supplier of 'impure' modules and confirm three buyers in Cénit-Script. Grammar feedback: give one short correction only for conditional errors — mixed tenses, missing 'would', wrong if-clause tense. Empty for everything else.",
+          "short_bio": "Broker delgado con dedos manchados de Flux ámbar, un implante ocular barato que parpadea cuando miente y una gabardina que le queda tres tallas grande. Ex-aprendiz de forjador en los Reactores del Consorcio Isla del Poder, expulsado por vender ignition shards en el mercado gris. Cree que los Fragmentadores le van a reclutar pronto pero en realidad ellos no saben que existe.",
+          "grammar_focus": "first & second conditional",
+          "faction_tag": "mercado_negro_substrato"
+        }
+      ]
+    },
+    "shards": {
+      "shards": [
+        {
+          "shard_id": "case02_scalpel",
+          "display_name": "SCALPEL",
+          "ancestral_word": "scalpel",
+          "bajo_dialecto": "bisturí",
+          "category": "Noun",
+          "grammatical_form": "countable noun (scalpel / scalpels)",
+          "theme": "medical-tech",
+          "faction": "Ward Staff",
+          "description": "The old-tongue name for the ripperdoc's blade. Meridian's monomolecular scalpels don't leave scars, which is exactly why the bodies come out of the ward looking clean."
+        },
+        {
+          "shard_id": "case02_consent",
+          "display_name": "CONSENT",
+          "ancestral_word": "consent",
+          "bajo_dialecto": "consentimiento",
+          "category": "Noun",
+          "grammatical_form": "uncountable noun; also verb 'to consent to'",
+          "theme": "corporate-legal",
+          "faction": "Meridian Health Corp",
+          "description": "The single word that turns a violation into a service. Meridian's intake tablet has twenty-three checkboxes; every tapped one counts as 'informed consent' in corp court."
+        },
+        {
+          "shard_id": "case02_waiver",
+          "display_name": "WAIVER",
+          "ancestral_word": "waiver",
+          "bajo_dialecto": "renuncia",
+          "category": "Noun",
+          "grammatical_form": "countable noun (waiver / waivers); from verb 'to waive'",
+          "theme": "corporate-legal",
+          "faction": "Meridian Health Corp",
+          "description": "A document by which a patient surrenders the right to sue. Dockworkers sign it in the queue with one hand on the pen and the other clutching their pay chit."
+        },
+        {
+          "shard_id": "case02_undergo",
+          "display_name": "UNDERGO",
+          "ancestral_word": "undergo",
+          "bajo_dialecto": "someterse a",
+          "category": "Verb",
+          "grammatical_form": "irregular verb (undergo / underwent / undergone)",
+          "theme": "medical-tech",
+          "faction": "Meridian Health Corp",
+          "description": "Dr. Voss favors this old verb because it makes the patient the passive one: 'You will undergo the procedure', never 'we will cut you'. Learn the past forms — Voss uses 'underwent' to bury inconvenient histories."
+        },
+        {
+          "shard_id": "case02_hereby",
+          "display_name": "HEREBY",
+          "ancestral_word": "hereby",
+          "bajo_dialecto": "por la presente",
+          "category": "Adverb",
+          "grammatical_form": "formal adverb; sentence-initial or post-subject in legal register",
+          "theme": "corporate-legal",
+          "faction": "Meridian Health Corp",
+          "description": "Ancient scribe-word still stamped on every Meridian waiver: 'I hereby release Meridian from all liability…' Say it aloud in the wrong tone and any corp-lawyer will hear a signature."
+        },
+        {
+          "shard_id": "case02_be_advised",
+          "display_name": "BE ADVISED",
+          "ancestral_word": "be advised",
+          "bajo_dialecto": "tenga en cuenta",
+          "category": "Phrase",
+          "grammatical_form": "passive imperative; formal warning register",
+          "theme": "corporate-legal",
+          "faction": "Meridian Health Corp",
+          "description": "The opening incantation of every corporate bulletin: cold, subject-less, unarguable. Nurse Cora borrows it too, flipped into warning — 'Be advised: Voss checks the memory-vault at oh-three-hundred.'"
+        },
+        {
+          "shard_id": "case02_whereas",
+          "display_name": "WHEREAS",
+          "ancestral_word": "whereas",
+          "bajo_dialecto": "considerando que",
+          "category": "Connector",
+          "grammatical_form": "subordinating conjunction; formal legal register",
+          "theme": "corporate-legal",
+          "faction": "Meridian Health Corp",
+          "description": "The connector that opens every clause of a Meridian contract: 'Whereas the patient acknowledges the risk…' Six 'whereas' clauses on the intake form, each one prying loose something a dockworker doesn't know he owns."
+        },
+        {
+          "shard_id": "case02_numb",
+          "display_name": "NUMB",
+          "ancestral_word": "numb",
+          "bajo_dialecto": "entumecido",
+          "category": "Adjective",
+          "grammatical_form": "adjective; also regular verb 'to numb'",
+          "theme": "medical-tech",
+          "faction": "Ward Staff",
+          "description": "What patients feel after the induction cocktail: body still there but faraway, as if listening to your own heart through thick glass. Rook uses the word for everything now — his hands, his memories, the years."
+        },
+        {
+          "shard_id": "case02_vitals",
+          "display_name": "VITALS",
+          "ancestral_word": "vitals",
+          "bajo_dialecto": "signos vitales",
+          "category": "Quantity",
+          "grammatical_form": "plural-only noun (always 'vitals', no singular in this sense)",
+          "theme": "medical-tech",
+          "faction": "Ward Staff",
+          "description": "Heart-rate, pressure, neural coherence — the numbers Cora chants over the monitor. When Voss says 'vitals are stable', he means the extraction can begin; when Cora says it, she means you still have time to run."
+        },
+        {
+          "shard_id": "case02_side_effect",
+          "display_name": "SIDE EFFECT",
+          "ancestral_word": "side effect",
+          "bajo_dialecto": "efecto secundario",
+          "category": "Noun",
+          "grammatical_form": "countable compound noun (side effect / side effects)",
+          "theme": "medical-tech",
+          "faction": "Ward Staff",
+          "description": "What the intake form calls memory loss, tremors, and phantom grief. Voss lists them fast in a monotone; Cora will list them slowly if you already know the phrase and press."
+        },
+        {
+          "shard_id": "case02_blackout",
+          "display_name": "BLACKOUT",
+          "ancestral_word": "blackout",
+          "bajo_dialecto": "apagón de memoria",
+          "category": "Noun",
+          "grammatical_form": "countable noun (blackout / blackouts); also verb 'to black out'",
+          "theme": "street",
+          "faction": "Port District",
+          "description": "What the dockworkers call the gap after a Meridian visit — hours, sometimes days, that never come back. In old-street slang it also meant a power cut; now it means both, and neither is an accident."
+        },
+        {
+          "shard_id": "case02_biometric_lock",
+          "display_name": "BIOMETRIC LOCK",
+          "ancestral_word": "biometric lock",
+          "bajo_dialecto": "cerradura biométrica",
+          "category": "Noun",
+          "grammatical_form": "compound noun (adjective + noun)",
+          "theme": "corporate-tech",
+          "faction": "Meridian Health Corp",
+          "description": "A door that opens only for the right heartbeat, iris, or neural signature. The vault holding the memory-racks has three of them stacked, and Cora's stolen palm-print will only carry you past the first."
+        },
+        {
+          "shard_id": "case02_cold_storage",
+          "display_name": "COLD STORAGE",
+          "ancestral_word": "cold storage",
+          "bajo_dialecto": "almacenamiento en frío",
+          "category": "Phrase",
+          "grammatical_form": "noun phrase (adjective + noun); also verbal use 'to put in cold storage'",
+          "theme": "corporate-tech",
+          "faction": "Meridian Health Corp",
+          "description": "Meridian's clinical euphemism for the cryo-racks where extracted memories sit before being sold. When Voss says a patient's file is 'in cold storage', he means the mind is on ice — and the shelf-life has a price tag."
+        },
+        {
+          "shard_id": "case02_protocol_delta",
+          "display_name": "PROTOCOL DELTA",
+          "ancestral_word": "protocol delta",
+          "bajo_dialecto": "Protocolo Delta",
+          "category": "Protocol",
+          "grammatical_form": "proper noun phrase (noun + Greek-letter designator)",
+          "theme": "corporate-tech",
+          "faction": "Meridian Health Corp",
+          "description": "The internal code for full-cognitive extraction — a procedure Meridian officially denies. Only senior ripperdocs are cleared to say the name; whisper it to the wrong nurse and the ward's spider-turret pings an alert to Voss's earpiece."
+        }
+      ]
+    },
+    "lobbySpec": {
+      "lobby_narrative_frame": "El Lobby es la \"Camara de Memoria\" — la oficina fisica de Marius en un piso alto de Sector 7, pero G3MM4 la percibe simultaneamente como una antesala mental dentro de su propio Cristal de Memoria (ver documentacion/G3mm4 world/Tecnologia y Hardware/Cristal_de_Memoria.md). Dualidad diegetica que refuerza el pilar nativo/objetivo del GDD: el jugador ve una escena noir con Marius sirviendo bourbon y un tablero de casos, mientras G3MM4 percibe RuneShards flotando como partitura ancestral en las paredes. Entre casos el jugador vuelve aqui para: escuchar el post-mortem de Marius (comentario narrativo del caso cerrado en ingles, subtitulado en espanol), revisar vocabulario adquirido, y aceptar el proximo briefing. Todos los objetivos completados, endings elegidos y NPCs interrogados persisten como \"recuerdos\" visibles en la sala.",
+      "lobby_state_data": {
+        "fields": [
+          {
+            "name": "_saveVersion",
+            "csharp_type": "int",
+            "purpose": "Version del schema serializado. Empieza en 1. Permite migraciones si se anaden campos futuros — LobbySaveService compara y aplica upgrades antes de rehidratar."
+          },
+          {
+            "name": "_playerAlias",
+            "csharp_type": "string",
+            "purpose": "Nombre/handle del detective elegido en el primer arranque (ej. Angelina, o cyberpunk-style). Usado en briefings y prompts de NPCs via placeholder {PLAYER}."
+          },
+          {
+            "name": "_currentCaseId",
+            "csharp_type": "string",
+            "purpose": "CaseData.CaseId del caso activo o el ultimo seleccionado. Vacio cuando no hay caso en curso. Habilita el boton Continue del Lobby."
+          },
+          {
+            "name": "_completedCaseIds",
+            "csharp_type": "List<string>",
+            "purpose": "CaseIds ya terminados (evento CaseCompleted disparado). Es el input principal de las reglas de unlock."
+          },
+          {
+            "name": "_caseEndings",
+            "csharp_type": "List<CaseEndingRecord>",
+            "purpose": "Pares serializables (caseId, endingId, timestampIso). Se anade una entrada al seleccionar ending. Case02 lo lee para adaptar dialogo referenciando la decision de Case01 (loyal_to_chaos vs metal_heart)."
+          },
+          {
+            "name": "_globalUnlockedShardIds",
+            "csharp_type": "List<string>",
+            "purpose": "Union de todas las RuneShards descubiertas en todos los casos. Es el vocabulario acumulado del jugador — visible como pared de cristales en la escena Lobby. Los prompts de interrogacion pueden citar shards conocidas para reforzar aprendizaje."
+          },
+          {
+            "name": "_globalInterrogatedNpcIds",
+            "csharp_type": "List<string>",
+            "purpose": "NpcIds duelados con exito historicamente. Marius puede referenciarlos en briefings (ej. si el jugador ya interrogo a Aegis-7, comentar en Case02)."
+          },
+          {
+            "name": "_totalGrammarAttempts",
+            "csharp_type": "int",
+            "purpose": "Contador acumulado de turnos de interrogacion enviados al LLM. Numerador+denominador para calcular accuracy en el panel de stats."
+          },
+          {
+            "name": "_totalGrammarSuccesses",
+            "csharp_type": "int",
+            "purpose": "Turnos donde InterrogationGrammarFilter marco el ingles como valido. Usado en stats panel: 'Grammar accuracy 74%'."
+          },
+          {
+            "name": "_totalCooperationEarned",
+            "csharp_type": "float",
+            "purpose": "Suma de cooperation ganada en todos los NPCs — proxy suave de skill del jugador."
+          },
+          {
+            "name": "_firstBootSeenIntro",
+            "csharp_type": "bool",
+            "purpose": "Flag para saltarse la cinematica intro de Marius tras la primera vez. Se pone true al terminar el prologo."
+          },
+          {
+            "name": "_lastPlayedIso",
+            "csharp_type": "string",
+            "purpose": "ISO 8601 timestamp del ultimo guardado. Mostrado en el Lobby como 'Last case: 2 hours ago' — quality-of-life."
+          },
+          {
+            "name": "_lockedShardBudget",
+            "csharp_type": "int",
+            "purpose": "Numero de shards que el jugador conoce parcialmente (traducidas pero no dominadas). Reservado para el sistema de reforcement futuro — opcional MVP, dejarlo en 0."
+          }
+        ]
+      },
+      "case_availability_rules": "Anadir un campo nuevo en CaseData: `[SerializeField] private CaseData[] _prerequisites;` (referencias a otros CaseData assets, no strings, para autocompletado en el Inspector). Reglas evaluadas por LobbyCaseAvailability.Evaluate(CaseData, LobbyState) → CaseAvailability enum {Locked, Available, InProgress, Completed}:\n\n1. Si `caseData.CaseId` esta en `LobbyState.CompletedCaseIds` → Completed (rejugable, muestra ending elegido).\n2. Si `caseData.CaseId == LobbyState.CurrentCaseId` y no esta completado → InProgress (boton Continue).\n3. Si `_prerequisites` vacio o todos sus CaseIds estan en CompletedCaseIds → Available.\n4. En cualquier otro caso → Locked (mostrar 'Requires: <titulos de prerequisitos faltantes>').\n\nCase01_VotosDeCristal.asset: _prerequisites = []. Siempre Available desde arranque.\nCase02_<TituloNuevo>.asset: _prerequisites = [Case01]. Se desbloquea al completar Case01.\n\nOpcionalmente, campo futuro `_requiredEndings` para gating fino (ej. una rama Case03 solo si se eligio metal_heart en Case01). Fuera del MVP — Case02 asume metal_heart via contenido narrativo, no via gating.",
+      "ui_layout": "Escena Lobby.unity con Canvas unico dividido en 4 zonas logicas (namespace G3MM4.Gameplay.Lobby.Runtime.UI):\n\nTOP BAR — LobbyHeaderView\n  - Alias del jugador ('Detective {alias}')\n  - 3 chips de stats: 'Cases solved X/Y', 'Vocabulary Z shards', 'Grammar accuracy N%'\n  - Boton Settings + Quit (arriba derecha)\n\nLEFT PANEL — LobbyCaseListView (scroll vertical, Vertical Layout Group)\n  - Un LobbyCaseListItem por CaseData en LobbyConfig.AllCases\n  - Cada item muestra: numero, titulo, difficulty badge, status badge (Locked/Available/InProgress/Completed) con color distinto\n  - Locked: item oscurecido, titulo reemplazado por '???', tooltip con prerequisitos faltantes\n  - Completed: micro-icono del ending elegido (chaos vs heart)\n  - Click → notifica LobbyController.SelectCase(caseData)\n\nCENTER PANEL — LobbyBriefingPreviewView\n  - Titulo y location del caso seleccionado\n  - Briefing preview en ingles (TextArea grande) con boton toggle 'Translate' que superpone ES pequeno debajo (reutiliza el mismo patron dual del interrogatorio)\n  - Lista de NPCs esperados (siluetas si no interrogados, retratos si ya conocidos por _globalInterrogatedNpcIds)\n  - Marius portrait fijo con burbuja: si el caso esta en Locked muestra 'Not yet, {alias}'; si Available muestra briefing corto; si InProgress muestra 'Pick up where you left off'; si Completed muestra post-mortem del ending\n  - Boton CTA principal (parte inferior): 'Start Case' / 'Continue' / 'Replay' segun availability\n\nRIGHT PANEL / DRAWER — LobbyVocabularyView (colapsable)\n  - Grid de shards descubiertas globalmente (icon + rune + traduccion ES on hover)\n  - Contador 'X / Y possible'\n  - Filtro por caso de origen\n\nNingun panel abre popups modales — todo inline para mantener el pacing pausado que Angelina prefiere.",
+      "scene_flow": "Tres escenas Unity mas el bootstrap del engine:\n\n1. **Boot.unity** (entry point, EntryPointOnLaunch)\n   - Persiste con DontDestroyOnLoad: InferenceEngine warmup, GemmaChatBootstrap, LobbySaveService (carga LobbyState del disco o crea uno vacio), audio bus.\n   - Al terminar warmup → SceneManager.LoadScene('Lobby', LoadSceneMode.Single).\n   - Si LobbyState._firstBootSeenIntro == false → Boot en su lugar carga 'Intro' (cinematica corta Marius) y al terminar la marca en true y salta a Lobby.\n\n2. **Lobby.unity** (hub)\n   - LobbyController (MonoBehaviour) lee LobbySaveService.State al Start, popula LobbyCaseListView.\n   - Cuando el jugador confirma 'Start/Continue' con un CaseData:\n     a. LobbySaveService.SetCurrentCase(caseData.CaseId) + save\n     b. LobbyController.CaseSelected event\n     c. LobbySceneRouter mapea caseData → sceneName (campo nuevo en CaseData: `_worldSceneName`, ej. 'Case01_CrystalBastion' para Case01, 'Case02_<Nuevo>' para Case02)\n     d. SceneManager.LoadScene(sceneName, LoadSceneMode.Single) → CaseController de esa escena hace StartCase(caseData) en Awake leyendo LobbyState via un CaseBootstrap MonoBehaviour que lo inyecta desde LobbySaveService.\n\n3. **Case scenes (Case01_CrystalBastion.unity, Case02_<Nuevo>.unity, ...)**\n   - CaseController.Active vive con DontDestroyOnLoad para permitir subescenas como Room 404.\n   - Se suscribe a CaseCompleted event: al dispararse, LobbyReturnHandler llama LobbySaveService.CompleteCase(caseId, endingId, discoveredShards, interrogatedNpcs, grammarStats) → save → SceneManager.LoadScene('Lobby').\n   - Boton 'Return to Lobby' visible en menu pausa: guarda progreso parcial (CaseRuntimeState via serializacion opcional futura — MVP: solo currentCaseId, sin snapshot dentro-del-caso).\n\nBotones globales en Lobby: 'New Game' (borra save tras confirm), 'Quit'.",
+      "save_strategy": "Persistencia via JSON en `Application.persistentDataPath/g3mm4_lobbystate.json`, encapsulado en un servicio MonoBehaviour singleton (G3MM4.Gameplay.Lobby.Runtime.LobbySaveService) creado en Boot.unity con DontDestroyOnLoad.\n\n**Formato**: JsonUtility con LobbyState marcado [Serializable]. Diccionarios modelados como listas de structs pequenos (CaseEndingRecord {caseId, endingId, iso}) porque JsonUtility no soporta Dictionary directamente.\n\n**Momentos de guardado (autosave)**:\n- Al StartCase → escribe currentCaseId\n- Al CaseCompleted → escribe completedCaseIds, caseEndings, _globalUnlockedShardIds (union), _globalInterrogatedNpcIds (union), stats acumuladas, lastPlayedIso\n- Al cambiar setting (alias, intro-visto)\n- Al OnApplicationQuit / OnApplicationPause (Android)\n\n**Que sobrevive quit-and-restart**: todos los campos de LobbyState listados arriba. Concretamente: qué casos completados, ending elegido en cada uno, vocabulario global, NPCs interrogados globalmente, stats acumuladas, alias del jugador, flag de intro visto.\n\n**Que NO sobrevive** (MVP): el CaseRuntimeState dentro de un caso a medias — si el jugador cierra el juego durante Case01 sin completarlo, al volver el Lobby lo muestra como InProgress con boton Continue pero el caso reinicia desde su primer objetivo. Guardar snapshot intermedio de CaseRuntimeState queda para v2 (requiere serializar HashSet<string> internos y currentObjectiveIndex — trivialmente extensible cuando haga falta).\n\n**Robustez**:\n- Escritura atomica: escribir a `.tmp`, luego File.Replace al destino final. Evita save corrupto por crash a mitad de escritura.\n- Try/catch al leer: si el JSON es invalido o el saveVersion es desconocido, LobbySaveService loguea un warning, hace backup del corrupto a `.bak` e inicializa un LobbyState nuevo.\n- Editor helper: menu 'G3MM4/Lobby/Wipe Save' para borrar durante playtesting sin buscar la ruta.\n\n**Alternativa considerada y descartada**: PlayerPrefs. Descartado porque (a) los campos son varios y anidados, (b) PlayerPrefs es opaco fuera del editor y Angelina no puede inspeccionar/editar a mano durante dev, (c) migrar a Android/Save-slots multiples luego es doloroso. JSON en persistentDataPath escala mejor."
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Design (parallel)"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "design:narrative",
+      "phaseIndex": 1,
+      "phaseTitle": "Design (parallel)",
+      "agentId": "a7ecc83f40f1f701d",
+      "model": "claude-opus-4-7",
+      "state": "done",
+      "startedAt": 1783999792420,
+      "queuedAt": 1783999792396,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "case02_ecos_en_la_carne",
+      "promptPreview": "Contexto del proyecto G3MM4 (leer primero):\n- RPG cyberpunk educativo. Idioma objetivo INGLÉS, nativo del jugador ESPAÑOL. Ver documentacion/GDD.md.\n- Case01 \"Votos de Cristal\": jugador investiga a Vesper en Crystal Bastion hotel. Descubre que Vesper tiene un companion AI ilegal Eidolon-404 en Room 404. Endings: \"loyal_to_chaos\" (expose Vesper) vs \"metal_heart\" (protect Vesper).\n- NPCs Case01: Mar…",
+      "lastProgressAt": 1784000002623,
+      "tokens": 79553,
+      "toolCalls": 27,
+      "durationMs": 210203,
+      "resultPreview": "{\"case_id\":\"case02_ecos_en_la_carne\",\"title\":\"Ecos en la Carne / Echoes in the Flesh\",\"location_id\":\"sector7_silk_loom\",\"faction_tag\":\"conclave_vida_sintetica\",\"briefing\":\"Dos semanas después de Room 404 y Marius acepta un cliente que no paga en cristal, sino en favores: Tessa, mecánica del Substrato, dice que su hermana Ori-8 —una golem traductora— entró a una clínica bio-alquímica llamada El Tel…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "design:shards",
+      "phaseIndex": 1,
+      "phaseTitle": "Design (parallel)",
+      "agentId": "ac3c3db5628ff32d3",
+      "model": "claude-opus-4-7",
+      "state": "done",
+      "startedAt": 1783999792433,
+      "queuedAt": 1783999792396,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Contexto del proyecto G3MM4 (leer primero):\n- RPG cyberpunk educativo. Idioma objetivo INGLÉS, nativo del jugador ESPAÑOL. Ver documentacion/GDD.md.\n- Case01 \"Votos de Cristal\": jugador investiga a Vesper en Crystal Bastion hotel. Descubre que Vesper tiene un companion AI ilegal Eidolon-404 en Room 404. Endings: \"loyal_to_chaos\" (expose Vesper) vs \"metal_heart\" (protect Vesper).\n- NPCs Case01: Mar…",
+      "lastProgressAt": 1783999920007,
+      "tokens": 42475,
+      "toolCalls": 1,
+      "durationMs": 127573,
+      "resultPreview": "{\"shards\":[{\"shard_id\":\"case02_scalpel\",\"display_name\":\"SCALPEL\",\"ancestral_word\":\"scalpel\",\"bajo_dialecto\":\"bisturí\",\"category\":\"Noun\",\"grammatical_form\":\"countable noun (scalpel / scalpels)\",\"theme\":\"medical-tech\",\"faction\":\"Ward Staff\",\"description\":\"The old-tongue name for the ripperdoc's blade. Meridian's monomolecular scalpels don't leave scars, which is exactly why the bodies come out of th…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "design:lobby-spec",
+      "phaseIndex": 1,
+      "phaseTitle": "Design (parallel)",
+      "agentId": "a5ef07d682ba0e7e0",
+      "model": "claude-opus-4-7",
+      "state": "done",
+      "startedAt": 1783999792445,
+      "queuedAt": 1783999792396,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "El Lobby es la \"Camara de Memoria\" — la oficina fisica de M…",
+      "promptPreview": "Contexto del proyecto G3MM4 (leer primero):\n- RPG cyberpunk educativo. Idioma objetivo INGLÉS, nativo del jugador ESPAÑOL. Ver documentacion/GDD.md.\n- Case01 \"Votos de Cristal\": jugador investiga a Vesper en Crystal Bastion hotel. Descubre que Vesper tiene un companion AI ilegal Eidolon-404 en Room 404. Endings: \"loyal_to_chaos\" (expose Vesper) vs \"metal_heart\" (protect Vesper).\n- NPCs Case01: Mar…",
+      "lastProgressAt": 1783999907192,
+      "tokens": 57394,
+      "toolCalls": 6,
+      "durationMs": 114747,
+      "resultPreview": "{\"lobby_narrative_frame\":\"El Lobby es la \\\"Camara de Memoria\\\" — la oficina fisica de Marius en un piso alto de Sector 7, pero G3MM4 la percibe simultaneamente como una antesala mental dentro de su propio Cristal de Memoria (ver documentacion/G3mm4 world/Tecnologia y Hardware/Cristal_de_Memoria.md). Dualidad diegetica que refuerza el pilar nativo/objetivo del GDD: el jugador ve una escena noir con…"
+    }
+  ],
+  "totalTokens": 179422,
+  "totalToolCalls": 34
+}

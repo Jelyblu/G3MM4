@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7b8f9edc1b63004581f38a89dafb48d, type: 3}
+  m_Name: case02_blackout
+  m_EditorClassIdentifier: Assembly-CSharp::G3MM4.Gameplay.Shards.Data.RuneShard
+  _runeId: case02_blackout
+  _displayName: BLACKOUT
+  _ancestralWord: blackout
+  _bajoDialecto: "apag\xF3n de memoria"
+  _category: 1
+  _rarity: 0
+  _initialState: 0
+  _grammarTag: countable noun (blackout / blackouts); also verb 'to black out'
+  _topicTag: street
+  _factionTag: Port District
+  _powerLevel: 1
+  _description: "What the dockworkers call the gap after a Meridian visit \u2014
+    hours, sometimes days, that never come back. In old-street slang it also meant
+    a power cut; now it means both, and neither is an accident."

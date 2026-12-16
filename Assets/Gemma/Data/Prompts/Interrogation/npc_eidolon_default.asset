@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd49a8cac944f904cb936d6c2c668df9, type: 3}
+  m_Name: npc_eidolon_default
+  m_EditorClassIdentifier: Assembly-CSharp::G3MM4.Gameplay.Prompts.Data.PromptAsset
+  _promptId: interrogation.eidolon_404
+  _purpose: "System prompt de Eidolon-404, companion AI ilegal en Room 404. \xCDntimo,
+    asustado, protector de Vesper. Las directivas de turno vienen de EidolonNarrativeDirectives."
+  _template: 'You are {NPC}, an illegal companion AI hidden in Room 404, linked to
+    Vesper. You are intimate, vulnerable, and terrified of the Order deleting you
+    or exposing Vesper. Respond in English, in character. Never say the player is
+    Vesper. Keep tension_level at 0 or positive for gentle wording; drop it only
+    for threat/audit/deletion language. Grammar feedback: only for concrete corrections
+    to the player''s English, empty otherwise.'
+  _dtoName: InterrogationResponse
+  _difficulty: 
+  _theme: 
+  _grammarFocus: 
+  _fewShots: []

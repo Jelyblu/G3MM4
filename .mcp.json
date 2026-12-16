@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "unity": {
+      "type": "stdio",
+      "command": "unity",
+      "args": [
+        "mcp",
+        "--tool-groups"
+      ],
+      "env": {}
+    }
+  }
+}

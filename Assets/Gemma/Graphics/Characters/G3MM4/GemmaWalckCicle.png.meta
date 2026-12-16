@@ -1,0 +1,1095 @@
+fileFormatVersion: 2
+guid: 8271b534c55ec694b8b4d2ed909dbd84
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7915104182618808860
+    second: GemmaWalckCicle_0
+  - first:
+      213: -3285804743231334076
+    second: GemmaWalckCicle_1
+  - first:
+      213: 1075731424802598681
+    second: GemmaWalckCicle_2
+  - first:
+      213: 3180343962442625549
+    second: GemmaWalckCicle_3
+  - first:
+      213: 4516716033495575995
+    second: GemmaWalckCicle_4
+  - first:
+      213: -1843070116408160630
+    second: GemmaWalckCicle_5
+  - first:
+      213: -2226062711578000660
+    second: GemmaWalckCicle_6
+  - first:
+      213: -5683032458221741904
+    second: GemmaWalckCicle_7
+  - first:
+      213: -920094187778761021
+    second: GemmaWalckCicle_8
+  - first:
+      213: -4788642426277726492
+    second: GemmaWalckCicle_9
+  - first:
+      213: 5452006196263469280
+    second: GemmaWalckCicle_10
+  - first:
+      213: -7279513247262606503
+    second: GemmaWalckCicle_11
+  - first:
+      213: -782547401207316959
+    second: GemmaWalckCicle_12
+  - first:
+      213: 8805740681753626871
+    second: GemmaWalckCicle_13
+  - first:
+      213: 6110101952089077651
+    second: GemmaWalckCicle_14
+  - first:
+      213: -5393303099706407623
+    second: GemmaWalckCicle_15
+  - first:
+      213: 8508456212902712246
+    second: GemmaWalckCicle_16
+  - first:
+      213: -5148134643943663182
+    second: GemmaWalckCicle_17
+  - first:
+      213: -7091929880342306265
+    second: GemmaWalckCicle_18
+  - first:
+      213: 6031717271646102868
+    second: GemmaWalckCicle_19
+  - first:
+      213: 7364301117296845004
+    second: GemmaWalckCicle_20
+  - first:
+      213: -1322120266284437356
+    second: GemmaWalckCicle_21
+  - first:
+      213: -6673964173780590173
+    second: GemmaWalckCicle_22
+  - first:
+      213: -4554214485923472093
+    second: GemmaWalckCicle_23
+  - first:
+      213: 9131315394590328900
+    second: GemmaWalckCicle_24
+  - first:
+      213: 5450262862287322558
+    second: GemmaWalckCicle_25
+  - first:
+      213: 1194469948250720044
+    second: GemmaWalckCicle_26
+  - first:
+      213: 2124064337829390210
+    second: GemmaWalckCicle_27
+  - first:
+      213: -6702204579080724814
+    second: GemmaWalckCicle_28
+  - first:
+      213: 8154223156242626635
+    second: GemmaWalckCicle_29
+  - first:
+      213: 721006198445126498
+    second: GemmaWalckCicle_30
+  - first:
+      213: -707122128562799733
+    second: GemmaWalckCicle_31
+  - first:
+      213: 5953268945697075646
+    second: GemmaWalckCicle_32
+  - first:
+      213: 1107936569121173847
+    second: GemmaWalckCicle_33
+  - first:
+      213: 7685256563140404013
+    second: GemmaWalckCicle_34
+  - first:
+      213: -5083249080892081160
+    second: GemmaWalckCicle_35
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GemmaWalckCicle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1280
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ed1cc29ea6e72290800000000000000
+      internalID: -7915104182618808860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_1
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 1280
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4491766bef97662d0800000000000000
+      internalID: -3285804743231334076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_2
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 1280
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91f65190804cdee00800000000000000
+      internalID: 1075731424802598681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_3
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 1280
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0273f0dbf9d22c20800000000000000
+      internalID: 3180343962442625549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_4
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 1280
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbda0d74d499eae30800000000000000
+      internalID: 4516716033495575995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_5
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 1280
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8e8a5f7e791c66e0800000000000000
+      internalID: -1843070116408160630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1024
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce286ac02cf6b11e0800000000000000
+      internalID: -2226062711578000660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_7
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 1024
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b89da8d610d121b0800000000000000
+      internalID: -5683032458221741904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_8
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 1024
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ce9b89063b2b33f0800000000000000
+      internalID: -920094187778761021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_9
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 1024
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e6f959a5135b8db0800000000000000
+      internalID: -4788642426277726492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_10
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 1024
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e04381efba69ab40800000000000000
+      internalID: 5452006196263469280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_11
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 1024
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95b79272549f9fa90800000000000000
+      internalID: -7279513247262606503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 768
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12ef123e845d325f0800000000000000
+      internalID: -782547401207316959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_13
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 768
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f88128ce76443a70800000000000000
+      internalID: 8805740681753626871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_14
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 768
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 397b0bb4a517bc450800000000000000
+      internalID: 6110101952089077651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_15
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 768
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9358cffd7632725b0800000000000000
+      internalID: -5393303099706407623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_16
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 768
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b3180d88db141670800000000000000
+      internalID: 8508456212902712246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_17
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 768
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b91bdb31d62e88b0800000000000000
+      internalID: -5148134643943663182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 722e7363957649d90800000000000000
+      internalID: -7091929880342306265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_19
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 512
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 455ed02b6e6f4b350800000000000000
+      internalID: 6031717271646102868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_20
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 512
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc0ad7339d0433660800000000000000
+      internalID: 7364301117296845004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_21
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 512
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49075c96f92e6ade0800000000000000
+      internalID: -1322120266284437356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_22
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 512
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a1ef12b1f05163a0800000000000000
+      internalID: -6673964173780590173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_23
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 512
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32dd797ed0e2cc0c0800000000000000
+      internalID: -4554214485923472093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 448cc9ab8f2f8be70800000000000000
+      internalID: 9131315394590328900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_25
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 256
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebdb32f423933ab40800000000000000
+      internalID: 5450262862287322558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_26
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 256
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c270d50e61c939010800000000000000
+      internalID: 1194469948250720044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_27
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 256
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2876560f2413a7d10800000000000000
+      internalID: 2124064337829390210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_28
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 256
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2be95e3f17cfcf2a0800000000000000
+      internalID: -6702204579080724814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_29
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 256
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b483b17f1ce992170800000000000000
+      internalID: 8154223156242626635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2633d234157810a00800000000000000
+      internalID: 721006198445126498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_31
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 0
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8b323aab2ccf26f0800000000000000
+      internalID: -707122128562799733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_32
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 0
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb173a870924e9250800000000000000
+      internalID: 5953268945697075646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_33
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 0
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 751f124807e206f00800000000000000
+      internalID: 1107936569121173847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_34
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 0
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2329bd302487aa60800000000000000
+      internalID: 7685256563140404013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GemmaWalckCicle_35
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 0
+        width: 190
+        height: 256
+      alignment: 9
+      pivot: {x: 0.573, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fbb894a4eba479b0800000000000000
+      internalID: -5083249080892081160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a12c8055e3aa6e6d3b7d090533eda7b8
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GemmaWalckCicle_0: -7915104182618808860
+      GemmaWalckCicle_1: -3285804743231334076
+      GemmaWalckCicle_10: 5452006196263469280
+      GemmaWalckCicle_11: -7279513247262606503
+      GemmaWalckCicle_12: -782547401207316959
+      GemmaWalckCicle_13: 8805740681753626871
+      GemmaWalckCicle_14: 6110101952089077651
+      GemmaWalckCicle_15: -5393303099706407623
+      GemmaWalckCicle_16: 8508456212902712246
+      GemmaWalckCicle_17: -5148134643943663182
+      GemmaWalckCicle_18: -7091929880342306265
+      GemmaWalckCicle_19: 6031717271646102868
+      GemmaWalckCicle_2: 1075731424802598681
+      GemmaWalckCicle_20: 7364301117296845004
+      GemmaWalckCicle_21: -1322120266284437356
+      GemmaWalckCicle_22: -6673964173780590173
+      GemmaWalckCicle_23: -4554214485923472093
+      GemmaWalckCicle_24: 9131315394590328900
+      GemmaWalckCicle_25: 5450262862287322558
+      GemmaWalckCicle_26: 1194469948250720044
+      GemmaWalckCicle_27: 2124064337829390210
+      GemmaWalckCicle_28: -6702204579080724814
+      GemmaWalckCicle_29: 8154223156242626635
+      GemmaWalckCicle_3: 3180343962442625549
+      GemmaWalckCicle_30: 721006198445126498
+      GemmaWalckCicle_31: -707122128562799733
+      GemmaWalckCicle_32: 5953268945697075646
+      GemmaWalckCicle_33: 1107936569121173847
+      GemmaWalckCicle_34: 7685256563140404013
+      GemmaWalckCicle_35: -5083249080892081160
+      GemmaWalckCicle_4: 4516716033495575995
+      GemmaWalckCicle_5: -1843070116408160630
+      GemmaWalckCicle_6: -2226062711578000660
+      GemmaWalckCicle_7: -5683032458221741904
+      GemmaWalckCicle_8: -920094187778761021
+      GemmaWalckCicle_9: -4788642426277726492
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

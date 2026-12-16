@@ -1,0 +1,8 @@
+# Python packages for the scripts in this folder, installed in ComfyUI's venv ($COMFYUI_DIR/.venv).
+# torch 2.11.0+cu128 comes from ComfyUI's own install (--index-url https://download.pytorch.org/whl/cu128).
+numpy==2.5.4
+opencv-python-headless==5.1.0
+pillow==13.0.0
+rembg            # pack.py: BiRefNet matte ('birefnet-general'); downloads its model on first use
+onnxruntime-gpu
+huggingface_hub  # download_models.py

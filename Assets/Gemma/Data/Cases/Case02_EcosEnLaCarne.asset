@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d882cc7ad79134140a1c01d0b6525d61, type: 3}
+  m_Name: Case02_EcosEnLaCarne
+  m_EditorClassIdentifier: Assembly-CSharp::G3MM4.Gameplay.Cases.Data.CaseData
+  _caseId: case02_ecos_en_la_carne
+  _title: Echoes in the Flesh
+  _difficulty: 2
+  _locationId: sector7_silk_loom
+  _factionTag: conclave_vida_sintetica
+  _briefing: "Two weeks after Room 404 Marius takes on a client who pays in favors, not crystal. Tessa, a Substrate mechanic, says her sister Ori-8 \u2014 a translator-golem \u2014 walked into a bio-alchemy clinic called the Silk Loom for a 'routine tuning' and came back mute in Spanish, speaking only in the past tense. Infiltrate as a broken unit, scan the lab, crack Dr. Solace's procedural courtesy, and decide whether to expose the Conclave to the Order or burn the Loom from the inside."
+  _briefingSpanish: "Dos semanas despu\xE9s de la Habitaci\xF3n 404, Marius acepta un cliente que paga con favores, no con cristal. Tessa, mec\xE1nica del Substrato, cuenta que su hermana Ori-8, una g\xF3lem traductora, entr\xF3 a una cl\xEDnica de bioalquimia llamada el Telar de Seda para un 'ajuste de rutina' y volvi\xF3 muda en espa\xF1ol, hablando solo en pasado. Inf\xEDltrate como unidad averiada, escanea el laboratorio, rompe la cortes\xEDa cl\xEDnica de la Dra. Solace y decide si expones al C\xF3nclave ante la Orden o quemas el Telar desde adentro."
+  _truth: "The Silk Loom is a bio-alchemy contractor for the Conclave of Synthetic Life. It extracts linguistic modules from impoverished Substrate golems \u2014 who sign Ancestral-English consent forms they cannot read \u2014 and reinstalls them in imported chassis sold as 'pre-trained multilingual servants' to C\xE9nit-Script households. The same supply chain once fed the production line that assembled G3MM4."
+  _prerequisites:
+  - {fileID: 11400000, guid: cd707e5a4a288434995c1bd4dcf0ea1c, type: 2}
+  _worldSceneName: Case02Test
+  _availableShards:
+  - {fileID: 11400000, guid: f1c0d4190beb0004e94c57ec3a575be6, type: 2}
+  - {fileID: 11400000, guid: a028506942306ab419de1e48ea1a674d, type: 2}
+  - {fileID: 11400000, guid: c8dc5b818e9c5b44aa6e512578f39be2, type: 2}
+  - {fileID: 11400000, guid: 14065ac4be94ad64ab23a78666924bb4, type: 2}
+  - {fileID: 11400000, guid: fb19ceb0487159b468f589345c86b755, type: 2}
+  - {fileID: 11400000, guid: c4f5c92a07c02df4c9b3bd7db125be94, type: 2}
+  - {fileID: 11400000, guid: 4f380b42f583776448f1532662b79bf8, type: 2}
+  - {fileID: 11400000, guid: d09d69d4e1d5c68479b9449b94fa6ce1, type: 2}
+  - {fileID: 11400000, guid: 64b196eb5b25e094fa556f4d7b339f5f, type: 2}
+  - {fileID: 11400000, guid: 7783e827bb708d44697aca1192db4e8a, type: 2}
+  - {fileID: 11400000, guid: 631c3f95fba37bc4d9e5cfbb27af9282, type: 2}
+  - {fileID: 11400000, guid: bd47e7c72a4acf84abf1cb6dba7555af, type: 2}
+  - {fileID: 11400000, guid: c9ce1d30f5862ec498e0a4a125b2f739, type: 2}
+  - {fileID: 11400000, guid: ce997659ce38f5647b48ff7c5de97788, type: 2}
+  _requiredShards:
+  - {fileID: 11400000, guid: a028506942306ab419de1e48ea1a674d, type: 2}
+  - {fileID: 11400000, guid: c8dc5b818e9c5b44aa6e512578f39be2, type: 2}
+  - {fileID: 11400000, guid: 14065ac4be94ad64ab23a78666924bb4, type: 2}
+  - {fileID: 11400000, guid: 64b196eb5b25e094fa556f4d7b339f5f, type: 2}
+  - {fileID: 11400000, guid: ce997659ce38f5647b48ff7c5de97788, type: 2}
+  _npcs:
+  - {fileID: 11400000, guid: 80fd7e26c9d71bb4fade6b05014c8116, type: 2}
+  - {fileID: 11400000, guid: b403046d88e212c4b9804842a1a8d87f, type: 2}
+  - {fileID: 11400000, guid: fb73d14f999ff04449075e8a900e09b2, type: 2}
+  _objectives:
+  - _objectiveId: obj_briefing
+    _type: 0
+    _title: Listen to Marius
+    _description: 'Marius connects the crow-drone from his lab and explains the Ori-8 case, revealing the ILLEGAL SURGERY shard from Case01 pointed here. Rule: do not reveal you are an Inquisitor model inside the Loom.'
+    _reconstructionPuzzle: {fileID: 0}
+  - _objectiveId: obj_scan_contract
+    _type: 1
+    _title: Scan the discarded consent
+    _description: A stained bio-alchemy contract in the outer dumpster, written entirely in Ancestral English. Yields CONSENT, HEREBY, WHEREAS, WAIVER shards.
+    _reconstructionPuzzle: {fileID: 0}
+  - _objectiveId: obj_scan_tray
+    _type: 1
+    _title: Scan the surgical tray
+    _description: A brass tray in the sterilization annex contains memory-crystal fragments and labeled vials. Yields SCALPEL, UNDERGO, SIDE EFFECT, VITALS, PROTOCOL DELTA.
+    _reconstructionPuzzle: {fileID: 0}
+  - _objectiveId: obj_interrogate_kade
+    _type: 2
+    _title: "Interrogate Kade Filament at La V\xE1lvula"
+    _description: "Kade speaks in conditionals. Corner him with a well-formed second conditional to force a specific offer; at cooperation 0.7 he names Dr. Solace and the C\xE9nit-Script buyers."
+    _reconstructionPuzzle: {fileID: 0}
+  - _objectiveId: obj_interrogate_solace
+    _type: 2
+    _title: Crack Dr. Solace's protocol
+    _description: Solace speaks in the passive voice to avoid being the subject of her crimes. Force her passives into active voice using BioTech vocabulary. At cooperation 0.85 she admits donors cannot read their contracts.
+    _reconstructionPuzzle: {fileID: 0}
+  - _objectiveId: obj_decide_ending
+    _type: 4
+    _title: Choose the Loom's fate
+    _description: Send evidence to the Order (Sterile Ledger) or compile a runa-virus in BioTech jargon to overload the Loom's firewalls and free the remaining victims (Wire the Loom).
+    _reconstructionPuzzle: {fileID: 0}
+  _endings:
+  - _endingId: sterile_ledger
+    _title: Sterile Ledger
+    _summary: G3MM4 leaks the evidence to the Tribunal of the Word via an anonymous Aegis-9 Inquisitor. Dr. Solace is arrested in 48 hours; BioTech dumps her as a rogue contractor and the Loom reopens under another name in a nearby sector. Ori-8 is not repaired. G3MM4 gains a rare COMPLIANCE reputation shard but loses access to Kade and half the Substrate network.
+  - _endingId: wire_the_loom
+    _title: Wire the Loom
+    _summary: "G3MM4 uses CONSENT, WAIVER, ESSENCE, EXTRACTION shards against the system \u2014 compiling a runa-virus in pure BioTech jargon that the Loom's firewall executes as internal protocol. Post-op golems are freed; Ori-8 recovers fragmented Spanish. The Conclave marks G3MM4 as an 'active anomaly' with a silent-reclamation order."
+  _coverArt: {fileID: 21300000, guid: 8e4dc7508320bb129a10db0e6fb61000, type: 3}
+  _lockedTeaser: "Una mec\xE1nica del Sustrato jura que a su hermana le borraron la voz en una cl\xEDnica de seda. Paga en favores, no en cristal."
