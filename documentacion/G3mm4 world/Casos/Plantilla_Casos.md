@@ -13,7 +13,7 @@ dificultad: 🟢/🟡/🔴
 ## 📜 El Escándalo (The Tea)
 - **El Cliente:** ¿Quién nos paga y por qué está desesperado/enojado?
 - **El Rumor:** Lo que dicen las calles del [[Sociedad y Facciones/Bajo_Dialecto|Bajo Dialecto]].
-- **La Verdad Oculta:** Lo que nadie se atreve a decir en Inglés Ancestral.
+- **La Verdad Oculta:** Lo que nadie se atreve a decir en Lengua Ancestral.
 
 ## 🔍 La Ruta del Chisme (Investigación)
 1. **Punto A (La Fachada):** Lo que parece normal. Shards: `[GLAMOUR]`, `[PERFECT]`.

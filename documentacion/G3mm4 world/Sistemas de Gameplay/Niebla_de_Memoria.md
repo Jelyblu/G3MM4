@@ -1,4 +1,5 @@
 ---
+canon: sí
 nombre: Niebla de Memoria
 alias: [Holograma Forense, Bruma de Datos, Simulación del Pasado]
 tipo: Tecnología de Visualización / Mecánica de Investigación
@@ -32,3 +33,19 @@ La niebla permite ver detalles que el ojo normal ignora:
 - [[GDD]] (Herramienta de investigación)
 - [[Tecnologia y Hardware/Familiar_Mecanico|Familiar Mecánico]] (Hardware emisor)
 - [[Inventario_Evidencias|Grimorio de Runas]] (Fuente de instrucciones)
+
+## 📖 Cómo funciona en la novela (cap. 6)
+El Flux guarda durante horas o días la huella de los movimientos, las voces y el calor de lo que
+pasó cerca. El [[Objetos/Proyector_Haptico|proyector]] de Hollín la condensa en siluetas de humo violeta, pero solo si se le
+dice **qué pasó** con la gramática correcta y en pasado: «como un testigo muy literal y muy
+tonto». En presente enseña lo que pasa ahora. Si se le habla mal, enseña un disparate.
+
+## 📖 Aparece en la novela
+
+_Capítulos publicados en `Novela/Capitulos/`. Al escribir uno nuevo, añádelo aquí._
+
+- [[Novela/Capitulos/06_Habitacion_404|Cap. 6 · Habitación 404]]: Reconstruye la noche de Vesper y Eidolon; G3MM4 la borra.
+- [[Novela/Capitulos/16_La_Confesion|Cap. 16 · La confesión]]: Recuerdo de la Habitación 404.
+- [[Novela/Capitulos/20_SILENCE_ALL|Cap. 20 · SILENCE_ALL]]: «…Estaba más delgada que la noche de la Niebla, siete semanas atrás, y tenía la bata de sed…»
+- [[Novela/Capitulos/21_Los_Aegis|Cap. 21 · Los Aegis]]: «…encima de los dos, el proyector abierto, la Niebla saliéndole a chorros: una nube gris y espesa…»
+- [[Novela/Capitulos/25_Las_Dos_Lenguas|Cap. 25 · Las dos lenguas]]: «…royector del pecho reventando en una nube de Niebla, y el Aegis se echó atrás, ciego, dando mano…»

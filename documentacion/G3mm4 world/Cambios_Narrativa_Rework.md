@@ -1,6 +1,9 @@
 # Registro de Cambios Narrativos: Rework "Rune-Cyberpunk"
 
-Este documento detalla la transformación del universo de **G3MM4** a un híbrido de **Cyberpunk** y **Fantasía Medieval (Arcane-punk)**, manteniendo terminología técnica en un contexto arcano.
+> [!note] Superado en parte (11-dic-2026)
+> Los idiomas ya no se equiparan a inglés y español dentro del mundo: la Lengua Ancestral es el idioma que el jugador quiera aprender y el Bajo Dialecto es el suyo. Y el Bajo Dialecto de G3MM4 no es un glitch: es un módulo de segunda mano que le instaló Marius. Ver [[Novela/01_Decisiones_Pendientes]]. Este registro se conserva como historia.
+
+Este documento detalla la transformación del universo de **[[Characters/G3MM4|G3MM4]]** a un híbrido de **Cyberpunk** y **Fantasía Medieval (Arcane-punk)**, manteniendo terminología técnica en un contexto arcano.
 
 ## 1. Cambio de Paradigma (Concepto Core)
 
@@ -15,7 +18,7 @@ Este documento detalla la transformación del universo de **G3MM4** a un híbrid
 
 ### G3MM4
 - **Rol:** **Inquisidora-Detective**.
-- **Cambio Clave:** Un gólem inquisidor cuyo cristal de memoria fue hackeado. Usa un visor de neón y puertos de datos de cobre. Sus pensamientos son en español por un error de sistema.
+- **Cambio Clave:** Un gólem [[Sociedad y Facciones/Inquisidores|inquisidor]] cuyo cristal de memoria fue hackeado. Usa un visor de neón y puertos de datos de cobre. Sus pensamientos son en español por un error de sistema.
 
 ### Marius (The Rune-Tracer)
 - **Rol:** **Detective Alquimista**.
@@ -27,13 +30,13 @@ Este documento detalla la transformación del universo de **G3MM4** a un híbrid
 
 ## 3. Geografía y Facciones
 
-- **Mega-Gremios Corporativos:** Facciones que funcionan como megacorporaciones pero con estructura de gremios antiguos (ej: *La Orden de la Flor de Cristal* controla los servidores de datos).
-- **Sector 7 (El Substrato):** Suburbios llenos de neón rúnico, lluvia de hollín y tecnología de vapor hackeada.
+- **Mega-Gremios Corporativos:** Facciones que funcionan como megacorporaciones pero con estructura de gremios antiguos (ej: *[[Sociedad y Facciones/La_Orden_de_Cénit-Script|La Orden]] de la [[Corpos/Corporaciones_Ciudad|Flor de Cristal]]* controla los servidores de datos).
+- **[[Zonas/Sectores/Sector_7|Sector 7]] (El [[Zonas/Sectores_Ciudad|Substrato]]):** Suburbios llenos de neón rúnico, lluvia de hollín y tecnología de vapor hackeada.
 - **Cénit-Script (El Cénit):** La Ciudad Alta con firewalls perfectos y magia de alta fidelidad.
 
 ## 4. Metáforas de Gameplay (Cyber-Arcanas)
 
-- **Rune-Hacking Sintáctico:** Reconstruir crímenes manipulando palabras como paquetes de datos en una "Niebla de Memoria" (Simulación de Hacking).
+- **[[Sistemas de Gameplay/Rune_Hacking_Sintactico|Rune-Hacking Sintáctico]]:** Reconstruir crímenes manipulando palabras como paquetes de datos en una "[[Sistemas de Gameplay/Niebla_de_Memoria|Niebla de Memoria]]" (Simulación de Hacking).
 - **Rune-Data Shards:** Fragmentos de cristal que contienen vocabulario en inglés, equipables en la **Memoria RAM** de G3MM4.
 - **Duelos de Voluntades:** Interrogatorios que funcionan como un duelo de firewalls donde la gramática inglesa es el virus o la llave de acceso.
 - **Grimorio Digital:** El sistema de inventario y loadout, diseñado como un libro antiguo con interfaz de neón.

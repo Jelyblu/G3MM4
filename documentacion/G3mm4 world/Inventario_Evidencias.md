@@ -1,4 +1,5 @@
 ---
+canon: sí
 nombre: Grimorio de Rune-Data Shards
 alias: Data Shards / Memoria de Cristal
 tipo: Sistema de Juego (Core Mechanic)
@@ -11,13 +12,13 @@ interfaz: Grimorio Digital de Neón (HUD)
 > "Un comando mal compilado es un glitch para quien lo lanza. Ordena tus runas en la memoria RAM, Golem."
 
 ## 💾 Visión General
-En Lexicora, G3MM4 no recolecta piezas de datos genéricas, recolecta **Rune-Data Shards** (Fragmentos de Datos Rúnicos). Estos fragmentos contienen el código de la Lengua Ancestral. El Grimorio funciona como su "banco de memoria rúnica" y es la herramienta que el jugador utiliza para hackear el sistema y resolver crímenes.
+En [[Zonas/Sectores_Ciudad|Lexicora]], [[Characters/G3MM4|G3MM4]] no recolecta piezas de datos genéricas, recolecta **Rune-Data Shards** (Fragmentos de Datos Rúnicos). Estos fragmentos contienen el código de la Lengua Ancestral. El Grimorio funciona como su "banco de memoria rúnica" y es la herramienta que el jugador utiliza para hackear el sistema y resolver crímenes.
 
 ## 🗂️ Clasificación de Rune-Data Shards (Tipos de Ítem)
 
 ### 1. Runas de Ejecución (Verbos)
 - **Color de UI Sugerido:** Oro / Ámbar de Neón.
-- **Función:** Definen el comando en el *Rune-Hacking Sintáctico*. 
+- **Función:** Definen el comando en el *[[Sistemas de Gameplay/Rune_Hacking_Sintactico|Rune-Hacking Sintáctico]]*. 
 - **Variantes:** Presente, Pasado, Futuro. (Ej: *BREAK*, *BROKE*, *WILL BREAK*).
 
 ### 2. Runas de Objeto (Sustantivos / Sujetos)
@@ -26,7 +27,7 @@ En Lexicora, G3MM4 no recolecta piezas de datos genéricas, recolecta **Rune-Dat
 - **Ejemplos:** *Firewall*, *Crystal*, *Inquisitor*, *Database*.
 
 ### 3. Runas de Modificación (Adjetivos / Adverbios)
-- **Color de UI Sugerido:** Violeta / Púrpura de Glitch.
+- **Color de UI Sugerido:** Violeta / Púrpura de [[Energia y Metafisica/El_Glitch|Glitch]].
 - **Función:** Permiten elevar el nivel de persuasión o modificar el impacto de un comando de hacking.
 - **Ejemplos:** *Encrypted*, *Quickly*, *Cursed*, *Authorized*.
 
@@ -57,10 +58,10 @@ Esquema para la serialización de runas:
 
 ## 📂 Registro de Shards por Misión
 
-### Caso 01: El Inquisidor Mudo (Hotel Neon Lotus)
+### Caso 01: Votos de Cristal y Mentiras de Neón (Bastión de Cristal)
 Estos fragmentos son esenciales para superar el firewall de [[Characters/Aegis-7|Aegis-7]] y acceder a la Ciudad Alta.
 
-| Runa (Inglés) | Categoría | Etiqueta | Origen |
+| Runa (Lengua Ancestral) | Categoría | Etiqueta | Origen |
 | :--- | :--- | :--- | :--- |
 | **ROOM** | Sustantivo | `hotel-tech` | Terminal de Recepción |
 | **BOOKED** | Verbo (Pasado) | `action` | Terminal de Recepción |
@@ -81,6 +82,6 @@ Estos fragmentos son esenciales para superar el firewall de [[Characters/Aegis-7
 
 ---
 **Vínculos:**
-- [[Casos/Caso1|Caso 1: El Inquisidor Mudo]]
-- [[Energia y Metafisica/Lengua_Ancestral|Lengua Ancestral (Inglés)]]
+- [[Casos/Caso1|Caso 1: Votos de Cristal y Mentiras de Neón]]
+- [[Energia y Metafisica/Lengua_Ancestral|Lengua Ancestral]]
 - [[Characters/Aegis-7|Aegis-7]]
