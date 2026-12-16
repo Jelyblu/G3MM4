@@ -1,0 +1,13 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>G3MM4</RootNamespace>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <!-- Core and its tests are their own projects; keep the game project from compiling them twice. -->
+  <ItemGroup>
+    <Compile Remove="Core/**;Tests/**" />
+    <ProjectReference Include="Core/G3MM4.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="NUnit" Version="4.6.1" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.2.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Lets the tests ported from Unity keep their Assert.AreEqual style. -->
+    <Using Include="NUnit.Framework.Legacy.ClassicAssert" Alias="Assert" />
+    <ProjectReference Include="../Core/G3MM4.Core.csproj" />
+  </ItemGroup>
+</Project>
