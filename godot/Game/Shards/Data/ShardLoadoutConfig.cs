@@ -31,5 +31,7 @@ namespace G3MM4.Game.Shards
                 return list;
             }
         }
+
+        public ShardLoadout CreateLoadout() => ShardLoadoutFactory.CreateLoadout(this);
     }
 }
