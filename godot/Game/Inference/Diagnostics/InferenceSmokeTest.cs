@@ -38,10 +38,14 @@ namespace G3MM4.Game.Inference.Diagnostics
         private string _apiReport = string.Empty;
         private bool _running;
 
-        public override void _Ready()
+        public override void _EnterTree()
         {
             RepeatButton.Pressed += OnRepeatPressed;
             CopyButton.Pressed += OnCopyPressed;
+        }
+
+        public override void _Ready()
+        {
             _apiReport = string.Join("\n", AndroidApiProbe.Run());
             RunAll();
         }

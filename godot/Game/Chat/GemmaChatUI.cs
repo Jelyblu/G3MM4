@@ -32,7 +32,8 @@ namespace G3MM4.Game.Chat
 
         private readonly List<MessageEntry> _messages = new List<MessageEntry>();
 
-        public override void _Ready()
+        // Connected on entering the tree, not in _Ready, so a reparent keeps the buttons working.
+        public override void _EnterTree()
         {
             SendButton.Pressed += OnSendClicked;
             StopButton.Pressed += OnStopClicked;

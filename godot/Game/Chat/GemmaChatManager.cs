@@ -23,6 +23,14 @@ namespace G3MM4.Game.Chat
         private IInferenceEngine _engine;
         private CancellationTokenSource _genCts;
 
+        // Unity subscribed in OnEnable: a reparent (exit + enter tree) must keep the handlers.
+        public override void _EnterTree()
+        {
+            if (ChatUI == null || !IsInstanceValid(ChatUI)) return;
+            ChatUI.OnUserSubmit += HandleUserSubmit;
+            ChatUI.OnStopRequested += HandleStop;
+        }
+
         public override void _Ready()
         {
             _engine = InferenceEngineBase.Find(this, InferenceEngine);
@@ -37,21 +45,23 @@ namespace G3MM4.Game.Chat
             {
                 GD.PushError("[GemmaChatManager] GemmaChatUI reference not set.");
                 SetProcess(false);
-                return;
             }
-
-            ChatUI.OnUserSubmit += HandleUserSubmit;
-            ChatUI.OnStopRequested += HandleStop;
         }
 
         public override void _ExitTree()
         {
-            _genCts?.Cancel();
-            _genCts?.Dispose();
-            _genCts = null;
             if (ChatUI == null || !IsInstanceValid(ChatUI)) return;
             ChatUI.OnUserSubmit -= HandleUserSubmit;
             ChatUI.OnStopRequested -= HandleStop;
+        }
+
+        // Unity cancelled in OnDestroy, not on disable, so a reparent keeps a running answer.
+        public override void _Notification(int what)
+        {
+            if (what != NotificationPredelete) return;
+            _genCts?.Cancel();
+            _genCts?.Dispose();
+            _genCts = null;
         }
 
         public override void _Process(double delta)
@@ -63,6 +73,7 @@ namespace G3MM4.Game.Chat
         private void HandleUserSubmit(string userText)
         {
             if (string.IsNullOrWhiteSpace(userText)) return;
+            if (_engine == null) return;
             if (_engine.State != ModelLoadState.Ready) return;
             if (_engine.IsGenerating) return;
 
@@ -101,7 +112,7 @@ namespace G3MM4.Game.Chat
             _genCts?.Cancel();
             ChatUI.ClearMessages();
 
-            if (_engine.State == ModelLoadState.Ready)
+            if (_engine != null && _engine.State == ModelLoadState.Ready)
                 _engine.ResetSession();
         }
     }
