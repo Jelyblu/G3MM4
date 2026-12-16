@@ -23,6 +23,7 @@ namespace G3MM4.Game.Cases
         [Export] public bool IgnoreClicksOverUi { get; set; } = true;
 
         private List<CaseInterestObject2D> _objects;
+        private List<CaseGuardInterrogationTarget2D> _guards;
         private CaseInterestObject2D _hoveredObject;
         private bool _pointerIsTouch;
         private bool _touchDown;
@@ -77,12 +78,23 @@ namespace G3MM4.Game.Cases
 
             CaseInterestObject2D hitObject = FindObjectAt(screenPosition);
             SetHoveredObject(hitObject);
-            hitObject?.Scan();
+            if (!GuardTakesPress(screenPosition)) hitObject?.Scan();
         }
 
         public void RefreshObjects()
         {
             _objects = SceneQuery.FindAll<CaseInterestObject2D>(GetTree());
+            _guards = SceneQuery.FindAll<CaseGuardInterrogationTarget2D>(GetTree());
+        }
+
+        // Unity polled guards and objects separately, so a press on Aegis-7 over the WINE glass did
+        // both in an undefined order and the card could cover the interrogation. The guard wins here.
+        private bool GuardTakesPress(Vector2 screenPosition)
+        {
+            if (_guards == null) RefreshObjects();
+            foreach (var guard in _guards)
+                if (guard != null && IsInstanceValid(guard) && guard.TakesPressAt(screenPosition)) return true;
+            return false;
         }
 
         private CaseInterestObject2D FindObjectAt(Vector2 screenPosition)

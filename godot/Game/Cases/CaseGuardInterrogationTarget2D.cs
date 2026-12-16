@@ -92,6 +92,14 @@ namespace G3MM4.Game.Cases
             InterrogationUI.BeginInterrogation(NpcProfile);
         }
 
+        /// <summary>
+        /// True when a press at this screen point starts this guard's interrogation. The interest
+        /// objects ask it first, so a guard drawn over an object takes the click instead of scanning it too.
+        /// </summary>
+        public bool TakesPressAt(Vector2 screenPosition) =>
+            IsInsideTree() && IsVisibleInTree() && !ShouldIgnorePointer()
+            && CanStartInterrogation() && ContainsScreenPoint(screenPosition);
+
         /// <summary>True when an enabled collision shape of this area contains the world point.</summary>
         public bool ContainsWorldPoint(Vector2 worldPoint)
         {
