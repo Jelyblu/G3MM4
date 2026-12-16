@@ -55,12 +55,14 @@ namespace G3MM4.Game.Cases.UI
             if (ExposeButton != null) ExposeButton.Pressed += ChooseExpose;
             if (ProtectButton != null) ProtectButton.Pressed += ChooseProtect;
             _eidolonSession.ConversationCompleted += Refresh;
+            // Unity subscribed in OnEnable, so a reparent must not lose the close handler.
+            SubscribeEidolonSession();
         }
 
         public override void _Ready()
         {
-            ResolveReferences();
-            _eidolonSession.Subscribe(CaseController);
+            // Siblings later in the scene enter the tree after us; look the UI up again now.
+            SubscribeEidolonSession();
             Refresh();
         }
 
@@ -152,6 +154,12 @@ namespace G3MM4.Game.Cases.UI
                 ProtectEndingId = ProtectEndingId,
                 CompleteCaseAfterDecision = CompleteCaseAfterDecision
             });
+        }
+
+        private void SubscribeEidolonSession()
+        {
+            ResolveReferences();
+            _eidolonSession.Subscribe(CaseController);
         }
 
         private void ResolveReferences()
