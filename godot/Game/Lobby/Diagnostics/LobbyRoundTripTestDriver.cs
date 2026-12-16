@@ -147,6 +147,7 @@ namespace G3MM4.Game.Lobby.Diagnostics
             bool hovered = card.IsHovered();
             MoveMouse(new Vector2(2f, 2f));
             await ToSignal(GetTree().CreateTimer(0.3f), SceneTreeTimer.SignalName.Timeout);
+            await Shot("lobby_locked_after_hover.png");
             return Check(hovered && card.Plate != null && Near(card.Plate.SelfModulate, dim),
                 $"a locked card stays dimmed after a hover (hovered: {hovered}, plate {card.Plate?.SelfModulate})");
         }
