@@ -32,6 +32,8 @@ namespace G3MM4.Game.Shared
         public override void _Ready()
         {
             ProcessPriority = 110;
+            // Moved every rendered frame after the camera; tick interpolation would make it lag the camera.
+            PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
             // Deferred so the camera has applied its zoom and snapped to its target (Unity's Start order).
             CallDeferred(MethodName.Setup);
         }
@@ -40,7 +42,7 @@ namespace G3MM4.Game.Shared
         {
             Camera ??= GetViewport().GetCamera2D();
             if (Camera == null) return;
-            _origin = Position;
+            _origin = GlobalPosition;
             var follow = Camera as CameraFollow2D;
             // The layer is laid out for the camera at the middle of its travel.
             _cameraMidX = follow != null ? (follow.MinX + follow.MaxX) * 0.5f : Camera.GlobalPosition.X;
@@ -51,7 +53,7 @@ namespace G3MM4.Game.Shared
         public override void _Process(double delta)
         {
             if (!_ready || Camera == null || !IsInstanceValid(Camera)) return;
-            Position = _origin + new Vector2(ParallaxMath.Offset(Camera.GlobalPosition.X, _cameraMidX, Follow), 0f);
+            GlobalPosition = _origin + new Vector2(ParallaxMath.Offset(Camera.GlobalPosition.X, _cameraMidX, Follow), 0f);
         }
 
         private void Cover(float travel)

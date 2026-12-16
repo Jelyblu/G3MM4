@@ -26,14 +26,18 @@ namespace G3MM4.Game.Player
         /// <summary>The controller's Dance trigger.</summary>
         public void TriggerDance() => _machine.TriggerDance();
 
+        public override void _EnterTree()
+        {
+            if (Sprite == null) return;
+            Sprite.AnimationLooped += OnLooped;
+            Sprite.AnimationFinished += OnLooped;
+        }
+
         public override void _Ready()
         {
             // Unity's Animator evaluates after every script's Update; run after the controller.
             ProcessPriority = 10;
-            if (Sprite == null) return;
-            Sprite.AnimationLooped += OnLooped;
-            Sprite.AnimationFinished += OnLooped;
-            Play(_machine.State);
+            if (Sprite != null) Play(_machine.State);
         }
 
         public override void _ExitTree()

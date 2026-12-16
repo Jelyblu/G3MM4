@@ -24,6 +24,36 @@ namespace G3MM4.Game.Player
             return false;
         }
 
+        /// <summary>
+        /// Unity's combined hover + click read: true for any pointer event that carries a position
+        /// (motion or button), with <paramref name="wasPressed"/> set only for a press. Touch arrives as
+        /// emulated mouse events, so a tap is a press at its position.
+        /// </summary>
+        public static bool TryGetPointerWithPress(InputEvent inputEvent, out Vector2 screenPosition, out bool wasPressed)
+        {
+            switch (inputEvent)
+            {
+                case InputEventMouseButton button:
+                    screenPosition = button.Position;
+                    wasPressed = inputEvent.IsActionPressed(PressAction);
+                    return true;
+                case InputEventMouseMotion motion:
+                    screenPosition = motion.Position;
+                    wasPressed = false;
+                    return true;
+                default:
+                    screenPosition = default;
+                    wasPressed = false;
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// The pointer's last viewport position, for hover checks that must also run when only the camera
+        /// moved (Unity read it every frame).
+        /// </summary>
+        public static Vector2 GetPointerPosition(Viewport viewport) => viewport.GetMousePosition();
+
         /// <summary>True when a Control that takes mouse input is under the pointer (Unity's EventSystem check).</summary>
         public static bool IsPointerOverUi(Viewport viewport) => viewport?.GuiGetHoveredControl() != null;
 

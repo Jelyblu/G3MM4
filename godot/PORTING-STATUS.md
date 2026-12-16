@@ -103,9 +103,9 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyUI.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/MariusGreeting.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/ShardLoadoutRow.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveCharacterController.cs` | `godot/Game/Player/ClickToMoveCharacterController.cs` | done | RigidBody2D; motion in `_IntegrateForces`. Ground = physics layer 9 (same bit 256). `_camera`/`_maxRayDistance` dropped: a point query under the canvas transform replaces the ray. `_isMovingParameter` string → `CharacterAnimator.IsMoving`. Debug target drawn with Debug > Visible Collision Shapes. |
+| `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveCharacterController.cs` | `godot/Game/Player/ClickToMoveCharacterController.cs` | done | RigidBody2D; motion in `_IntegrateForces`. Ground = physics layer 9 (same bit 256). `_camera`/`_maxRayDistance` dropped: a point query under the canvas transform replaces the ray. `_isMovingParameter` string → `CharacterAnimator.IsMoving`. Debug target drawn with Debug > Visible Collision Shapes. Unwired `Sprite`/`Animator`/`FootstepAudio` fall back to the first `AnimatedSprite2D`/`CharacterAnimator` below and the first child `AudioStreamPlayer` (Unity's `GetComponentInChildren`). Free2D's `MovePosition` is a velocity that covers the step, so the solver sweeps it. |
 | `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveMotion.cs` | `godot/Core/Player/ClickToMoveMotion.cs` | done | Engine-free; returns a `MotionStep` the node applies. Tests in `Tests/Player/ClickToMoveMotionTests.cs`. |
-| `Assets/G3MM4/Gameplay/Player/Runtime/PointerInputReader.cs` | `godot/Game/Player/PointerInputReader.cs` | done | `pointer_press` InputMap action (left mouse; touch via mouse emulation). Event-based: callers pass their `InputEvent`. Over-UI = `_UnhandledInput` or `IsPointerOverUi(viewport)`. |
+| `Assets/G3MM4/Gameplay/Player/Runtime/PointerInputReader.cs` | `godot/Game/Player/PointerInputReader.cs` | done | `pointer_press` InputMap action (left mouse; touch via mouse emulation). Event-based: callers pass their `InputEvent`. `TryGetPointerWithPress(event, …)` is the hover + click read (motion or button events), `GetPointerPosition(viewport)` the per-frame hover position. Over-UI = `_UnhandledInput` or `IsPointerOverUi(viewport)`. Unity counted any raycast-target graphic as UI; `_UnhandledInput` is blocked only by Controls with `mouse_filter` Stop, so ported panels that blocked world clicks need Stop. |
 | `Assets/G3MM4/Gameplay/Player/Runtime/SpriteReflection.cs` | `godot/Game/Player/SpriteReflection.cs` | done | Sprite2D copying the source AnimatedSprite2D frame texture and flip, process priority 100 (LateUpdate). |
 | `Assets/G3MM4/Gameplay/Prompts/Data/PromptAsset.cs` | `godot/Game/Prompts/Data/PromptAsset.cs`; Core `Prompts/IPromptAsset.cs`, `PromptRawBuilder.cs` | done | `BuildRaw` writes `\n` line ends on every platform (Unity used the OS newline, `\n` on Linux/Android). |
 | `Assets/G3MM4/Gameplay/Prompts/Runtime/PromptTemplateRenderer.cs` |  | todo |  |
@@ -126,15 +126,15 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Shards/Runtime/ShardLoadoutSnapshot.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Shards/Runtime/ShardSynergyEffectText.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Shards/Runtime/ShardSynergyResolver.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/CameraFollow2D.cs` | `godot/Game/Shared/CameraFollow2D.cs` | done | Extends Camera2D. Limits in px (-250/100). Adds `OrthographicSize` (Unity camera size) → zoom. SmoothDamp ported to Core. |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/ParallaxLayer2D.cs` | `godot/Game/Shared/ParallaxLayer2D.cs` | done | Extends Sprite2D; adds `PixelsPerUnit` export since scale carries PPU. Math in `Core/Shared/ParallaxMath.cs`. |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/CameraFollow2D.cs` | `godot/Game/Shared/CameraFollow2D.cs` | done | Extends Camera2D. Limits in px (-250/100). Adds `OrthographicSize` (Unity camera size) → zoom. SmoothDamp ported to Core. Works in global space. |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/ParallaxLayer2D.cs` | `godot/Game/Shared/ParallaxLayer2D.cs` | done | Extends Sprite2D; adds `PixelsPerUnit` export since scale carries PPU. Math in `Core/Shared/ParallaxMath.cs`. Works in global space. |
 | `Assets/G3MM4/Gameplay/Shared/Runtime/UI/ButtonClickAudio.cs` | `godot/Game/Shared/UI/ButtonClickAudio.cs` | done | Child node of a BaseButton; ready-made `Scenes/UI/ButtonClickAudio.tscn` with the pop clip, 0.8 volume, 0.94–1.06 pitch. |
 | `Assets/G3MM4/Gameplay/Shared/Runtime/UI/ButtonClickAudioBus.cs` | `godot/Game/Shared/UI/ButtonClickAudioBus.cs` | done | AudioStreamPlayer + AudioStreamPolyphonic (PlayOneShot with per-voice volume/pitch); found via static or group `button_click_audio_bus`. |
 | `Assets/G3MM4/Gameplay/Shared/Runtime/UI/CanvasFadeIn.cs` | `godot/Game/Shared/UI/CanvasFadeIn.cs` | done | Full-rect last child of the screen root: fades the parent Modulate and blocks clicks until done (no CanvasGroup in Godot). |
 | `Assets/G3MM4/Gameplay/Shared/Runtime/UI/SpriteTintCache.cs` | `godot/Game/Shared/UI/SpriteTintCache.cs` | done | SpriteRenderer.color → SelfModulate on Sprite2D/AnimatedSprite2D under the host (host included). |
 | `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIAmbientMotes.cs` | `godot/Game/Shared/UI/UIAmbientMotes.cs` | done | Control drawing motes in `_Draw` instead of spawning Images; Y flipped (rise = -Y). |
 | `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIHoverScale.cs` | `godot/Game/Shared/UI/UIHoverScale.cs` | done | Child node of the Control; pivot centred. OnDisable → hidden resets. |
-| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIKenBurns.cs` | `godot/Game/Shared/UI/UIKenBurns.cs` | done | Child node of the Control; drift default (14, -6) because Y is down. |
+| `Assets/G3MM4/Gameplay/Shared/Runtime/UI/UIKenBurns.cs` | `godot/Game/Shared/UI/UIKenBurns.cs` | done | Child node of the Control; drift default (14, -6) because Y is down. Pivot and base position are re-read when the layout moves or resizes the image (and when a parent container sorts), as Unity's pivot and anchoredPosition followed the layout. |
 | `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationDirection.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPromptBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPuzzle.cs` |  | todo |  |
@@ -271,7 +271,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
 | `Assets/Gemma/Prefabs/BaseScene.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/Characters/G3MM4.prefab` | `godot/Scenes/Characters/G3MM4.tscn` | done | Root scale 2.397 lives on a `Rig` child (physics bodies must not be scaled); capsule baked at that scale. |
+| `Assets/Gemma/Prefabs/Characters/G3MM4.prefab` | `godot/Scenes/Characters/G3MM4.tscn` | done | Root scale 2.397 lives on a `Rig` child (physics bodies must not be scaled); capsule baked at that scale. Unity's `m_Interpolate: 1` is project-wide `physics/common/physics_interpolation`; `CameraFollow2D` blends the target's last two tick positions (Godot 2D has no interpolated getter), and nodes moved in `_Process` (camera, parallax, UI helpers) turn interpolation off. |
 | `Assets/Gemma/Prefabs/Lobby/CaseSelectionButton.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/Lobby/ShardLoadoutRow.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/PrototypeUI/InterrogationUI.prefab` |  | todo |  |
