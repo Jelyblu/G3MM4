@@ -10,6 +10,8 @@ semillas = [7]
 fotogramas = 77
 hoja_pixel = "../../../PaintedAnimation/pixel/GemmaWalckCicle.png"   # da el tamaño y el apoyo de los pies
 destino = "../../../../Assets/Gemma/Graphics/Characters/G3MM4/GemmaWalckCicle.png"
+# Godot (rama godot): «instalar» copia solo a «destino». Copia también la hoja a
+#   godot/Art/Characters/G3MM4/GemmaWalckCicle.png   (ver README.md, «Instalar en Godot»)
 fps = 14
 
 [poses]

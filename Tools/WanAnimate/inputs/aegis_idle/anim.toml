@@ -10,6 +10,8 @@ semillas = [7]
 fotogramas = 77
 hoja_pixel = "../../../PaintedAnimation/pixel/AegisIdle.png"
 destino = "../../../../Assets/Gemma/Graphics/Characters/Aegis/AegisIdle.png"
+# Godot (rama godot): «instalar» copia solo a «destino». Copia también la hoja a
+#   godot/Art/Characters/Aegis/AegisIdle.png   (ver README.md, «Instalar en Godot»)
 fps = 12
 
 [poses]

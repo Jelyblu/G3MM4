@@ -10,6 +10,8 @@ semillas = [42]
 fotogramas = 77
 hoja_pixel = "../../../PaintedAnimation/pixel/GemmaIdle0.png"
 destino = "../../../../Assets/Gemma/Graphics/Characters/G3MM4/GemmaIdle0.png"
+# Godot (rama godot): «instalar» copia solo a «destino». Copia también la hoja a
+#   godot/Art/Characters/G3MM4/GemmaIdle0.png   (ver README.md, «Instalar en Godot»)
 fps = 12
 
 [poses]
