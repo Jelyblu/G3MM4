@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using G3MM4.Game.Lobby;
+using G3MM4.Lobby;
+using Godot;
+
+namespace G3MM4.Tools
+{
+    /// <summary>
+    /// Loads every .tres under res://Data and fails (exit code 1) on a load
+    /// error, a reference to a file that doesn't exist, a resource without its
+    /// script, or a null entry where a reference is required. Run headless:
+    /// godot --headless --path godot res://Tools/ValidateData.tscn
+    /// </summary>
+    public partial class ValidateData : Node
+    {
+        // References a case may leave empty, as in Unity.
+        private static readonly HashSet<string> OptionalReferences = new()
+        {
+            "Portrait", "CoverArt", "SystemPromptAsset", "ReconstructionPuzzle",
+        };
+
+        private static readonly Regex ExtPath = new("^\\[ext_resource type=\"[^\"]+\" path=\"([^\"]+)\"", RegexOptions.Multiline);
+
+        private readonly List<string> _errors = new();
+
+        public override void _Ready()
+        {
+            var files = new List<string>();
+            Collect("res://Data", files);
+            foreach (var path in files) Check(path);
+            CheckLobbyRules();
+
+            foreach (var e in _errors) GD.PrintErr($"ValidateData: {e}");
+            GD.Print($"ValidateData: {files.Count} resources, {_errors.Count} problem(s).");
+            // Release the managed wrappers now so the engine doesn't report the
+            // checked resources as leaked at exit.
+            System.GC.Collect();
+            System.GC.WaitForPendingFinalizers();
+            GetTree().Quit(_errors.Count == 0 && files.Count > 0 ? 0 : 1);
+        }
+
+        private static void Collect(string dir, List<string> files)
+        {
+            foreach (var sub in DirAccess.GetDirectoriesAt(dir)) Collect($"{dir}/{sub}", files);
+            foreach (var file in DirAccess.GetFilesAt(dir))
+                if (file.EndsWith(".tres")) files.Add($"{dir}/{file}");
+        }
+
+        private void Check(string path)
+        {
+            foreach (Match m in ExtPath.Matches(FileAccess.GetFileAsString(path)))
+                if (!ResourceLoader.Exists(m.Groups[1].Value))
+                    _errors.Add($"{path}: references missing {m.Groups[1].Value}");
+
+            var res = ResourceLoader.Load(path, "", ResourceLoader.CacheMode.Ignore);
+            if (res == null) { _errors.Add($"{path}: failed to load"); return; }
+            Walk(res, path, new HashSet<ulong>());
+        }
+
+        private void Walk(Resource res, string where, HashSet<ulong> seen)
+        {
+            if (!seen.Add(res.GetInstanceId())) return;
+            if (res.GetScript().Obj == null && res is not Texture2D)
+            {
+                _errors.Add($"{where}: resource has no script (class missing?)");
+                return;
+            }
+            foreach (var prop in res.GetPropertyList())
+            {
+                var usage = (PropertyUsageFlags)prop["usage"].AsInt64();
+                if (!usage.HasFlag(PropertyUsageFlags.ScriptVariable)) continue;
+                string name = prop["name"].AsString();
+                var value = res.Get(name);
+                var type = (Variant.Type)prop["type"].AsInt64();
+                if (type == Variant.Type.Object)
+                {
+                    if (value.Obj is Resource child) Walk(child, $"{where}.{name}", seen);
+                    else if (!OptionalReferences.Contains(name)) _errors.Add($"{where}.{name} is null");
+                }
+                else if (type == Variant.Type.Array)
+                {
+                    var array = value.AsGodotArray();
+                    for (int i = 0; i < array.Count; i++)
+                    {
+                        if (array[i].Obj is Resource item) Walk(item, $"{where}.{name}[{i}]", seen);
+                        else _errors.Add($"{where}.{name}[{i}] is null");
+                    }
+                }
+            }
+        }
+
+        // The registry must open the game the way Unity did: the first case
+        // free, every later one locked behind its prerequisite.
+        private void CheckLobbyRules()
+        {
+            const string path = "res://Data/Lobby/LobbyCaseRegistry.tres";
+            var registry = ResourceLoader.Load<LobbyCaseRegistry>(path);
+            if (registry == null) { _errors.Add($"{path}: not a LobbyCaseRegistry"); return; }
+            var state = new LobbyState();
+            ILobbyCaseRegistry rules = registry;
+            for (int i = 0; i < rules.Cases.Count; i++)
+            {
+                var entry = rules.Cases[i];
+                var expected = i == 0 ? CaseAvailability.Available : CaseAvailability.Locked;
+                var actual = rules.Evaluate(entry.CaseData, state, "");
+                if (actual != expected)
+                    _errors.Add($"{path}: case {i} ({entry.CaseData?.CaseId}) is {actual}, expected {expected} on a fresh save");
+            }
+        }
+    }
+}
