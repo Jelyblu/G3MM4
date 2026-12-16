@@ -25,6 +25,8 @@ godot/
   Tools/              conversion scripts, screenshot helper
 ```
 
+Commit the `*.import` and `*.uid` files Godot writes next to assets and scripts: they hold the import settings (texture, font, audio) and the stable ids scenes refer to.
+
 Namespaces follow folders: `G3MM4.<System>` in Core and `G3MM4.Game.<System>` in Game. System names keep Unity's: Cases, Chat, Detective, Inference, Interrogation, Lobby, Player, Prompts, Reconstruction, Shards, Shared, Translation.
 
 ## Mapping Unity → Godot
@@ -64,6 +66,9 @@ Unity-only code with no Godot counterpart is not ported, but every case must be 
 - **Draw order.** `sortingOrder` becomes `z_index` (same number); equal values fall back to tree order.
 - **Physics layers.** Unity layer N is Godot physics layer N + 1, so the bit value is the same: `Ground` (Unity 8) is layer 9, mask 256.
 - **Camera.** The game renders at 1920x1080 with `canvas_items`/`expand`, like the 1920x1080 CanvasScaler. A Unity orthographic size S shows 2·S·100 px of world vertically: `CameraFollow2D.OrthographicSize` sets the Camera2D zoom to `viewport height / (200·S)` (Case01's 3.74 → zoom 1.444 at 1080 p).
+- **Physics interpolation is on project-wide** (`physics/common/physics_interpolation`), standing in for Unity's `Rigidbody2D` interpolation, so bodies render smoothly on screens faster than the 60 Hz tick. Two duties come with it:
+  - A node moved every rendered frame in `_Process` (camera, parallax, UI motion) sets `PhysicsInterpolationMode = Off`, or it renders held to tick steps. A `Camera2D` must do it before entering the tree (constructor): an interpolated camera switches itself to physics-tick updates.
+  - Code that teleports an interpolated node (writes its position outside the physics step, or reparents it to a new place) calls `ResetPhysicsInterpolation()` right after, or it is drawn sliding from the old place for one tick. Move bodies with velocities, not by writing their transform.
 - **Scaled physics bodies.** Godot bodies must not be scaled. A prefab root scale (G3MM4's 2.397) goes on a child `Rig` that holds the visuals, and collision shapes are sized with the scale baked in.
 - **Animations.** `godot/Tools/convert_unity_anims.py` writes the SpriteFrames (one animation per controller state, state speed baked into fps, `metadata/default_animation` and `metadata/cycle_offsets`) and the transform clips as `Animation`/`AnimationLibrary` in pixels. Re-run it after changing a clip; do not edit its output by hand.
 
