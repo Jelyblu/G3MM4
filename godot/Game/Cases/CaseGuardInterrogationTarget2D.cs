@@ -1,0 +1,149 @@
+using G3MM4.Game.Cases.UI;
+using G3MM4.Game.Interrogation;
+using G3MM4.Game.Interrogation.UI;
+using G3MM4.Game.Player;
+using G3MM4.Game.Shared;
+using G3MM4.Game.Shared.UI;
+using Godot;
+
+namespace G3MM4.Game.Cases
+{
+    /// <summary>
+    /// A 2D area that, when clicked/tapped, launches an interrogation
+    /// against an NPC — gated by <see cref="CaseRelevantObjectGate"/>. Hover
+    /// paints the sprites cyan when unlocked, grey when locked. Unity polled
+    /// the pointer each frame; here hover follows the viewport mouse and the
+    /// press arrives as an unhandled input event, so a click a Control took
+    /// never reaches the guard.
+    /// </summary>
+    [GlobalClass]
+    public partial class CaseGuardInterrogationTarget2D : Area2D
+    {
+        [ExportGroup("Gate")]
+        [Export] public CaseRelevantObjectGate RelevantObjectGate { get; set; }
+        [Export] public bool RequireGateUnlock { get; set; } = true;
+
+        [ExportGroup("Interrogation")]
+        [Export] public InterrogationGameUI InterrogationUI { get; set; }
+        [Export] public NPCProfile NpcProfile { get; set; }
+        [Export] public CaseInterestInspectionUI InspectionUiToClose { get; set; }
+        [Export] public bool CloseInspectionUiOnStart { get; set; } = true;
+
+        [ExportGroup("Input")]
+        [Export] public bool IgnoreClicksOverUi { get; set; } = true;
+
+        [ExportGroup("Hover")]
+        [Export] public Color ReadyHoverTint { get; set; } = new Color(0.1f, 0.95f, 1f, 1f);
+        [Export] public Color LockedHoverTint { get; set; } = new Color(0.55f, 0.55f, 0.6f, 1f);
+        [Export(PropertyHint.Range, "0,1")] public float HoverTintStrength { get; set; } = 0.45f;
+
+        private SpriteTintCache _tint;
+        private bool _isHovered;
+        private ulong _lastStartFrame = ulong.MaxValue;
+
+        public override void _Ready()
+        {
+            InputPickable = false;
+            ResolveReferences();
+            EnsureTint().Cache();
+        }
+
+        public override void _ExitTree() => _tint?.RestoreBase();
+
+        public override void _Process(double delta)
+        {
+            if (ShouldIgnorePointer() || !IsVisibleInTree())
+            {
+                SetHovered(false);
+                return;
+            }
+            SetHovered(ContainsScreenPoint(PointerInputReader.GetPointerPosition(GetViewport())));
+        }
+
+        public override void _UnhandledInput(InputEvent inputEvent)
+        {
+            if (!PointerInputReader.TryGetPressedScreenPosition(inputEvent, out Vector2 screen)) return;
+            if (!IsVisibleInTree() || ShouldIgnorePointer()) return;
+            bool contains = ContainsScreenPoint(screen);
+            SetHovered(contains);
+            if (contains) TryStartInterrogation();
+        }
+
+        // ── Public ───────────────────────────────────────────────────────
+
+        public bool CanStartInterrogation()
+        {
+            if (!RequireGateUnlock) return true;
+            ResolveReferences();
+            return RelevantObjectGate != null && RelevantObjectGate.IsUnlocked;
+        }
+
+        public void StartInterrogation()
+        {
+            ResolveReferences();
+            if (InterrogationUI == null)
+            {
+                GD.PushWarning("[CaseGuardInterrogationTarget2D] Cannot find InterrogationGameUI.");
+                return;
+            }
+            if (CloseInspectionUiOnStart && InspectionUiToClose != null)
+                InspectionUiToClose.Hide();
+            InterrogationUI.BeginInterrogation(NpcProfile);
+        }
+
+        /// <summary>True when an enabled collision shape of this area contains the world point.</summary>
+        public bool ContainsWorldPoint(Vector2 worldPoint)
+        {
+            if (!IsInsideTree()) return false;
+            var query = new PhysicsPointQueryParameters2D
+            {
+                Position = worldPoint,
+                CollideWithAreas = true,
+                CollideWithBodies = false,
+                CollisionMask = CollisionLayer,
+            };
+            foreach (Godot.Collections.Dictionary hit in GetWorld2D().DirectSpaceState.IntersectPoint(query, 32))
+                if (hit["collider"].AsGodotObject() == this) return true;
+            return false;
+        }
+
+        // ── Internals ────────────────────────────────────────────────────
+
+        private SpriteTintCache EnsureTint() => _tint ??= new SpriteTintCache(this);
+
+        private void ResolveReferences()
+        {
+            RelevantObjectGate ??= SceneQuery.FindFirst<CaseRelevantObjectGate>(GetTree());
+            InterrogationUI ??= SceneQuery.FindFirst<InterrogationGameUI>(GetTree());
+            InspectionUiToClose ??= SceneQuery.FindFirst<CaseInterestInspectionUI>(GetTree());
+        }
+
+        private void TryStartInterrogation()
+        {
+            ulong frame = Engine.GetProcessFrames();
+            if (_lastStartFrame == frame) return;
+            _lastStartFrame = frame;
+            if (ShouldIgnorePointer() || !CanStartInterrogation()) return;
+            StartInterrogation();
+        }
+
+        private bool ContainsScreenPoint(Vector2 screenPosition) =>
+            ContainsWorldPoint(PointerInputReader.ScreenToWorld(GetViewport(), screenPosition));
+
+        private void SetHovered(bool isHovered)
+        {
+            if (_isHovered == isHovered) return;
+            _isHovered = isHovered;
+            EnsureTint();
+            if (!_isHovered)
+            {
+                _tint.RestoreBase();
+                return;
+            }
+            _tint.ApplyTint(CanStartInterrogation() ? ReadyHoverTint : LockedHoverTint, HoverTintStrength);
+        }
+
+        private bool ShouldIgnorePointer() =>
+            IgnoreClicksOverUi && PointerInputReader.IsPointerOverUi(GetViewport());
+    }
+}
