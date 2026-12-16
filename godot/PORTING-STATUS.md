@@ -190,14 +190,14 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Lobby/LobbyCaseFileBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyDifficultyUIBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyLoadoutUIBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Lobby/LobbyRegistrySeeder.cs` | `godot/Data/Lobby/LobbyCaseRegistry.tres` (converted) | n/a | Converted from the committed asset (Case01 always available, Case02 gated). Re-running the seeder after Case03 would add Case03 as a third entry; not done, to stay 1:1. |
+| `Assets/G3MM4/Editor/Lobby/LobbyRegistrySeeder.cs` | `godot/Data/Lobby/LobbyCaseRegistry.tres` (converted) | todo | Converted from the committed asset (Case01 always available, Case02 gated). Pending the Case03 scene port (`Case03TestSceneBuilder` row): then run `convert_unity_data.py --register-case03`, which adds Case03 as a third, gated entry like the seeder. Until then a registry entry would offer a case whose scene (`Case03Test`) exists in neither engine. |
 | `Assets/G3MM4/Editor/Lobby/LobbySceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyStyle.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Lobby/LobbyUIBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionPuzzleSeeder.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/Reconstruction/*.tres` | done | No .asset in Unity; both puzzles built from the seeder. |
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionTestSceneBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionUIPrefabBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Shards/ShardLoadoutSeeder.cs` | `godot/Data/Shards/*.tres` (converted) | n/a | Converted from the committed assets: the catalog lists the 22 Case01/Case02 shards (no Case03). |
+| `Assets/G3MM4/Editor/Shards/ShardLoadoutSeeder.cs` | `godot/Data/Shards/*.tres` (converted) | todo | Converted from the committed assets: the catalog lists the 22 Case01/Case02 shards. Pending the Case03 scene port (`Case03TestSceneBuilder` row): then run `convert_unity_data.py --register-case03`, which rebuilds it from every RuneShard by `RuneId` ordinal, as `SeedCatalog` does (36 shards). `ValidateData` fails if a registered case offers a shard the catalog lacks. |
 | `Assets/G3MM4/Editor/Utilities/EditorUIFactory.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Utilities/G3MM4AnimationClipFactory.cs` | `godot/Tools/convert_unity_anims.py` | n/a | Editor tool; its clips are converted to SpriteFrames by the script. |
 | `Assets/G3MM4/Editor/Utilities/G3MM4AnimatorControllerBuilder.cs` | `godot/Core/Player/CharacterAnimatorStateMachine.cs` | n/a | Editor tool; the controller it builds runs as CharacterAnimatorStateMachine + CharacterAnimator. |
@@ -306,7 +306,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Data/HelpTokens/secure.asset` | `godot/Data/HelpTokens/secure.tres` | done |  |
 | `Assets/Gemma/Data/HelpTokens/server.asset` | `godot/Data/HelpTokens/server.tres` | done |  |
 | `Assets/Gemma/Data/HelpTokens/therefore.asset` | `godot/Data/HelpTokens/therefore.tres` | done |  |
-| `Assets/Gemma/Data/Lobby/LobbyCaseRegistry.asset` | `godot/Data/Lobby/LobbyCaseRegistry.tres` | done | 1:1 with the asset: no Case03 entry. |
+| `Assets/Gemma/Data/Lobby/LobbyCaseRegistry.asset` | `godot/Data/Lobby/LobbyCaseRegistry.tres` | todo | 1:1 with the asset (no Case03 entry) until the Case03 scene is ported; see the `LobbyRegistrySeeder` row. |
 | `Assets/Gemma/Data/Lobby/MariusLobbyLines.asset` | `godot/Data/Lobby/MariusLobbyLines.tres` | done |  |
 | `Assets/Gemma/Data/NPCs/Aegis-7.asset` | `godot/Data/NPCs/Aegis-7.tres` | done | `LegacySystemPrompt` is cut mid-sentence in the Unity asset too; unused because the prompt asset wins. |
 | `Assets/Gemma/Data/NPCs/Case02/Dr_Solace_Verrin.asset` | `godot/Data/NPCs/Case02/Dr_Solace_Verrin.tres` | done |  |
@@ -343,7 +343,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Data/RuneShards/Case02/case02_vitals.asset` | `godot/Data/RuneShards/Case02/case02_vitals.tres` | done |  |
 | `Assets/Gemma/Data/RuneShards/Case02/case02_waiver.asset` | `godot/Data/RuneShards/Case02/case02_waiver.tres` | done |  |
 | `Assets/Gemma/Data/RuneShards/Case02/case02_whereas.asset` | `godot/Data/RuneShards/Case02/case02_whereas.tres` | done |  |
-| `Assets/Gemma/Data/Shards/RuneShardCatalog.asset` | `godot/Data/Shards/RuneShardCatalog.tres` | done | 1:1 with the asset: no Case03 entry. |
+| `Assets/Gemma/Data/Shards/RuneShardCatalog.asset` | `godot/Data/Shards/RuneShardCatalog.tres` | todo | 1:1 with the asset (22 shards, no Case03) until the Case03 scene is ported; see the `ShardLoadoutSeeder` row. |
 | `Assets/Gemma/Data/Shards/ShardLoadoutConfig.asset` | `godot/Data/Shards/ShardLoadoutConfig.tres` | done |  |
 | (no .asset) `Assets/Gemma/Data/Cases/Case03_RoboDistritoVapor.asset` and Case03 shards/NPCs/prompts | `godot/Data/Cases/Case03_RoboDistritoVapor.tres`, `godot/Data/{RuneShards,NPCs,Prompts/Interrogation}/Case03/*.tres` | done | Built from `Editor/Case03/Case03Seeder*Data.cs`. |
 | (no .asset) `Assets/Gemma/Data/Detective/DetectiveCommunicatorConfig.asset` | `godot/Data/Detective/DetectiveCommunicatorConfig.tres` | done | Built from `DetectiveCommunicatorSeeder.cs`. |
