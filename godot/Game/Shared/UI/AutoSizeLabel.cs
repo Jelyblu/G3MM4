@@ -17,7 +17,6 @@ namespace G3MM4.Game.Shared.UI
         [Export] public int MaxFontSize { get; set; } = 24;
 
         private string _fittedText;
-        private Vector2 _fittedSize;
         private bool _refitting;
 
         public override void _EnterTree() => Resized += OnResized;
@@ -35,14 +34,13 @@ namespace G3MM4.Game.Shared.UI
         // re-enter Refit from inside AddThemeFontSizeOverride.
         private void OnResized()
         {
-            if (!_refitting && Size != _fittedSize) Refit();
+            if (!_refitting) Refit();
         }
 
         private void Refit()
         {
             _refitting = true;
             _fittedText = Text;
-            _fittedSize = Size;
             int size = Mathf.Max(MinFontSize, MaxFontSize);
             AddThemeFontSizeOverride("font_size", size);
             while (size > MinFontSize && !Fits(size))
@@ -53,19 +51,22 @@ namespace G3MM4.Game.Shared.UI
             _refitting = false;
         }
 
+        // Measured against the live size: a label whose height follows its font (a container child
+        // that shrinks to its minimum) grows with each trial size, as TMP's rect would not need to.
         private bool Fits(int fontSize)
         {
+            Vector2 size = Size;
             bool widthIsFixed = ClipText || TextOverrunBehavior != TextServer.OverrunBehavior.NoTrimming;
-            if (AutowrapMode == TextServer.AutowrapMode.Off && widthIsFixed && _fittedSize.X > 0f)
+            if (AutowrapMode == TextServer.AutowrapMode.Off && widthIsFixed && size.X > 1f)
             {
-                float room = _fittedSize.X - GetThemeStylebox("normal").GetMinimumSize().X;
+                float room = size.X - GetThemeStylebox("normal").GetMinimumSize().X;
                 float width = GetThemeFont("font").GetMultilineStringSize(Text, HorizontalAlignment, -1f, fontSize).X;
                 if (width > room) return false;
             }
-            if (_fittedSize.Y <= 0f) return true;
+            if (size.Y <= 0f) return true;
             int lines = GetLineCount();
             float height = lines * GetLineHeight() + Mathf.Max(0, lines - 1) * GetThemeConstant("line_spacing");
-            return height <= _fittedSize.Y;
+            return height <= size.Y;
         }
     }
 }
