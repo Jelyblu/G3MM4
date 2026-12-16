@@ -14,7 +14,7 @@ bg_color = Color(0.0, 1.0, 1.0, 1.0)
 
 [sub_resource type="FontVariation" id="FontVariation_3"]
 base_font = ExtResource("4_Rajdhani-Med")
-variation_transform = Transform2D(1, 0, 0.2, 1, 0, 0)
+variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4"]
 bg_color = Color(0.03, 0.04, 0.08, 1.0)

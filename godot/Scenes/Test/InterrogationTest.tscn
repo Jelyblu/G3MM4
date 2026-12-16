@@ -10,11 +10,11 @@
 [node name="Main Camera" type="Camera2D" parent="."]
 physics_interpolation_mode = 2
 
-[node name="GemmaEngine" parent="." instance=ExtResource("1_r")]
+[node name="InferenceEngine" parent="." instance=ExtResource("1_r")]
 
 [node name="InterrogationUI" parent="." node_paths=PackedStringArray("InferenceEngine") instance=ExtResource("3_r")]
 NpcProfile = ExtResource("2_r")
-InferenceEngine = NodePath("../GemmaEngine")
+InferenceEngine = NodePath("../InferenceEngine")
 
 [node name="DecoderUI" parent="." instance=ExtResource("4_r")]
 layer = 20
