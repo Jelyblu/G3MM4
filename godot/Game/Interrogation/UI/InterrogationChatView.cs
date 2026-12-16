@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace G3MM4.Game.Interrogation.UI
+{
+    /// <summary>
+    /// Owns the chat bubble stream inside the interrogation UI.
+    /// Coordinates instantiation and scroll-to-bottom. Not a node — driven by
+    /// <see cref="InterrogationGameUI"/>, which supplies the references.
+    /// Unity rebuilt the layout and scrolled now and again next frame; here the
+    /// scroll waits for the scroll bar to learn the new content height.
+    /// </summary>
+    public sealed class InterrogationChatView
+    {
+        private readonly PackedScene _bubbleScene;
+        private readonly Container _content;
+        private readonly ScrollContainer _scroll;
+        private readonly List<ChatBubble> _bubbles = new List<ChatBubble>();
+        private bool _scrollPending;
+
+        public InterrogationChatView(PackedScene bubbleScene, Container content, ScrollContainer scroll)
+        {
+            _bubbleScene = bubbleScene;
+            _content = content;
+            _scroll = scroll;
+            if (_scroll != null) _scroll.GetVScrollBar().Changed += OnScrollRangeChanged;
+        }
+
+        public IReadOnlyList<ChatBubble> Bubbles => _bubbles;
+
+        /// <summary>Add a bubble in the given role; returns the instance or null if not configured.</summary>
+        public ChatBubble Add(ChatBubble.Role role, string text)
+        {
+            if (_bubbleScene == null || _content == null || !GodotObject.IsInstanceValid(_content))
+            {
+                GD.PushError("[InterrogationChatView] Chat bubble scene or content reference is missing.");
+                return null;
+            }
+
+            var bubble = _bubbleScene.Instantiate<ChatBubble>();
+            _content.AddChild(bubble);
+            bubble.Visible = true;
+            bubble.Setup(role, text);
+            _bubbles.Add(bubble);
+
+            _scrollPending = true;
+            ScrollToBottom();
+            return bubble;
+        }
+
+        public void Clear()
+        {
+            foreach (var bubble in _bubbles)
+                if (GodotObject.IsInstanceValid(bubble)) bubble.QueueFree();
+            _bubbles.Clear();
+        }
+
+        private void OnScrollRangeChanged()
+        {
+            if (!_scrollPending) return;
+            _scrollPending = false;
+            ScrollToBottom();
+        }
+
+        private void ScrollToBottom()
+        {
+            if (_scroll == null || !GodotObject.IsInstanceValid(_scroll)) return;
+            var bar = _scroll.GetVScrollBar();
+            _scroll.ScrollVertical = (int)bar.MaxValue;
+        }
+    }
+}
