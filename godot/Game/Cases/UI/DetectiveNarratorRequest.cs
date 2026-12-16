@@ -14,6 +14,9 @@ namespace G3MM4.Game.Cases.UI
     /// starts the case, and Marius' briefing then holds the one engine, so the
     /// inspection card's comment never came; here the request waits for the
     /// engine to go idle instead (cancelled like any other request).
+    /// The request also starts one main-thread turn later: the last scan of a case shows the
+    /// card and then, in the same call, the gate's message, which cancels it. Unity sent that
+    /// request and cancelled it about 1 ms in; deferring it sends nothing to Ollama at all.
     /// Plain class — owned by <see cref="CaseInterestInspectionUI"/> and the
     /// detective communicator.
     /// </summary>
@@ -51,18 +54,14 @@ namespace G3MM4.Game.Cases.UI
             }
 
             SetText(string.Empty);
-            if (engine.IsGenerating)
-            {
-                _ = StartWhenIdle(engine, prompt, _cts.Token);
-                return;
-            }
-            Start(engine, prompt, _cts.Token);
+            _ = StartWhenIdle(engine, prompt, _cts.Token);
         }
 
         private async Task StartWhenIdle(IInferenceEngine engine, string prompt, CancellationToken ct)
         {
             try
             {
+                await Task.Yield();
                 while (engine.IsGenerating && EngineAlive(engine))
                     await Task.Delay(IdlePollMilliseconds, ct);
             }
