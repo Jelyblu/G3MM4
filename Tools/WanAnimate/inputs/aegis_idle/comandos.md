@@ -1,7 +1,9 @@
 # Reposo de Aegis: cómo se hizo (16-dic-2026)
 
-Candidata: semilla 7, sin limpiezas después de `pack.py` (`smoothsway.py` y `plantfeet.py` empeoraban los
-pies: las botas ya salen quietas gracias a `idlepose.py`). Pendiente del visto bueno de Angi para instalarla.
+Instalada (Angi la eligió el 16-dic-2026): semilla 7, sin limpiezas después de `pack.py` (`smoothsway.py` y
+`plantfeet.py` empeoraban los pies: las botas ya salen quietas gracias a `idlepose.py`). La hoja de
+`Assets/Gemma/Graphics/Characters/Aegis/AegisIdle.png` es el `sheet.png` de abajo, sin retocar.
+Defecto conocido: la tela trasera del tabardo se oscurece como una capa en los fotogramas ~4-20.
 
 Desde una carpeta de trabajo, con ComfyUI en marcha:
 
