@@ -14,7 +14,8 @@ namespace G3MM4.Game.Cases.Diagnostics
     /// <summary>
     /// Plays Case03 end to end, started from Scenes/Test/Case03FlowTest.tscn. On a throwaway save
     /// slot where Case01 and Case02 are closed, it opens the Lobby, enters Case03 through the case
-    /// file and clicks the six shards. It questions Cinder and Holloway against the live model for a
+    /// file, acknowledges Marius's briefing on the communicator and clicks the six shards, closing
+    /// each inspection card. It questions Cinder and Holloway against the live model for a
     /// few turns, then swaps in <see cref="CooperativeNpcEngine"/> so each interrogation reaches
     /// success through the UI's own turn loop (the live model raises cooperation by a few hundredths
     /// a turn). Then it picks an ending on the decision panel and checks the Lobby and the save after
@@ -84,6 +85,7 @@ namespace G3MM4.Game.Cases.Diagnostics
             await Shot("case03_start.png");
             if (!CheckScene(controller)) return false;
 
+            if (!await Briefing(controller)) return false;
             if (!await ScanAllShards(controller)) return false;
             if (!await LiveTurns(controller, "Guard_Cinder", CinderLines)) return false;
             if (!await LiveTurns(controller, "Guard_Holloway", HollowayLines)) return false;
@@ -103,22 +105,6 @@ namespace G3MM4.Game.Cases.Diagnostics
             ok &= Check(!DecisionPanel().Visible, "the decision panel is hidden");
             ok &= Check(!Guard("Guard_Holloway").CanStartInterrogation(), "Holloway is locked behind the gate");
             ok &= Check(Guard("Guard_Cinder").CanStartInterrogation(), "Cinder can be questioned at once");
-            return ok;
-        }
-
-        private async Task<bool> ScanAllShards(CaseController controller)
-        {
-            foreach (var shard in FindAllInScene<CaseInterestObject2D>())
-            {
-                await Click(shard.GlobalPosition);
-                if (!Check(shard.HasBeenScanned && controller.Inventory.IsDiscovered(shard.RewardShard),
-                        $"clicking '{shard.DisplayName}' scans {shard.RewardShard.RuneId}")) return false;
-            }
-            var gate = FindInScene<CaseRelevantObjectGate>();
-            bool ok = Check(gate.IsUnlocked, "the Holloway gate unlocks after the six scans");
-            ok &= Check(controller.State.CurrentObjective.ObjectiveId == "obj_interrogate_cinder",
-                $"the gate moves the case to the Cinder interrogation ({controller.State.CurrentObjective.ObjectiveId})");
-            ok &= Check(Guard("Guard_Holloway").CanStartInterrogation(), "Holloway can now be questioned");
             return ok;
         }
 
@@ -153,16 +139,7 @@ namespace G3MM4.Game.Cases.Diagnostics
         private CanvasItem DecisionPanel() => FindInScene<CaseDecisionPanel>();
 
         // A press where the world point is drawn, through the viewport as a player's click.
-        private async Task Click(Vector2 worldPoint)
-        {
-            Vector2 screen = GetViewport().GetCanvasTransform() * worldPoint;
-            GetViewport().PushInput(new InputEventMouseMotion { Position = screen, GlobalPosition = screen }, true);
-            await Frames(2);
-            foreach (bool pressed in new[] { true, false })
-                GetViewport().PushInput(new InputEventMouseButton
-                { ButtonIndex = MouseButton.Left, Pressed = pressed, Position = screen, GlobalPosition = screen }, true);
-            await Frames(2);
-        }
+        private Task Click(Vector2 worldPoint) => ClickScreen(GetViewport().GetCanvasTransform() * worldPoint);
 
         private bool Check(bool condition, string what)
         {

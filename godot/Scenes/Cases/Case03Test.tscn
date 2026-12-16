@@ -43,6 +43,8 @@
 [ext_resource type="Resource" path="res://Data/NPCs/Case03/Cinder_Vale.tres" id="41_r"]
 [ext_resource type="Script" path="res://Game/Cases/CaseInterestInput2D.cs" id="42_r"]
 [ext_resource type="Script" path="res://Game/Shared/UI/ReferenceCanvasScaler.cs" id="s_scaler"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/CaseInterestInspectionUI.tscn" id="inspect"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/DetectiveCommunicatorUI.tscn" id="comm"]
 
 [sub_resource type="StyleBoxFlat" id="Sub_1"]
 bg_color = Color(0.02, 0.025, 0.055, 0.7)
@@ -715,10 +717,11 @@ region_rect = Rect2(0, 490, 1672, 451)
 [node name="Interest_Objects" type="Node2D" parent="World"]
 
 
-[node name="Interest_case03_ledger" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_case03_ledger" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(-430, 160)
 script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
+InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("33_r")
 DisplayNameRaw = "Brass-bound ledger"
@@ -734,10 +737,11 @@ texture = ExtResource("11_r")
 [node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case03_ledger"]
 shape = SubResource("Sub_23")
 
-[node name="Interest_case03_discrepancy" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_case03_discrepancy" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(-310, 210)
 script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
+InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("34_r")
 DisplayNameRaw = "Scale ticket"
@@ -753,10 +757,11 @@ texture = ExtResource("11_r")
 [node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case03_discrepancy"]
 shape = SubResource("Sub_23")
 
-[node name="Interest_case03_must_have" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_case03_must_have" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(-160, 140)
 script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
+InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("35_r")
 DisplayNameRaw = "Chalk note on the scale"
@@ -772,10 +777,11 @@ texture = ExtResource("11_r")
 [node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case03_must_have"]
 shape = SubResource("Sub_23")
 
-[node name="Interest_case03_serial_number" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_case03_serial_number" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(90, 170)
 script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
+InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("36_r")
 DisplayNameRaw = "Chassis plate"
@@ -791,10 +797,11 @@ texture = ExtResource("11_r")
 [node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case03_serial_number"]
 shape = SubResource("Sub_23")
 
-[node name="Interest_case03_slag_gate" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_case03_slag_gate" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(230, 130)
 script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
+InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("37_r")
 DisplayNameRaw = "Cart tracks at the slag gate"
@@ -810,10 +817,11 @@ texture = ExtResource("11_r")
 [node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case03_slag_gate"]
 shape = SubResource("Sub_23")
 
-[node name="Interest_case03_shatter_manifest" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_case03_shatter_manifest" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(360, 190)
 script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
+InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("38_r")
 DisplayNameRaw = "Sealed manifest"
@@ -832,12 +840,13 @@ shape = SubResource("Sub_23")
 [node name="Interrogation_Targets" type="Node2D" parent="World"]
 
 
-[node name="Guard_Nim" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI")]
+[node name="Guard_Nim" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose")]
 position = Vector2(-550, -60)
 script = ExtResource("39_r")
 RequireGateUnlock = false
 InterrogationUI = NodePath("../../../Case03Interrogation/InterrogationUI")
 NpcProfile = ExtResource("40_r")
+InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
 
 [node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Nim"]
 texture_filter = 1
@@ -849,12 +858,13 @@ texture = ExtResource("11_r")
 [node name="Collider" type="CollisionShape2D" parent="World/Interrogation_Targets/Guard_Nim"]
 shape = SubResource("Sub_24")
 
-[node name="Guard_Cinder" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI")]
+[node name="Guard_Cinder" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose")]
 position = Vector2(480, -110)
 script = ExtResource("39_r")
 RequireGateUnlock = false
 InterrogationUI = NodePath("../../../Case03Interrogation/InterrogationUI")
 NpcProfile = ExtResource("41_r")
+InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
 
 [node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Cinder"]
 texture_filter = 1
@@ -866,13 +876,14 @@ texture = ExtResource("11_r")
 [node name="Collider" type="CollisionShape2D" parent="World/Interrogation_Targets/Guard_Cinder"]
 shape = SubResource("Sub_24")
 
-[node name="Guard_Holloway" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "RelevantObjectGate")]
+[node name="Guard_Holloway" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "RelevantObjectGate", "InspectionUiToClose")]
 position = Vector2(270, -190)
 script = ExtResource("39_r")
 RelevantObjectGate = NodePath("../../../Case03_HollowayGate")
 RequireGateUnlock = true
 InterrogationUI = NodePath("../../../Case03Interrogation/InterrogationUI")
 NpcProfile = ExtResource("16_r")
+InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
 
 [node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Holloway"]
 texture_filter = 1
@@ -886,5 +897,12 @@ shape = SubResource("Sub_24")
 
 [node name="CaseInterestInput2D" type="Node" parent="."]
 script = ExtResource("42_r")
+
+[node name="CaseInterestInspectionUI" parent="." node_paths=PackedStringArray("InferenceEngine") instance=ExtResource("inspect")]
+InferenceEngine = NodePath("../Case03Interrogation/GemmaEngine")
+
+[node name="DetectiveCommunicatorUI" parent="." node_paths=PackedStringArray("CaseController", "InferenceEngine") instance=ExtResource("comm")]
+CaseController = NodePath("../Case03_Runtime/CaseController")
+InferenceEngine = NodePath("../Case03Interrogation/GemmaEngine")
 
 [editable path="Case03Interrogation"]
