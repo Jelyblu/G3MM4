@@ -12,8 +12,11 @@ El porqué de cada decisión, y lo que se probó y se descartó, está en `docum
 
 ```
 Tools/WanAnimate/rehacer_caminar.sh            # deja la hoja en $COMFYUI_DIR/output/g3mm4/rebuild/walk_sheet.png
-Tools/WanAnimate/rehacer_caminar.sh --install  # además la copia sobre GemmaWalckCicle.png
+Tools/WanAnimate/rehacer_caminar.sh --install  # además la copia sobre GemmaWalckCicle.png (en Assets/)
 ```
+
+Con `--install` la hoja va solo al proyecto Unity; para el juego en Godot, cópiala además como se explica en
+«Instalar en Godot».
 
 Todo lo que necesita está en el repositorio: los 36 fotogramas guía (`inputs/walk/drive/`), los puntos de
 DWPose (`inputs/walk/dwpose_kps.json`), la indicación (`inputs/walk/prompt.txt`) y la referencia
@@ -69,8 +72,38 @@ pasa sus 40 bloques a la RAM y codifica el texto en la CPU: unos 4 minutos por a
 7. **Prueba varias semillas** y compara las tiras. Guarda en `inputs/<animación>/` los fotogramas guía, los
    puntos de DWPose y la indicación, y anota la semilla en `documentacion/Systems/cases.md`, para que se pueda
    rehacer.
-8. **En Unity:** al cambiar la hoja, recalcula el pivote (cabeza sobre la del reposo) y `_moveSpeed` (lo que
-   retrocede el pie apoyado por sprite × sprites por segundo). Detalle en `cases.md`.
+8. **Al instalar la hoja,** recalcula el pivote (cabeza sobre la del reposo) y la velocidad del caminar (lo que
+   retrocede el pie apoyado por sprite × sprites por segundo). Detalle en `cases.md` y en «Instalar en Godot».
+
+## Instalar en Godot
+
+El juego se desarrolla en Godot (rama `godot`, carpeta `godot/`); el proyecto Unity de `main` queda como
+referencia. La herramienta solo admite **un** `destino` por `anim.toml`, y ese sigue siendo la hoja de Unity
+(`Assets/Gemma/Graphics/...`), porque de ahí y de su `.meta` (cortes y pivotes) salen los recursos de Godot.
+Cada `anim.toml` lleva en un comentario su ruta de Godot. Después de `instalar-hoja` (o de
+`rehacer_caminar.sh --install`):
+
+1. **Copia la hoja a su gemela de Godot**, misma ruta bajo `godot/Art/` en lugar de `Assets/Gemma/Graphics/`:
+
+   | animación | Unity (`destino`) | Godot |
+   |---|---|---|
+   | `walk` | `Assets/Gemma/Graphics/Characters/G3MM4/GemmaWalckCicle.png` | `godot/Art/Characters/G3MM4/GemmaWalckCicle.png` |
+   | `idle` | `Assets/Gemma/Graphics/Characters/G3MM4/GemmaIdle0.png` | `godot/Art/Characters/G3MM4/GemmaIdle0.png` |
+   | `aegis_idle` | `Assets/Gemma/Graphics/Characters/Aegis/AegisIdle.png` | `godot/Art/Characters/Aegis/AegisIdle.png` |
+
+   ```
+   cp Assets/Gemma/Graphics/Characters/G3MM4/GemmaWalckCicle.png godot/Art/Characters/G3MM4/
+   godot --headless --path godot --import
+   ```
+
+2. **Si la hoja conserva la rejilla de 6×6 y el pivote**, ya está: los `SpriteFrames` (`godot/Art/Characters/<personaje>/Animations/*.tres`)
+   recortan la imagen por regiones y la toman tal cual.
+3. **Si cambia el pivote o los cortes**, actualízalos en el `.meta` del sprite de Unity y regenera los
+   `SpriteFrames` con `python3 godot/Tools/convert_unity_anims.py` (desde la raíz; reescribe los `.tres` de
+   `godot/Art/`, no los edites a mano).
+4. **Velocidad del caminar:** en Godot es `MoveSpeed` del nodo `G3MM4` en `godot/Scenes/Characters/G3MM4.tscn`,
+   en píxeles por segundo (196 = 1,96 u/s de Unity × 100).
+5. Compruébalo con una captura de `res://Scenes/Test/PlayerTest.tscn` (herramienta de capturas en `CLAUDE.md`).
 
 ## Qué no está guardado
 

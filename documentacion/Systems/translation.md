@@ -13,27 +13,28 @@ Mecánica de "comunicaciones interceptadas" del GDD §5.4: G3MM4 recibe texto en
 
 ## Contrato público
 
-- **`TranslationGameUI`** — MonoBehaviour ancla. Coordina el ciclo completo. Punto de entrada externo: `TranslateText(string sourceText)` — invocado por `TranslatableTextButton` cuando el jugador pincha "Traducir" sobre un texto del mundo.
-- **`TranslationPuzzle`** — DTO plano (`source_text`, `correct_words[]`, `distractor_words[]`, `difficulty`, `topic_tag`). Ver [`TranslationPuzzle.cs`](../../Assets/G3MM4/Gameplay/Translation/Runtime/TranslationPuzzle.cs).
-- **`TranslatableTextBinder`** — escanea `TextMeshProUGUI` visibles cada 0.5s y les inyecta un botón "Traducir" al hacer hover. Frontera del sistema con el resto del UI del juego.
+- **`TranslationGameUI`** — `CanvasLayer` raíz de `godot/Scenes/UI/TranslationUI.tscn` (y de `Scenes/UI/PrototypeUI/TranslationUI.tscn`), en el grupo `translation_game_ui`. Coordina el ciclo completo. Punto de entrada externo: `TranslateText(string sourceText)` — invocado por `TranslatableTextButton` cuando el jugador pincha "Traducir" sobre un texto del mundo.
+- **`TranslationPuzzle`** — DTO plano (`source_text`, `correct_words[]`, `distractor_words[]`, `difficulty`, `topic_tag`). Ver [`TranslationPuzzle.cs`](../../godot/Core/Translation/TranslationPuzzle.cs).
+- **`TranslatableTextBinder`** — nodo hijo de la UI de traducción; escanea los `Label`/`RichTextLabel` visibles cada 0.5 s y les instancia un botón "Traducir" (`Scenes/UI/TranslateButton.tscn`) al hacer hover. Frontera del sistema con el resto del UI del juego.
 
 ## Arquitectura interna
 
 ```
-UI (Runtime/UI/)                              Domain (Runtime/)
+UI (godot/Game/Translation/UI/)               Domain (godot/Core/Translation/)
 ──────────────────────────────                ─────────────────────────
-TranslationGameUI (317 lines)                 TranslationPromptBuilder (static)
+TranslationGameUI (186 + Exports + Wiring)    TranslationPromptBuilder (static)
   └── coordinates:                                └── BuildFreeGeneration
       ├── TranslationCanvasVisibility               └── BuildFromSource
-      │     └── CanvasGroup show/hide,              └── (retry reminder)
+      │     └── CanvasLayer.Visible,              └── (retry reminder)
       │         defensive tree repair
       ├── TranslationTracerTimer                  TranslationPuzzleRequester
       │     └── countdown + fill color              └── prompt + IInferenceEngine +
       │                                                 retry ×3 + parse
-      ├── TranslationAnswerEvaluator (static)
+      ├── TranslationAnswerEvaluator (reglas en Core: TranslationAnswerCheck)
       │     └── compare + colorize tiles           TranslationPuzzleTextParser (static)
       │                                             └── plaintext protocol
-      ├── WordDropZone (drag target)                    (SOURCE=/TRANSLATION=/DISTRACTORS=)
+      ├── TranslationPuzzleBoard / TranslationDecoderView
+      ├── WordDropZone + WordGridContainer (drag target)                    (SOURCE=/TRANSLATION=/DISTRACTORS=)
       └── WordTile (draggable tile)                └── consumed by Requester
 ```
 
@@ -41,39 +42,49 @@ TranslationGameUI (317 lines)                 TranslationPromptBuilder (static)
 
 ## Dependencias
 
-- **Hacia arriba** (quién lo usa): sistema de UI de mundo — cualquier `TextMeshProUGUI` visible ≥ 8 caracteres recibe el botón "Traducir" automáticamente vía `TranslatableTextBinder`.
+- **Hacia arriba** (quién lo usa): sistema de UI de mundo — cualquier `Label`/`RichTextLabel` visible ≥ 8 caracteres recibe el botón "Traducir" automáticamente vía `TranslatableTextBinder`.
 - **Hacia abajo**: [[inference]] vía `IInferenceEngine.GenerateResponseAsync` (respuesta plaintext, no estructurada).
-- **Terceros**: TextMeshPro (etiquetas), UnityEngine.UI (Slider del Tracer, Button del Check/New).
+- **Terceros**: solo Godot (`ProgressBar` del Tracer, `Button` de Check/New, arrastrar y soltar con `_GetDragData`/`_DropData`).
 
 ## Estado de implementación
 
 | Componente | Estado | Notas |
 |---|---|---|
-| `TranslationGameUI` | ✅ | 317 líneas tras split (era 671). Sigue por encima del ≤200 de AGENTS §3.3 — deuda menor, aceptada por concentración de wiring de Inspector. |
-| `TranslationPromptBuilder` | ✅ | 96 líneas. Pure functions. |
-| `TranslationPuzzleRequester` | ✅ | 72 líneas. Retry loop + parser. |
+| `TranslationGameUI` | ✅ | 186 líneas de flujo, con `TranslationGameUI.Exports.cs` (campos del Inspector) y `.Wiring.cs` (teclas, binder) aparte. Prueba en vivo: `Scenes/Test/TranslationLiveCheck.tscn` genera y resuelve un puzzle EN→ES y otro ES→EN y sale con 0. |
+| `TranslationPromptBuilder` | ✅ | Core, 158 líneas. Pure functions, plantillas byte a byte. |
+| `TranslationPuzzleRequester` | ✅ | Core, 85 líneas. Retry loop + parser, con tests. |
 | `TranslationPuzzleTextParser` | ✅ | 137 líneas. Extrae `SOURCE=`/`TRANSLATION=`/`DISTRACTORS=`. |
-| `TranslationCanvasVisibility` | ✅ | 96 líneas. Blinda el bug del MainPanel (ver post-mortem). |
+| `TranslationCanvasVisibility` | ✅ | 59 líneas. `CanvasLayer.Visible`; la reparación salta `ResultPanel`, `*_Template`, fichas y botones de traducir. |
 | `TranslationTracerTimer` | ✅ | 68 líneas. Emite `TimeExpired`. |
-| `TranslationAnswerEvaluator` | ✅ | 67 líneas. Static — sin estado. |
-| `WordDropZone`, `WordTile` | ✅ | Drag & drop UI. |
-| `TranslatableTextBinder`, `TranslatableTextButton` | ✅ | Auto-scan `TextMeshProUGUI` cada 0.5s y añadir botón hover. |
-| Puzzle generado por prefabs, no código | 🟡 | La UI del decoder se crea vía `TranslationUISetup` (Editor tool que instancia con `new GameObject`). Viola AGENTS §2.2 — refactor pendiente a prefab guardado. |
-| Prompts como PromptAsset override | ✅ | 2 slots opcionales en Inspector: `_freeGenerationPromptOverride`, `_fromSourcePromptOverride`. Default hardcoded como constantes `DefaultFreeGenerationTemplate`/`DefaultFromSourceTemplate` con placeholders `{Topic}` `{Difficulty}` `{WordTarget}` `{DistractorCount}` `{RetryReminder}` `{SourceText}`. Ver [[prompts]]. |
-| Auto-scan de todos los TextMeshProUGUI en Update | 🟡 | `TranslatableTextBinder` escanea la escena cada 0.5s con `FindObjectsByType` — costoso si la escena crece. Refactor pendiente a suscripción por evento. |
+| `TranslationAnswerEvaluator` | ✅ | Puntuación en Core (`TranslationAnswerCheck`, con tests). |
+| `WordDropZone`, `WordTile`, `WordGridContainer` | ✅ | Drag & drop UI; `WordGridContainer` reproduce GridLayoutGroup + ContentSizeFitter. |
+| `TranslatableTextBinder`, `TranslatableTextButton` | ✅ | Auto-scan de `Label`/`RichTextLabel` cada 0.5 s y botón hover instanciado de `TranslateButton.tscn`. |
+| UI como escena, no código | ✅ | `TranslationUI.tscn` es una escena real; la violación de `TranslationUISetup` desapareció con el port. |
+| Prompts como PromptAsset override | ✅ | 2 slots opcionales en Inspector: `FreeGenerationPromptOverride`, `FromSourcePromptOverride`. Default hardcoded como constantes `DefaultFreeGenerationTemplate`/`DefaultFromSourceTemplate` con placeholders `{Topic}` `{Difficulty}` `{WordTarget}` `{DistractorCount}` `{RetryReminder}` `{SourceText}`. Ver [[prompts]]. |
+| Auto-scan de todas las etiquetas | 🟡 | `TranslatableTextBinder` recorre la escena cada 0.5 s — costoso si la escena crece. Refactor pendiente a suscripción por evento. |
 | Dirección ES→EN | ✅ | `TranslationDirection` (`EnglishToSpanish` por defecto, `SpanishToEnglish`). `TranslateText(texto, dirección)` la fija; NEXT TARGET siempre genera EN→ES. El prompt propio es `DefaultFromSpanishTemplate` (ver post-mortem). Lo usa el botón HACKEAR del interrogatorio ([[interrogation]]). |
 | Evento `PuzzleChecked` | ✅ | `(puzzle, dirección, acierto)` tras DECODE o al acabarse el tiempo. |
-| Cleanup de suscripciones | ✅ | `OnDestroy` remueve `onClick` de check/new buttons + `TimeExpired` handler del tracer. |
+| Cleanup de suscripciones | ✅ | Señales de los botones y `TimeExpired` del tracer se desconectan en `_ExitTree`. |
 
 ## Decisiones vivas
 
 - **2026-07-12** — Migrado de `GenerateStructuredAsync<TranslationPuzzle>` (Ollama `format:schema`) a **plaintext protocol** (`SOURCE=`/`TRANSLATION=`/`DISTRACTORS=` líneas + parser). El structured output nativo agrupó los tokens de forma inconsistente con `gemma4:e2b` (arrays con oraciones enteras en un elemento). El plaintext protocol es más robusto con modelos pequeños.
-- **2026-07-12** — `Difficulty` y `TopicTag` viven como nested enums en `TranslationGameUI`. Consumidores (parser, prompt builder) los referencian como `TranslationGameUI.Difficulty`. Migrar a tipos raíz de Runtime queda pendiente cuando otro sistema los necesite.
+- **2026-07-12** — `Difficulty` y `TopicTag` vivían como enums anidados en `TranslationGameUI`. En Godot son enums de Core (`TranslationDifficulty`, `TranslationTopicTag`), porque el prompt builder de Core los necesita sin depender de la UI.
+
+## Diferencias con Unity
+
+- UI: prefab → escena (`TranslationUI.tscn`). El Slider es un `ProgressBar`, los Outline son bordes de `StyleBoxFlat`, espaciado y cursiva son `FontVariation`. `CanvasGroup` alpha/raycasts → `CanvasLayer.Visible`.
+- Teclas: acciones `translation_new_puzzle` (T) y `ui_cancel`. Unity sondeaba el teclado en `Update`, así que un Escape cerraba todos los paneles abiertos; ahora cierra uno, y un `Control` con foco que consuma la tecla lo bloquea.
+- La zona de respuesta y el banco conservan su altura de diseño (140/200) como mínimo; en Unity el ContentSizeFitter los colapsaba al vaciarse y no había dónde soltar la primera ficha.
+- `WordTile`: el arrastre es una vista previa al 75 %; la ficha se oculta y reaparece si se suelta fuera. El auto-size de TMP está reimplementado en tamaños enteros 10–25 (TMP daba 18,8 donde ahora sale 18). En la zona de respuesta del prototipo Godot mantiene la palabra a 10 px; según el código de TMP, Unity probablemente mostraba la ficha en blanco.
+- El botón Traducir es una escena instanciada (Unity lo construía por código); sus tintes son el ColorTint por defecto de uGUI (×0,96 hover, ×0,784 pulsado).
+- Se mantiene un defecto de Unity: en el prototipo `ResultLabel` mide 200×50 con ajuste de línea, y «DECRYPTION FAILED» se parte en tres líneas sobre «Correct:».
+- `TranslationPuzzleTest` usa la acción `translation_new_puzzle` en vez de una tecla cruda.
 
 ## Post-mortems
 
 > [!bug] Click en "Traducir" no mostraba nada (2026-07-12)
-> Ver [[inference]] §Post-mortems — mismo bug, primer análisis. El fix defensivo vive en `TranslationCanvasVisibility.RepairContentTree()` y se ejecuta en `Awake` + antes de cada `SetVisible(true)`. Reproducibilidad: si un colaborador desactiva `MainPanel` a mano en el Editor, `SetVisible(true)` lo reactiva la próxima vez que corra Play.
+> Ver [[inference]] §Post-mortems — mismo bug, primer análisis. El fix defensivo vive en `TranslationCanvasVisibility` (en Unity `RepairContentTree()`, en `Awake` y antes de cada `SetVisible(true)`; en Godot, igual al mostrarse). Si un colaborador oculta `MainPanel` a mano en el editor, se vuelve a mostrar la próxima vez que se abra el decodificador.
 
 > [!bug] ES→EN traducía otra frase inventada (2026-12-11)
 > **Causa:** el primer prompt ES→EN copiaba la forma del EN→ES: la frase iba al final como `SOURCE=<frase>` dentro de la plantilla de salida, con un «Topic tag». `gemma4:e2b` lo tomó como hueco que rellenar y devolvió una frase militar sin relación («The reconnaissance team arrived at the meeting point.» para «¿Quién entró en la habitación 404?»).
@@ -87,7 +98,8 @@ TranslationGameUI (317 lines)                 TranslationPromptBuilder (static)
 
 ## Referencias
 
-- Código: [`Assets/G3MM4/Gameplay/Translation/`](../../Assets/G3MM4/Gameplay/Translation/)
+- Código: [`godot/Game/Translation/`](../../godot/Game/Translation/), [`godot/Core/Translation/`](../../godot/Core/Translation/); tests en `godot/Tests/Translation/`
+- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Translation/`
 - Diseño: [[GDD]] §5.4 (Translation Puzzle — comunicaciones interceptadas)
 - Contrato LLM: [[inference]]
-- Reglas de agentes: [[AGENTS-unity-base]] §3.3 (≤200 líneas), §2.2 (UI editable por diseñadores)
+- Reglas de agentes: [[AGENTS-godot-base]] §3.3 (≤200 líneas), §2.2 (UI editable por diseñadores)

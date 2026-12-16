@@ -4,115 +4,119 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-G3MM4 is a Unity 6.7 LTS (6000.7.0f1, URP 2D, new Input System) mobile narrative-detective game for learning English. The player is a robot detective whose language module only understands Spanish, and progresses through LLM-driven interrogations, translation puzzles and collecting vocabulary "rune shards". LLM inference is Gemma: Ollama in the Editor, MediaPipe on-device on Android.
+G3MM4 is a mobile narrative-detective game for learning English, built in **Godot 4.8 .NET (C#)** on the `godot` branch. The player is a robot detective whose language module only understands Spanish, and progresses through LLM-driven interrogations, translation puzzles and collecting vocabulary "rune shards". LLM inference is Gemma: Ollama on desktop and in the editor, LiteRT-LM on-device on Android.
 
-The maintained documentation lives in `documentacion/` (Spanish). Start from `documentacion/README.md`, and read `documentacion/Systems/<system>.md` before touching a system. `CONTRIBUTING.md` has step-by-step recipes (new NPC / shard / case / prompt / runtime script / test). `AGENTS-unity-base.md` holds the team's agent rules, summarized below. `Assets/Gemma/Documentation/` is an older copy; ignore it. The docs can lag the code, so check claims against the source.
+The game was ported 1:1 from Unity 6.7. **The Unity project stays on `main` as the reference** (and in `Assets/` on this branch, untouched). `godot/PORTING.md` holds the port conventions (Unity → Godot mapping, world scale, inference access) and `godot/PORTING-STATUS.md` maps every Unity script, scene, prefab and asset to its Godot counterpart, with every deviation and deliberate bug fix.
+
+The maintained documentation lives in `documentacion/` (Spanish). Start from `documentacion/README.md`, and read `documentacion/Systems/<system>.md` before touching a system; each one ends with a «Diferencias con Unity» list. `documentacion/CONTRIBUTING.md` has step-by-step recipes (new NPC / shard / case / prompt / runtime script / test). `documentacion/AGENTS-godot-base.md` holds the team's agent rules, summarized below. The docs can lag the code, so check claims against the source.
 
 The world lore is an Obsidian vault at `documentacion/G3mm4 world/`. A companion novel (Spanish, in progress) lives in its `Novela/` folder. Before writing or continuing the novel, read `Novela/LEEME_Agentes.md`; it holds the workflow, conventions and Angi's rules (no spoilers to her, no `agy` for prose).
 
 ## Build and test
 
-There is no IDE build. Unity generates the `.csproj`/`.sln` files and they are gitignored (`Gemma.slnx` only lists them). Compilation and tests run in the Unity Editor, driven from the shell with the official **Unity CLI** (`unity`) through the project's `com.unity.pipeline` package. Full guide (Spanish): `documentacion/flujo-unity-cli.md`. The official `unity-cli` and `unity-pipeline` skills cover the rest; prefer `unity command` over the MCP server when you have a shell. Add `--caller plugin --skill <skill>` to every `unity command`. The skills are ahead of the installed CLI 1.3.0 / pipeline 1.1.0 (both latest on 2026-12-11): `recompile --wait` and `unity wait` do not exist yet, so check `unity command <group>` when a documented flag fails.
+Toolchain: Godot 4.8 .NET at `~/.local/bin/godot`, the .NET 10 SDK (`dotnet`) via mise. Everything runs from the shell; the editor is optional. Commands below run from the repo root.
 
-- Is the Editor open and ready? `unity status --until-ready --project-path "$PWD"`. Safe Mode means compile errors: `unity status --format json` lists them. A `blockedBy` dialog needs the user.
-- After editing C#: `unity command script recompile`, then poll `unity command script recompile_status` until it stops saying `compiling` (`unity status --until-ready` returns too early) and check `failed: false`, then `unity command console status` (`compilationFailed` false, `consoleErrors` 0) and `unity command console get --level error`.
-- All EditMode tests: `unity command test run --mode editor` (216 on 2026-12-11). One class or test: add `--filter LobbyStateTests`. It refuses while an open scene is dirty; ask the user instead of passing `--save`.
-- Editor menus (seeders, scene builders) run directly: `unity command editor invoke_menu --path "G3MM4/Data/Seed Shard Loadout"`. Bare `invoke_menu` lists them. `(destructive)` menus rebuild a scene from scratch: confirm first.
-- Editor closed (CI): `unity test . --mode EditMode --output Logs/editmode.xml` (exit 8 = failing tests). It refuses while an Editor holds the project; never close the user's Editor to make room.
-- `.mcp.json` registers the official MCP server (`unity mcp --tool-groups`) for clients without a shell.
+- Core tests (NUnit, no engine): `dotnet test godot/Tests` (366 on 2026-12-16). One class: add `--filter LobbyStateTests`.
+- Game build: `dotnet build godot/G3MM4.csproj`. Must give 0 errors and 0 new warnings.
+- Import after adding or moving assets: `godot --headless --path godot --import`.
+- Smoke-run a scene: `godot --headless --path godot --quit-after 30 res://Scenes/Lobby.tscn`. No `ERROR`/`SCRIPT ERROR` lines allowed.
+- Data check: `godot --headless --path godot res://Tools/ValidateData.tscn` loads every `.tres` under `Data/` and exits 1 on a missing reference, a resource without its script or a null where a reference is required.
+- Flow tests (headless, add `-- --quit-when-done`, exit 0 on success, save slots 90/91 so the player's slot 0 is untouched):
+  - `res://Scenes/Test/LobbyRoundTripTest.tscn`: Lobby → fake case → Lobby. Its two `ERROR: … Scene file not found` lines are expected (it checks the missing-scene path).
+  - `res://Scenes/Test/Case01FlowTest.tscn`, `Case02FlowTest.tscn`, `Case03FlowTest.tscn`: a whole case from the Lobby and back, against live Ollama. Interrogations that do not reach full cooperation are forced through the binder's success path and print `FORCED`; Case01 takes `--force-interrogation` to skip the live turns. `--shots-dir=/abs/dir` saves screens (windowed runs only).
+  - `res://Scenes/Test/CaseSystemsTest.tscn`, `InterrogationLiveCheck.tscn`, `TranslationLiveCheck.tscn` check single systems the same way.
+- Live inference: `godot --headless --path godot res://Scenes/Test/InferenceSmoke.tscn` runs a plain, a streamed and a structured request against Ollama and exits 0.
+- Screenshot (needs the desktop display, not `--headless`): `godot --path godot --resolution 1920x1080 res://Tools/Screenshot.tscn -- --scene=res://Scenes/Lobby.tscn --out=/abs/path.png --frames=60`. On Hyprland the window is tiled and the PNG comes out at the tile size: for the run, create an uncommitted `godot/override.cfg` with `[display]` / `window/size/resizable=false`, and delete it afterwards.
+- Open the editor: `godot --path godot -e`. Play: `godot --path godot` (main scene `Scenes/Lobby.tscn`).
 
-If no Editor is reachable (for example in a cloud session with no Unity install), you cannot compile or run tests. Say so explicitly; don't imply verification. MonoBehaviour and Play Mode flows have no automated coverage and need a Play Mode run (`unity command editor.playmode start`, then `capture game_view` and `console get`).
+Unity's Play Mode checks are now these flow tests and screenshots. Anything they don't cover (touch input, Android, most UI details) needs a manual run in the editor. Say what you verified and what you didn't. Live-Ollama flow tests can fail once on a slow model answer; rerun before blaming code.
 
-LLM in Play Mode: every scene and prefab that does inference uses `OllamaEngine`. No asset references `StubEngine` or `MediaPipeEngine`.
-- `OllamaEngine` needs Ollama running at `http://localhost:11434` with the model pulled (`ollama pull gemma4:e2b`).
-- To test UI without a model, swap the component for `StubEngine`, which returns canned responses.
-- `MediaPipeEngine` is only added by `GemmaChatBootstrap` in Android player builds and has not been validated on a device. It needs a `.task` model in `Assets/StreamingAssets/Models/`, which is gitignored.
+LLM setup:
+- Desktop: Ollama at `http://localhost:11434` with `ollama pull gemma4:e2b`. Every case and test scene instances `Scenes/System/GemmaEngine.tscn` (`GemmaEngine`: Ollama off-device, LiteRT-LM on Android).
+- To work on UI without a model, swap the engine node for `StubEngine` (canned responses).
+- Android: export preset `Android` in `godot/export_presets.cfg`, LiteRT-LM plugin in `godot/android/plugins/`, model pushed with `adb`. Steps and what is unverified (no device run yet): `documentacion/Systems/android-device-test.md`, «En el port a Godot» and «Exportar a Android». The editor menu **Project > Tools > G3MM4: Check Android Setup** lists what is missing.
 
-## Layout and assemblies
+## Layout
 
-- `Assets/G3MM4/` contains all C#: `Gameplay/<System>/{Data,Runtime,Runtime/UI}`, `Editor/` (tools, seeders, scene builders) and `Tests/EditMode/`. The namespace equals the folder path, e.g. `G3MM4.Gameplay.Inference.Runtime`. The legacy `Gemma.*` namespaces and `Assets/Gemma/Scripts` are gone; never reintroduce them.
-- `Assets/Gemma/` contains content only:
-  - `Data/`: ScriptableObject instances for Cases, NPCs, Prompts, RuneShards, HelpTokens and the Lobby registry.
-  - `Prefabs/`.
-  - `Scenes/`: `Lobby.unity`, the playable `Test/` scenes, and `Prototype/`.
-  - Graphics and audio.
-- Runtime code has no asmdef, so it compiles into `Assembly-CSharp`. The test asmdef `G3MM4.EditMode.Tests` cannot reference that assembly. Tests therefore reach runtime types by reflection: `TestTypeLookup.Find("G3MM4.Gameplay.X.Runtime.Type")`, then `GetMethod`/`GetField` by string name. New tests follow this pattern and target pure or static logic.
-- **Renames are dangerous.** Several places refer to members by string name:
-  - test reflection;
-  - Editor seeders and scene builders, via `SerializedObject.FindProperty("_field")` (used extensively);
-  - `GemmaChatBootstrap.SetPrivateField`.
+```
+godot/
+  Core/<System>/      engine-free C#: logic, enums, interfaces, DTOs. No `using Godot`. Namespace G3MM4.<System>
+  Game/<System>/      Godot C#: Data/ (Resources), nodes, UI/ (Control scripts). Namespace G3MM4.Game.<System>
+  Scenes/             Lobby.tscn (main), Cases/ (Case01Test, Case01Room404, Case02Test, Case03Test),
+                      UI/ (reusable UI scenes), System/ (autoload, engines), Characters/, Test/
+  Data/<Kind>/        .tres content: Cases, NPCs, RuneShards, Prompts, HelpTokens, Lobby, Shards, Reconstruction, Detective
+  Art/ Audio/ Fonts/  imported assets; UI/G3MM4Theme.tres is the shared theme
+  Tests/<System>/     NUnit tests of Core (G3MM4.Core.Tests.csproj), fakes in Tests/Support
+  Tools/              ValidateData, Screenshot, convert_unity_data.py, convert_unity_anims.py
+  addons/g3mm4_android_llm/   editor + export plugin for the Android LLM runtimes
+```
 
-  A rename still compiles and then fails at runtime. Renaming a `[SerializeField]` also silently drops its value in every asset, scene and prefab unless you add `[FormerlySerializedAs]` (not used anywhere yet). Grep for the old name before renaming.
+- Systems keep Unity's names: Cases, Chat, Detective, Inference, Interrogation, Lobby, Player, Prompts, Reconstruction, Shards, Shared, Translation.
+- Tests call Core directly (no reflection, unlike Unity). Anything decidable without the engine goes in Core with a test.
+- Commit the `*.import` and `*.uid` files Godot writes next to assets and scripts: they carry import settings and the stable ids scenes refer to.
+- `Tools/convert_unity_data.py` and `convert_unity_anims.py` regenerate `Data/` and the SpriteFrames from `Assets/`. They overwrite their output: once a `.tres` is edited in Godot, don't re-run them over it.
+- **Renames are dangerous.** An `[Export]` renamed in C# silently drops its value in every `.tres`/`.tscn`; a renamed node breaks `NodePath`s and `%Unique` lookups. Grep the old name in `godot/` (scripts, `.tscn`, `.tres`) before renaming.
 
 ## Architecture
 
-**Inference (`Gameplay/Inference/Runtime/`).** Gameplay code talks only to `IInferenceEngine` (`GenerateResponseAsync`, `GenerateResponseStreaming`, `GenerateStructuredAsync<T>`, `ResetSession`), never to HTTP, JNI or a concrete engine.
-- The active engine is whichever `InferenceEngineBase` subclass sits as a component on the GameObject. Consumers find it via `[RequireComponent(typeof(InferenceEngineBase))]` + `GetComponent`, or via `FindFirstObjectByType`. Switching engines means swapping the component.
-- The base class handles threading (callbacks marshalled to the main thread) and model loading (StreamingAssets → persistentDataPath on Android). It also provides a structured-output fallback: prompt, then balanced-JSON extraction, then up to 3 retries (`StructuredOutputRetryLoop`).
-- `OllamaEngine` overrides structured output with Ollama's grammar-constrained `format: <schema>`.
-- DTOs are parsed with `JsonUtility`, which does not validate required fields or enums.
-- Translation deliberately avoids structured output. It uses a plaintext `SOURCE=`/`TRANSLATION=`/`DISTRACTORS=` protocol parsed by `TranslationPuzzleTextParser`, because the small model grouped JSON arrays inconsistently.
+**Inference (`Core/Inference`, `Game/Inference`).** Gameplay talks only to `IInferenceEngine` (`GenerateResponseAsync`, `GenerateResponseStreaming`, `GenerateStructuredAsync<T>`, `ResetSession`), never to HTTP or a plugin. Core builders and requesters take `IInferenceEngine`; tests fake it.
+- The engine is a node in the scene (`InferenceEngineBase` subclasses: `GemmaEngine`, `OllamaEngine`, `StubEngine`, `MediaPipeEngine`); there is no autoload. Consumers export one and resolve it with `_engine = InferenceEngineBase.Find(this, InferenceEngine)`: the exported one, else the nearest ancestor engine, else `InferenceEngineBase.Active`.
+- Logic lives in `InferenceEngineCore` (engine-free, tested): callbacks marshalled to the main thread, model loading (`ModelPathResolver`), and the structured-output fallback (prompt, balanced-JSON extraction, up to 3 retries in `StructuredOutputRetryLoop`). Ollama overrides it with grammar-constrained `format: <schema>`.
+- DTOs are parsed with `LenientJson`, which mirrors `JsonUtility`: missing fields keep defaults, wrong types become defaults, no validation. Catch `Exception`, not a specific type.
+- Translation deliberately avoids structured output: a plaintext `SOURCE=`/`TRANSLATION=`/`DISTRACTORS=` protocol parsed by `TranslationPuzzleTextParser`.
 
-**Prompts.** Prompt text lives in `PromptAsset` ScriptableObjects (`Assets/Gemma/Data/Prompts/<System>/`) with `{PLACEHOLDER}` braces.
-- `PromptTemplateRenderer.Render` fills them. It leaves unknown placeholders in place on purpose.
-- Migrated consumers keep a hardcoded default template plus an optional `PromptAsset` override slot. Example: `NPCProfile._systemPromptAsset` overrides the legacy `_systemPrompt`.
-- Some sub-prompts are still code-only, e.g. `EidolonNarrativeDirectives` and the fixed interrogation instructions.
-- A new placeholder requires a code change in the consuming builder.
-- Prompt builders are static functions of an immutable snapshot (e.g. `InterrogationTurnContext`) so they stay testable.
+**Resources and Core interfaces.** Content types are `[GlobalClass]` Resources in `Game/<System>/Data/` with `[Export]` properties (`CaseData`, `NPCProfile`, `RuneShard`, `PromptAsset`, `HelpToken`, `LobbyCaseRegistry`…). Each implements a Core interface (`ICaseData`, `INpcProfile`, `IRuneShard`, `IPromptAsset`…) that Core code takes; enums and value structs live in Core.
+
+**Prompts.** Prompt text lives in `PromptAsset` resources (`Data/Prompts/<System>/`) with `{PLACEHOLDER}` braces.
+- `PromptTemplateRenderer.Render` fills them and leaves unknown placeholders in place on purpose.
+- Consumers keep a hardcoded default template plus an optional `PromptAsset` override (e.g. `NPCProfile.SystemPromptAsset` over `LegacySystemPrompt`).
+- Some sub-prompts are code-only (`EidolonNarrativeDirectives`, the fixed interrogation instructions). A new placeholder needs a code change in the consuming builder.
+- Prompt builders are static functions of an immutable snapshot (`InterrogationTurnContext`), so they are tested. Prompt and world text were copied byte for byte from Unity.
 
 **Game flow and state.**
-- `LobbyController` is a `DontDestroyOnLoad` singleton (`LobbyController.Active`).
-  - It owns global progress (`LobbyState`), which `LobbySaveService` writes as JSON to `persistentDataPath/g3mm4_lobby_slot{N}.json` using atomic `File.Replace`.
-  - It lists cases from the `LobbyCaseRegistry` asset and unlocks them via `CaseData.Prerequisites`.
-  - `EnterCase` loads `CaseData.WorldSceneName`.
-- Each case scene has a `CaseController` (`CaseController.Active`), optionally `DontDestroyOnLoad` so the separate Room 404 scene can share it. It advances sequentially through `CaseData.Objectives`, owns a `RuneShardInventory`, and raises events (`ShardDiscovered`, `NpcInterrogated`, `ObjectiveChanged`, `CaseCompleted`, …). Scene components subscribe to them:
-  - `CaseInterestObject2D`: scanning an object calls `DiscoverShard` and opens the inspection card, which streams Marius's comment via `DetectiveNarratorRequest`.
+- `LobbyController` is the autoload `Scenes/System/LobbyController.tscn` (`LobbyController.Active`). It owns `LobbyState`, saved by `LobbySaveService` as JSON to `user://g3mm4_lobby_slot{N}.json` (same schema as Unity, atomic replace with `.bak`). It lists cases from `Data/Lobby/LobbyCaseRegistry.tres`, unlocks them via `CaseData.Prerequisites`, and `EnterCase` loads `res://Scenes/Cases/{WorldSceneName}.tscn`. A missing file is refused with `GD.PushError`; there is no build scene list.
+- Each case scene has a `CaseController` (`CaseController.Active`). With `PersistAcrossScenes` it reparents under the tree root, so Case01's Room 404 scene shares it. It advances through `CaseData.Objectives`, owns a `RuneShardInventory` (plain Core object) and raises C# events (`ShardDiscovered`, `NpcInterrogated`, `ObjectiveChanged`, `CaseCompleted`…) that scene nodes subscribe to:
+  - `CaseInterestObject2D` (Area2D), clicked through `CaseInterestInput2D`: `DiscoverShard`, then the inspection card streams Marius's comment via `DetectiveNarratorRequest`.
   - `CaseGuardInterrogationTarget2D`: opens `InterrogationGameUI` for an `NPCProfile`.
   - `CaseInterrogationBinder`: on victory, marks the NPC interrogated and advances an `InterrogateNpc` objective.
-  - `LobbyReturnBridge`: reports completion and shards to the Lobby, then loads the Lobby scene by name.
-- Interrogation flow:
-  - `InterrogationPromptBuilder` combines the NPC profile, case context, discovered shards and the last 6 turns.
-  - The prompt goes to `GenerateStructuredAsync<InterrogationResponse>`, which returns `npc_dialogue`, `tension_level` in [-1, 1] and `grammar_feedback`. `tension_level` drives the cooperation bar.
-  - `grammar_feedback` passes through `InterrogationGrammarFilter`, because small models praise the NPC's tone instead of correcting the player.
-  - The Eidolon-404 / Room 404 story arc lives only in `EidolonNarrativeDirectives`.
-- `SceneManager.LoadScene` by name requires the scene in File > Build Profiles > Scene List. Currently only `SampleScene`, `Case01Test` and `Case01Room404` are listed. The Lobby → case → Lobby round trip also needs `Lobby.unity` and `Case02Test.unity`.
+  - `CaseDecisionPanel` (`Scenes/UI/CaseDecisionPanel.tscn`) shows on `MakeDecision` and calls `CaseDecisionRunner.PickEnding`.
+  - `LobbyReturnBridge`: reports completion and shards, returns to `Scenes/Lobby.tscn` and frees a persisted case controller.
+- Interrogation: `InterrogationPromptBuilder` combines the NPC profile, case context, discovered shards and the last 6 turns; `GenerateStructuredAsync<InterrogationResponse>` returns `npc_dialogue`, `tension_level` in [-1, 1] (drives the cooperation bar) and `grammar_feedback`, which passes through `InterrogationGrammarFilter`. The Eidolon-404 / Room 404 arc lives only in `EidolonNarrativeDirectives`.
 
-**Editor tooling (Unity menus).**
-- `G3MM4/Data/*` seeders only touch ScriptableObjects and are safe to re-run.
-  - They also auto-run on domain reload when a `Library/g3mm4_seed_*.trigger` marker file exists.
-  - `Seed Case02 (full)` builds 21 assets. Its data is copied into `Editor/Case02/Case02Seeder*Data.cs` from `documentacion/Case02/design.raw.json`, so editing the design doc changes nothing by itself.
-  - Re-seeding overwrites every seeded field; only a non-empty `CaseData._briefing`/`_truth` is kept. Inspector edits to any other seeded field are lost.
-- `G3MM4/Scenes/Build X (safe)` and `REBUILD X (destructive)` generate `Lobby.unity` and `Case02Test.unity`.
-- Older tools sit under the `Gemma/` menu: Case01 data, Room 404 flow, Interrogation/Translation UI setup, and the G3MM4 character prefab.
-- Fonts: Cinzel (titles, short button labels) and Rajdhani (everything read) live in `Assets/Gemma/Fonts/`. `G3MM4/UI/Apply Game Fonts To UI (safe)` moves labels still on LiberationSans in the listed prefabs and test scenes; new UI should use `GameFonts.Load` instead of the TMP default.
-- `G3MM4/Scenes/Case01 Apply Hotel Look (safe)` gives `Case01Test` the Lobby's painted look: full-resolution camera (no PixelPerfectCamera), parallax backdrop, camera follow, 2D lights, post volume and the `CaseHUD` frame. Re-runnable; see `documentacion/Systems/cases.md`.
-- Character animations (walk, idle) are painted with Wan 2.2 Animate: `Tools/WanAnimate/README.md` (the `animar-personaje` skill). `Tools/WanAnimate/rehacer_caminar.sh` rebuilds G3MM4's installed walk from inputs kept in the repo.
-- For a new case, copy `Editor/Case02/` as the template: a seeder with split data files, and a scene builder split into World/UI/Systems.
+**UI.** Real `Control` scenes with nodes named as Unity's GameObjects, plus the shared theme `UI/G3MM4Theme.tres` (Rajdhani body, Cinzel via the `TitleLabel`/`HeaderLabel`/`DisplayButton` variations). TMP auto size is `AutoSizeLabel`/`AutoSizeRichText`, sliced sprites `SlicedImage`, uGUI ColorTint `ButtonColorTint`. Input is `InputMap` actions (`pointer_press`, `ui_cancel`, `translation_new_puzzle`, `debug_toggle_case_panel` = F2).
 
-## Team rules (mandatory; full text in `documentacion/AGENTS-unity-base.md` and `CONTRIBUTING.md`)
+**World.** 1 Unity unit = 100 px, Y down; physics bodies are never scaled (the scale lives on a `Rig` child); physics interpolation is on project-wide. Details in `godot/PORTING.md`, «World scale».
 
-- **Content is data.** New content means a new asset (`[CreateAssetMenu]`, all under `G3MM4/Data/...`), not a new `if`/`switch` branch in a system. Designer-tunable values are `[SerializeField]` private fields named `_camelCase`.
-- **UI is real GameObjects and prefabs.** Give them descriptive names that a non-programmer can find and edit in the Inspector; don't generate whole UIs from code at runtime. `InterrogationUISetup`/`TranslationUISetup` are known violations.
-- **About 200 lines max per new script.** Split by responsibility; the `Split X (N→M)` commits show the pattern. Several legacy UI scripts exceed this; don't grow them.
-- **Comments explain *why* only.** Runtime code has no development `Debug.Log`; `LogError`/`LogWarning` are for real failure paths.
-- **New Input System only.** Use `Keyboard.current`, `Mouse.current` or `PointerInputReader`, never legacy `Input.GetKey*`.
-- **Scene safety.** Never open or save scenes or prefabs as a courtesy, only when the task requires it. Keep `.meta` files with their assets; their GUIDs carry the references.
+## Team rules (mandatory; full text in `documentacion/AGENTS-godot-base.md` and `documentacion/CONTRIBUTING.md`)
+
+- **Content is data.** New content is a new `.tres` of a `[GlobalClass]` Resource, not a new `if`/`switch` branch. Designer-tunable values are `[Export]` properties.
+- **UI is real nodes in `.tscn` scenes** with descriptive names a non-programmer can find and edit. Never build UI from code at runtime; dynamic lists instance a template scene.
+- **About 200 lines max per new script.** Split by responsibility (`partial` files: `.Exports.cs`, `.Wiring.cs`).
+- **Comments explain *why* only.** No development logging; `GD.PushError`/`GD.PushWarning` are for real failure paths.
+- **Input through `InputMap` actions** in `_UnhandledInput`/`_GuiInput`, never polling raw keys. A panel that must block world clicks needs `mouse_filter = Stop`.
+- **Scene safety.** Never open or save scenes or resources as a courtesy, only when the task requires it. An editor save rewrites the whole `.tscn`.
 - **Update docs in the same turn.** Changing a documented system means updating its `documentacion/Systems/<system>.md`; new systems start from `documentacion/_templates/system.md`. Non-trivial bugs get a `> [!bug]` post-mortem covering root cause, fix, and what was and wasn't verified.
-- **Say what was verified.** Report what you verified (compile, EditMode tests) and what you did not (Play Mode).
+- **Say what was verified.** Tests, build, headless runs, flow tests, screenshots; and what was not (Android, touch).
 - **Language split (GDD §3).**
   - G3MM4's internal UI is Spanish: menus, inventory, system logs, thoughts, detective comms.
   - World text is English: NPC dialogue, signage, terminals.
-  - Docs are Spanish. Code, identifiers, comments and commit messages are English. Commits use conventional style, e.g. `feat(lobby): …`, `fix(editor): …`.
+  - Docs are Spanish. Code, identifiers, comments and commit messages are English. Commits use conventional style, e.g. `feat(lobby): …`, `fix(cases): …`.
 
-## Learned anti-patterns (details in `CONTRIBUTING.md`)
+## Godot rules and learned anti-patterns (details in `godot/PORTING.md` and `documentacion/CONTRIBUTING.md`)
 
+- **Lifecycle.** Connect signals and C# events in `_EnterTree`, disconnect in `_ExitTree` (Unity's OnEnable/OnDisable). One-time setup stays in `_Ready`. Handlers connected in `_Ready` are lost after a reparent, which the case-controller persistence relies on.
+- **`IsInstanceValid(this)` after every `await`** and in every streaming callback: the node may have been freed while the request ran.
+- **`ButtonColorTint.SetImageColor(graphic, c)`** to recolor a graphic under a tinted button. A direct `SelfModulate` write is lost on the next hover.
+- **Global vs local.** Where Unity worked in world space, read and write `GlobalPosition` together; never read global and write local.
+- **Layout-dependent geometry** (pivots, base positions) is captured on `Resized` or after the first layout, not in `_Ready`.
+- **Physics interpolation.** Nodes moved in `_Process` set `PhysicsInterpolationMode = Off` (a `Camera2D` in its constructor); code that teleports a body calls `ResetPhysicsInterpolation()`.
 - **Lambda unsubscribe.** `event -= (a, b) => Handler(a, b, captured)` is a no-op and leaks the handler. Cache the delegate and unsubscribe it before resubscribing, or use method groups.
-- **Seeders creating cross-referencing assets.** Call `AssetDatabase.SaveAssets()` between stages, otherwise references serialize as `{fileID: 0}`. Validate that referenced assets exist before writing.
-- **Marker files.** Delete the marker only on success.
-- **Scene builders.**
-  - Never auto-run them: no `[InitializeOnLoadMethod]`, because the AssetDatabase isn't fully imported yet.
-  - They must refuse when any open scene is dirty.
-  - Expose both safe and destructive menus.
-- **UI on persistent objects.** Never put scene-UI MonoBehaviours on a `DontDestroyOnLoad` object. Keep persistent state (`LobbyController`) separate from scene-local UI (`LobbyUI` on the Canvas, which looks up `LobbyController.Active`).
-- **Handlers of events from persistent singletons.** Null-check every Unity object access. One `MissingReferenceException` stops every later handler, including the return-to-Lobby coroutine.
-- **Null references in serialized arrays.** A `null` entry in a reference array (e.g. `Prerequisites`) must fail the gate, never be skipped.
+- **UI on persistent nodes.** Never put scene UI on the `LobbyController` autoload or a persisted `CaseController`. Keep persistent state separate from scene-local UI (`LobbyUI` on the Lobby canvas, which looks up `LobbyController.Active`).
+- **Handlers of events from persistent singletons** check `IsInstanceValid` on every node they touch. One exception stops every later handler, including the return to the Lobby.
+- **Null references in exported arrays.** A `null` entry in a reference array (e.g. `Prerequisites`) must fail the gate, never be skipped. `ValidateData` reports them.
+- **Atomic saves.** Write to a temp file and replace (`LobbySaveStore`); never delete then move.
+
+## Tools
+
+- Character animations (walk, idle) are painted with Wan 2.2 Animate: `Tools/WanAnimate/README.md` (the `animar-personaje` skill). `Tools/WanAnimate/rehacer_caminar.sh` rebuilds G3MM4's installed walk from inputs kept in the repo. The tool installs a sheet into `Assets/Gemma/Graphics/...`; the README explains copying it to `godot/Art/...`.
+- Fonts: Cinzel (titles, short button labels) and Rajdhani (everything read) in `godot/Fonts/`, applied through the theme.

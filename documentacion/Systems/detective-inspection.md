@@ -20,67 +20,76 @@ Es el punto donde el LLM entra al bucle de gameplay minuto-a-minuto, no solo en 
 
 ## Contrato público
 
-- **`CaseInterestInspectionUI`** ([Runtime/UI/CaseInterestInspectionUI.cs](../../Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseInterestInspectionUI.cs)) — MonoBehaviour de tarjeta. Entry points:
+- **`CaseInterestInspectionUI`** ([`godot/Game/Cases/UI/CaseInterestInspectionUI.cs`](../../godot/Game/Cases/UI/CaseInterestInspectionUI.cs)) — `CanvasLayer` (capa 240) raíz de `godot/Scenes/UI/CaseInterestInspectionUI.tscn`. Entry points:
   ```csharp
   void Show(CaseInterestObject2D interestObject, bool shardWasNew);
-  void Hide();
+  void Hide();   // oculta el CanvasLayer.Hide: llámalo a través de este tipo
   void ShowDetectiveMessage(string title, string information,
                             string detectiveComment, string status);
   ```
 - **`DetectiveNarratorRequest`** — plain class que envuelve el streaming del LLM. Cancela requests en vuelo cuando se reasigna. Sincroniza el `TypingAudioLoop` con la vida del stream (start/stop en cada evento).
-- **`TypingAudioLoop`** — plain class con `Start()` y `Stop()`. Randomiza pitch dentro de un rango en cada `Start()` para que no suene repetitivo.
+- **`TypingAudioLoop`** — plain class sobre un `AudioStreamPlayer`, con `Start()` y `Stop()`. Randomiza pitch dentro de un rango en cada `Start()` para que no suene repetitivo.
 
 ## Arquitectura interna
 
 ```
-CaseInterestInspectionUI (MonoBehaviour, 157 lines)
-  ├── SerializeFields: _root, _photoImage, _badgeImage,
-  │                    _titleLabel/_badgeLabel/_infoLabel/_detectiveLabel/_statusLabel,
-  │                    _closeButton, _typingAudioSource, _pitchRange,
-  │                    _usefulColor, _trashColor
+CaseInterestInspectionUI (CanvasLayer, 154 lines)
+  ├── Exports: Root, PhotoImage, BadgeImage,
+  │            TitleLabel/BadgeLabel/InfoLabel/DetectiveLabel/StatusLabel,
+  │            CloseButton, TypingAudioSource, TypingPitchRange,
+  │            UsefulColor, TrashColor
   ├── Show(interestObject, shardWasNew)
   │     ├── ApplyPreviewSprite (from CaseInterestObject2D.PreviewSprite/Color)
   │     ├── ApplyLabels (title, badge, info, status)
   │     └── narrator.RequestStreaming(engine, interestObject.BuildDetectivePrompt(shardWasNew))
-  └── Hide/OnDisable/OnDestroy → narrator.Cancel() + typingAudio.Stop()
+  └── Hide / al liberarse → narrator.Cancel() + typingAudio.Stop(); al salir del árbol solo para el tecleo
 
-DetectiveNarratorRequest (78 lines) — owns:
-  ├── TextMeshProUGUI _target      (el label del detective)
+DetectiveNarratorRequest (83 lines) — owns:
+  ├── Label _target                (el label del detective)
   ├── TypingAudioLoop _typingAudio
   └── CancellationTokenSource _cts
 
-TypingAudioLoop (42 lines) — owns AudioSource + Vector2 pitch range
+TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 ```
 
-**Prompt**: viene de `CaseInterestObject2D.BuildDetectivePrompt(bool shardWasNew)` que a su vez usa `CaseInterestTextBuilder.BuildDetectivePrompt`. Voz forzada de "Marius, cyberpunk noir, máximo 2 sentences, no menciona que es un modelo".
+**Prompt**: viene de `CaseInterestObject2D.BuildDetectivePrompt(bool shardWasNew)` que a su vez usa `CaseInterestTextBuilder.BuildDetectivePrompt` (Core, con tests). Voz forzada de "Marius, cyberpunk noir, máximo 2 sentences, no menciona que es un modelo".
 
 ## Estado de implementación
 
 | Componente | Estado | Notas |
 |---|---|---|
-| `CaseInterestInspectionUI` | ✅ | 157 líneas tras split. |
+| `CaseInterestInspectionUI` | ✅ | 154 líneas. Verificado en vivo: escanear → shard → comentario de Marius en streaming (captura y `CaseSystemsTest.tscn`). |
 | `DetectiveNarratorRequest` | ✅ | Streaming + cancellation + retry-safe. |
 | `TypingAudioLoop` | ✅ | Pitch aleatorio para textura variable. |
 | Prompt de Marius | ✅ | Template en `CaseInterestTextBuilder.DefaultDetectiveTemplate` con placeholders `{DisplayName}` `{Classification}` `{ShardLine}` `{NewShard}` `{ScanInformation}`. |
-| Override por asset por objeto | ✅ | `CaseInterestObject2D._detectivePromptOverride` (PromptAsset). Si asignado, sobrescribe el template default. |
-| Voces distintas por NPC/mentor | 🟡 | Habilitado por override — cada objeto/mentor podría tener su asset. Falta crear los assets .asset y asignarlos. |
+| Override por asset por objeto | ✅ | `CaseInterestObject2D.DetectivePromptOverride` (PromptAsset). Si asignado, sobrescribe el template default. |
+| Voces distintas por NPC/mentor | 🟡 | Habilitado por override — cada objeto/mentor podría tener su asset. Falta crear los `.tres` y asignarlos. |
 | Historial de comentarios | ⏳ | Cada escaneo empieza limpio. Migración a memoria conversacional pendiente. |
 
 ## Dependencias
 
 - **Hacia arriba**: [[cases]] `CaseInterestObject2D.Show` → esta UI se activa.
-- **Hacia abajo**: [[inference]] `IInferenceEngine.GenerateResponseStreaming`, TextMeshPro para labels, `UnityEngine.UI` para Image/Button, `UnityEngine.AudioSource` para tecleo.
+- **Hacia abajo**: [[inference]] `IInferenceEngine.GenerateResponseStreaming`; nodos `Label`, `TextureRect`/`SlicedImage`, `Button` y `AudioStreamPlayer` de Godot.
 - **Terceros**: ninguno.
+
+## Diferencias con Unity
+
+- Prefab uGUI → escena `CaseInterestInspectionUI.tscn`: los layout groups son `VBoxContainer`/`HBoxContainer` con los mismos márgenes; los sprites 9-slice, `SlicedImage`; el auto-size de TMP, `AutoSizeLabel`; la cursiva, una `FontVariation` inclinada 0,35. El botón de cerrar tiñe con `ButtonColorTint`.
+- `Info` y `DetectiveComment` no recortan el texto (TMP estaba en modo Overflow).
+- La petición se cancela al liberar el nodo (el `OnDestroy` de Unity); salir del árbol solo detiene el tecleo (el `OnDisable`).
+- El loop del audio de tecleo vive en el stream importado (`loop=true`), no en el reproductor.
+- Tras cada token y cada `await`, el narrador comprueba que el nodo siga vivo (`IsInstanceValid`).
 
 ## Decisiones vivas
 
 - **2026-07-12** — Streaming en vez de blocking. Razón: comentario de Marius es prosa larga que se sentiría lenta si esperamos a que termine. Aparece letra-a-letra mientras suena el tecleo — 100× más inmersivo.
 - **2026-07-12** — Audio de tecleo se randomiza pitch en cada Start. Alternativa: pitch fijo. Descartada porque secuencias de escaneos rápidos se volvían soporíferas.
-- **2026-07-12** — El prompt es 100% hardcoded en `CaseInterestTextBuilder`. Decisión temporal — pendiente migrar a `PromptAsset` como parte del [[TDD]] §Hito 3.
+- **2026-07-12** — El prompt por defecto está en código en `CaseInterestTextBuilder`; desde entonces cada objeto acepta un `PromptAsset` de override (ver arriba).
 
 ## Referencias
 
-- Código: [`Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseInterestInspectionUI.cs`](../../Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseInterestInspectionUI.cs)
-- Prompt builder: [`CaseInterestTextBuilder.BuildDetectivePrompt`](../../Assets/G3MM4/Gameplay/Cases/Runtime/CaseInterestTextBuilder.cs)
+- Código: [`godot/Game/Cases/UI/CaseInterestInspectionUI.cs`](../../godot/Game/Cases/UI/CaseInterestInspectionUI.cs), escena `godot/Scenes/UI/CaseInterestInspectionUI.tscn`
+- Prompt builder: [`CaseInterestTextBuilder.BuildDetectivePrompt`](../../godot/Core/Cases/CaseInterestTextBuilder.cs) (tests en `godot/Tests/Cases/`)
+- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseInterestInspectionUI.cs`
 - Diseño: [[GDD]] §5.2 (Recolección de pistas) — el detective compañero como sistema de pistas integrado.
 - Sistemas: [[inference]], [[cases]], [[detective-communicator]] (reutiliza `DetectiveNarratorRequest`)

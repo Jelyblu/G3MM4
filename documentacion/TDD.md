@@ -1,5 +1,7 @@
 # G3MM4 - Technical Design Document
 
+> **Nota (16-dic-2026):** este TDD se escribió para Unity. El juego ahora es un proyecto Godot 4.8 .NET (`godot/`, rama `godot`) portado 1:1; la arquitectura de módulos sigue valiendo, pero las rutas y tipos de Unity de abajo tienen su equivalente en [`godot/PORTING-STATUS.md`](../godot/PORTING-STATUS.md), y el estado actual de cada sistema está en `Systems/`.
+
 > Estado: borrador inicial  
 > Proyecto Unity: `Gemma/`  
 > Fuente narrativa principal: `documentacion/G3mm4 world/`  

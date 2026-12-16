@@ -2,14 +2,20 @@
 type: reference
 project: G3MM4
 status: maintained
-summary: Cómo añadir contenido y código nuevo al proyecto respetando la arquitectura — para diseñadores y para agentes.
+summary: Cómo añadir contenido y código nuevo al proyecto Godot respetando la arquitectura — para diseñadores y para agentes.
 ---
 
 # Contribuir a G3MM4
 
-Esta guía consolida los **patrones establecidos** para añadir contenido y código al proyecto. Antes de improvisar un enfoque nuevo, comprueba si tu caso encaja aquí. La regla general: **contenido nuevo = asset editable, no código nuevo**.
+Esta guía consolida los **patrones establecidos** para añadir contenido y código al juego en Godot 4.8 .NET (rama `godot`, carpeta `godot/`). Antes de improvisar un enfoque nuevo, comprueba si tu caso encaja aquí. La regla general: **contenido nuevo = un `.tres` editable, no código nuevo**.
 
-Prerrequisitos: haber leído [`AGENTS-unity-base.md`](AGENTS-unity-base.md), [`TDD.md`](TDD.md), y el `Systems/*.md` del sistema que vas a tocar.
+Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`TDD.md`](TDD.md), el `Systems/*.md` del sistema que vas a tocar y, para entender de dónde viene cada pieza, [`godot/PORTING.md`](../godot/PORTING.md). El proyecto Unity sigue en `main` como referencia; esta guía ya no lo usa.
+
+**Crear un recurso en el editor de Godot:** panel *FileSystem* (*Sistema de archivos*) → clic derecho en la carpeta → *Create New > Resource…* (*Crear nuevo > Recurso…*; abajo, «Recurso…») → busca el tipo (`NPCProfile`, `RuneShard`, `CaseData`, `PromptAsset`…; aparecen porque son `[GlobalClass]`) → guárdalo como `.tres`. También vale duplicar un `.tres` parecido (clic derecho → *Duplicate…*) y cambiar sus campos, que es lo más rápido. Los `.tres` son texto: se revisan con `git diff`.
+
+**Comprobar datos siempre que toques `Data/`:** `godot --headless --path godot res://Tools/ValidateData.tscn` (desde la raíz). Falla si un `.tres` apunta a un archivo que no existe, si un recurso perdió su script o si hay un `null` donde hace falta una referencia.
+
+> No vuelvas a ejecutar `godot/Tools/convert_unity_data.py` después de editar `.tres` en Godot: regenera `godot/Data/` desde `Assets/` y pisa los cambios.
 
 ---
 
@@ -17,23 +23,21 @@ Prerrequisitos: haber leído [`AGENTS-unity-base.md`](AGENTS-unity-base.md), [`T
 
 **Cuándo:** vas a introducir un personaje interrogable en un caso.
 
-1. **Crear el `NPCProfile.asset`.** En Unity: `Assets/Gemma/Data/NPCs/` → click derecho → *Create > G3MM4 > Data > NPC Profile*.
-2. **Rellenar el asset** (Inspector):
-   - `NpcId`: identificador único (`kaito`, `aegis_7`, `eidolon_404`).
-   - `DisplayName`: nombre visible ("Kaito").
-   - `Role`, `FactionTag`, `Portrait`.
-   - `Disposition`, `BaseTension`, `StartingCooperation`.
-   - `GrammarFocus` (opcional): "past simple", "conditional", etc.
+1. **Crear el `NPCProfile`** en `godot/Data/NPCs/` (o `NPCs/CaseNN/`): *Crear nuevo > Recurso… > NPCProfile*, guardado como `<Nombre>.tres`.
+2. **Rellenar el recurso** (Inspector):
+   - Grupo *Identity*: `NpcId` único (`kaito`, `aegis_7`, `eidolon_404`), `DisplayName` («Kaito»), `Role`, `FactionTag`, `Portrait` (opcional).
+   - Grupo *Interrogation*: `Disposition`, `BaseTension`, `StartingCooperation`, `GrammarFocus` (opcional: «past simple», «conditional»…).
    - `ShortBio`: 2-3 líneas de contexto que el LLM verá.
-   - `RewardShards`: array de `RuneShard` que el NPC entrega al ser convencido.
+   - `RewardShards`: los `RuneShard` que el NPC entrega al ser convencido.
 3. **Prompt del NPC.** Dos opciones (preferir la primera):
-   - **A) `PromptAsset` (recomendado):** crea `Assets/Gemma/Data/Prompts/Interrogation/npc_<id>.asset` con *Create > G3MM4 > Data > Prompt Asset*. Rellena `PromptId` (`interrogation.<id>`), `Template` con placeholder `{NPC}`, y arrástralo al slot `SystemPromptAsset` del NPCProfile. Ver [[Systems/prompts]] para el patrón de templates.
-   - **B) Inline `_systemPrompt`** (legacy): pegar el string directamente en el campo `_systemPrompt` del NPCProfile. Solo para NPCs existentes; nuevos NPCs deberían usar (A).
-4. **Añadir al `CaseData`.** Abrir `Assets/Gemma/Data/Cases/CaseXX_*.asset`, en `Npcs[]` añadir referencia al nuevo `NPCProfile`.
-5. **Colocar en escena.** Crear un `CaseGuardInterrogationTarget2D` en la escena de investigación, asignarle:
-   - `NpcProfile`: tu nuevo NPCProfile.
-   - `InterrogationUI`: referencia a la `InterrogationGameUI` prefab en escena.
-   - `RelevantObjectGate` (opcional): para gating de "requiere shards X antes de poder hablar".
+   - **A) `PromptAsset` (recomendado):** crea `godot/Data/Prompts/Interrogation/npc_<id>_default.tres` (*Recurso… > PromptAsset*). Rellena `PromptId` (`interrogation.<id>`), `Template` con el placeholder `{NPC}`, y arrástralo al campo `SystemPromptAsset` del NPC. Ver [[Systems/prompts]].
+   - **B) `LegacySystemPrompt`:** el texto pegado en el propio NPC (era `_systemPrompt` en Unity). Solo para NPCs existentes.
+4. **Añadirlo al caso:** abre `godot/Data/Cases/CaseNN_*.tres` y añade el NPC al array `Npcs`.
+5. **Colocarlo en la escena** del caso (`godot/Scenes/Cases/CaseNNTest.tscn`): un nodo `CaseGuardInterrogationTarget2D` (Area2D con su `CollisionShape2D` y un sprite), con:
+   - `NpcProfile`: el nuevo NPC.
+   - `InterrogationUI`: el `InterrogationGameUI` de la escena (la instancia de `Scenes/System/InferenceEngine.tscn`).
+   - `RelevantObjectGate` (opcional) y `RequireGateUnlock`: para exigir shards antes de poder hablar.
+6. `ValidateData`, y el flow test del caso (`Scenes/Test/CaseNNFlowTest.tscn`) si existe.
 
 **Cross-reference:** [[Systems/interrogation]], [[Systems/prompts]], [[Systems/cases]]
 
@@ -43,17 +47,17 @@ Prerrequisitos: haber leído [`AGENTS-unity-base.md`](AGENTS-unity-base.md), [`T
 
 **Cuándo:** el jugador debe descubrir una palabra o frase en inglés.
 
-1. **Crear el `RuneShard.asset`** en `Assets/Gemma/Data/RuneShards/Case<N>/` → *Create > G3MM4 > Data > Rune Shard*.
+1. **Crear el `RuneShard`** en `godot/Data/RuneShards/Case<N>/` (*Recurso… > RuneShard*).
 2. **Rellenar campos:**
-   - `ShardId`: `case<N>_<slug>` único.
-   - `DisplayName`: la palabra visible ("WINE").
+   - `RuneId`: `case<N>_<slug>` único (era `ShardId` en los documentos viejos).
+   - `DisplayName`: la palabra visible («WINE»).
    - `AncestralWord`: la palabra en inglés que el jugador ve en el mundo.
-   - `BajoDialecto`: la traducción interna (español/dialecto de G3MM4).
-   - `Category` (enum): `Noun`, `Verb`, `Adjective`, `Phrase`, `Protocol`, `Quantity`, `Connector`, etc.
-   - `GrammaticalForm`: refinamiento textual ("past_participle", "quantity_phrase").
-   - `Theme`, `Faction`, `Description`: contexto pedagógico y de mundo.
-3. **Añadir al caso:** en `CaseData.AvailableShards[]` (todos los shards obtenibles) y/o `RequiredShards[]` (los necesarios para desbloquear el objetivo).
-4. **Asociar a un objeto de escena:** en un `CaseInterestObject2D` de la escena, arrastrar el shard al campo `RewardShard`, y marcar `Kind = Useful`.
+   - `BajoDialecto`: la traducción interna (español de G3MM4).
+   - `Category` (enum): `Noun`, `Verb`, `Adjective`, `Phrase`, `Protocol`, `Quantity`, `Connector`…; `Rarity`, `InitialState`, `PowerLevel`.
+   - `GrammarTag`, `TopicTag`, `FactionTag`, `Description`: contexto pedagógico y de mundo.
+3. **Añadirlo al caso:** en `CaseData.AvailableShards` (todos los obtenibles) y/o `RequiredShards` (los necesarios para el objetivo).
+4. **Añadirlo al catálogo** `godot/Data/Shards/RuneShardCatalog.tres`, que alimenta el loadout del Lobby. `ValidateData` comprueba que cubra los shards de los casos registrados.
+5. **Asociarlo a un objeto de escena:** en un `CaseInterestObject2D` de la escena del caso, `RewardShard` = el shard y `Kind = Useful`.
 
 **Cross-reference:** [[Systems/shards]], [[Systems/cases]]
 
@@ -61,52 +65,26 @@ Prerrequisitos: haber leído [`AGENTS-unity-base.md`](AGENTS-unity-base.md), [`T
 
 ## Añadir un caso nuevo
 
-**Cuándo:** vas a introducir una investigación completa (Case03, Case04…).
+**Cuándo:** vas a introducir una investigación completa (Case04…).
 
-1. **`CaseData.asset`** en `Assets/Gemma/Data/Cases/CaseNN_<Título>.asset`.
-2. **Campos:** `CaseId`, `Title`, `Briefing`, `Truth`, `LocationId`, `FactionTag`, `Prerequisites[]`, `WorldSceneName`, `AvailableShards[]`, `RequiredShards[]`, `Npcs[]`, `Objectives[]`, `Endings[]`.
-3. **`Prerequisites[]`:** referencias a otros `CaseData` que deben estar completados antes de que este se desbloquee en el Lobby. Vacío = disponible desde el arranque.
-4. **`WorldSceneName`:** nombre de la escena (sin `.unity`) que el Lobby cargará al pulsar *Enter*. Ej. `Case02Test`.
-5. **`Objectives[]`:** array ordenado, cada uno con `Id`, `Title`, `Description`, y `Type` (enum): `Briefing`, `ScanShard`, `InterrogateNpc`, `ReconstructScene`, `MakeDecision`, `Report`.
-6. **`Endings[]`:** al menos 2. Cada uno tiene `EndingId`, `Title`, `Summary`.
-7. **Escena de investigación:** duplicar `Case01Test.unity` como `CaseNNTest.unity`, ajustar `CaseController._caseData`, poblar con `CaseInterestObject2D` que apunten a los shards. Añadir un `LobbyReturnBridge` para que la finalización reporte al Lobby y vuelva a `Lobby.unity`.
-8. **Registrar en Lobby.** Abrir `Assets/Gemma/Data/Lobby/LobbyCaseRegistry.asset` y añadir una entrada nueva con el `CaseData` y `AlwaysAvailable = false` (o ejecutar el menú *G3MM4/Data/Seed Lobby Case Registry* para regenerarlo).
+1. **`CaseData`** en `godot/Data/Cases/CaseNN_<Título>.tres`.
+2. **Campos:** `CaseId`, `Title`, `Difficulty`, `Briefing` (y `BriefingSpanish`), `Truth`, `LocationId`, `FactionTag`, `Prerequisites`, `WorldSceneName`, `AvailableShards`, `RequiredShards`, `Npcs`, `Objectives`, `Endings`, `CoverArt` y `LockedTeaser` (tarjeta del Lobby).
+3. **`Prerequisites`:** los `CaseData` que deben estar completados para desbloquearlo. Vacío = disponible desde el arranque. Una entrada vacía (`null`) **bloquea** el caso a propósito.
+4. **`WorldSceneName`:** el nombre de la escena **sin ruta ni extensión** (`Case04Test`). El Lobby carga `res://Scenes/Cases/<WorldSceneName>.tscn`; si está vacío, `<CaseId>Test`. No hay lista de escenas del build que mantener: si el archivo no existe, `EnterCase` lo rechaza con un `GD.PushError` y no guarda nada.
+5. **`Objectives`:** array ordenado de `CaseObjectiveData` (sub-recursos), cada uno con `ObjectiveId`, `Title`, `Description` y `Type`: `Briefing`, `ScanShard`, `InterrogateNpc`, `ReconstructScene` (con su `ReconstructionPuzzle`), `MakeDecision`, `Report`.
+6. **`Endings`:** al menos 2 `CaseEndingData`, con `EndingId`, `Title`, `Summary`.
+7. **Escena de investigación:** duplica `godot/Scenes/Cases/Case03Test.tscn` como `CaseNNTest.tscn` (es la plantilla más limpia: mundo, `CaseNN_Runtime`, puerta, interrogatorio, traducción, HUD y panel de decisión) y cambia:
+   - `CaseNN_Runtime/CaseController.CaseData` → tu caso. Deja el `LobbyReturnBridge` hermano: reporta la finalización y vuelve a `res://Scenes/Lobby.tscn`.
+   - Los `CaseInterestObject2D` (uno por shard) y los `CaseGuardInterrogationTarget2D` (uno por NPC).
+   - El `HeaderText` del `CaseDecisionPanel` (`Scenes/UI/CaseDecisionPanel.tscn`): sus botones leen los finales del caso.
+   - Si un objetivo es `ReconstructScene`, mira `Case02Test.tscn`: necesita `ReconstructionUI` y `CaseReconstructionBinder`, o el caso se queda parado antes de la decisión.
+8. **Registrar en el Lobby:** en `godot/Data/Lobby/LobbyCaseRegistry.tres`, añade al array `Cases` un `LobbyCaseEntryData` con tu `CaseData` y `AlwaysAvailable = false`. Añade sus shards a `RuneShardCatalog.tres`.
+9. **Probarlo:**
+   - `ValidateData` y `godot --headless --path godot --quit-after 30 res://Scenes/Cases/CaseNNTest.tscn` sin líneas `ERROR`.
+   - Un flow test: copia `Scenes/Test/Case03FlowTest.tscn` y su driver `Game/Cases/Diagnostics/Case03FlowTestDriver*.cs`, y adapta los nombres de nodos. Se ejecuta con `-- --quit-when-done` (sale con 0 si todo va bien; usa la ranura de guardado 91, no la del jugador).
+   - A mano: `godot --path godot`, entrar al caso desde el Lobby, jugarlo y volver.
 
-**Atajo para nuevos casos con diseño rico (workflow-driven):** ver la
-carpeta `Assets/G3MM4/Editor/Case02/` como plantilla — el `Case02Seeder`
-materializa 21 assets (14 shards + 3 NPCs + 3 prompts + 1 CaseData) desde
-`documentacion/Case02/design.md`. Para Case03 en adelante: copiar y adaptar
-los seeder + data files, luego menú *G3MM4/Data/Seed CaseNN (full)*.
-Case03 ya sigue este camino (`Assets/G3MM4/Editor/Case03/`); los pasos para
-probarlo están en `documentacion/Case03/design.md`, sección «Cómo probarlo
-en Unity». Su scene builder agrega `Case03Test` a la lista de escenas del
-build por su cuenta.
-
-**Flujo completo Editor → Lobby → Caso jugable** (Angelina, primera vez o
-tras un reset):
-
-1. `G3MM4/Data/Seed Case02 (full)` — crea los 21 assets si faltan.
-2. `G3MM4/Data/Seed Lobby Case Registry` — meter Case01 + Case02 en el registry.
-3. `G3MM4/Scenes/REBUILD Lobby Scene (destructive)` — Lobby con la nueva
-   topología (LobbyUI en el Canvas, no en el LobbyController persistente).
-4. `G3MM4/Scenes/REBUILD Case02Test (destructive)` — escena jugable de
-   Case02 con las mecánicas Case01 preservadas (5 `CaseInterestObject2D`
-   para escanear shards, 3 `CaseGuardInterrogationTarget2D` para
-   interrogatorios LLM de Solace/Kade/Ori-8, panel de decisión con los 2
-   endings, `LobbyReturnBridge` para volver al Lobby).
-5. **File > Build Profiles > Scene List** — ya viene configurada en
-   `ProjectSettings/EditorBuildSettings.asset` (Lobby en el índice 0, así el
-   build arranca en el hub). Solo verificar que esté en este orden:
-   - `Assets/Gemma/Scenes/Lobby.unity`
-   - `Assets/Gemma/Scenes/Test/Case01Test.unity`
-   - `Assets/Gemma/Scenes/Test/Case01Room404.unity`
-   - `Assets/Gemma/Scenes/Test/Case02Test.unity`
-
-   Sin esto, `LobbyController.EnterCase` falla con `LogError` ("scene
-   not in Build Settings") — arreglo intencional para que el error sea
-   accionable (bug #7 del review adversarial).
-6. Play Mode desde `Lobby.unity` → click en un caso → jugar → al terminar
-   vuelve al Lobby con el ending registrado.
+El diseño de Case02 y Case03 (`documentacion/Case02/`, `documentacion/Case03/`) sirve de modelo para escribir el de un caso nuevo antes de crear los recursos.
 
 **Cross-reference:** [[Systems/cases]], [[Systems/lobby]]
 
@@ -116,18 +94,18 @@ tras un reset):
 
 **Cuándo:** vas a cambiar cómo se le habla al modelo — para un NPC, para el detective, para el generador de puzzles.
 
-1. **Crea `PromptAsset`** en `Assets/Gemma/Data/Prompts/<Sistema>/` → *Create > G3MM4 > Data > Prompt Asset*.
+1. **Crea un `PromptAsset`** en `godot/Data/Prompts/<Sistema>/` (*Recurso… > PromptAsset*).
 2. **Rellenar:**
    - `PromptId`: estable (`interrogation.aegis_7`, `translation.free_gen`, `cases.marius_narrator`).
-   - `Purpose`: descripción para el próximo humano/agente.
-   - `Template`: cuerpo del prompt con placeholders `{NAME}` (llaves — no `$NAME`).
-   - `FewShots[]` (opcional): ejemplos que se prepondrán al template.
-3. **Asignar el asset** al slot del consumidor:
+   - `Purpose`: descripción para el próximo humano o agente.
+   - `Template`: cuerpo del prompt con placeholders `{NAME}` (llaves, no `$NAME`).
+   - `FewShots` (opcional): ejemplos que se anteponen al template.
+3. **Asignarlo** al campo del consumidor:
    - NPCs: `NPCProfile.SystemPromptAsset`.
-   - Marius por objeto: `CaseInterestObject2D._detectivePromptOverride`.
-   - Traducción global: `TranslationGameUI._freeGenerationPromptOverride` / `_fromSourcePromptOverride`.
-4. **Placeholders soportados por consumidor:** ver [[Systems/prompts]] tabla de contratos.
-5. **Si tu prompt necesita un placeholder nuevo:** hay que añadir la substitución en el builder correspondiente. Es un cambio de código — no puramente de asset.
+   - Marius por objeto: `CaseInterestObject2D.DetectivePromptOverride`.
+   - Traducción: `TranslationGameUI.FreeGenerationPromptOverride` / `FromSourcePromptOverride`.
+4. **Placeholders soportados por consumidor:** ver la tabla de [[Systems/prompts]].
+5. **Si necesitas un placeholder nuevo:** hay que añadir la sustitución en el builder de Core que consume el prompt (y su test). Es un cambio de código, no solo de datos.
 
 **Cross-reference:** [[Systems/prompts]]
 
@@ -135,62 +113,66 @@ tras un reset):
 
 ## Añadir un mentor / voz narrativa nueva
 
-**Cuándo:** además de Marius, quieres otro personaje que comente algo (ej. el detective compañero del arco Room 404).
+**Cuándo:** además de Marius, quieres otro personaje que comente algo.
 
-Actualmente solo Marius está cableado (via `CaseInterestObject2D.BuildDetectivePrompt`). Para un mentor nuevo:
+Hoy solo Marius está cableado (`CaseInterestTextBuilder` en Core, disparado por `CaseInterestObject2D`). Para un mentor nuevo:
 
-1. Añadir un `PromptAsset` con la voz del nuevo mentor.
-2. Añadir un slot `[SerializeField] PromptAsset _<mentor>PromptOverride` en el componente que dispara la voz (probablemente un componente de UI nuevo).
-3. Renderizar con `PromptTemplateRenderer.Render(asset, substitutions)`.
-4. Streamear al `TextMeshProUGUI` de destino usando `DetectiveNarratorRequest` (o análogo).
+1. Un `PromptAsset` con la voz del nuevo mentor.
+2. Un `[Export] public PromptAsset <Mentor>PromptOverride { get; set; }` en el nodo que dispara la voz.
+3. Renderizar con `PromptTemplateRenderer.Render(asset, substitutions)` (acepta `IPromptAsset`).
+4. Streamear al `Label` de destino con `DetectiveNarratorRequest` (o uno análogo), comprobando `IsInstanceValid` en cada callback.
 
 **Cross-reference:** [[Systems/detective-inspection]], [[Systems/prompts]]
 
 ---
 
-## Añadir un script runtime nuevo
+## Añadir un script nuevo
 
-**Cuándo:** necesitas comportamiento que ningún componente existente cubre.
+**Cuándo:** necesitas comportamiento que ningún nodo existente cubre.
 
-1. **Elegir el sistema:** `Assets/G3MM4/Gameplay/<Sistema>/{Runtime,Data}/`. Si no encaja en ninguno, crear un sistema nuevo (`Gameplay/<NuevoSistema>/Runtime/`).
-2. **Namespace = ruta de carpeta:** `G3MM4.Gameplay.<Sistema>.Runtime`.
-3. **Tamaño:** apuntar a ≤200 líneas (AGENTS §3.3). Si el script crece, dividir por responsabilidad — ver ejemplos en [[Systems/interrogation]] (6 extracts) y [[Systems/room404]] (implícito en Room404 UI split).
-4. **Sin `Debug.Log()` de desarrollo.** Solo `LogError`/`LogWarning` en rutas de fallo reales.
-5. **Input:** si necesitas leer teclado/mouse/touch, usar `Keyboard.current`/`Mouse.current` (nuevo Input System). Nunca `Input.GetKeyDown` (legacy) mezclado.
-6. **Datos:** cualquier valor ajustable por diseño → `[SerializeField]`. Contenido nuevo → `[CreateAssetMenu]`. No hardcodear.
-7. **Documentar:** actualizar el `Systems/<sistema>.md` correspondiente en el mismo turno (AGENTS §4.4). Si es sistema nuevo, crear su `.md` desde [`_templates/system.md`](_templates/system.md).
+1. **Separar lógica y nodo.** Lo que se pueda decidir sin el motor va en `godot/Core/<Sistema>/` (namespace `G3MM4.<Sistema>`, **sin `using Godot`**) y recibe interfaces de Core (`ICaseData`, `INpcProfile`, `IInferenceEngine`…). El nodo va en `godot/Game/<Sistema>/` (namespace `G3MM4.Game.<Sistema>`; los `Control` en `UI/`, los Resources en `Data/`). Un sistema nuevo crea sus dos carpetas.
+2. **Tipos:** `public partial class X : Node` / `Node2D` / `Control`. Un Resource de contenido lleva `[GlobalClass]`. Después de añadir o mover scripts, `godot --headless --path godot --import` genera su `.uid`; commitéalo.
+3. **Ciclo de vida:** suscripciones en `_EnterTree`, bajas en `_ExitTree`; preparación única en `_Ready`. Tras cada `await`, `if (!IsInstanceValid(this)) return;`.
+4. **Inferencia:** `[Export] public InferenceEngineBase InferenceEngine { get; set; }` y `_engine = InferenceEngineBase.Find(this, InferenceEngine);`. Nunca HTTP ni el plugin directamente.
+5. **Tamaño:** ≤200 líneas (AGENTS §3.3). Si crece, dividir por responsabilidad; las clases `partial` separan exports y cableado (`TranslationGameUI.Exports.cs`, `.Wiring.cs`).
+6. **Sin logs de desarrollo.** Solo `GD.PushError`/`GD.PushWarning` en rutas de fallo reales.
+7. **Input:** acciones del `InputMap` (`project.godot`) en `_UnhandledInput`/`_GuiInput`. Una acción nueva se añade al `InputMap`, no se lee la tecla cruda.
+8. **Datos:** todo valor ajustable → `[Export]`. Contenido nuevo → un Resource. No hardcodear.
+9. **Compilar:** `dotnet build godot/G3MM4.csproj` con 0 errores y 0 warnings nuevos.
+10. **Documentar:** actualizar `Systems/<sistema>.md` en el mismo turno (AGENTS §4.4). Sistema nuevo: crear su `.md` desde [`_templates/system.md`](_templates/system.md).
 
 ---
 
-## Añadir un test EditMode
+## Añadir un test
 
-**Cuándo:** vas a proteger una función pura (parser, template renderer, utilidad de texto) contra regresión.
+**Cuándo:** vas a proteger lógica de Core (parser, builder de prompts, reglas de un sistema) contra regresiones.
 
-1. **Ubicación:** `Assets/G3MM4/Tests/EditMode/<TypeName>Tests.cs`.
+1. **Ubicación:** `godot/Tests/<Sistema>/<TypeName>Tests.cs`, proyecto `godot/Tests/G3MM4.Core.Tests.csproj` (NUnit, referencia directa a Core).
 2. **Namespace:** `G3MM4.Tests`.
-3. **Patrón:** el asmdef `G3MM4.EditMode.Tests` **no tiene referencia directa** al runtime — usar `TestTypeLookup.Find("full.name.of.type")` + reflection para invocar métodos. Ver ejemplos en `PromptTemplateRendererTests`, `OllamaJsonEscapeTests`, `EidolonQuestionClassifierTests`.
-4. **Ejecutar:** el skill `tests-run` corre los tests. Para debug local: Unity → Window → General → Test Runner → EditMode → Run All.
-
-Actualmente **80 tests EditMode passing**, cubriendo: OllamaJson escape/extract, StructuredOutputRetryLoop.ExtractJsonObject, PromptTemplateRenderer, TranslationPuzzleTextParser, InterrogationGrammarFilter, EidolonNarrativeDirectives (classifier + IsGreetingOrSmallTalk), CaseInterestTextBuilder, TranslationPromptBuilder.
+3. **Patrón:** se llama a Core directamente, sin reflexión (en Unity hacía falta `TestTypeLookup`; ya no). Los datos se fingen con las clases de `Tests/Support/` (`FakeCaseData`, `FakeRuneShard`, `FakePromptAsset`, `FakeNpcProfile`); un motor de inferencia falso implementa `IInferenceEngine`. Para leer un `.tres` real, `Tests/Support/TresFile.cs` (ejemplo: `Case03DesignDataTests`).
+4. **Ejecutar:** `dotnet test godot/Tests` (todos; 366 el 16-dic-2026) o `dotnet test godot/Tests --filter <Clase>`.
+5. Lo que solo existe con el motor (nodos, escenas, UI) no entra aquí: se cubre con una escena de prueba en `godot/Scenes/Test/` que se ejecuta headless con `-- --quit-when-done` y sale con 0 o 1, como `LobbyRoundTripTest.tscn` o los `CaseNNFlowTest.tscn`.
 
 ---
 
-## Antes de cerrar cualquier PR / turn
+## Antes de cerrar cualquier PR / turno
 
 Checklist obligatorio (AGENTS §9):
 
-- [ ] Compilación limpia (`console-get-logs` filtro `Error` sin resultados en `Assets\\`).
-- [ ] Tests EditMode passing (`tests-run` → `TotalTests == PassedTests`).
+- [ ] `dotnet build godot/G3MM4.csproj`: 0 errores, 0 warnings nuevos.
+- [ ] `dotnet test godot/Tests`: todo en verde.
+- [ ] `ValidateData` sin problemas si se tocó `Data/`.
+- [ ] Las escenas tocadas cargan headless sin `ERROR`/`SCRIPT ERROR`, y se ejecutó el flow test que las cubre.
 - [ ] Ningún script nuevo supera ~200 líneas sin justificación explícita.
-- [ ] Sin `Debug.Log()` de desarrollo en runtime code.
-- [ ] Contenido nuevo se agregó por assets, no por ramas de código.
+- [ ] Sin logs de desarrollo en el código del juego.
+- [ ] El contenido nuevo se agregó como `.tres`, no como ramas de código.
 - [ ] `Systems/*.md` del sistema tocado se actualizó en el mismo turno.
-- [ ] Ninguna escena/prefab se guardó sin que la tarea lo exija.
-- [ ] Se declaró explícitamente qué se pudo verificar (compile/tests) y qué no (Play Mode).
+- [ ] Ninguna escena se guardó sin que la tarea lo exija.
+- [ ] Se declaró qué se verificó (build, tests, flow tests, capturas) y qué no (Android, táctil).
 
 ---
 
-## Anti-patrones aprendidos por refactor (evitar)
+## Anti-patrones aprendidos (evitar)
 
 ### Suscripción por lambda con closure — leaks garantizados
 
@@ -203,20 +185,20 @@ _cached = (a, b) => HandleClosed(a, b, someCapture);
 event += _cached;
 ```
 
-Delegate equality compara `Target + Method`. Cada lambda con closure sobre variables externas produce un **nuevo Target** cada vez que se ejecuta, así que `-=` con lambda recién creada nunca hace match con una suscripción previa. Consecuencia: cada re-suscripción agrega un handler que nadie puede quitar (`_cached` se sobrescribe orfanando la referencia previa).
+Delegate equality compara `Target + Method`. Cada lambda con closure produce un **nuevo Target**, así que `-=` con una lambda recién creada nunca coincide con una suscripción previa. Cada re-suscripción agrega un handler que nadie puede quitar.
 
 **Solución correcta:**
 
 ```csharp
 // ✅ Idempotente: siempre quita el handler cacheado antes de resuscribir
 public void Subscribe(...) {
-    Unsubscribe();   // usa el _cached actual — funciona porque es el mismo Target que se suscribió
+    Unsubscribe();   // usa el _cached actual
     _cached = (a, b) => HandleClosed(a, b, someCapture);
     event += _cached;
 }
 ```
 
-O simplemente usar *method group* si el captured state es un field:
+O simplemente *method group* si el estado capturado es un campo:
 
 ```csharp
 // ✅ Method group compara por método — dedupe automático
@@ -224,138 +206,51 @@ event -= HandleClosed;
 event += HandleClosed;
 ```
 
-Descubierto por workflow adversarial (2026-07-13, Room404EidolonSession.Subscribe).
+Descubierto por workflow adversarial (2026-07-13, `Room404EidolonSession.Subscribe`).
 
-### Seeders con referencias cruzadas — `SaveAssets` entre etapas
+### Suscribirse en `_Ready` — los handlers se pierden al reparentar
 
-Al crear ScriptableObjects que se referencian entre sí (Case02Seeder crea
-shards, luego prompts, luego NPCs, luego CaseData), cada etapa que crea
-assets nuevos **debe** llamar a `AssetDatabase.SaveAssets()` antes de que
-la siguiente etapa haga `LoadAssetAtPath` sobre esos assets. Sin ese flush,
-los GUIDs recién creados no están indexados y las referencias serializadas
-quedan como `{fileID: 0}` (referencias rotas silenciosamente).
+`_Ready` corre una sola vez por nodo; `_EnterTree`/`_ExitTree` corren cada vez que entra o sale del árbol. Un `CaseController` con `PersistAcrossScenes` se mueve bajo la raíz del árbol para sobrevivir al cambio de escena (Case01 → Room 404): si sus oyentes se suscribieron en `_Ready` y se dieron de baja en `_ExitTree`, al volver a entrar ya no escuchan. Regla: **conectar en `_EnterTree`, desconectar en `_ExitTree`** (la simetría OnEnable/OnDisable de Unity).
 
-Descubierto por Case02Seeder (2026-07-13) cuando `_availableShards` del
-`CaseData.asset` salió lleno de `{fileID: 0}` en la primera pasada.
+### Usar el nodo después de un `await` sin comprobarlo
 
-### Auto-triggers Editor via marker files
+Una petición al LLM tarda segundos; mientras tanto la escena puede cambiar y el nodo liberarse. Acceder a un nodo liberado lanza `ObjectDisposedException`. Tras **cada** `await`, y en cada callback de streaming (`onToken`, `onComplete`, `onError`): `if (!IsInstanceValid(this)) return;`. Lo mismo para cualquier otro nodo guardado en un campo.
 
-Desde 2026-12-11 la Unity CLI ejecuta menús directamente
-(`unity command editor invoke_menu --path "G3MM4/..."`, ver [[flujo-unity-cli]]),
-así que esto ya solo hace falta en CI sin Editor abierto. Las herramientas Editor
-se pueden auto-disparar con:
+### Escribir `SelfModulate` en un gráfico con `ButtonColorTint`
 
-```csharp
-[UnityEditor.Callbacks.DidReloadScripts]
-[InitializeOnLoadMethod]
-private static void CheckAndSeed()
-{
-    var abs = Path.GetFullPath("Library/g3mm4_seed_X.trigger");
-    if (!File.Exists(abs)) return;
-    try { RunTheThing(); }
-    finally { File.Delete(abs); }
-}
-```
+`ButtonColorTint` (hijo del `Button`) reproduce el ColorTint de uGUI: es dueño del `SelfModulate` de su gráfico y lo recalcula como `ImageColor × color del estado` en cada hover o pulsación. Un script que escribe `SelfModulate` directamente ve su color borrado al siguiente hover. Regla: **`ButtonColorTint.SetImageColor(graphic, c)`** (ejemplos: `CaseSelectionButton`, `DifficultySelector`).
 
-Angelina o CI crea el marker; el próximo domain reload lo consume. Idempotente
-y explícito. Ver `Case02Seeder`, `LobbyRegistrySeeder`.
+### UI en nodos persistentes — el canvas muere, la UI no
 
-**Antipatrón crítico**: si el `finally` borra el marker aunque haya throw
-en el `try`, un seed roto se vuelve invisible al siguiente reload — solo
-queda un `LogError` en el scrollback (a veces ya limpiado). Regla: borrar
-el marker **solo en el path de éxito**, después de `Debug.Log(...)`. En
-`catch`, dejar el marker vivo para que el próximo domain reload reintente.
+Si un script que referencia hijos de un canvas de escena (labels, botones) vive en el autoload `LobbyController` o en un `CaseController` persistido, al cambiar de escena el canvas se libera y el script se queda con referencias a nodos muertos. **Regla:** separar estado persistente de UI local de escena. En el Lobby:
+- `LobbyController` es el autoload (`Scenes/System/LobbyController.tscn`): solo estado.
+- `LobbyUI` vive en el `LobbyCanvas` de `Scenes/Lobby.tscn` y busca `LobbyController.Active` en `_EnterTree`.
 
-**Los scene builders NO deben usar auto-triggers.** Razones descubiertas
-por marathon Ch2 (2026-07-14):
+Descubierto en Unity por review adversarial (2026-07-13), con `DontDestroyOnLoad`; en Godot el autoload tiene el mismo riesgo.
 
-1. `EditorSceneManager.NewScene(EmptyScene, Single)` cierra la escena
-   activa. Si tiene ediciones no guardadas, abre modal "Save changes?"
-   que **bloquea la automatización** y puede clobbberar trabajo del
-   usuario si la escena activa era la que se está reconstruyendo.
-2. `[InitializeOnLoadMethod]` corre ANTES de que `AssetDatabase`
-   termine su import inicial. Los `LoadAssetAtPath<CaseData>` devuelven
-   la instancia, pero `caseData.AvailableShards` resuelve como array
-   con nulls porque los assets referenciados aún no están indexados.
-   Resultado: escena reconstruida vacía (containers sin children).
-   Ni `EditorApplication.delayCall` es suficientemente tarde en algunos
-   arranques.
+### Handlers de singletons persistentes: comprueba cada nodo
 
-Los scene builders deben:
-- Exponer dos menús: `Build X (safe)` (refuse if exists) + `REBUILD X
-  (destructive)` (con `EditorUtility.DisplayDialog`).
-- Guard `sceneCount > 0 && any(isDirty)` → refuse con LogError.
-- No tener `[InitializeOnLoadMethod]`. Punto.
+Cuando un nodo recibe eventos de un singleton persistente (`LobbyController`, un `CaseController` persistido) después de que su escena cambió, cada acceso a otro nodo debe ir guardado con `IsInstanceValid(node)`. Una sola excepción desanuda la invocación del evento e **impide que corran los handlers siguientes**, incluido el que devuelve al Lobby: el jugador queda atrapado en el caso terminado.
 
-Ver `Case02TestSceneBuilder`, `LobbySceneBuilder`.
+### `File.Delete` + `File.Move` no es atómico
 
-### Componentes UI en GameObjects DontDestroyOnLoad — Canvas dies, UI stays
+Para persistir estado (JSON de partida), `Delete(path); Move(tmp, path);` deja una ventana en la que un cierre pierde el save. `LobbySaveStore` escribe a un temporal y lo reemplaza (`File.Replace`, que en Unix es un rename atómico), guardando la versión anterior como `.bak` y un archivo ilegible como `.corrupted`.
 
-Si pones un `MonoBehaviour` que serializa referencias a hijos de un
-Canvas de escena (labels, botones, containers) en el mismo GameObject
-que un singleton con `DontDestroyOnLoad`, después de cambiar de escena:
+### Referencias nulas en arrays exportados — trata null como «no satisfecho»
 
-1. El Canvas y su árbol UI mueren con la escena.
-2. El GameObject persistente sobrevive con sus refs **fake-null** hacia
-   los hijos destruidos.
-3. Al volver a la escena original, el nuevo GameObject singleton se
-   auto-destruye por dedup (`if (s_active != null) Destroy(gameObject)`)
-   — llevándose consigo el `MonoBehaviour` UI recién cableado.
+Si `CaseData.Prerequisites` contiene una entrada vacía, es tentador ignorarla (`if (prereq == null) continue;`). Eso **desbloquea el caso en silencio**, porque `[null]` pasa «todos los prerrequisitos completados». Regla: un `null` inesperado en un array de referencias falla el gate (`return false`) para que el problema se vea. `ValidateData` además lo reporta antes de jugar.
 
-Resultado: pantalla en blanco / UI congelada aunque el estado del
-singleton siga vivo.
+### Renombrar un `[Export]` o un nodo
 
-**Regla**: separar UI (scene-local, muere con la escena) de estado
-(persistente, `DontDestroyOnLoad`). En Lobby:
-- `LobbyController` en su propio GO persistente (solo estado).
-- `LobbyUI` como componente del Canvas de la escena Lobby.
-- `LobbyUI.OnEnable` busca `LobbyController.Active` (no
-  `GetComponent`) — polleando si el controller aún no arrancó.
-
-Descubierto por review adversarial 2026-07-13 (16 bugs confirmados en
-Ch2 review — este era 2 de los 3 críticos).
-
-### Guarda todas las escrituras a componentes Unity (`if (comp != null) ...`)
-
-Cuando un `MonoBehaviour` puede recibir eventos de un singleton persistente
-después de que su GameObject fue destruido (por scene reload), cada acceso
-a un componente Unity debe estar guardado. Unity sobrecarga `==` para
-detectar "fake-null" en objetos destruidos, pero solo lee correctamente
-con la comparación explícita `!= null`.
-
-Un solo acceso sin guarda (ej. `_button.interactable = !locked;`) tira
-`MissingReferenceException` que desanuda el stack del evento y **impide
-que corran los handlers siguientes** — incluida la corrutina que
-devuelve al Lobby. Consecuencia: jugador atrapado en la escena del caso
-después de terminarlo.
-
-### `File.Delete` + `File.Move` no es atómico — usa `File.Replace`
-
-Para persistir estado (JSON save games), el patrón `Delete(path); Move(tmp, path);`
-tiene una ventana entre las dos operaciones donde un crash/kill/power-cut
-pierde el save permanentemente. Solución: `File.Replace(tmp, path, backup)`
-en Windows/NTFS es atómico y preserva la versión anterior como `.bak`.
-
-### Referencias nullables en arrays serializados — trata null como "no satisfecho"
-
-Si `CaseData.Prerequisites` contiene una entrada `null` (por ejemplo:
-un seeder que escribió `LoadAssetAtPath<T>(missing_path)`), es tentador
-ignorarla en el loop de verificación (`if (prereq == null) continue;`).
-Eso **desbloquea el caso silenciosamente** — porque un array `[null]`
-pasa "todos los prerequisitos completados". Regla: cualquier `null`
-inesperado en un array de refs debe fallar el gate (`return false`)
-para que el problema sea visible en runtime, no en producción.
-
-Los seeders deben validar que las refs existen ANTES de escribir el
-asset, no confiar en que downstream lo revalide.
+Godot guarda los valores por nombre de propiedad y las referencias por `NodePath`. Un `[Export]` renombrado pierde su valor en todos los `.tres`/`.tscn` sin error al compilar; un nodo renombrado rompe los `NodePath` que lo apuntaban. Antes de renombrar: `grep -rn "<NombreViejo>" godot/`, y después `ValidateData` más una carga headless de las escenas afectadas.
 
 ## Rollback si algo se rompe
 
-Cada milestone del refactor vive en un commit. Para volver:
+Cada paso del port vive en un commit. Para volver:
 
 ```bash
 git log --oneline -20   # ver historial
 git reset --hard <sha>  # rollback duro (destructivo)
 ```
 
-El commit `fbf77eb` es el snapshot pre-refactor de Fase 2 (namespace migration). Anterior a eso: `edcade9` (Translation UI + Room404 setup, estado antes de la reorganización).
+El proyecto Unity completo, de referencia, está en la rama `main`.

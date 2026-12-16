@@ -2,18 +2,18 @@
 type: architecture
 project: G3MM4
 status: maintained
-summary: Capa de inferencia LLM — abstracción única sobre Ollama (editor), LiteRT-LM (Android on-device, vía GemmaEngine), MediaPipe (alternativa) y Stub (pruebas de UI).
+summary: Capa de inferencia LLM — abstracción única sobre Ollama (PC y editor), LiteRT-LM (Android on-device, vía GemmaEngine), MediaPipe (alternativa) y Stub (pruebas de UI). Port a Godot.
 ---
 
 # Inference
 
 ## Propósito
 
-Ejecutar prompts contra un LLM y devolver texto o DTOs tipados al gameplay. Encapsula tres runtimes diferentes (Ollama HTTP local, MediaPipe on-device Android, Stub enlatado) tras una interfaz común, de modo que cambiar de plataforma no altera una sola línea de gameplay.
+Ejecutar prompts contra un LLM y devolver texto o DTOs tipados al gameplay. Encapsula varios runtimes (Ollama HTTP local, LiteRT-LM y MediaPipe on-device en Android vía plugins de Godot, Stub enlatado) tras una interfaz común, de modo que cambiar de plataforma no altera una sola línea de gameplay.
 
 ## Contrato público
 
-- **`IInferenceEngine`** — [`Assets/G3MM4/Gameplay/Inference/Runtime/IInferenceEngine.cs`](../../Assets/G3MM4/Gameplay/Inference/Runtime/IInferenceEngine.cs). Interfaz que todo sistema de gameplay usa. No importar tipos concretos (`OllamaEngine`, `MediaPipeEngine`) fuera de este módulo.
+- **`IInferenceEngine`** — [`godot/Core/Inference/IInferenceEngine.cs`](../../godot/Core/Inference/IInferenceEngine.cs) (namespace `G3MM4.Inference`, sin Godot). Interfaz que todo sistema de gameplay usa; los builders y requesters de Core la reciben y los tests la fingen. No importar tipos concretos (`OllamaEngine`, `MediaPipeEngine`) fuera de este módulo. Expone también `State`, `IsGenerating` y `LastError`.
 
   ```csharp
   Task LoadModelAsync(string modelFileName, InferenceConfig config, IProgress<float> progress, CancellationToken ct);
@@ -24,24 +24,38 @@ Ejecutar prompts contra un LLM y devolver texto o DTOs tipados al gameplay. Enca
   void UnloadModel();
   ```
 
-- **`InferenceConfig`** — [`Assets/G3MM4/Gameplay/Inference/Runtime/InferenceConfig.cs`](../../Assets/G3MM4/Gameplay/Inference/Runtime/InferenceConfig.cs). Struct con `MaxTokens`, `Temperature`, `TopK`, `RandomSeed`, `Backend`.
+- **`InferenceConfig`** — [`godot/Core/Inference/InferenceConfig.cs`](../../godot/Core/Inference/InferenceConfig.cs). Struct con `MaxTokens`, `Temperature`, `TopK`, `RandomSeed`, `Backend`. Los nodos exportan sus campos uno a uno (Godot no exporta structs).
 - **`ModelLoadState`** enum: `Unloaded | Loading | Ready | Failed`.
 - **`AccelerationBackend`** enum: `Auto | CPU | GPU | NPU`.
+- **Cómo lo encuentra un nodo** (en lugar de `[RequireComponent]` + `GetComponent`):
+
+  ```csharp
+  [Export] public InferenceEngineBase InferenceEngine { get; set; }   // cablearlo en la escena cuando se pueda
+  _engine = InferenceEngineBase.Find(this, InferenceEngine);           // el exportado, si no el ancestro más cercano, si no Active
+  ```
+
+  `InferenceEngineBase.Active` es el último motor que entró al árbol entre los que siguen en él. No hay autoload: cada escena instancia `res://Scenes/System/GemmaEngine.tscn`.
 
 ## Arquitectura interna
 
 ```
-IInferenceEngine (interfaz — la ven los sistemas de gameplay)
-    └── InferenceEngineBase (abstract MonoBehaviour)
-          ├── Threading: Task.Run + SynchronizationContext para marshallar callbacks al main thread
-          ├── Carga de modelo: extracción StreamingAssets→persistentDataPath en Android; ruta directa en Editor/iOS
-          ├── Streaming: token-a-token via callback en main thread
-          ├── GenerateStructuredAsync<T>: fallback prompt-engineering + retry ×3 + parser JSON balanceado
-          └── Bridge nativo abstracto: LoadModelNative / GenerateResponseNative / GenerateResponseStreamingNative / ResetSessionNative
-                  ├── OllamaEngine       — HTTPClient contra localhost:11434; override de GenerateStructuredAsync usando `format:<schema>`
-                  │     └── GemmaEngine  — motor de las escenas: Ollama en Editor, LiteRT-LM (LiteRtLmClient → LiteRtLmBridge.java) en Android
-                  ├── MediaPipeEngine    — AndroidJavaObject (JNI) contra com.google.mediapipe.tasks.genai.llminference
-                  └── StubEngine         — respuestas enlatadas para probar UI sin modelo
+IInferenceEngine (interfaz de Core — la ven los sistemas de gameplay)
+    ├── InferenceEngineCore (Core, sin Godot, con tests)
+    │     ├── Threading: StreamingCallbackCoordinator publica callbacks en el SynchronizationContext de Godot (hilo principal)
+    │     ├── Streaming: token a token por callback en el hilo principal
+    │     ├── GenerateStructuredAsync<T>: fallback prompt + parser JSON balanceado + retry ×3 (StructuredOutputRetryLoop), DTOs con LenientJson
+    │     └── Bridge nativo abstracto: LoadModelNative / GenerateResponseNative / GenerateResponseStreamingNative / ResetSessionNative
+    │           ├── OllamaEngineCore   — HttpClient contra localhost:11434, NDJSON; override de GenerateStructuredAsync con `format:<schema>`
+    │           ├── OnDeviceEngineCore — sobre IOnDeviceLlm (plugin Android)
+    │           └── StubEngineCore     — respuestas enlatadas para probar UI sin modelo
+    └── InferenceEngineBase (Game, abstract Node) — exports, Active/Find, reenvía IInferenceEngine al core
+          ├── OllamaEngine
+          │     └── GemmaEngine  — motor de las escenas: Ollama fuera del teléfono, LiteRT-LM en Android (OS.HasFeature("android"))
+          ├── MediaPipeEngine    — plugin opcional MediaPipePlugin.kt
+          └── StubEngine
+
+Android: AndroidLlmPluginClient (C#) → plugins Godot v2 en godot/android/plugins/ (LiteRtLmPlugin.kt, MediaPipePlugin.kt)
+Carga de modelo: ModelPathResolver — carpeta externa de la app, luego user://, luego res:// (copiándolo a user:// en un hilo aparte)
 ```
 
 **Decisión clave: structured output diverge por engine.** Ollama tiene grammar-constrained decoding nativo (100% JSON válido). MediaPipe no lo expone en su API pública, así que `InferenceEngineBase.GenerateStructuredAsync` cae a *prompt engineering + parser + retry*. La interfaz es la misma; el gameplay no lo nota.
@@ -50,35 +64,36 @@ IInferenceEngine (interfaz — la ven los sistemas de gameplay)
 
 | DTO | Sistema consumidor | Estado |
 |---|---|---|
-| [`InterrogationResponse`](../../Assets/Gemma/Scripts/Interrogation/InterrogationResponse.cs) | [[interrogation]] | ✅ |
-| [`TranslationPuzzle`](../../Assets/Gemma/Scripts/Translation/TranslationPuzzle.cs) | [[translation]] | ✅ |
+| [`InterrogationResponse`](../../godot/Core/Interrogation/InterrogationResponse.cs) | [[interrogation]] | ✅ |
+| [`TranslationPuzzle`](../../godot/Core/Translation/TranslationPuzzle.cs) | [[translation]] | ✅ |
 | `CrimeReconstruction` | Reconstrucción de escena generada por LLM (futuro; hoy son puzzles de autoría, ver [[reconstruction]]) | ⏳ propuesto en TDD |
 | `CluePayload` | Escaneo de pistas (futuro) | ⏳ propuesto en TDD |
 | `MissionBriefing`, `DetectiveHint` | [[detective-communicator]] | ✅ texto libre, sin DTO |
 
 ## Dependencias
 
-- **Hacia arriba** (quién lo usa): [[interrogation]], [[translation]], `Chat/GemmaChatManager`, futuros [[cases]], [[detective-communicator]].
-- **Hacia abajo** (qué usa): `UnityEngine.Networking.UnityWebRequest` (Android extract), `System.Net.Http.HttpClient` (Ollama), `AndroidJavaObject` (MediaPipe), `UnityEngine.JsonUtility` (parsing).
+- **Hacia arriba** (quién lo usa): [[interrogation]], [[translation]], `Game/Chat/GemmaChatManager`, [[cases]] (narrador de Marius), [[detective-communicator]].
+- **Hacia abajo** (qué usa): `System.Net.Http.HttpClient` (Ollama), `Engine.GetSingleton` de los plugins Android (LiteRT-LM, MediaPipe), `System.Text.Json` vía `LenientJson` (parsing).
 - **Terceros:**
-  - Servidor **Ollama** local en `http://localhost:11434` (Editor).
-  - **LiteRT-LM** `com.google.ai.edge.litertlm:litertlm-android:0.18.0` vía `Assets/Plugins/Android/mainTemplate.gradle` (Android), con el puente `Assets/Plugins/Android/LiteRtLmBridge.java`.
-  - Modelo `gemma-4-E2B-it.litertlm` en `persistentDataPath/Models/` (se copia con `adb push`, no va en el APK).
-  - **MediaPipe GenAI** (opcional, comentado en `mainTemplate.gradle`) solo si se vuelve a usar `MediaPipeEngine`.
+  - Servidor **Ollama** local en `http://localhost:11434` con `gemma4:e2b` (PC y editor).
+  - **LiteRT-LM** `com.google.ai.edge.litertlm:litertlm-android:0.18.0`, empaquetado en el plugin `G3MM4LiteRtLm` (`godot/android/plugins/litertlm/`), que el export plugin `addons/g3mm4_android_llm` añade al APK (necesita Gradle build).
+  - Modelo `gemma-4-E2B-it.litertlm` en la carpeta externa de la app, `Models/` (se copia con `adb push`, no va en el APK). Ver [[android-device-test]].
+  - **MediaPipe GenAI** (`tasks-genai` 0.10.24, plugin opcional `godot/android/plugins/mediapipe/`) solo si se compila su AAR y se marca `g3mm4/include_mediapipe` en el preset.
 
 ## Estado de implementación
 
 | Componente | Estado | Notas |
 |---|---|---|
-| `IInferenceEngine` | ✅ | Estable |
-| `InferenceEngineBase` | ✅ | 260 líneas tras split (era 442). Sigue sobre ≤200 pero cohesión clara: lifecycle + LoadModel + generación + native bridge decls. Delegó `StreamingAssetsResolver` (75) y `StructuredOutputRetryLoop` (133). |
-| `OllamaEngine` | ✅ | 165 líneas tras split (era 348). Delegó a `OllamaJson` (117, escape + extract), `OllamaRequestBuilder` (67, generate + structured), `OllamaErrors` (52, HTTP → exceptions + format-fallback classifier). |
-| `GemmaEngine` | 🟡 | Motor de todas las escenas y prefabs del juego. En Android usa LiteRT-LM en CPU, una conversación nueva por petición, contexto de 4096 tokens y salida estructurada por prompt + retry. **No validado en dispositivo.** |
-| `MediaPipeEngine` | ⚪ | Alternativa sin uso en escenas. **No validado en dispositivo Android real** (Hito 5). Desde 2026-12: sesión nueva por petición, hilo JNI adjunto, opciones opcionales probadas una a una y listener de streaming resuelto por nombre al cargar. Helpers JNI en `MediaPipeJni`. |
-| Prueba en dispositivo | 🟡 | Escena `AndroidInferenceTest` + `InferenceSmokeTest`, `AndroidApiProbe`, menú *Check Android Setup*. Guía: [[android-device-test]]. |
-| `StubEngine` | ✅ | Restaurado en el refactor de Fase 2 desde commit `d699bf9^`. Respuestas enlatadas, 111 líneas. Usado por `Case01Test.unity` según [[TDD]] §7.1. |
+| `IInferenceEngine` | ✅ | Mismos miembros y firmas que en Unity. |
+| `InferenceEngineCore` + `InferenceEngineBase` | ✅ | La lógica, en el core sin motor (con tests `InferenceEngineCoreTests`); el nodo guarda los exports, `Active`/`Find` y descarga el modelo al liberarse (no al salir del árbol, así un reparent lo conserva). |
+| `OllamaEngine` / `OllamaEngineCore` | ✅ | HTTP, streaming NDJSON, `format` y su fallback portados tal cual; `OllamaJson`, `OllamaRequestBuilder` (cuerpo fijado por tests), `OllamaErrors`. Verificado en vivo con `InferenceSmoke`. |
+| `GemmaEngine` | 🟡 | Motor de todas las escenas (`Scenes/System/GemmaEngine.tscn`). En Android usa LiteRT-LM en CPU, una conversación nueva por petición, contexto de 4096 tokens y salida estructurada por prompt + retry. El camino Android compila pero **no está validado en dispositivo.** Un solo modelo on-device cargado a la vez (el plugin guarda uno). |
+| `MediaPipeEngine` | ⚪ | Alternativa sin uso en escenas; plugin opcional. **No validado en dispositivo.** |
+| Prueba en dispositivo | 🟡 | Escena `Scenes/Test/AndroidInferenceTest.tscn` (`InferenceSmokeTest`, `AndroidApiProbe`), menú *Proyecto > Herramientas > G3MM4: Check Android Setup*. Guía: [[android-device-test]]. |
+| Prueba en PC | ✅ | `godot --headless --path godot res://Scenes/Test/InferenceSmoke.tscn`: petición simple, en streaming y estructurada contra Ollama; sale con 0 si las tres funcionan. |
+| `StubEngine` | ✅ | Mismos textos y retardos. Ninguna escena lo usa; se pone en lugar del motor para probar UI sin modelo. |
 | `GenerateStructuredAsync<T>` — Ollama override | ✅ | Usa `format: <JsonSchema>` — decoding garantizado por gramática. |
-| `GenerateStructuredAsync<T>` — fallback base | ✅ | Prompt + parser + retry ×3. **Validación fuerte de DTOs pendiente** — `JsonUtility.FromJson<T>` no valida campos requeridos ni enums. Ver TDD §3.2. |
+| `GenerateStructuredAsync<T>` — fallback base | ✅ | Prompt + parser + retry ×3. **Validación fuerte de DTOs pendiente** — `LenientJson`, como `JsonUtility`, no valida campos requeridos ni enums. Ver TDD §3.2. |
 
 ## Decisiones vivas
 
@@ -88,15 +103,28 @@ IInferenceEngine (interfaz — la ven los sistemas de gameplay)
 - **2026-12-11** — Runtime Android: LiteRT-LM con Gemma 4 E2B (elegido por Angi). `GemmaEngine` hereda de `OllamaEngine` para que escenas y prefabs conserven su configuración de Ollama; solo cambió el script. El modelo (2,6 GB) se copia al teléfono con `adb push` en vez de ir en el APK. CPU hasta declarar las librerías de OpenCL para GPU.
 - **2026-04-22** — `format: schema` en Ollama con `pattern`, `enum`, `minItems/maxItems` para constraints hard. Combinado con few-shot examples en el prompt, elimina errores de tokenización con modelos pequeños.
 
+## Diferencias con Unity
+
+Del port a Godot (detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md), filas de Inference, y en [`godot/PORTING.md`](../../godot/PORTING.md), «Inference access»):
+
+- La lógica de los motores vive en Core (`InferenceEngineCore`, `OllamaEngineCore`, `OnDeviceEngineCore`, `StubEngineCore`) y tiene tests; el nodo solo la envuelve.
+- `GetComponent`/`FindFirstObjectByType` → `InferenceEngineBase.Find(this, exportado)`. No hay autoload de inferencia.
+- Coroutines y `UnityWebRequest` → `async`/`await` con `HttpClient`. Tras cada `await` hay que comprobar `IsInstanceValid(this)`.
+- `JsonUtility` → `LenientJson` (`System.Text.Json` imitando a JsonUtility). Diferencias: un string con `null` o de tipo equivocado queda `null`, no vacío; los enums aceptan su nombre como texto; un JSON mal formado lanza `JsonException` (el mensaje `Error:` del reintento es el de System.Text.Json). Capturar `Exception`.
+- Android: el puente Java/JNI (`LiteRtLmBridge.java`, `MediaPipeJni`) → plugins Kotlin de Godot v2 llamados desde `AndroidLlmPluginClient`. MediaPipe se fija a `tasks-genai` 0.10.24 al compilar en vez de resolver métodos por nombre.
+- `StreamingAssetsResolver` → `ModelPathResolver` (`res://`, `user://` y la carpeta externa de la app).
+- Un solo motor on-device cargado a la vez (Unity: un puente por motor).
+- El menú *Gemma > Setup Guide* no existe: sus pasos están en PORTING.md, «Setup guide».
+
 ## Post-mortems
 
-> [!bug] OllamaEngine streaming: cancelación no observada durante stalls (2026-07-13)
+> [!bug] OllamaEngine streaming: cancelación no observada durante stalls (2026-07-13, Unity; el arreglo se portó a `OllamaEngineCore`)
 > **Causa raíz:** `StreamReader.ReadLine()` en `GenerateResponseStreamingNative` es blocking sync sobre NetworkStream y no observa CancellationToken. El `ct.ThrowIfCancellationRequested()` en el header del loop solo se ejecuta entre tokens — si Ollama se cuelga mid-token (network hiccup, model paging), el thread quedaba parked en ReadLine hasta el próximo byte o el timeout de HttpClient (default 120s).
 > **Fix:** `ct.Register(() => stream.Dispose())` para que Cancel() force una IOException/ObjectDisposedException en el ReadLine bloqueado. `try/catch` dentro del loop las captura cuando `ct.IsCancellationRequested` y sale limpio; otras excepciones (IO real) siguen propagando. Final `ThrowIfCancellationRequested` asegura que el propio método propague la cancelación al caller.
 > **Descubierto por:** workflow adversarial (w1us715v0) — dimensión threading-async, verificado independientemente.
-> **Cobertura:** el fix no tiene test EditMode automatizado — validación manual requerida (parar generación mid-stream y verificar que el thread muere en <1s). Riesgo mitigado: MediaPipeEngine (Android) no comparte esta ruta.
+> **Cobertura:** el fix no tiene test automatizado — validación manual requerida (parar generación mid-stream y verificar que el thread muere en <1s). Riesgo mitigado: MediaPipeEngine (Android) no comparte esta ruta.
 
-> [!bug] TranslationGameUI: click en "Traducir" no mostraba nada (2026-07-12)
+> [!bug] TranslationGameUI: click en "Traducir" no mostraba nada (2026-07-12, Unity; en Godot `TranslationCanvasVisibility` usa `CanvasLayer.Visible` y conserva la reparación)
 > **Causa raíz:** `MainPanel` (contenedor visual) estaba `SetActive(false)` a nivel de GameObject. `TranslationGameUI.SetVisible(true)` solo hacía `_canvas.enabled = true` — encendía el canvas pero el único hijo visible seguía apagado.
 > **Fix aplicado:**
 > 1. Migrado `SetVisible` de `SetActive`/`canvas.enabled` a `CanvasGroup.alpha` para que hijos siempre queden reachable.
@@ -105,7 +133,9 @@ IInferenceEngine (interfaz — la ven los sistemas de gameplay)
 
 ## Referencias
 
-- Código: [`Assets/G3MM4/Gameplay/Inference/Runtime/`](../../Assets/G3MM4/Gameplay/Inference/Runtime/)
+- Código: [`godot/Core/Inference/`](../../godot/Core/Inference/) y [`godot/Game/Inference/`](../../godot/Game/Inference/); plugins en `godot/android/plugins/`
+- Tests: `godot/Tests/Inference/`
+- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Inference/Runtime/`
 - Diseño global: [[TDD]] §3.1, §3.2, §4.1
 - Sistemas consumidores: [[interrogation]], [[translation]]
-- Reglas de agentes: [[AGENTS-unity-base]] §3.3 (límite ≤200), §8 (Input System, no mezclar legacy)
+- Reglas de agentes: [[AGENTS-godot-base]] §3.3 (límite ≤200), §6.2 (ciclo de vida, `IsInstanceValid` tras `await`)

@@ -9,11 +9,11 @@ summary: Sistema de casos — orquestador de estado de investigación (StartCase
 
 ## Propósito
 
-Orquesta el ciclo de vida de un caso de detective: desde el briefing inicial hasta la decisión final del jugador. Publica eventos que los demás sistemas suscriben (interrogatorios, entrada a Room 404, escaneos de escena) y mantiene el estado runtime del caso a través de cambios de escena. El `Case01Test.unity` es la vertical slice actual.
+Orquesta el ciclo de vida de un caso de detective: desde el briefing inicial hasta la decisión final del jugador. Publica eventos que los demás sistemas suscriben (interrogatorios, entrada a Room 404, escaneos de escena) y mantiene el estado runtime del caso a través de cambios de escena. `godot/Scenes/Cases/Case01Test.tscn` (con su Habitación 404) es la vertical slice; `Case02Test.tscn` y `Case03Test.tscn` son jugables de principio a fin.
 
 ## Contrato público
 
-- **`CaseController`** ([Runtime/CaseController.cs](../../Assets/G3MM4/Gameplay/Cases/Runtime/CaseController.cs)) — MonoBehaviour singleton por escena (con `DontDestroyOnLoad` si `_persistAcrossScenes`). Estado propio en `State` (`CaseRuntimeState`), inventario en `Inventory` (`RuneShardInventory`). Acceso global: `CaseController.Active`.
+- **`CaseController`** ([`godot/Game/Cases/CaseController.cs`](../../godot/Game/Cases/CaseController.cs)) — nodo singleton por escena. Con `PersistAcrossScenes` se mueve bajo la raíz del árbol (`GetTree().Root`) para sobrevivir al cambio de escena; un segundo controlador persistente se libera solo. Exports: `CaseData`, `StartOnAwake`, `PersistAcrossScenes`. Estado propio en `State` (`CaseRuntimeState`), inventario en `Inventory` (`RuneShardInventory`). Acceso global: `CaseController.Active`.
 
   API principal:
   ```csharp
@@ -34,18 +34,20 @@ Orquesta el ciclo de vida de un caso de detective: desde el briefing inicial has
   event Action<CaseData>       CaseCompleted;
   ```
 
-- **`CaseData`** (ScriptableObject) — asset editable con: título, briefing (inglés, para prompts), briefing en español (`_briefingSpanish`, comunicador sin modelo), verdad, `AvailableShards[]`, `RequiredShards[]`, `Npcs[]`, `Objectives[]`, `Endings[]`. Data-driven según AGENTS §2.3.
-- **`CaseRuntimeState`** — snapshot del progreso: `IsStarted`, `IsCompleted`, `CurrentObjective`, `CompletedObjectiveIds`, `DiscoveredShardIds`, `InterrogatedNpcIds`, `SelectedEndingId`, `HasInterrogated(NPCProfile)`.
-- **`RuneShardInventory`** — MonoBehaviour delgado sobre `HashSet<RuneShard>`: `Discover(shard)`, `IsDiscovered(shard)`, `DiscoveredShards` enumerable.
+- **`CaseData`** (Resource `[GlobalClass]`, `.tres` en `godot/Data/Cases/`; Core lee la interfaz `ICaseData`) — recurso editable con: título, briefing (inglés, para prompts), briefing en español (`BriefingSpanish`, comunicador sin modelo), verdad, `Prerequisites`, `WorldSceneName`, `CoverArt`, `LockedTeaser`, `AvailableShards[]`, `RequiredShards[]`, `Npcs[]`, `Objectives[]`, `Endings[]`. Data-driven según AGENTS §2.3.
+- **`CaseRuntimeState`** (Core, sin motor, con tests) — snapshot del progreso: `IsStarted`, `IsCompleted`, `CurrentObjective`, `CompletedObjectiveIds`, `DiscoveredShardIds`, `InterrogatedNpcIds`, `SelectedEndingId`, `HasInterrogated(NPCProfile)`.
+- **`RuneShardInventory`** (Core) — objeto C# simple que el `CaseController` posee, sobre `HashSet<IRuneShard>`: `Discover(shard)`, `IsDiscovered(shard)`, `DiscoveredShards` enumerable.
 - **`CaseInterrogationBinder`** — conecta el evento `InterrogationSucceeded` del [[interrogation]] al `MarkNpcInterrogated` + avance opcional de objetivo tipo `InterrogateNpc`.
-- **`CaseReconstructionBinder`** — abre el `ReconstructionPuzzle` del objetivo `ReconstructScene` actual (esperando a que se cierren los paneles de `_waitWhileActive`) y completa el objetivo al acertar. Ver [[reconstruction]].
+- **`CaseDecisionPanel`** (`godot/Scenes/UI/CaseDecisionPanel.tscn`) — se muestra en cada objetivo `MakeDecision`; un `CaseDecisionButton` por final llama a `CaseDecisionRunner.PickEnding`. `HeaderText` se pone por escena.
+- **`CaseReturnToLobbyButton`** (Case02) / **`CaseLobbyReturnButton`** (Case03) — el botón «Return to Lobby» de la cabecera: vuelve al Lobby sin reportar el caso.
+- **`CaseReconstructionBinder`** — abre el `ReconstructionPuzzle` del objetivo `ReconstructScene` actual (esperando a que se oculten los nodos de `WaitWhileVisible`) y completa el objetivo al acertar. Ver [[reconstruction]].
 
 ## Arquitectura interna
 
 ```
-World scene (Case01Test)                    Room 404 scene
+World scene (Case01Test.tscn)               Room 404 scene (Case01Room404.tscn)
 ──────────────────────────────              ─────────────────────────────
-CaseController (DontDestroyOnLoad)          Room404SceneController
+CaseController (persistido en la raíz)      Room404SceneController
   ├── CaseRuntimeState                        └── uses CaseController.Active
   ├── RuneShardInventory                          + Room404EidolonSession
   ├── CaseData (ref)                              + Room404DecisionFlow
@@ -56,6 +58,8 @@ CaseController (DontDestroyOnLoad)          Room404SceneController
       │     └── BeginInterrogation gate
       ├── CaseInterrogationBinder
       │     └── MarkNpcInterrogated hook
+      ├── LobbyReturnBridge
+      │     └── CaseCompleted → reporta al Lobby y vuelve
       ├── Room404EntranceButton
       │     └── unlock check via Room404UnlockGate
       └── CaseInterestInspectionUI (view)
@@ -65,14 +69,18 @@ CaseController (DontDestroyOnLoad)          Room404SceneController
 
 ## Objetivos (`CaseObjectiveType`)
 
-- `DiscoverShard` — recoger vocabulario específico en escena
+- `Briefing` — leer el encargo (lo cierra el comunicador de Marius)
+- `ScanShard` — recoger vocabulario específico en escena
 - `InterrogateNpc` — completar duelo dialectal con éxito
-- `MakeDecision` — expose/protect al final (Case01: Vesper)
+- `ReconstructScene` — ordenar palabras para reconstruir la escena (ver [[reconstruction]])
+- `MakeDecision` — expose/protect al final (Case01: Vesper); muestra el `CaseDecisionPanel`
 - `Report` — cierre narrativo tras la decisión
 
 El orden lo define `CaseData.Objectives`. `CompleteCurrentObjective()` avanza al siguiente; si no hay más, se emite `CaseCompleted`.
 
 ## Aspecto de la escena del Caso 01 (2026-12-11)
+
+> En Godot todo esto ya está dentro de `godot/Scenes/Cases/Case01Test.tscn` (nodos `HotelLook/Lights`, `HotelLook/PostProcessVolume`, `Case01_InterestObjects`, `CaseHUD`), con los valores de la escena de Unity: no hay menú que lo aplique. Equivalencias: luces 2D de URP → `CanvasModulate` + `PointLight2D`; el volumen → `WorldEnvironment` (`godot/Rendering/Case01HotelVolume.tres`) y una capa de viñeta (`Rendering/Vignette.gdshader`); `CaseHUD` → `Scenes/UI/CaseHUD.tscn`. Las coordenadas se multiplican por 100 y la Y se invierte (PORTING.md, «World scale»). Lo que sigue es la historia de cómo se hizo en Unity.
 
 `G3MM4/Scenes/Case01 Apply Hotel Look (safe)` (`Editor/Case01/Case01HotelLookBuilder.cs`) le da a `Case01Test` el estilo pintado del Lobby. Se puede repetir: solo toca lo que crea (`HotelLook`, `CaseHUD`), la cámara y la colocación de cuatro objetos. Las capas antiguas de pixel art (`LHBG_0`, `LHMID_*`, `LHFront_0`, `LH3Layers_0`) quedan desactivadas, no borradas.
 
@@ -82,7 +90,7 @@ El orden lo define `CaseData.Objectives`. `CompleteCurrentObjective()` avanza al
 - **`CameraFollow2D`:** la cámara sigue a G3MM4 en X entre -2,5 y 1.
 - **Luces 2D y posprocesado:** una luz global algo tenue y cuatro puntos de color sobre el loto, el ascensor, el bar y los ventanales (`Case01HotelAtmosphere`). El volumen `Rendering/Case01HotelVolume.asset` lleva bloom, viñeta y un poco de contraste. Se crea una sola vez, así que lo ajustado en el Inspector se conserva.
 - **Objetos:** el terminal, la campanilla, la placa del 404 y la caja de señales se recolocan sobre el dibujo nuevo (`Case01HotelProps`). El resto de objetos conserva su posición.
-- **Personajes repintados** desde su pixel art con img2img de Z-Image (`/sdapi/v1/img2img`; el endpoint `/v1/images/edits` del servidor se cae con una violación de segmento):
+- **Personajes repintados** (en Godot: `godot/Art/Characters/`, `SpriteFrames` generados por `godot/Tools/convert_unity_anims.py`; la velocidad del caminar es `MoveSpeed` = 196 px/s en `Scenes/Characters/G3MM4.tscn`; cómo instalar una hoja nueva: `Tools/WanAnimate/README.md`, «Instalar en Godot») desde su pixel art con img2img de Z-Image (`/sdapi/v1/img2img`; el endpoint `/v1/images/edits` del servidor se cae con una violación de segmento):
   - **Caminar y reposo de G3MM4 (`GemmaWalckCicle`, `GemmaIdle0`): Wan 2.2 Animate**, un modelo de vídeo que anima UNA pintura de referencia con el movimiento de un vídeo de pose. Genera todos los fotogramas juntos, así que el diseño no cambia de uno a otro (no repinta cada fotograma por separado) y el cuerpo se deforma como un cuerpo: nada de piezas rígidas ni cortes en las articulaciones. Corre en local, en ComfyUI (carpeta en `COMFYUI_DIR`), en unos 4 minutos por animación. Herramientas y pasos en `Tools/WanAnimate/README.md`.
     - El movimiento sale del pixel art original: las poses se detectan con DWPose sobre los fotogramas pintados que lo siguen. DWPose confunde la pierna izquierda con la derecha en las vistas laterales y se inventa el brazo tapado; `fixposes.py` elige el etiquetado de toda la secuencia que mantiene cada extremidad en su trayectoria y cierra el ciclo, rehace el brazo lejano con el cercano desfasado medio ciclo y suaviza el movimiento.
     - Se generan 77 fotogramas (dos ciclos y algo) y se usa el segundo: el primero arranca menos estable. La misma pose en la vuelta siguiente difiere en 3,3 de media, frente a 8 entre dos fotogramas seguidos, y los 5 primeros fotogramas del ciclo se funden con los de la vuelta siguiente moviéndolos con flujo óptico (fundirlos sin más dejaba piernas fantasma), así que el último pasa al primero sin salto.
@@ -122,37 +130,57 @@ El orden lo define `CaseData.Objectives`. `CompleteCurrentObjective()` avanza al
 
 - **Hacia arriba** (quién lo usa): todas las UIs de escena (Room 404 controller, entrance button), objetos interactuables 2D, [[interrogation]] via binder.
 - **Hacia abajo**: [[shards]] (RuneShard, RuneShardInventory), [[interrogation]] Data (NPCProfile), Cases/Data (CaseData).
-- **Terceros**: solo UnityEngine.
+- **Terceros**: solo Godot.
 
 ## Estado de implementación
 
 | Componente | Estado | Notas |
 |---|---|---|
-| `CaseController` | ✅ | 170 líneas. Singleton por escena, persiste con DontDestroyOnLoad. |
-| `CaseData` | ✅ | ScriptableObject con Objectives/Endings/Shards. `CreateAssetMenu`. |
-| `CaseRuntimeState` | ✅ | 95 líneas. Snapshot inmutable-por-ronda del progreso. |
-| `RuneShardInventory` | ✅ | 55 líneas. HashSet<RuneShard>. |
-| `CaseInterestObject2D` | ✅ | 202 líneas. Scanner 2D con Highlighter + TextBuilder extraídos. |
-| `CaseInterestInput2D` | ✅ | 162 líneas. Input reader para clicks en escena. |
-| `CaseGuardInterrogationTarget2D` | ✅ | 181 líneas. Trigger de interrogatorio gateado por CaseRelevantObjectGate. |
-| `CaseRelevantObjectGate` | ✅ | 167 líneas. Bloqueador contextual. |
-| `CaseInterrogationBinder` | ✅ | 63 líneas. Puente eventos → CaseController. |
-| `Room404SceneController` + helpers | ✅ | Split completo — ver [[interrogation]] y arquitectura anterior. |
-| `Case01_VotosDeCristal` .asset | ✅ | Instanciado en `Assets/Gemma/Data/Cases/`. |
-| `Case03_RoboDistritoVapor` (seeder + escena) | 🟡 | `Case03Seeder` y `Case03TestSceneBuilder` listos; falta correrlos en Unity. Diseño en `documentacion/Case03/design.md`. En el port a Godot ya está jugable: `godot/Scenes/Cases/Case03Test.tscn`, registrado en el Lobby, con la prueba de recorrido completo `godot/Scenes/Test/Case03FlowTest.tscn` (detalles y diferencias con Unity en `godot/PORTING-STATUS.md`). |
-| Persistencia entre partidas (save) | 🔴 | No implementado. Estado se pierde al cerrar el juego. |
+| `CaseController` | ✅ | 188 líneas. Singleton por escena; se persiste reparentándose bajo la raíz. |
+| `CaseData` | ✅ | Resource `[GlobalClass]` con Objectives/Endings como sub-recursos (`CaseObjectiveData`, `CaseEndingData`). |
+| `CaseRuntimeState` | ✅ | Core, 100 líneas, con tests (`CaseRuntimeStateTests`). |
+| `RuneShardInventory` | ✅ | Core. `HashSet<IRuneShard>`. |
+| `CaseInterestObject2D` | ✅ | 183 líneas. Area2D con Highlighter (`SpriteTintCache`) y `CaseInterestTextBuilder` (Core) extraídos. |
+| `CaseInterestInput2D` | ✅ | 128 líneas. Hover por la posición del ratón, clic por `_UnhandledInput` (`pointer_press`). |
+| `CaseGuardInterrogationTarget2D` | ✅ | 149 líneas. Area2D; trigger de interrogatorio gateado por `CaseRelevantObjectGate`. |
+| `CaseRelevantObjectGate` | ✅ | 151 líneas. Bloqueador contextual. |
+| `CaseInterrogationBinder` | ✅ | Puente eventos → CaseController, en `Scenes/System/InferenceEngine.tscn`. |
+| `CaseDecisionPanel` + `CaseDecisionRunner` | ✅ | Panel de decisión jugable (arreglo deliberado, ver abajo). |
+| `Room404SceneController` + helpers | ✅ | `Room404TextBuilder` y `Room404UnlockGate` en Core, con tests. |
+| `Case01_VotosDeCristal.tres`, `Case02_EcosEnLaCarne.tres`, `Case03_RoboDistritoVapor.tres` | ✅ | En `godot/Data/Cases/`. Los tres registrados en el Lobby. |
+| Escenas | ✅ | `godot/Scenes/Cases/Case01Test.tscn`, `Case01Room404.tscn`, `Case02Test.tscn`, `Case03Test.tscn`. |
+| Pruebas de recorrido | ✅ | `Scenes/Test/Case01FlowTest.tscn`, `Case02FlowTest.tscn`, `Case03FlowTest.tscn` (`-- --quit-when-done`, Ollama en vivo, ranura 91): Lobby → caso → final → Lobby. Los interrogatorios que no llegan a cooperación total se fuerzan por el camino del binder y lo imprimen (`FORCED`). `CaseSystemsTest.tscn` prueba briefing, escaneo y comentario de Marius. |
+| Persistencia entre partidas (save) | 🟡 | El progreso del caso en curso no se guarda; al terminarlo, el Lobby guarda finales y shards (ver [[lobby]]). |
 | Múltiples casos activos | 🔴 | Un `CaseController.Active` global. Cambiar requiere refactor. |
+
+## Diferencias con Unity
+
+Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md) (filas de Cases y de los `Case0x` del editor):
+
+- `DontDestroyOnLoad` → el `CaseController` se reparenta bajo `GetTree().Root` (diferido, desde `_Ready`). Sus oyentes se suscriben en `_EnterTree` para no perderse con el reparent.
+- `RuneShardInventory` es un objeto de Core que posee el controlador, no un componente hermano. `CaseRuntimeState`, `Room404TextBuilder` y `Room404UnlockGate` reciben estado de Core en vez del controlador, así que tienen tests.
+- `CaseInterestObject2D` y `CaseGuardInterrogationTarget2D` son `Area2D`; el clic llega por `_UnhandledInput`, así que un clic que tomó un `Control` no escanea. `OnMouseEnter/Down` de Unity no se portaron: con el Input System nunca se disparaban.
+- Los scene builders y seeders del editor de Unity no existen: las escenas son `.tscn` hechas a mano con sus valores, y los datos `.tres` convertidos.
+- **Arreglos deliberados de bugs de Unity** (pendientes de que Angi confirme que se quedan):
+  - **Panel de decisión.** En Unity el builder ponía `CaseDecisionPanelVisibility` en el panel y luego lo desactivaba, así que nunca aparecía, y los botones de final eran lambdas que un builder de editor no guarda: solo se podía elegir un final desde el panel de depuración (F2). En Godot el panel aparece en cada `MakeDecision` y sus botones llaman a `CaseDecisionRunner.PickEnding`. Case02 y Case03.
+  - **Return to Lobby.** El botón de la cabecera de Case02/Case03 tampoco hacía nada en Unity (lambda no guardada). En Godot vuelve al Lobby sin reportar el caso.
+  - **Objetivo restaurado de Case02.** El `.asset` commiteado de Case02 no tenía `obj_reconstruct_extraction` (ReconstructScene → `Case02_Extraction`), que sí añade el seeder. El port lo trae (siete objetivos, el sexto es la reconstrucción) y la escena incluye `ReconstructionUI` + `CaseReconstructionBinder`, o el caso se pararía antes de la decisión.
+  - **Case03 registrado y jugable.** En Unity solo existían el seeder y los builders, sin correr. En Godot tiene datos, escena, entrada en el registro del Lobby y en el catálogo de shards, y un `CaseInterestInput2D` (sin él no se podían escanear los shards).
+  - **Escenas jugables.** Case02 recibió `CaseInterestInspectionUI`, `DetectiveCommunicatorUI` y `CaseInterestInput2D`, que en Unity dependían de menús o pasos manuales; Case01 recibió `DetectiveCommunicatorUI` y un `LobbyReturnBridge`.
+  - **Controlador persistente.** `LobbyReturnBridge` libera el `CaseController` persistido al volver al Lobby; en Unity seguía vivo y `Active`, y al volver a entrar el caso nuevo se destruía a sí mismo.
+- La cámara traduce el tamaño ortográfico de Unity a zoom con `CameraFollow2D.OrthographicSize`; el posprocesado de Case01 está activo (en Unity la cámara quizá no lo mostraba).
 
 ## Decisiones vivas
 
-- **2026-07-12** — Singleton `s_activeController` + `DontDestroyOnLoad` cuando `_persistAcrossScenes`. Razón: la escena Room 404 se carga aparte y necesita acceso al mismo state. Alternativa considerada: pasar refs por evento — descartada porque el binding cross-scene con Unity es doloroso.
+- **2026-07-12** — Singleton `s_activeController` + `DontDestroyOnLoad` cuando `_persistAcrossScenes` (en Godot: reparent bajo la raíz). Razón: la escena Room 404 se carga aparte y necesita acceso al mismo state. Alternativa considerada: pasar refs por evento — descartada porque el binding cross-scene con Unity es doloroso.
 - **2026-07-12** — Objetivos como array indexado en `CaseData` con avance secuencial. Alternativa: grafo de dependencias. Descartada como YAGNI — Case01 es lineal.
 - **2026-12-11** — Case03 copia la estructura de Case02 (seeder + 4 archivos de escena) y la misma secuencia de tipos de objetivo, para reusar el avance que ya funciona. Se eligió el arco "El Robo en el Distrito de Vapor" de la fase Sospecha; gramática nueva: presente perfecto vs pasado simple, estilo indirecto y modales de deducción.
-- **2026-07-12** — `RuneShardInventory` es MonoBehaviour, no ScriptableObject. Razón: el inventario es runtime state, no data editable. Reset al `StartCase`.
+- **2026-07-12** — `RuneShardInventory` es estado de runtime, no dato editable. Reset al `StartCase`. En Godot pasó a ser un objeto de Core sin nodo.
 
 ## Referencias
 
-- Código: [`Assets/G3MM4/Gameplay/Cases/`](../../Assets/G3MM4/Gameplay/Cases/)
+- Código: [`godot/Game/Cases/`](../../godot/Game/Cases/) (nodos y UI), [`godot/Core/Cases/`](../../godot/Core/Cases/) (lógica), tests en `godot/Tests/Cases/`
+- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Cases/`
 - Diseño: [[GDD]] §4 (bucle principal), §5.5 (Data Shards/Loadout), [[TDD]] §4.3 (Case Flow)
 - Sistemas conectados: [[interrogation]], [[shards]], [[translation]]
-- Datos activos: `Assets/Gemma/Data/Cases/Case01_VotosDeCristal.asset`
+- Datos activos: `godot/Data/Cases/*.tres`
