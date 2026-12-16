@@ -13,7 +13,7 @@ Es la única línea de G3MM4 con Marius ([[GDD]] §2). Al empezar un caso abre e
 
 ## Contrato público
 
-- **`DetectiveCommunicatorUI`** ([Runtime/UI/DetectiveCommunicatorUI.cs](../../Assets/G3MM4/Gameplay/Detective/Runtime/UI/DetectiveCommunicatorUI.cs)) — MonoBehaviour de la ventana.
+- **`DetectiveCommunicatorUI`** ([`godot/Game/Detective/UI/DetectiveCommunicatorUI.cs`](../../godot/Game/Detective/UI/DetectiveCommunicatorUI.cs) + `.Wiring.cs`) — nodo raíz de la escena `godot/Scenes/UI/DetectiveCommunicatorUI.tscn`. Exports: `CaseController`, `InferenceEngine`, `Config` y las referencias de la vista (`Window`, `Input` —un `LineEdit`—, `QuickButtons`…).
   ```csharp
   void Open();
   void Close();
@@ -21,62 +21,72 @@ Es la única línea de G3MM4 con Marius ([[GDD]] §2). Al empezar un caso abre e
   void Ask(DetectiveQuestionKind kind, string question); // cuesta 1 consulta
   int HintsRemaining { get; }
   ```
-- **`DetectiveCommunicatorConfig`** (ScriptableObject, menú `G3MM4/Data/Detective Communicator Config`) — consultas por caso (3), persona de Marius en inglés, líneas locales en español (sin consultas, modelo apagado, ocupado) y botones rápidos.
+- **`DetectiveCommunicatorConfig`** (Resource, `godot/Data/Detective/DetectiveCommunicatorConfig.tres`; Core lee `IDetectiveCommunicatorConfig`) — consultas por caso (3), persona de Marius en inglés, líneas locales en español (sin consultas, modelo apagado, ocupado) y botones rápidos.
 - **`DetectiveQuestionKind`** — `NextStep`, `Vocabulary`, `Grammar`, `Free`.
-- **`DetectivePromptBuilder`** — clase estática pura. `BuildQuestion(ctx)` (`[DetectiveHint]`) y `BuildBriefing(ctx)` (`[MissionBriefing]`).
-- **`DetectiveHintBudget`** — clase pura: `Remaining`, `Capacity`, `TryConsume()`, `Reset(capacity)`.
+- **`DetectivePromptBuilder`** (Core) — clase estática pura, texto idéntico al de Unity. `BuildQuestion(ctx)` (`[DetectiveHint]`) y `BuildBriefing(ctx)` (`[MissionBriefing]`).
+- **`DetectiveHintBudget`** (Core) — clase pura: `Remaining`, `Capacity`, `TryConsume()`, `Reset(capacity)`.
 
 ## Arquitectura interna
 
 ```
-DetectiveCommunicatorUI (MonoBehaviour)
-  ├── se enlaza a CaseController (campo, CaseController.Active o búsqueda)
+DetectiveCommunicatorUI (Control, Scenes/UI/DetectiveCommunicatorUI.tscn)
+  ├── se enlaza a CaseController (export, CaseController.Active o búsqueda; espera async si aún no existe)
   │     CaseStarted      → reinicia el presupuesto
   │     ObjectiveChanged → si el objetivo es Briefing, abre el briefing
   ├── DetectiveHintBudget            (consultas del caso)
-  ├── DetectiveContextCollector      (caso, objetivo actual, shards descifrados)
-  ├── DetectivePromptBuilder         (prompt en inglés, respuesta en español neutro)
+  ├── DetectiveContextCollector      (Core: caso, objetivo actual, shards descifrados)
+  ├── DetectivePromptBuilder         (Core: prompt en inglés, respuesta en español neutro)
   └── DetectiveNarratorRequest       (reutilizado de [[detective-inspection]])
 ```
 
-El prompt se escribe en inglés porque el modelo lo sigue mejor, pero pide responder en **español neutro, sin regionalismos**, máximo 3 frases, dejando las palabras del mundo en inglés. Nunca incluye el campo `_truth` del caso, para que Marius no pueda revelar la solución.
+El prompt se escribe en inglés porque el modelo lo sigue mejor, pero pide responder en **español neutro, sin regionalismos**, máximo 3 frases, dejando las palabras del mundo en inglés. Nunca incluye el campo `Truth` del caso, para que Marius no pueda revelar la solución.
 
-La consulta solo se cobra cuando el pedido de verdad arranca: si el modelo no está listo o está ocupado, se muestra una línea local y no se gasta nada. Con el modelo apagado, el briefing muestra `CaseData.BriefingForCommunicator`: el briefing en español del caso (`_briefingSpanish`, [[GDD]] §3) o, si está vacío, el de inglés. Los casos 01 y 02 ya traen su versión en español.
+La consulta solo se cobra cuando el pedido de verdad arranca: si el modelo no está listo o está ocupado, se muestra una línea local y no se gasta nada. Con el modelo apagado, el briefing muestra `CaseData.BriefingForCommunicator`: el briefing en español del caso (`BriefingSpanish`, [[GDD]] §3) o, si está vacío, el de inglés. Los casos 01 y 02 ya traen su versión en español.
 
-El botón **ENTENDIDO** del briefing completa el objetivo `Briefing` (opción `_completeBriefingOnAcknowledge`). Es compatible con `CaseRelevantObjectGate`, que de todas formas avanza hasta el interrogatorio.
+El botón **ENTENDIDO** del briefing completa el objetivo `Briefing` (opción `CompleteBriefingOnAcknowledge`). Es compatible con `CaseRelevantObjectGate`, que de todas formas avanza hasta el interrogatorio.
 
 ## Cómo ponerlo en una escena
 
-1. `G3MM4 > Data > Seed Detective Communicator` (crea `Assets/Gemma/Data/Detective/DetectiveCommunicatorConfig.asset`).
-2. `G3MM4 > UI > Build Detective Communicator Prefab` (crea `Assets/Gemma/Prefabs/UI/DetectiveCommunicatorUI.prefab`, con su propio canvas).
-3. Abrir la escena del caso y usar `G3MM4 > UI > Add Detective Communicator to Open Scene`. Conecta el `CaseController` de la escena y agrega un `EventSystem` si falta. Solo marca la escena como modificada: guardarla es manual.
+1. Instancia `res://Scenes/UI/DetectiveCommunicatorUI.tscn` en la escena del caso (trae su propio `CanvasLayer`).
+2. En el Inspector, asigna `CaseController` (el de la escena) y, si quieres fijarlo, `InferenceEngine`; si no, lo busca con `InferenceEngineBase.Find`. `Config` ya apunta a `Data/Detective/DetectiveCommunicatorConfig.tres`.
+3. Guarda la escena (es una edición pedida, no de cortesía).
 
-El paso 3 no toca los builders de escena, así que sirve para Case01, Case02 y escenas de prueba.
+Ya está en `Case01Test.tscn`, `Case02Test.tscn` y `Scenes/Test/CaseSystemsTest.tscn`. Esta última prueba el briefing sola: `godot --headless --path godot res://Scenes/Test/CaseSystemsTest.tscn -- --quit-when-done`.
 
 ## Dependencias
 
-- **Hacia arriba**: escenas de caso (se agrega con el menú del paso 3).
-- **Hacia abajo**: [[cases]] (`CaseController`, `CaseData`, `RuneShardInventory`), [[inference]] (`InferenceEngineBase`), [[detective-inspection]] (`DetectiveNarratorRequest`, `TypingAudioLoop`), [[shards]] (`RuneShard.AncestralWord` / `BajoDialecto`).
+- **Hacia arriba**: escenas de caso (se instancia como en «Cómo ponerlo en una escena»).
+- **Hacia abajo**: [[cases]] (`CaseController`, `CaseData`, `RuneShardInventory`), [[inference]] (`InferenceEngineBase`), [[detective-inspection]] (`DetectiveNarratorRequest`, `TypingAudioLoop`), [[shards]] (`IRuneShard.AncestralWord` / `BajoDialecto`).
 
 ## Estado de implementación
 
 | Componente | Estado | Notas |
 |---|---|---|
-| Ventana, briefing y preguntas | ✅ | Falta verlo en pantalla dentro de Unity |
-| Presupuesto de consultas por caso | ✅ | Tests EditMode |
+| Ventana, briefing y preguntas | ✅ | Briefing sin modelo verificado en pantalla (captura); una pregunta en vivo al LLM no se ha ejercitado. |
+| Presupuesto de consultas por caso | ✅ | Tests en `godot/Tests/Detective/` |
 | Prompts `DetectiveHint` / `MissionBriefing` | ✅ | Texto libre, sin DTO estructurado |
-| Audio de tecleo | ⏳ | El prefab trae `AudioSource` sin clip |
+| Audio de tecleo | ⏳ | La escena trae su `AudioStreamPlayer` sin clip |
 | Costo en créditos o reputación | ⏳ | Hoy solo hay un límite de consultas |
+
+## Diferencias con Unity
+
+- Los menús *Seed Detective Communicator*, *Build Detective Communicator Prefab* y *Add Detective Communicator to Open Scene* no existen: el recurso y la escena ya están hechos y se instancian a mano.
+- El inicio por corrutina pasa a una espera async diferida de `CaseController.Active`.
+- Entrada de texto: `LineEdit` (el placeholder no va en cursiva: un `LineEdit` tiene una sola fuente).
+- Los labels eran LiberationSans en Unity; en Godot son Rajdhani al ×1,15, con autoajuste hasta `max(10, tamaño − 4)` y elipsis. Los botones tiñen con `ButtonColorTint`.
+- `DetectiveContextCollector` recibe caso, estado, inventario y config en vez del controlador, así que tiene tests.
+- Case02 y Case01 lo traen puesto en la escena (en Unity dependía del menú de instalación).
 
 ## Decisiones vivas
 
-- **2026-12-11** — `CaseData` tiene `_briefingSpanish` para el comunicador sin modelo. El campo `_briefing` sigue en inglés porque los prompts de NPC y de Marius lo usan como contexto. El Lobby todavía muestra el briefing en inglés, igual que el resto de su UI.
+- **2026-12-11** — `CaseData` tiene `BriefingSpanish` para el comunicador sin modelo. El campo `Briefing` sigue en inglés porque los prompts de NPC y de Marius lo usan como contexto. El Lobby todavía muestra el briefing en inglés, igual que el resto de su UI.
 - **2026-12-10** — El comunicador responde en texto libre, no en JSON: es una respuesta corta para leer, no datos que el juego tenga que interpretar.
 - **2026-12-10** — El costo es un límite de consultas por caso (3). Créditos o reputación quedan para cuando existan esos sistemas.
-- **2026-12-10** — El prefab trae su propio canvas para poder agregarse a cualquier escena sin editar sus builders.
+- **2026-12-10** — La ventana trae su propio canvas para poder agregarse a cualquier escena.
 
 ## Referencias
 
-- Código: `Assets/G3MM4/Gameplay/Detective/`, `Assets/G3MM4/Editor/Detective/`
-- Tests: `Assets/G3MM4/Tests/EditMode/DetectiveHintBudgetTests.cs`, `DetectivePromptBuilderTests.cs`
+- Código: `godot/Game/Detective/`, `godot/Core/Detective/`, escena `godot/Scenes/UI/DetectiveCommunicatorUI.tscn`
+- Tests: `godot/Tests/Detective/` (`DetectiveHintBudgetTests`, `DetectivePromptBuilderTests`, `DetectiveContextCollectorTests`)
+- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Detective/`
 - Diseño: [[GDD]] §2, §3, §4 paso 1, §7
