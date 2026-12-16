@@ -1,5 +1,7 @@
 # Documento Base para Agentes de Programación en Proyectos Unity
 
+> **G3MM4 ya no se desarrolla en Unity.** En la rama `godot` el juego es un proyecto Godot 4.8 .NET y sus reglas están en [`AGENTS-godot-base.md`](AGENTS-godot-base.md). Este documento se conserva como plantilla general para proyectos Unity y como referencia del proyecto Unity, que sigue en `main`.
+
 > Plantilla reutilizable de instrucciones para agentes de IA (Claude Code u otros) que trabajen en **cualquier proyecto nuevo de Unity**. Colocar como `CLAUDE.md` / `AGENTS.md` en la raíz del repositorio y ajustar las secciones marcadas con `<!-- personalizar -->`.
 
 ---
