@@ -28,22 +28,25 @@ namespace G3MM4.Inference
         /// <summary>Model tag as shown by `ollama list` (e.g. gemma4:e2b).</summary>
         public string OllamaModel { get; set; } = "gemma4:e2b";
 
-        /// <summary>Request timeout in seconds (generation can be slow on CPU).</summary>
+        /// <summary>Per-request timeout in seconds (generation can be slow on CPU).</summary>
         public int TimeoutSeconds { get; set; } = 120;
 
         // Ollama is stateless per HTTP call — we don't need a model file.
         protected override bool RequiresModelFile => false;
 
-        private HttpClient _http;
+        // A cancel releases the engine at once; the abandoned answer is read to its end
+        // (OllamaHttp explains why the connection is never dropped).
+        protected override bool ReleaseOnCancel => true;
+
+        private static HttpClient Http => OllamaHttp.Client;
 
         protected override void LoadModelNative(string absoluteModelPath, InferenceConfig config)
         {
-            _http = new HttpClient { Timeout = TimeSpan.FromSeconds(TimeoutSeconds) };
-
             // Fail fast if Ollama isn't running.
             try
             {
-                var resp = _http.GetAsync($"{OllamaUrl}/api/tags").GetAwaiter().GetResult();
+                using var timeout = OllamaHttp.TimeoutAfter(TimeoutSeconds);
+                using var resp = Http.GetAsync($"{OllamaUrl}/api/tags", timeout.Token).GetAwaiter().GetResult();
                 OllamaErrors.ThrowIfError(resp, "/api/tags");
             }
             catch (Exception ex)
@@ -53,92 +56,74 @@ namespace G3MM4.Inference
             }
         }
 
-        protected override void UnloadModelNative()
-        {
-            _http?.Dispose();
-            _http = null;
-        }
+        // The shared client stays open: abandoned answers still in flight must finish reading.
+        protected override void UnloadModelNative() { }
 
         protected override string GenerateResponseNative(string prompt)
         {
             string body = OllamaRequestBuilder.BuildGenerate(OllamaModel, prompt, stream: false, Config);
-            using var content = new StringContent(body, Encoding.UTF8, "application/json");
-
-            var resp = _http.PostAsync($"{OllamaUrl}/api/generate", content).GetAwaiter().GetResult();
-            OllamaErrors.ThrowIfError(resp, "/api/generate");
-
-            string json = resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-            return OllamaJson.ExtractField(json, "response");
+            var (resp, json) = PostGenerateAsync(body).GetAwaiter().GetResult();
+            using (resp)
+            {
+                if (!resp.IsSuccessStatusCode) throw OllamaErrors.Build(resp, "/api/generate", json);
+                return OllamaJson.ExtractField(json, "response");
+            }
         }
 
         protected override string GenerateResponseStreamingNative(
             string prompt, Action<string> onToken, CancellationToken ct)
         {
+            // Cancelled before anything went out: nothing to abandon.
+            ct.ThrowIfCancellationRequested();
+
             string body = OllamaRequestBuilder.BuildGenerate(OllamaModel, prompt, stream: true, Config);
-            using var req = new HttpRequestMessage(HttpMethod.Post, $"{OllamaUrl}/api/generate")
-            {
-                Content = new StringContent(body, Encoding.UTF8, "application/json")
-            };
-
-            using var resp = _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct)
-                                  .GetAwaiter().GetResult();
-            OllamaErrors.ThrowIfError(resp, "/api/generate");
-
-            var full = new StringBuilder();
-            var stream = resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult();
-            // Register a cancellation callback that disposes the stream so
-            // a blocking ReadLine() or EndOfStream peek parked mid-token
-            // unblocks immediately when the caller cancels. Without this,
-            // cancellation was only observed between tokens — if Ollama
-            // stalled we waited up to the HttpClient Timeout (default 120s).
-            using var cancelRegistration = ct.Register(() =>
-            {
-                try { stream.Dispose(); }
-                catch (ObjectDisposedException) { /* already disposed on the reader path */ }
-                catch (Exception) { /* nothing we can do from the callback */ }
-            });
+            using var timeout = OllamaHttp.TimeoutAfter(TimeoutSeconds);
             try
             {
-                using var reader = new StreamReader(stream, Encoding.UTF8);
-
-                // Ollama streams newline-delimited JSON: one object per token.
-                // Both reader.EndOfStream and reader.ReadLine are blocking
-                // sync operations on the NetworkStream — the disposal in the
-                // cancellation callback surfaces there as IOException /
-                // ObjectDisposedException, which we translate to a clean
-                // cancellation exit.
-                while (!ct.IsCancellationRequested)
+                // ct is deliberately not passed to the HTTP calls: a cancel stops the tokens, and
+                // the rest of the answer is read and discarded by OllamaStreamReader.
+                using var req = new HttpRequestMessage(HttpMethod.Post, $"{OllamaUrl}/api/generate")
                 {
-                    bool atEnd;
-                    try { atEnd = reader.EndOfStream; }
-                    catch (IOException)           when (ct.IsCancellationRequested) { break; }
-                    catch (ObjectDisposedException) when (ct.IsCancellationRequested) { break; }
-                    if (atEnd) break;
+                    Content = new StringContent(body, Encoding.UTF8, "application/json")
+                };
+                using var resp = Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, timeout.Token)
+                                     .GetAwaiter().GetResult();
+                OllamaErrors.ThrowIfError(resp, "/api/generate");
 
-                    string line;
-                    try { line = reader.ReadLine(); }
-                    catch (IOException)           when (ct.IsCancellationRequested) { break; }
-                    catch (ObjectDisposedException) when (ct.IsCancellationRequested) { break; }
-
-                    if (string.IsNullOrWhiteSpace(line)) continue;
-
-                    string token = OllamaJson.ExtractField(line, "response");
-                    if (!string.IsNullOrEmpty(token))
-                    {
-                        full.Append(token);
-                        onToken?.Invoke(token);
-                    }
-                    if (line.Contains("\"done\":true")) break;
-                }
-                // Propagate cancellation as OperationCanceledException so
-                // StreamingCallbackCoordinator's OCE branch runs (silent
-                // flag reset) instead of the general error path.
-                ct.ThrowIfCancellationRequested();
-                return full.ToString();
+                using var stream = resp.Content.ReadAsStream(timeout.Token);
+                // A blocking ReadLine() does not observe tokens; disposing the stream is the only
+                // way to stop waiting on an Ollama that stopped writing.
+                using var stall = timeout.Token.Register(() =>
+                {
+                    try { stream.Dispose(); } catch (Exception) { /* nothing to do from the callback */ }
+                });
+                using var reader = new StreamReader(stream, Encoding.UTF8);
+                return OllamaStreamReader.ReadAll(reader, onToken, ct);
             }
-            finally
+            catch (Exception ex) when (timeout.IsCancellationRequested &&
+                                       ex is OperationCanceledException or IOException or ObjectDisposedException)
             {
-                try { stream.Dispose(); } catch (ObjectDisposedException) { }
+                throw OllamaHttp.TimedOut("/api/generate", TimeoutSeconds, OllamaModel);
+            }
+        }
+
+        /// <summary>POSTs to /api/generate and reads the whole body, with the per-request timeout.</summary>
+        private async Task<(HttpResponseMessage resp, string body)> PostGenerateAsync(string body)
+        {
+            using var timeout = OllamaHttp.TimeoutAfter(TimeoutSeconds);
+            using var content = new StringContent(body, Encoding.UTF8, "application/json");
+            try
+            {
+                var resp = await Http.PostAsync($"{OllamaUrl}/api/generate", content, timeout.Token)
+                                     .ConfigureAwait(false);
+                string text = resp.Content != null
+                    ? await resp.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false)
+                    : "";
+                return (resp, text);
+            }
+            catch (OperationCanceledException) when (timeout.IsCancellationRequested)
+            {
+                throw OllamaHttp.TimedOut("/api/generate", TimeoutSeconds, OllamaModel);
             }
         }
 
@@ -162,28 +147,30 @@ namespace G3MM4.Inference
             IsGenerating = true;
             try
             {
+                ct.ThrowIfCancellationRequested();
                 string body = OllamaRequestBuilder.BuildStructured(OllamaModel, prompt, jsonSchema, Config);
-                using var content = new StringContent(body, Encoding.UTF8, "application/json");
 
-                var resp = await _http.PostAsync($"{OllamaUrl}/api/generate", content, ct);
-                if (!resp.IsSuccessStatusCode)
+                // A cancel releases the caller at once and abandons the request instead of
+                // dropping its connection (see OllamaHttp).
+                var (resp, text) = await OllamaHttp.AwaitOrAbandon(PostGenerateAsync(body), ct);
+                using (resp)
                 {
-                    string errorBody = resp.Content != null ? await resp.Content.ReadAsStringAsync() : "";
-
-                    if (OllamaErrors.ShouldFallbackFromStructuredFormatError(errorBody))
+                    if (!resp.IsSuccessStatusCode)
                     {
-                        InferenceLog.Warn(
-                            "[OllamaEngine] Ollama rejected native structured format for this model. " +
-                            "Falling back to prompt-based JSON parsing.");
-                        IsGenerating = false;
-                        return await base.GenerateStructuredAsync<T>(prompt, jsonSchema, ct);
-                    }
+                        if (OllamaErrors.ShouldFallbackFromStructuredFormatError(text))
+                        {
+                            InferenceLog.Warn(
+                                "[OllamaEngine] Ollama rejected native structured format for this model. " +
+                                "Falling back to prompt-based JSON parsing.");
+                            IsGenerating = false;
+                            return await base.GenerateStructuredAsync<T>(prompt, jsonSchema, ct);
+                        }
 
-                    throw OllamaErrors.Build(resp, "/api/generate", errorBody);
+                        throw OllamaErrors.Build(resp, "/api/generate", text);
+                    }
                 }
 
-                string fullJson = await resp.Content.ReadAsStringAsync();
-                string modelOutput = OllamaJson.ExtractField(fullJson, "response");
+                string modelOutput = OllamaJson.ExtractField(text, "response");
 
                 if (string.IsNullOrWhiteSpace(modelOutput))
                     throw new FormatException("Ollama returned an empty response.");

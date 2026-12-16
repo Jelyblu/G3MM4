@@ -133,7 +133,8 @@ namespace G3MM4.Inference
                 (tokenPoster, token) => GenerateResponseStreamingNative(prompt, tokenPoster, token),
                 onToken, onComplete, onError,
                 generating => IsGenerating = generating,
-                ct);
+                ct,
+                ReleaseOnCancel);
         }
 
         public void ResetSession()
@@ -180,6 +181,13 @@ namespace G3MM4.Inference
 
         /// <summary>Clear conversation / KV-cache state in the native runtime.</summary>
         protected abstract void ResetSessionNative();
+
+        /// <summary>
+        /// True when a cancelled stream should free the engine as soon as the cancel lands, while
+        /// the native call finishes in the background (Ollama). False waits for the native call
+        /// to stop, which on-device runtimes need before they take the next request.
+        /// </summary>
+        protected virtual bool ReleaseOnCancel => false;
 
         /// <summary>False in engines that talk to an external runtime (Ollama) or fake one (Stub).</summary>
         protected virtual bool RequiresModelFile => true;

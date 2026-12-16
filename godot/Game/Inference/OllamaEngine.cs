@@ -34,7 +34,7 @@ namespace G3MM4.Game.Inference
             set { _ollamaModel = value; if (Core is OllamaEngineCore c) c.OllamaModel = value; }
         }
 
-        /// <summary>Request timeout in seconds (generation can be slow on CPU). Applied at the next load.</summary>
+        /// <summary>Per-request timeout in seconds (generation can be slow on CPU). Applied from the next request.</summary>
         [Export]
         public int TimeoutSeconds
         {
