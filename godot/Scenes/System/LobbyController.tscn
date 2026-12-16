@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Lobby/LobbyController.cs" id="1_script"]
+[ext_resource type="Resource" path="res://Data/Lobby/LobbyCaseRegistry.tres" id="2_registry"]
+
+[node name="LobbyController" type="Node"]
+script = ExtResource("1_script")
+Registry = ExtResource("2_registry")
+CaseSceneNameFormat = "{0}Test"
+CaseScenePathFormat = "res://Scenes/Cases/{0}.tscn"

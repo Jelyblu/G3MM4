@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/Above_The_Rain.mp3-b26b555e36015a334dd5babd57
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

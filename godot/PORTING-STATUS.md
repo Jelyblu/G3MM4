@@ -89,20 +89,20 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Lobby/Data/LobbyCaseRegistry.cs` | `godot/Game/Lobby/Data/LobbyCaseRegistry.cs`, `LobbyCaseEntryData.cs`; Core `Lobby/ILobbyCaseRegistry.cs`, `LobbyCaseEntry.cs`, `LobbyCaseRules.cs` | done | Logic in `LobbyCaseRules` (extension methods); the resource keeps the Unity instance methods. A null prerequisite still fails the gate. |
 | `Assets/G3MM4/Gameplay/Lobby/Data/LobbyState.cs` | `godot/Core/Lobby/LobbyState.cs`, `LobbyStateJson.cs` | done | Same field names and JSON schema. `LobbyStateJson` also holds `MigrateIfNeeded` from `LobbySaveService` (the file IO stays with the Lobby port). |
 | `Assets/G3MM4/Gameplay/Lobby/Data/MariusLineSet.cs` | `godot/Game/Lobby/Data/MariusLineSet.cs`; Core `Lobby/IMariusLineSet.cs` | done |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/LobbyController.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/LobbyLoadoutController.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/LobbyReturnBridge.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/LobbySaveService.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/MariusGreetingPicker.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/CaseSelectionButton.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/DifficultySelector.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyCaseFileView.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyEnterTransition.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyLoadoutPanel.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyStatsPanel.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyUI.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/MariusGreeting.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/ShardLoadoutRow.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/LobbyController.cs` | `Game/Lobby/LobbyController.cs` + autoload `Scenes/System/LobbyController.tscn`; Core `Lobby/LobbyCaseScenes.cs` | done | Autoload named `LobbyController` (so not a `[GlobalClass]`), keeps `Active`; `_persistAcrossScenes` dropped (an autoload always persists). Scene name → path: `WorldSceneName` (or `{0}Test` on the case id) through `CaseScenePathFormat` = `res://Scenes/Cases/{0}.tscn`, so `Case01Test` → `res://Scenes/Cases/Case01Test.tscn`. A missing file gives `GD.PushError` and `false`, nothing saved. `CaseEntered` fires before `ChangeSceneToPacked`, because Godot removes the outgoing scene at once (Unity loaded a frame later). **Deferred:** `InterrogationDifficultySession.Set(State.interrogationDifficulty)` in `EnterCase`, waiting for the Interrogation port to add that type. Added `UseSaveSlot(int)` for diagnostics. Unity's no-op `translationPuzzlesSolved += 0` dropped; nothing calls `ReportTranslationPuzzleSolved` in Unity either. |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/LobbyLoadoutController.cs` | `Game/Lobby/LobbyLoadoutController.cs` (node `LobbyLoadoutController` in `Scenes/Lobby.tscn`) | done | Polls `_Process` until the autoload exists instead of a coroutine. |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/LobbyReturnBridge.cs` | `Game/Lobby/LobbyReturnBridge.cs` | done | `_lobbySceneName` "Lobby" → `LobbyScenePath` `res://Scenes/Lobby.tscn`. Delay with a SceneTreeTimer. Unity quirk kept: a case's persistent `CaseController` (moved under the root) is not freed on the return, so the next case's persistent controller frees itself; worth fixing in the Cases port of the case scenes. |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/LobbySaveService.cs` | `Game/Lobby/LobbySaveService.cs`; Core `Lobby/LobbySaveStore.cs` | done | Same file names (`g3mm4_lobby_slot{N}.json`) and schema under `user://`; atomic `File.Replace` (rename on Unix) with `.bak`, corrupted file kept as `.corrupted`. File handling in Core with tests (`LobbySaveStoreTests`). |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/MariusGreetingPicker.cs` | `Core/Lobby/MariusGreetingPicker.cs` | done | Also holds the save → situation and situation → line pool parts of `MariusGreeting.PickLine`. |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/CaseSelectionButton.cs` | `Game/Lobby/UI/CaseSelectionButton.cs` + `Scenes/UI/Lobby/CaseSelectionButton.tscn`; Core `Lobby/LobbyCaseFileText.cs` | done | Root `Button`; Unity's root Image is the `Plate` child (dimmed via `SelfModulate`). Texts in Core. |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/DifficultySelector.cs` | `Game/Lobby/UI/DifficultySelector.cs` (node in `DifficultyPanel`) | done | Sprite swap = the `SlicedImage` region/border of the gold or cyan Botones frame. |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyCaseFileView.cs` | `Game/Lobby/UI/LobbyCaseFileView.cs` (node in `BriefingPanel`) | done | Briefing is a RichTextLabel (`AutoSizeRichText`) so the teaser keeps its italics; the briefing text is BBCode-escaped. |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyEnterTransition.cs` | `Game/Lobby/UI/LobbyEnterTransition.cs` (on `EnterTransition`) | done | CanvasGroup alpha → the overlay's `Modulate`; blocksRaycasts → mouse filter. Music volume faded in linear terms through `VolumeDb`. |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyLoadoutPanel.cs` | `Game/Lobby/UI/LobbyLoadoutPanel.cs` (node in `LobbyCanvas`) | done | Rows instanced from `Scenes/UI/Lobby/ShardLoadoutRow.tscn` into a GridContainer inside a ScrollContainer. |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyStatsPanel.cs` | `Game/Lobby/UI/LobbyStatsPanel.cs`, `LobbyStatRow.cs`; Core `Lobby/LobbyStats.cs` | done | Unity's one-label "name left, value right" trick (`<line-height=0>`) is two Labels per row (`LobbyStatRow`). Vocabulary bar = ProgressBar. |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/LobbyUI.cs` | `Game/Lobby/UI/LobbyUI.cs` (on `LobbyCanvas`) | done |  |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/MariusGreeting.cs` | `Game/Lobby/UI/MariusGreeting.cs` (RichTextLabel `Header/MariusLine`) | done | `maxVisibleCharacters` → `VisibleCharacters`; typing loop through `TypingAudioLoop`. |
+| `Assets/G3MM4/Gameplay/Lobby/Runtime/UI/ShardLoadoutRow.cs` | `Game/Lobby/UI/ShardLoadoutRow.cs` + `Scenes/UI/Lobby/ShardLoadoutRow.tscn` | done |  |
 | `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveCharacterController.cs` | `godot/Game/Player/ClickToMoveCharacterController.cs` | done | RigidBody2D; motion in `_IntegrateForces`. Ground = physics layer 9 (same bit 256). `_camera`/`_maxRayDistance` dropped: a point query under the canvas transform replaces the ray. `_isMovingParameter` string → `CharacterAnimator.IsMoving`. Debug target drawn with Debug > Visible Collision Shapes. Unwired `Sprite`/`Animator`/`FootstepAudio` fall back to the first `AnimatedSprite2D`/`CharacterAnimator` below and the first child `AudioStreamPlayer` (Unity's `GetComponentInChildren`). Free2D's `MovePosition` is a velocity that covers the step, so the solver sweeps it. |
 | `Assets/G3MM4/Gameplay/Player/Runtime/ClickToMoveMotion.cs` | `godot/Core/Player/ClickToMoveMotion.cs` | done | Engine-free; returns a `MotionStep` the node applies. Tests in `Tests/Player/ClickToMoveMotionTests.cs`. |
 | `Assets/G3MM4/Gameplay/Player/Runtime/PointerInputReader.cs` | `godot/Game/Player/PointerInputReader.cs` | done | `pointer_press` InputMap action (left mouse; touch via mouse emulation). Event-based: callers pass their `InputEvent`. `TryGetPointerWithPress(event, …)` is the hover + click read (motion or button events), `GetPointerPosition(viewport)` the per-frame hover position. Over-UI = `_UnhandledInput` or `IsPointerOverUi(viewport)`. Unity counted any raycast-target graphic as UI; `_UnhandledInput` is blocked only by Controls with `mouse_filter` Stop, so ported panels that blocked world clicks need Stop. |
@@ -185,15 +185,15 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Interrogation/InterrogationHeaderBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Interrogation/InterrogationLayoutBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Interrogation/InterrogationUISetup.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Lobby/LobbyAmbienceBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Lobby/LobbyCaseButtonPrefabBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Lobby/LobbyCaseFileBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Lobby/LobbyDifficultyUIBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Lobby/LobbyLoadoutUIBuilder.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Lobby/LobbyAmbienceBuilder.cs` | `Scenes/Lobby.tscn` | n/a | Editor scene builder, replaced by the hand-written scene. |
+| `Assets/G3MM4/Editor/Lobby/LobbyCaseButtonPrefabBuilder.cs` | `Scenes/UI/Lobby/CaseSelectionButton.tscn` | n/a | Editor scene builder, replaced by the hand-written scene. |
+| `Assets/G3MM4/Editor/Lobby/LobbyCaseFileBuilder.cs` | `Scenes/Lobby.tscn` | n/a | Editor scene builder, replaced by the hand-written scene. |
+| `Assets/G3MM4/Editor/Lobby/LobbyDifficultyUIBuilder.cs` | `Scenes/Lobby.tscn` | n/a | Editor scene builder, replaced by the hand-written scene. |
+| `Assets/G3MM4/Editor/Lobby/LobbyLoadoutUIBuilder.cs` | `Scenes/Lobby.tscn`, `Scenes/UI/Lobby/ShardLoadoutRow.tscn` | n/a | Editor scene builder, replaced by the hand-written scene. |
 | `Assets/G3MM4/Editor/Lobby/LobbyRegistrySeeder.cs` | `godot/Data/Lobby/LobbyCaseRegistry.tres` (converted) | todo | Converted from the committed asset (Case01 always available, Case02 gated). Pending the Case03 scene port (`Case03TestSceneBuilder` row): then run `convert_unity_data.py --register-case03`, which adds Case03 as a third, gated entry like the seeder. Until then a registry entry would offer a case whose scene (`Case03Test`) exists in neither engine. |
-| `Assets/G3MM4/Editor/Lobby/LobbySceneBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Lobby/LobbyStyle.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Lobby/LobbyUIBuilder.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Lobby/LobbySceneBuilder.cs` | `Scenes/Lobby.tscn` | n/a | Editor scene builder, replaced by the hand-written scene. |
+| `Assets/G3MM4/Editor/Lobby/LobbyStyle.cs` | `Scenes/Lobby.tscn` | n/a | Grid and colours baked into the scenes; frames are `SlicedImage` regions of the same sheets with the same pixels-per-unit multipliers. |
+| `Assets/G3MM4/Editor/Lobby/LobbyUIBuilder.cs` | `Scenes/Lobby.tscn` | n/a | Editor scene builder, replaced by the hand-written scene. |
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionPuzzleSeeder.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/Reconstruction/*.tres` | done | No .asset in Unity; both puzzles built from the seeder. |
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionTestSceneBuilder.cs` | `godot/Scenes/Test/ReconstructionTest.tscn` | n/a | Builder replaced by the scene: tutorial opens on start, launcher buttons bind both puzzles via `OpenPuzzle`. Camera clear colour painted by a layer -1 ColorRect. |
 | `Assets/G3MM4/Editor/Reconstruction/ReconstructionUIPrefabBuilder.cs` | `godot/Scenes/UI/ReconstructionUI.tscn` | n/a | Builder replaced by the scene (no Unity prefab was committed). Drop zones keep their authored height as minimum: in Unity the ContentSizeFitter likely collapsed an empty answer zone to 0 px. |
@@ -235,7 +235,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/LobbyCaseRegistryTests.cs` | `godot/Tests/Lobby/LobbyCaseRegistryTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/LobbyStateMarkCompletedTests.cs` | `godot/Tests/Lobby/LobbyStateMarkCompletedTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/LobbyStateTests.cs` | `godot/Tests/Lobby/LobbyStateTests.cs` | done | Migration tests parse with `LobbyStateJson` instead of `JsonUtility`. |
-| `Assets/G3MM4/Tests/EditMode/MariusGreetingPickerTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/MariusGreetingPickerTests.cs` | `godot/Tests/Lobby/MariusGreetingPickerTests.cs` | done | Same 5 tests, calling Core directly; plus `MariusGreetingPickerStateTests`, `LobbySaveStoreTests`, `LobbyTextTests` for the logic moved to Core. |
 | `Assets/G3MM4/Tests/EditMode/OllamaEngineResponseParserTests.cs` | `Tests/Inference/OllamaEngineResponseParserTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/OllamaJsonEscapeTests.cs` | `Tests/Inference/OllamaJsonEscapeTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/PromptTemplateRendererTests.cs` | `godot/Tests/Prompts/PromptTemplateRendererTests.cs` | done | The nine Unity tests, plus two for the `IPromptAsset` overload. |
@@ -257,7 +257,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 
 | Unity | Godot | Status | Notes |
 |---|---|---|---|
-| `Assets/Gemma/Scenes/Lobby.unity` |  | todo |  |
+| `Assets/Gemma/Scenes/Lobby.unity` | `Scenes/Lobby.tscn` (main scene; `Boot.tscn` removed) | done | Built from the builder values and checked against the scene YAML. The Unity Lobby has no parallax, 2D lights or post Volume, so none here; the camera's black clear is a `CameraClear` ColorRect. Components on objects that already have a script are child nodes named after the component (`LobbyCaseFileView`, `LobbyStatsPanel`, `DifficultySelector`, `LobbyLoadoutPanel`). Envelope AspectRatioFitter → TextureRect keep-aspect-covered; RectMask2D → `clip_contents`; TMP character spacing → FontVariation `spacing_glyph`. Not 1:1: TMP auto size only where text varies (briefing, synergy line); the stretch is `expand` from 1920x1080, not Unity's match-height scaler (same at 16:9); ButtonColorTint has no 0.1 s fade. `EmptyLabel` is a sibling of `ShardList` because a ScrollContainer takes one child. Above_The_Rain import set to loop (both Unity sources loop). |
 | `Assets/Gemma/Scenes/Prototype/SampleScene.unity` |  | todo |  |
 | `Assets/Gemma/Scenes/Prototype/algo.unity` |  | todo |  |
 | `Assets/Gemma/Scenes/Test/Case01Room404.unity` |  | todo |  |
@@ -266,6 +266,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Scenes/Test/InterrogationTest.unity` |  | todo |  |
 | `Assets/Gemma/Scenes/Test/TranslationTest.unity` | `godot/Scenes/Test/TranslationTest.tscn` | done | Camera + PrototypeUI/TranslationUI (EventSystem n/a). Live check: `Scenes/Test/TranslationLiveCheck.tscn` generates and solves an EN→ES and an ES→EN puzzle, exit 0. |
 | (no Unity scene) Cases/Detective systems test | `Scenes/Test/CaseSystemsTest.tscn` + `Game/Cases/Diagnostics/CaseSystemsTestDriver.cs` | done | Case01 data, two interest objects, inspection card, HUD, communicator, decision and debug panels. `-- --quit-when-done` scripts briefing → acknowledge → scan WINE → streamed Marius comment and exits 0 on success; `--shot=` / `--shot-briefing=` save screenshots. |
+| (no Unity scene) Lobby round trip test | `Scenes/Test/LobbyRoundTripTest.tscn` + `Game/Lobby/Diagnostics/LobbyRoundTripTestDriver.cs` | done | Fake case scene (CaseController + LobbyReturnBridge). `-- --quit-when-done` runs Lobby → case → Lobby on save slot 90 and exits 0 on success; `--shots-dir=` saves the Lobby views. |
 
 ## Prefabs
 
@@ -273,8 +274,8 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 |---|---|---|---|
 | `Assets/Gemma/Prefabs/BaseScene.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/Characters/G3MM4.prefab` | `godot/Scenes/Characters/G3MM4.tscn` | done | Root scale 2.397 lives on a `Rig` child (physics bodies must not be scaled); capsule baked at that scale. Unity's `m_Interpolate: 1` is project-wide `physics/common/physics_interpolation`; `CameraFollow2D` blends the target's last two tick positions (Godot 2D has no interpolated getter), and nodes moved in `_Process` (camera, parallax, UI helpers) turn interpolation off. |
-| `Assets/Gemma/Prefabs/Lobby/CaseSelectionButton.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/Lobby/ShardLoadoutRow.prefab` |  | todo |  |
+| `Assets/Gemma/Prefabs/Lobby/CaseSelectionButton.prefab` | `Scenes/UI/Lobby/CaseSelectionButton.tscn` | done |  |
+| `Assets/Gemma/Prefabs/Lobby/ShardLoadoutRow.prefab` | `Scenes/UI/Lobby/ShardLoadoutRow.tscn` | done | Root Image colour → `Background` ColorRect. |
 | `Assets/Gemma/Prefabs/PrototypeUI/InterrogationUI.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/PrototypeUI/TranslationUI.prefab` | `godot/Scenes/UI/PrototypeUI/TranslationUI.tscn` | done | Layout, colours, fonts and texts from the prefab YAML. Slider → ProgressBar (Background/Fill Area become styleboxes); Outline → StyleBoxFlat border; letter spacing/italic → FontVariation. Inactive `WordTile_Template` dropped (the UI references `WordTile.tscn`). Layer 1; case scenes set 60 as Unity did. |
 | `Assets/Gemma/Prefabs/System/EventSystem.prefab` |  | todo |  |

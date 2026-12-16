@@ -88,6 +88,13 @@ The inference port lives in `Core/Inference` (namespace `G3MM4.Inference`, no Go
 - **Structured output.** DTOs keep Unity's shape (public fields named like the JSON, `npc_dialogue`) or use `[JsonPropertyName]`. They are parsed with `G3MM4.Inference.LenientJson`, which mirrors JsonUtility: fields included, case-sensitive names, unknown members ignored, missing members keep their default or initializer, enums take any integer. A value of the wrong JSON type (a string or `null` where a number goes, a number where a string goes) leaves the member at its type's default, as JsonUtility did not validate types (`3.0` still reads as an int 3). Known differences: a string member is `null`, not empty, when the JSON has `null` or a wrong type; enum names are accepted as strings; malformed JSON throws `JsonException` instead of `ArgumentException`, and its message (the retry prompt's `Error:` line) is System.Text.Json's. Catch `Exception`, not a specific type. The JSON Schema strings stay hand-written constants on each DTO (`InterrogationResponse.JsonSchema`, `TranslationPuzzle.JsonSchema`), copied byte for byte.
 - **Live check:** `godot --headless --path godot res://Scenes/Test/InferenceSmoke.tscn` runs a plain, a streamed and a structured request against Ollama and exits 0 when all three succeed.
 
+## Lobby and case scenes
+
+- `LobbyController` is the autoload `res://Scenes/System/LobbyController.tscn` (`LobbyController.Active`); `res://Scenes/Lobby.tscn` is the main scene.
+- `EnterCase` loads `CaseData.WorldSceneName` (or `{0}Test` on the case id) through `CaseScenePathFormat` = `res://Scenes/Cases/{0}.tscn`: put case scenes there under their Unity names, `Case01Test.tscn`, `Case02Test.tscn`, `Case03Test.tscn`. A missing file is refused with a `GD.PushError`, and nothing is saved.
+- Every case scene carries a `LobbyReturnBridge` node after its `CaseController`; it returns to `res://Scenes/Lobby.tscn`.
+- Check a change with `godot --headless --path godot res://Scenes/Test/LobbyRoundTripTest.tscn -- --quit-when-done` (exit 0), which uses save slot 90, not the player's.
+
 ## Team rules that still apply
 
 - **Content is data.** New content is a `.tres`, not a branch in code.

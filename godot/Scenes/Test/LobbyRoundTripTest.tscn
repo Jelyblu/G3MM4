@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cases/CaseController.cs" id="1_case"]
+[ext_resource type="Resource" path="res://Data/Cases/Case01_VotosDeCristal.tres" id="2_data"]
+[ext_resource type="Script" path="res://Game/Lobby/LobbyReturnBridge.cs" id="3_bridge"]
+[ext_resource type="Script" path="res://Game/Lobby/Diagnostics/LobbyRoundTripTestDriver.cs" id="4_driver"]
+
+[node name="LobbyRoundTripTest" type="Node"]
+
+[node name="CaseController" type="Node" parent="."]
+script = ExtResource("1_case")
+CaseData = ExtResource("2_data")
+StartOnAwake = true
+PersistAcrossScenes = false
+
+[node name="LobbyReturnBridge" type="Node" parent="."]
+script = ExtResource("3_bridge")
+ReturnDelaySeconds = 0.5
+
+[node name="Label" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 1000.0
+offset_bottom = 80.0
+text = "Caso de prueba: ida y vuelta Lobby → caso → Lobby"
+
+[node name="LobbyRoundTripTestDriver" type="Node" parent="."]
+script = ExtResource("4_driver")
+CaseData = ExtResource("2_data")

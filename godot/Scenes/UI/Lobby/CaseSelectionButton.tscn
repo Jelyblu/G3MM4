@@ -1,0 +1,160 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Lobby/UI/CaseSelectionButton.cs" id="1_CaseSelectionButton"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedorLargo0.png" id="2_ContenedorLargo0"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="3_SlicedImage"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedoresDeColores.png" id="4_ContenedoresDeColore"]
+[ext_resource type="Texture2D" path="res://Art/UI/Iconos.png" id="5_Iconos"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="6_Cinzel_Bold"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="7_Rajdhani_Medium"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="8_Rajdhani_Bold"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="9_ButtonColorTint"]
+[ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="10_UIHoverScale"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="11_ButtonClickAudio"]
+
+[sub_resource type="AtlasTexture" id="Atlas_LockIcon"]
+atlas = ExtResource("5_Iconos")
+region = Rect2(348, 852, 93, 166)
+
+[sub_resource type="AtlasTexture" id="Atlas_CompletedIcon"]
+atlas = ExtResource("5_Iconos")
+region = Rect2(316, 534, 156, 190)
+
+[node name="CaseSelectionButton" type="Button" node_paths=PackedStringArray("TitleLabel", "StatusLabel", "LockIcon", "CompletedIcon", "SelectedHighlight", "Plate")]
+script = ExtResource("1_CaseSelectionButton")
+custom_minimum_size = Vector2(0, 128)
+offset_right = 400.0
+offset_bottom = 128.0
+focus_mode = 0
+flat = true
+TitleLabel = NodePath("TitleLabel")
+StatusLabel = NodePath("StatusLabel")
+LockIcon = NodePath("LockIcon")
+CompletedIcon = NodePath("CompletedIcon")
+SelectedHighlight = NodePath("SelectedHighlight")
+Plate = NodePath("Plate")
+
+[node name="Plate" type="Control" parent="."]
+script = ExtResource("3_SlicedImage")
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+Texture = ExtResource("2_ContenedorLargo0")
+Region = Rect2(276, 211, 1624, 262)
+Border = Vector4i(74, 72, 97, 79)
+PixelsPerUnitMultiplier = 1.6
+
+[node name="SelectedHighlight" type="Control" parent="."]
+script = ExtResource("3_SlicedImage")
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(1.0, 1.0, 1.0, 0.9)
+Texture = ExtResource("4_ContenedoresDeColore")
+Region = Rect2(53, 380, 980, 334)
+Border = Vector4i(114, 119, 110, 111)
+PixelsPerUnitMultiplier = 3.0
+visible = false
+
+[node name="LockIcon" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 39.0
+offset_top = -17.0
+offset_right = 73.0
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+mouse_filter = 2
+texture = SubResource("Atlas_LockIcon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CompletedIcon" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -73.0
+offset_top = -17.0
+offset_right = -39.0
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+mouse_filter = 2
+texture = SubResource("Atlas_CompletedIcon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 94.0
+offset_top = -28.0
+offset_right = -76.0
+offset_bottom = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("8_Rajdhani_Bold")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.95, 0.96, 1.0, 1.0)
+text = "Case Title"
+horizontal_alignment = 0
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="StatusLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 94.0
+offset_top = 8.0
+offset_right = -76.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("7_Rajdhani_Medium")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1.0)
+text = "LISTO"
+horizontal_alignment = 0
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="ColorTint" type="Node" parent="." node_paths=PackedStringArray("Target")]
+script = ExtResource("9_ButtonColorTint")
+Target = NodePath("../Plate")
+
+[node name="UIHoverScale" type="Node" parent="."]
+script = ExtResource("10_UIHoverScale")
+
+[node name="ButtonClickAudio" parent="." instance=ExtResource("11_ButtonClickAudio")]
