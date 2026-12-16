@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cases/Diagnostics/Case03FlowTestDriver.cs" id="1_driver"]
+[ext_resource type="Resource" path="res://Data/Cases/Case01_VotosDeCristal.tres" id="2_case01"]
+[ext_resource type="Resource" path="res://Data/Cases/Case02_EcosEnLaCarne.tres" id="3_case02"]
+[ext_resource type="Resource" path="res://Data/Cases/Case03_RoboDistritoVapor.tres" id="4_case03"]
+
+[node name="Case03FlowTest" type="Node"]
+
+[node name="Label" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 1000.0
+offset_bottom = 80.0
+text = "Prueba: Lobby → Caso 03 completo → Lobby"
+
+[node name="Case03FlowTestDriver" type="Node" parent="."]
+script = ExtResource("1_driver")
+Case01 = ExtResource("2_case01")
+Case02 = ExtResource("3_case02")
+Case03 = ExtResource("4_case03")
