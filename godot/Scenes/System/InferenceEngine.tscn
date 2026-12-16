@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/System/GemmaEngine.tscn" id="1_r"]
+[ext_resource type="Resource" path="res://Data/HelpTokens/could.tres" id="2_r"]
+[ext_resource type="Resource" path="res://Data/HelpTokens/negotiate.tres" id="3_r"]
+[ext_resource type="Resource" path="res://Data/HelpTokens/information.tres" id="4_r"]
+[ext_resource type="Resource" path="res://Data/NPCs/Aegis-7.tres" id="5_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/InterrogationUI.tscn" id="6_r"]
+[ext_resource type="Script" path="res://Game/Cases/CaseInterrogationBinder.cs" id="7_r"]
+
+[node name="InferenceEngine" type="Node"]
+
+[node name="GemmaEngine" parent="." instance=ExtResource("1_r")]
+
+[node name="InterrogationUI" parent="." node_paths=PackedStringArray("InferenceEngine") instance=ExtResource("6_r")]
+NpcProfile = ExtResource("5_r")
+InferenceEngine = NodePath("../GemmaEngine")
+AvailableTokens = Array[Resource]([ExtResource("2_r"), ExtResource("3_r"), ExtResource("4_r")])
+
+[node name="CaseInterrogationBinder" type="Node" parent="." node_paths=PackedStringArray("InterrogationUI")]
+script = ExtResource("7_r")
+InterrogationUI = NodePath("../InterrogationUI")

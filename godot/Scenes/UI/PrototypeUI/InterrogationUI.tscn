@@ -1,0 +1,924 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationGameUI.cs" id="1_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ChatBubble.tscn" id="2_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/HelpTokenTile.tscn" id="3_r"]
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="4_r"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="5_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="6_r"]
+[ext_resource type="Script" path="res://Game/Interrogation/UI/CooperationSlider.cs" id="7_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="8_r"]
+[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationAssistController.cs" id="9_r"]
+[ext_resource type="Script" path="res://Game/Translation/UI/WordGridContainer.cs" id="10_r"]
+[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationHackButton.cs" id="11_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="12_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="13_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="14_r"]
+
+[sub_resource type="FontVariation" id="FontVariation_1"]
+base_font = ExtResource("8_r")
+variation_transform = Transform2D(1, 0, 0.2, 1, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2"]
+bg_color = Color(0.015, 0.02, 0.04, 0.8)
+border_width_left = 1
+expand_margin_left = 1.0
+border_width_top = 1
+expand_margin_top = 1.0
+border_width_right = 1
+expand_margin_right = 1.0
+border_width_bottom = 1
+expand_margin_bottom = 1.0
+border_color = Color(0.0, 0.7, 1.0, 0.1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3"]
+bg_color = Color(0.02, 0.025, 0.055, 0.7)
+border_width_left = 1
+expand_margin_left = 1.0
+border_width_top = 1
+expand_margin_top = 1.0
+border_width_right = 1
+expand_margin_right = 1.0
+border_width_bottom = 1
+expand_margin_bottom = 1.0
+border_color = Color(0.5, 0.3, 1.0, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_9"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_10"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_11"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_12"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_13"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_14"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_15"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_16"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_17"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_18"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_19"]
+bg_color = Color(0.7, 0.15, 0.2, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_20"]
+bg_color = Color(0.672549, 0.144118, 0.192157, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_21"]
+bg_color = Color(0.54902, 0.117647, 0.156863, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_22"]
+bg_color = Color(0.54902, 0.117647, 0.156863, 0.501961)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_23"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_24"]
+bg_color = Color(0.02, 0.025, 0.055, 0.7)
+border_width_left = 1
+expand_margin_left = 1.0
+border_width_top = 1
+expand_margin_top = 1.0
+border_width_right = 1
+expand_margin_right = 1.0
+border_width_bottom = 1
+expand_margin_bottom = 1.0
+border_color = Color(0.5, 0.3, 1.0, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_25"]
+bg_color = Color(0.06, 0.07, 0.12, 1)
+content_margin_left = 10.0
+content_margin_top = 0.0
+content_margin_right = 10.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_26"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_27"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_28"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_29"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_30"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_31"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_32"]
+bg_color = Color(0.0, 0.6, 0.35, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_33"]
+bg_color = Color(0.0, 0.576471, 0.336275, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_34"]
+bg_color = Color(0.0, 0.470588, 0.27451, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_35"]
+bg_color = Color(0.0, 0.470588, 0.27451, 0.501961)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_36"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_37"]
+bg_color = Color(0.7, 0.15, 0.2, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_38"]
+bg_color = Color(0.672549, 0.144118, 0.192157, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_39"]
+bg_color = Color(0.54902, 0.117647, 0.156863, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_40"]
+bg_color = Color(0.54902, 0.117647, 0.156863, 0.501961)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_41"]
+
+[node name="InterrogationUI" type="CanvasLayer" node_paths=PackedStringArray("UiRoot", "TitleLabel", "NpcNameLabel", "StatusLabel", "CooperationBar", "CooperationFill", "CooperationLabel", "ChatScroll", "ChatContent", "TokensContainer", "InputField", "SendButton", "StopButton", "StopButtonLabel")]
+layer = 10
+script = ExtResource("1_r")
+UiRoot = NodePath("Canvas")
+TitleLabel = NodePath("Canvas/MainPanel/Header/Title")
+NpcNameLabel = NodePath("Canvas/MainPanel/Header/NpcName")
+StatusLabel = NodePath("Canvas/MainPanel/Header/Status")
+CooperationBar = NodePath("Canvas/MainPanel/Header/CooperationBar")
+CooperationFill = NodePath("Canvas/MainPanel/Header/CooperationBar/FillArea/Fill")
+CooperationLabel = NodePath("Canvas/MainPanel/Header/CoopPercent")
+ChatScroll = NodePath("Canvas/MainPanel/ChatScroll")
+ChatContent = NodePath("Canvas/MainPanel/ChatScroll/Padding/Content")
+TokensContainer = NodePath("Canvas/MainPanel/TokensPanel")
+InputField = NodePath("Canvas/MainPanel/InputBar/Row/InputField")
+SendButton = NodePath("Canvas/MainPanel/InputBar/Row/SendButton")
+StopButton = NodePath("Canvas/MainPanel/InputBar/Row/StopButton")
+StopButtonLabel = NodePath("Canvas/MainPanel/InputBar/Row/StopButton/Label")
+ChatBubbleScene = ExtResource("2_r")
+HelpTokenScene = ExtResource("3_r")
+
+[node name="Canvas" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("4_r")
+
+[node name="Background" type="ColorRect" parent="Canvas"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.01, 0.01, 0.03, 1)
+
+[node name="MainPanel" type="ColorRect" parent="Canvas"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -650.0
+offset_top = -450.0
+offset_right = 650.0
+offset_bottom = 450.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.04, 0.08, 0.95)
+
+[node name="Border" type="ColorRect" parent="Canvas/MainPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0, 0.8, 1.0, 0.12)
+
+[node name="Header" type="ColorRect" parent="Canvas/MainPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.03, 0.06, 0.9)
+
+[node name="Title" type="Label" parent="Canvas/MainPanel/Header"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = -0.0
+offset_right = 0.0
+offset_bottom = -0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 0.9)
+theme_override_fonts/font = ExtResource("5_r")
+theme_override_font_sizes/font_size = 24
+text = "[ INTERROGATION ROOM ]"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="NpcName" type="Label" parent="Canvas/MainPanel/Header"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.6
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = -0.0
+offset_right = 0.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.4, 0.5, 0.6, 0.8)
+theme_override_fonts/font = ExtResource("6_r")
+theme_override_font_sizes/font_size = 16
+text = "// SUSPECT: AEGIS-7"
+horizontal_alignment = 0
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="CoopLabel" type="Label" parent="Canvas/MainPanel/Header"]
+layout_mode = 1
+anchor_left = 0.55
+anchor_top = 0.1
+anchor_right = 0.72
+anchor_bottom = 0.45
+offset_left = 0.0
+offset_top = -0.0
+offset_right = 0.0
+offset_bottom = -0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 0.8)
+theme_override_fonts/font = ExtResource("6_r")
+theme_override_font_sizes/font_size = 15
+text = "COOPERATION:"
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CooperationBar" type="Range" parent="Canvas/MainPanel/Header" node_paths=PackedStringArray("FillRect")]
+layout_mode = 1
+anchor_left = 0.72
+anchor_top = 0.15
+anchor_right = 0.95
+anchor_bottom = 0.45
+offset_left = 0.0
+offset_top = -0.0
+offset_right = 0.0
+offset_bottom = -0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_r")
+max_value = 1.0
+step = 0.0
+value = 0.5
+FillRect = NodePath("FillArea/Fill")
+
+[node name="Background" type="ColorRect" parent="Canvas/MainPanel/Header/CooperationBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.05, 0.1, 1)
+
+[node name="FillArea" type="Control" parent="Canvas/MainPanel/Header/CooperationBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Fill" type="ColorRect" parent="Canvas/MainPanel/Header/CooperationBar/FillArea"]
+layout_mode = 1
+anchor_right = 0.5
+anchor_bottom = 1.0
+self_modulate = Color(0.0, 0.8, 0.4, 0.8)
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="CoopPercent" type="Label" parent="Canvas/MainPanel/Header"]
+layout_mode = 1
+anchor_left = 0.955
+anchor_top = 0.15
+anchor_right = 1.0
+anchor_bottom = 0.45
+offset_left = 0.0
+offset_top = -0.0
+offset_right = 0.0
+offset_bottom = -0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0, 0.9, 0.5, 1)
+theme_override_fonts/font = ExtResource("6_r")
+theme_override_font_sizes/font_size = 16
+text = "50%"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Status" type="Label" parent="Canvas/MainPanel/Header"]
+layout_mode = 1
+anchor_left = 0.55
+anchor_top = 0.55
+anchor_right = 0.98
+anchor_bottom = 0.95
+offset_left = 0.0
+offset_top = -0.0
+offset_right = 0.0
+offset_bottom = -0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.4, 0.5, 0.6, 0.7)
+theme_override_fonts/font = SubResource("FontVariation_1")
+theme_override_font_sizes/font_size = 14
+text = "Type your message in English"
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ChatScroll" type="ScrollContainer" parent="Canvas/MainPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = 90.0
+offset_right = -15.0
+offset_bottom = -340.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_2")
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Padding" type="MarginContainer" parent="Canvas/MainPanel/ChatScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Content" type="VBoxContainer" parent="Canvas/MainPanel/ChatScroll/Padding"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="AssistArea" type="Control" parent="Canvas/MainPanel" node_paths=PackedStringArray("Interrogation", "PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "ChatArea", "PhraseButtons")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_r")
+Interrogation = NodePath("../../..")
+PhrasesPanel = NodePath("AssistPanel/PhrasesPanel")
+WordBankPanel = NodePath("AssistPanel/WordBankPanel")
+WordBankContainer = NodePath("AssistPanel/WordBankPanel/WordBankGrid")
+DeleteWordButton = NodePath("AssistPanel/WordBankPanel/DeleteWordButton")
+AssistStatusLabel = NodePath("AssistLabel")
+PanelBackground = NodePath("AssistPanel")
+ChatArea = NodePath("../ChatScroll")
+PhraseButtons = [NodePath("AssistPanel/PhrasesPanel/PhraseOption1"), NodePath("AssistPanel/PhrasesPanel/PhraseOption2"), NodePath("AssistPanel/PhrasesPanel/PhraseOption3")]
+WordTileScene = ExtResource("3_r")
+DifficultyWhenNoLobby = 2
+
+[node name="AssistLabel" type="Label" parent="Canvas/MainPanel/AssistArea"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -333.0
+offset_right = -30.0
+offset_bottom = -315.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 0.7)
+theme_override_fonts/font = ExtResource("6_r")
+theme_override_font_sizes/font_size = 14
+text = "// AYUDA"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="AssistPanel" type="Panel" parent="Canvas/MainPanel/AssistArea"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -310.0
+offset_right = -15.0
+offset_bottom = -185.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_3")
+mouse_filter = 0
+
+[node name="PhrasesPanel" type="VBoxContainer" parent="Canvas/MainPanel/AssistArea/AssistPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="PhraseOption1" type="Button" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_4")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_6")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_7")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_8")
+
+[node name="Accent" type="ColorRect" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption1"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.0, 0.9, 1.0, 0.9)
+
+[node name="Label" type="Label" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
+theme_override_fonts/font = ExtResource("8_r")
+theme_override_font_sizes/font_size = 18
+text = "..."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+
+[node name="PhraseOption2" type="Button" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_9")
+theme_override_styles/hover = SubResource("StyleBoxFlat_10")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_11")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_12")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_13")
+
+[node name="Accent" type="ColorRect" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption2"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.0, 0.9, 1.0, 0.9)
+
+[node name="Label" type="Label" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
+theme_override_fonts/font = ExtResource("8_r")
+theme_override_font_sizes/font_size = 18
+text = "..."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+
+[node name="PhraseOption3" type="Button" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_14")
+theme_override_styles/hover = SubResource("StyleBoxFlat_15")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_16")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_17")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_18")
+
+[node name="Accent" type="ColorRect" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption3"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.0, 0.9, 1.0, 0.9)
+
+[node name="Label" type="Label" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
+theme_override_fonts/font = ExtResource("8_r")
+theme_override_font_sizes/font_size = 18
+text = "..."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+
+[node name="WordBankPanel" type="Control" parent="Canvas/MainPanel/AssistArea/AssistPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WordBankGrid" type="Container" parent="Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = -165.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_r")
+CellSize = Vector2(120.0, 46.0)
+Spacing = Vector2(8.0, 8.0)
+ChildAlignment = 0
+FitHeight = false
+
+[node name="DeleteWordButton" type="Button" parent="Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -23.0
+offset_right = 0.0
+offset_bottom = 23.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_19")
+theme_override_styles/hover = SubResource("StyleBoxFlat_20")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_22")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_23")
+
+[node name="Label" type="Label" parent="Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("5_r")
+theme_override_font_sizes/font_size = 15
+text = "< BORRAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TokensLabel" type="Label" parent="Canvas/MainPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -173.0
+offset_right = -30.0
+offset_bottom = -155.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5, 0.35, 1.0, 0.5)
+theme_override_fonts/font = ExtResource("6_r")
+theme_override_font_sizes/font_size = 14
+text = "// AVAILABLE TOKENS"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TokensPanel" type="Container" parent="Canvas/MainPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -150.0
+offset_right = -15.0
+offset_bottom = -85.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_r")
+CellSize = Vector2(120.0, 40.0)
+Spacing = Vector2(6.0, 4.0)
+Padding = Vector4i(10, 10, 5, 5)
+ChildAlignment = 3
+FitHeight = false
+Background = SubResource("StyleBoxFlat_24")
+
+[node name="InputBar" type="ColorRect" parent="Canvas/MainPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -70.0
+offset_right = -15.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.04, 0.05, 0.09, 0.95)
+
+[node name="Row" type="HBoxContainer" parent="Canvas/MainPanel/InputBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="InputField" type="LineEdit" parent="Canvas/MainPanel/InputBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_25")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_26")
+theme_override_styles/read_only = SubResource("StyleBoxFlat_25")
+theme_override_fonts/font = ExtResource("8_r")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.85, 0.9, 1.0, 1)
+theme_override_colors/font_uneditable_color = Color(0.85, 0.9, 1.0, 1)
+theme_override_colors/font_placeholder_color = Color(0.4, 0.5, 0.6, 0.5)
+placeholder_text = "Write in English..."
+
+[node name="HackButton" type="Button" parent="Canvas/MainPanel/InputBar/Row" node_paths=PackedStringArray("Interrogation")]
+layout_mode = 2
+custom_minimum_size = Vector2(150.0, 0.0)
+script = ExtResource("11_r")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_27")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_28")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_29")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_30")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_31")
+Interrogation = NodePath("../../../../..")
+
+[node name="Image" type="Control" parent="Canvas/MainPanel/InputBar/Row/HackButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_r")
+Texture = ExtResource("13_r")
+Region = Rect2(31, 736, 1024, 270)
+Border = Vector4i(0, 0, 0, 0)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.0, 0.6, 0.35, 1.0)
+
+[node name="ColorTint" type="Node" parent="Canvas/MainPanel/InputBar/Row/HackButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("14_r")
+Target = NodePath("../Image")
+ImageColor = Color(0.0, 0.6, 0.35, 1.0)
+NormalColor = Color(1, 1, 1, 1)
+HighlightedColor = Color(0.9607843, 0.9607843, 0.9607843, 1)
+PressedColor = Color(0.78431374, 0.78431374, 0.78431374, 1)
+DisabledColor = Color(0.78431374, 0.78431374, 0.78431374, 0.5019608)
+
+[node name="Label" type="Label" parent="Canvas/MainPanel/InputBar/Row/HackButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("5_r")
+theme_override_font_sizes/font_size = 15
+text = "> HACKEAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SendButton" type="Button" parent="Canvas/MainPanel/InputBar/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(130.0, 0.0)
+theme_override_styles/normal = SubResource("StyleBoxFlat_32")
+theme_override_styles/hover = SubResource("StyleBoxFlat_33")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_34")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_35")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_36")
+
+[node name="Label" type="Label" parent="Canvas/MainPanel/InputBar/Row/SendButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("5_r")
+theme_override_font_sizes/font_size = 15
+text = "> SEND"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="StopButton" type="Button" parent="Canvas/MainPanel/InputBar/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(100.0, 0.0)
+visible = false
+theme_override_styles/normal = SubResource("StyleBoxFlat_37")
+theme_override_styles/hover = SubResource("StyleBoxFlat_38")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_39")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_40")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_41")
+
+[node name="Label" type="Label" parent="Canvas/MainPanel/InputBar/Row/StopButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("5_r")
+theme_override_font_sizes/font_size = 15
+text = "STOP"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Footer" type="Label" parent="Canvas/MainPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = -14.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.25, 0.3, 0.4, 0.4)
+theme_override_fonts/font = ExtResource("8_r")
+theme_override_font_sizes/font_size = 12
+text = "SYS://GEMMA-4.INTERROGATOR  |  STATUS: ONLINE  |  AES-256"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

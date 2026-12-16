@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cases/UI/Room404EntranceButton.cs" id="1_r"]
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="2_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="3_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="4_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="5_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="6_r"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="7_r"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5"]
+
+[node name="Room404EntranceButton" type="CanvasLayer" node_paths=PackedStringArray("Button", "ButtonRoot", "Label")]
+layer = 80
+script = ExtResource("1_r")
+Button = NodePath("Canvas/EnterRoom404Button")
+ButtonRoot = NodePath("Canvas/EnterRoom404Button")
+Label = NodePath("Canvas/EnterRoom404Button/Label")
+
+[node name="Canvas" type="Control" parent="."]
+layout_mode = 3
+offset_right = 1280.0
+offset_bottom = 720.0
+scale = Vector2(1.5, 1.5)
+mouse_filter = 2
+theme = ExtResource("2_r")
+
+[node name="EnterRoom404Button" type="Button" parent="Canvas"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -328.0
+offset_top = -88.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+theme_override_styles/normal = SubResource("StyleBoxEmpty_1")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_2")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_3")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_4")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_5")
+
+[node name="Image" type="Control" parent="Canvas/EnterRoom404Button"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_r")
+Texture = ExtResource("4_r")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.81, 0.3969, 0.0324, 1)
+
+[node name="ColorTint" type="Node" parent="Canvas/EnterRoom404Button" node_paths=PackedStringArray("Target")]
+script = ExtResource("5_r")
+Target = NodePath("../Image")
+ImageColor = Color(0.9, 0.63, 0.18, 1)
+NormalColor = Color(0.9, 0.63, 0.18, 1)
+HighlightedColor = Color(0.918, 0.6966, 0.3276, 1)
+PressedColor = Color(0.738, 0.5166, 0.1476, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="Label" type="Label" parent="Canvas/EnterRoom404Button"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("7_r")
+theme_override_font_sizes/font_size = 17
+text = "Enter Room 404"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+script = ExtResource("6_r")
+MinFontSize = 10
+MaxFontSize = 17
