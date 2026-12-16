@@ -71,5 +71,63 @@ namespace G3MM4.Tests.Inference
         {
             Assert.Throws<JsonException>(() => LenientJson.FromJson<FieldDto>("{\"npc_dialogue\": "));
         }
+
+        // JsonUtility did not validate types: a mistyped member keeps the type's default
+        // instead of failing the parse (and costing a retry on the phone).
+        [TestCase("{\"tension_level\":null}")]
+        [TestCase("{\"tension_level\":\"high\"}")]
+        [TestCase("{\"tension_level\":\"0.5\"}")]
+        [TestCase("{\"tension_level\":true}")]
+        [TestCase("{\"tension_level\":{\"a\":1}}")]
+        public void FromJson_WrongTypeForFloatGivesDefault(string json)
+        {
+            var dto = LenientJson.FromJson<FieldDto>(json);
+            Assert.AreEqual(0f, dto.tension_level);
+        }
+
+        [Test]
+        public void FromJson_WrongTypeForStringGivesNull()
+        {
+            var dto = LenientJson.FromJson<FieldDto>("{\"npc_dialogue\":42,\"grammar_feedback\":[\"a\"]}");
+            Assert.IsNull(dto.npc_dialogue);
+            Assert.IsNull(dto.grammar_feedback);
+        }
+
+        [Test]
+        public void FromJson_NullForStringGivesNull()
+        {
+            Assert.IsNull(LenientJson.FromJson<FieldDto>("{\"grammar_feedback\":null}").grammar_feedback);
+        }
+
+        [Test]
+        public void FromJson_StringForArrayGivesNull_AndNonStringElementsAreDropped()
+        {
+            Assert.IsNull(LenientJson.FromJson<FieldDto>("{\"words\":\"Este es\"}").words);
+            CollectionAssert.AreEqual(new[] { "a", "b" },
+                LenientJson.FromJson<FieldDto>("{\"words\":[\"a\",1,null,\"b\"]}").words);
+        }
+
+        [Test]
+        public void FromJson_IntegralAcceptsWholeNumbersOnly()
+        {
+            Assert.AreEqual(3, LenientJson.FromJson<IntDto>("{\"count\":3.0}").count);
+            Assert.AreEqual(0, LenientJson.FromJson<IntDto>("{\"count\":3.5}").count);
+            Assert.AreEqual(0, LenientJson.FromJson<IntDto>("{\"count\":\"3\"}").count);
+            Assert.AreEqual(false, LenientJson.FromJson<IntDto>("{\"flag\":\"true\"}").flag);
+            Assert.AreEqual(true, LenientJson.FromJson<IntDto>("{\"flag\":true}").flag);
+        }
+
+        [Test]
+        public void FromJson_MistypedMemberDoesNotHideTheOthers()
+        {
+            var dto = LenientJson.FromJson<FieldDto>("{\"tension_level\":\"high\",\"npc_dialogue\":\"Fine.\"}");
+            Assert.AreEqual("Fine.", dto.npc_dialogue);
+        }
+
+        public class IntDto
+        {
+            public int count;
+            public bool flag;
+        }
     }
 }
