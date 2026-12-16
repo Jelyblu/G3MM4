@@ -52,7 +52,8 @@ namespace G3MM4.Game.Cases
 
         public override void _Process(double delta)
         {
-            if (ShouldIgnorePointer() || !IsVisibleInTree())
+            // Unity cleared the hover when no pointer was present (a touch released).
+            if (!PointerInputReader.HasPointer() || ShouldIgnorePointer() || !IsVisibleInTree())
             {
                 SetHovered(false);
                 return;

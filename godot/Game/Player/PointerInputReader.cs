@@ -54,6 +54,14 @@ namespace G3MM4.Game.Player
         /// </summary>
         public static Vector2 GetPointerPosition(Viewport viewport) => viewport.GetMousePosition();
 
+        /// <summary>
+        /// Unity's "is there a pointer at all": a mouse (desktop) or a finger on the screen. On a
+        /// phone the last tap position lingers in Godot, so hover must not be read once it lifts.
+        /// Touch reaches here as the emulated left button.
+        /// </summary>
+        public static bool HasPointer() =>
+            !OS.HasFeature("mobile") || Input.IsMouseButtonPressed(MouseButton.Left);
+
         /// <summary>True when a Control that takes mouse input is under the pointer (Unity's EventSystem check).</summary>
         public static bool IsPointerOverUi(Viewport viewport) => viewport?.GuiGetHoveredControl() != null;
 

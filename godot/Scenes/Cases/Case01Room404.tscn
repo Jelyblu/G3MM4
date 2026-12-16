@@ -341,7 +341,6 @@ text = "..."
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
-clip_text = true
 
 [node name="PhraseOption2" type="Button" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
 layout_mode = 2
@@ -380,7 +379,6 @@ text = "..."
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
-clip_text = true
 
 [node name="PhraseOption3" type="Button" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
 layout_mode = 2
@@ -419,7 +417,6 @@ text = "..."
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
-clip_text = true
 
 [node name="WordBankPanel" type="Control" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel"]
 layout_mode = 1

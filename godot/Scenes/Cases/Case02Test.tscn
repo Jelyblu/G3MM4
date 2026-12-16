@@ -309,7 +309,6 @@ theme_override_font_sizes/font_size = 18
 text = "..."
 vertical_alignment = 1
 autowrap_mode = 3
-clip_text = true
 
 [node name="PhraseOption2" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
 layout_mode = 2
@@ -348,7 +347,6 @@ theme_override_font_sizes/font_size = 18
 text = "..."
 vertical_alignment = 1
 autowrap_mode = 3
-clip_text = true
 
 [node name="PhraseOption3" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
 layout_mode = 2
@@ -387,7 +385,6 @@ theme_override_font_sizes/font_size = 18
 text = "..."
 vertical_alignment = 1
 autowrap_mode = 3
-clip_text = true
 
 [node name="WordBankPanel" type="Control" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel"]
 layout_mode = 1
