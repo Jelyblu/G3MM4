@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/System/GemmaEngine.tscn" id="1_r"]
+[ext_resource type="Script" path="res://Game/Cases/CaseController.cs" id="2_r"]
+[ext_resource type="Resource" path="res://Data/Cases/Case01_VotosDeCristal.tres" id="3_r"]
+[ext_resource type="Script" path="res://Game/Cases/CaseInterestObject2D.cs" id="4_r"]
+[ext_resource type="Script" path="res://Game/Cases/CaseInterestInput2D.cs" id="5_r"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case01/WINE.tres" id="6_r"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/Hotel/HotelLobbyBack.png" id="7_r"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/Hotel/Props/Items02_0.png" id="8_r"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/Hotel/Props/Items03_1.png" id="9_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/CaseHUD.tscn" id="10_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/CaseInterestInspectionUI.tscn" id="11_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/DetectiveCommunicatorUI.tscn" id="12_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/CaseDebugPanel.tscn" id="13_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/CaseDecisionPanel.tscn" id="14_r"]
+[ext_resource type="Script" path="res://Game/Cases/Diagnostics/CaseSystemsTestDriver.cs" id="15_r"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wine"]
+size = Vector2(48.79, 86.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_neon"]
+size = Vector2(82.27, 68.06)
+
+[node name="CaseSystemsTest" type="Node2D"]
+
+[node name="GemmaEngine" parent="." instance=ExtResource("1_r")]
+
+[node name="CaseController" type="Node" parent="."]
+script = ExtResource("2_r")
+CaseData = ExtResource("3_r")
+StartOnAwake = true
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(1.444, 1.444)
+
+[node name="HotelLobbyBack" type="Sprite2D" parent="."]
+z_index = -10
+texture = ExtResource("7_r")
+
+[node name="Interest_WINE_Glass" type="Area2D" parent="." node_paths=PackedStringArray("CaseController", "InspectionUi")]
+position = Vector2(250, 120)
+script = ExtResource("4_r")
+CaseController = NodePath("../CaseController")
+InspectionUi = NodePath("../CaseInterestInspectionUI")
+Kind = 1
+RewardShard = ExtResource("6_r")
+DisplayNameRaw = "Wine Glass"
+CaseInformation = "The glass carries a social clue: WINE connects the bar to the suspicion around Vesper."
+HoverTint = Color(0.08, 0.95, 1, 1)
+HoverTintStrength = 0.65
+
+[node name="Sprite" type="Sprite2D" parent="Interest_WINE_Glass"]
+z_index = 119
+self_modulate = Color(0.6703008, 0.60875756, 0.754717, 1)
+scale = Vector2(0.155394, 0.14034)
+texture = ExtResource("8_r")
+
+[node name="Collider" type="CollisionShape2D" parent="Interest_WINE_Glass"]
+position = Vector2(-1.36, 1.54)
+shape = SubResource("RectangleShape2D_wine")
+
+[node name="Interest_Trash_BrokenNeon" type="Area2D" parent="." node_paths=PackedStringArray("CaseController", "InspectionUi")]
+position = Vector2(-350, 180)
+script = ExtResource("4_r")
+CaseController = NodePath("../CaseController")
+InspectionUi = NodePath("../CaseInterestInspectionUI")
+DisplayNameRaw = "Broken Neon"
+IrrelevantInformation = "Lobby light scrap. It has style, electric noise, and no value for the current case."
+HoverTint = Color(0.08, 0.95, 1, 1)
+HoverTintStrength = 0.65
+
+[node name="Sprite" type="Sprite2D" parent="Interest_Trash_BrokenNeon"]
+z_index = 217
+self_modulate = Color(0.6703008, 0.60875756, 0.754717, 1)
+scale = Vector2(0.0877712, 0.0877712)
+texture = ExtResource("9_r")
+
+[node name="Collider" type="CollisionShape2D" parent="Interest_Trash_BrokenNeon"]
+position = Vector2(-1.58, 6.31)
+shape = SubResource("RectangleShape2D_neon")
+
+[node name="CaseInterestInput2D" type="Node" parent="."]
+script = ExtResource("5_r")
+
+[node name="CaseHUD" parent="." instance=ExtResource("10_r")]
+
+[node name="CaseInterestInspectionUI" parent="." node_paths=PackedStringArray("InferenceEngine") instance=ExtResource("11_r")]
+InferenceEngine = NodePath("../GemmaEngine")
+
+[node name="DetectiveCommunicatorUI" parent="." node_paths=PackedStringArray("CaseController", "InferenceEngine") instance=ExtResource("12_r")]
+CaseController = NodePath("../CaseController")
+InferenceEngine = NodePath("../GemmaEngine")
+
+[node name="DecisionLayer" type="CanvasLayer" parent="."]
+layer = 50
+
+[node name="CaseDecisionPanel" parent="DecisionLayer" instance=ExtResource("14_r")]
+
+[node name="CaseDebugPanel" parent="." node_paths=PackedStringArray("Controller") instance=ExtResource("13_r")]
+Controller = NodePath("../CaseController")
+StartVisible = false
+
+[node name="Driver" type="Node" parent="." node_paths=PackedStringArray("Controller", "InferenceEngine", "Target", "InspectionUi", "Communicator")]
+script = ExtResource("15_r")
+Controller = NodePath("../CaseController")
+InferenceEngine = NodePath("../GemmaEngine")
+Target = NodePath("../Interest_WINE_Glass")
+InspectionUi = NodePath("../CaseInterestInspectionUI")
+Communicator = NodePath("../DetectiveCommunicatorUI")

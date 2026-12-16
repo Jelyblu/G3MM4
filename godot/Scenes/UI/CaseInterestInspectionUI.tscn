@@ -1,0 +1,299 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cases/UI/CaseInterestInspectionUI.cs" id="1_r"]
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="2_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="3_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="4_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Fondo.png" id="5_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Iconos.png" id="6_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedoresDeColores.png" id="7_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="8_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedorGrande.png" id="9_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedorLargo0.png" id="10_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/emblema_izquierdo_verde_sin_fondo.png" id="11_r"]
+[ext_resource type="AudioStream" path="res://Audio/SFX/audio-Maquina-de-escribir-ciberpunk-en-bucle-sonido-de-t.mp3" id="12_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="13_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="14_r"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iconos7"]
+atlas = ExtResource("6_r")
+region = Rect2(545, 543, 163, 172)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_emblema"]
+atlas = ExtResource("11_r")
+region = Rect2(234, 142, 777, 849)
+
+[sub_resource type="FontVariation" id="FontVariation_italic"]
+base_font = ExtResource("14_r")
+variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
+
+[node name="CaseInterestInspectionUI" type="CanvasLayer" node_paths=PackedStringArray("Root", "PhotoImage", "BadgeImage", "TitleLabel", "BadgeLabel", "InfoLabel", "DetectiveLabel", "StatusLabel", "CloseButton", "TypingAudioSource")]
+layer = 240
+script = ExtResource("1_r")
+Root = NodePath("InspectionRoot")
+PhotoImage = NodePath("InspectionRoot/Panel/Layout/Body/PhotoFrame/Photo")
+BadgeImage = NodePath("InspectionRoot/Panel/Layout/Header/HeaderRow/Badge")
+TitleLabel = NodePath("InspectionRoot/Panel/Layout/Header/HeaderRow/Title")
+BadgeLabel = NodePath("InspectionRoot/Panel/Layout/Header/HeaderRow/Badge/BadgeText")
+InfoLabel = NodePath("InspectionRoot/Panel/Layout/Body/InfoBox/Info")
+DetectiveLabel = NodePath("InspectionRoot/Panel/Layout/DetectiveBox/DetectiveComment")
+StatusLabel = NodePath("InspectionRoot/Panel/Layout/Status")
+CloseButton = NodePath("InspectionRoot/Panel/Layout/Header/HeaderRow/Close")
+TypingAudioSource = NodePath("TypingAudio")
+UsefulColor = Color(1, 1, 1, 1)
+TrashColor = Color(0.245283, 0.245283, 0.245283, 1)
+
+[node name="InspectionRoot" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_r")
+color = Color(0.02, 0.04, 0.06, 0.58)
+
+[node name="Panel" type="Control" parent="InspectionRoot"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -260.0
+offset_right = 430.0
+offset_bottom = 260.0
+grow_horizontal = 2
+grow_vertical = 2
+self_modulate = Color(1, 1, 1, 0.96)
+script = ExtResource("3_r")
+Texture = ExtResource("5_r")
+Region = Rect2(86, 149, 1272, 790)
+Border = Vector4i(199, 165, 165, 162)
+PixelsPerUnitMultiplier = 3.23
+
+[node name="Layout" type="VBoxContainer" parent="InspectionRoot/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 41.0
+offset_top = 41.0
+offset_right = -41.0
+offset_bottom = -41.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 37
+
+[node name="Header" type="Control" parent="InspectionRoot/Panel/Layout"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HeaderRow" type="HBoxContainer" parent="InspectionRoot/Panel/Layout/Header"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -33.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Photo (1)" type="TextureRect" parent="InspectionRoot/Panel/Layout/Header/HeaderRow"]
+custom_minimum_size = Vector2(163, 0)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_iconos7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="InspectionRoot/Panel/Layout/Header/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = "HeaderLabel"
+theme_override_font_sizes/font_size = 31
+text = "Object Scan"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Badge" type="Control" parent="InspectionRoot/Panel/Layout/Header/HeaderRow"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_r")
+Texture = ExtResource("7_r")
+Region = Rect2(52, 35, 981, 333)
+Border = Vector4i(115, 120, 111, 109)
+PixelsPerUnitMultiplier = 5.63
+
+[node name="BadgeText" type="Label" parent="InspectionRoot/Panel/Layout/Header/HeaderRow/Badge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "BodyBoldLabel"
+theme_override_font_sizes/font_size = 23
+text = "RELEVANT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="InspectionRoot/Panel/Layout/Header/HeaderRow"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="InspectionRoot/Panel/Layout/Header/HeaderRow/Close"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_r")
+Texture = ExtResource("8_r")
+Region = Rect2(31, 736, 1024, 270)
+Border = Vector4i(133, 88, 134, 93)
+PixelsPerUnitMultiplier = 3.5
+FillCenter = false
+
+[node name="Text" type="Label" parent="InspectionRoot/Panel/Layout/Header/HeaderRow/Close"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = "HeaderLabel"
+theme_override_font_sizes/font_size = 22
+text = "X"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ButtonClickAudio" parent="InspectionRoot/Panel/Layout/Header/HeaderRow/Close" instance=ExtResource("13_r")]
+
+[node name="Body" type="HBoxContainer" parent="InspectionRoot/Panel/Layout"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="PhotoFrame" type="ColorRect" parent="InspectionRoot/Panel/Layout/Body"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.02, 0.025, 0.03, 1)
+
+[node name="Photo" type="TextureRect" parent="InspectionRoot/Panel/Layout/Body/PhotoFrame"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -59.7405
+offset_top = -53.0933
+offset_right = 59.7405
+offset_bottom = 53.0933
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_emblema")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InfoBox" type="Control" parent="InspectionRoot/Panel/Layout/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+self_modulate = Color(1, 1, 1, 0.92)
+script = ExtResource("3_r")
+Texture = ExtResource("9_r")
+Region = Rect2(165, 117, 1839, 526)
+Border = Vector4i(322, 86, 335, 103)
+PixelsPerUnitMultiplier = 5.79
+
+[node name="Info" type="Label" parent="InspectionRoot/Panel/Layout/Body/InfoBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 20.0
+offset_right = -29.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.88, 0.95, 1, 1)
+text = "No object selected."
+autowrap_mode = 3
+clip_text = true
+script = ExtResource("4_r")
+MinFontSize = 12
+MaxFontSize = 25
+
+[node name="DetectiveBox" type="Control" parent="InspectionRoot/Panel/Layout"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+mouse_filter = 2
+self_modulate = Color(1, 1, 1, 0.92)
+script = ExtResource("3_r")
+Texture = ExtResource("10_r")
+Region = Rect2(276, 211, 1624, 262)
+Border = Vector4i(74, 72, 97, 79)
+PixelsPerUnitMultiplier = 4.03
+
+[node name="DetectiveComment" type="Label" parent="InspectionRoot/Panel/Layout/DetectiveBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = -31.0
+offset_bottom = -17.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.86, 1, 0.98, 1)
+theme_override_fonts/font = SubResource("FontVariation_italic")
+autowrap_mode = 3
+clip_text = true
+script = ExtResource("4_r")
+MinFontSize = 10
+MaxFontSize = 21
+
+[node name="Status" type="Label" parent="InspectionRoot/Panel/Layout"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 23
+text = "No language shard"
+vertical_alignment = 1
+
+[node name="TypingAudio" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12_r")
+volume_db = -7.535

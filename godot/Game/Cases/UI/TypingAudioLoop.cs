@@ -21,9 +21,14 @@ namespace G3MM4.Game.Cases.UI
 
         public void Start()
         {
-            if (!IsUsable() || _source.Stream == null) return;
+            if (!IsUsable()) return;
             // Unity's AudioSource.loop; Godot keeps the loop flag on the stream (mp3, ogg, wav all have it).
-            if (_source.Stream.Get("loop").VariantType == Variant.Type.Bool) _source.Stream.Set("loop", true);
+            // The wrapper is disposed at once so C# does not hold the stream past the scene's lifetime.
+            using (var stream = _source.Stream)
+            {
+                if (stream == null) return;
+                if (stream.Get("loop").VariantType == Variant.Type.Bool) stream.Set("loop", true);
+            }
             _source.PitchScale = RandomPitch();
             if (!_source.Playing) _source.Play();
         }

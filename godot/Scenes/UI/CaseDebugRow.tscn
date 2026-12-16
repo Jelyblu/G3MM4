@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[node name="CaseDebugRow" type="HBoxContainer"]
+offset_right = 400.0
+offset_bottom = 32.0
+
+[node name="Check" type="Label" parent="."]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+text = "[ ]"
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="Action" type="Button" parent="."]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Discover"
