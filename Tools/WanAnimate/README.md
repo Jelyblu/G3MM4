@@ -46,6 +46,7 @@ pasa sus 40 bloques a la RAM y codifica el texto en la CPU: unos 4 minutos por a
 | 7 | `arm_identity.py <prefijo de salida> <pose.smoothed.json>` | **Caminar:** ¿alterna el brazo cercano? Si da FAIL, prueba otra semilla. | Según la semilla, Wan pinta el mismo brazo delante en cada paso. |
 | 8 | `pack.py <prefijo de salida> <hoja pixel antigua> <hoja.png>` | Hoja 6×6: 2.ª vuelta, bucle sin salto, fondo quitado con BiRefNet + recorte por color, mismo tamaño y apoyo que la hoja antigua. | |
 | 9 | `smoothsway.py <hoja> <salida>` | **Solo reposo:** suaviza el balanceo del cuerpo entero. | Un tirón de 0,7 px se nota en una animación casi quieta. |
+| 9b | `plantfeet.py <hoja> <salida>` | **Solo reposo, después de 9:** deja las botas fijas y reparte la corrección por las piernas (entera en las suelas, nada de la cadera arriba). | Wan mece el cuerpo entero, pies incluidos, y `smoothsway.py` mueve fotogramas completos: las botas patinaban 5 px. |
 | 10 | `preview.py <hoja> <tira.png> <anim.gif> 14` | Tira y GIF para revisar, y la estadística de saltos. | `max/mean` alto = un fotograma salta; `loop/mean` alto = el bucle salta. |
 
 ## Hacer una animación nueva con la misma calidad
@@ -55,17 +56,18 @@ pasa sus 40 bloques a la RAM y codifica el texto en la CPU: unos 4 minutos por a
 2. **Quita de la referencia lo que no debe moverse con la mano.** La pistola de la pintura original
    aparecía en la mano al andar; se repintó la mano vacía. Una placa del muslo cambiaba de tono en cada paso;
    también se quitó.
-3. **Mira el esqueleto antes de generar** (las imágenes de la carpeta de poses). Si el esqueleto tiene un
+3. **Pide un juez independiente.** Un subagente con el modelo Fable, con las hojas de antes y después como «A» y «B» sin decirle cuál crees que está bien, que mida y escriba un informe con números (así se encontraron los saltos del caminar y se validó `plantfeet.py`).
+4. **Mira el esqueleto antes de generar** (las imágenes de la carpeta de poses). Si el esqueleto tiene un
    fallo, el vídeo también lo tendrá. Generar cuesta 4 minutos; mirar, segundos.
-4. **Para un ciclo de pasos, parte de `gaitcycle.py`.** Para otros movimientos (baile, golpe) el paso 4 no
+5. **Para un ciclo de pasos, parte de `gaitcycle.py`.** Para otros movimientos (baile, golpe) el paso 4 no
    sirve tal cual, pero la idea sí: un ciclo que cierre exacto, sin poses que no existan en un cuerpo real.
-5. **Indicación:** estilo («2D anime illustration, hand-painted cel shading»), el personaje, lo que debe
+6. **Indicación:** estilo («2D anime illustration, hand-painted cel shading»), el personaje, lo que debe
    hacer el cuerpo, «plain flat green background, static camera». `animate.py` ya lleva un negativo contra
    el aspecto de muñeca de plástico y los objetos en la mano.
-6. **Prueba varias semillas** y compara las tiras. Guarda en `inputs/<animación>/` los fotogramas guía, los
+7. **Prueba varias semillas** y compara las tiras. Guarda en `inputs/<animación>/` los fotogramas guía, los
    puntos de DWPose y la indicación, y anota la semilla en `documentacion/Systems/cases.md`, para que se pueda
    rehacer.
-7. **En Unity:** al cambiar la hoja, recalcula el pivote (cabeza sobre la del reposo) y `_moveSpeed` (lo que
+8. **En Unity:** al cambiar la hoja, recalcula el pivote (cabeza sobre la del reposo) y `_moveSpeed` (lo que
    retrocede el pie apoyado por sprite × sprites por segundo). Detalle en `cases.md`.
 
 ## Qué no está guardado

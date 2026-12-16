@@ -24,5 +24,8 @@ Reglas que han costado caro aprenderlas:
    `G3MM4PrefabCreator` / `G3MM4AnimatorControllerBuilder` si cambian.
 7. Generar ocupa la gráfica unos 4 minutos y necesita ComfyUI abierto (`curl -s localhost:8188/system_stats`), en la carpeta de `COMFYUI_DIR`.
    Si Unity está abierto, avisa a Angi: compiten por la VRAM.
-8. Es trabajo creativo y visual: no se delega en `agy`. Revisa tú las tiras (`preview.py`) y enséñaselas a
+8. **Antes de instalar, un juez independiente:** un subagente con `model: fable` que recibe las hojas de antes y
+   después como «A» y «B» (sin tu opinión), mide y escribe un informe con números. Pídele un resumen corto y el
+   informe en un archivo. Funcionó con los saltos del caminar y con los pies del reposo.
+9. Es trabajo creativo y visual: no se delega en `agy`. Revisa tú las tiras (`preview.py`) y enséñaselas a
    Angi antes de instalar nada.
