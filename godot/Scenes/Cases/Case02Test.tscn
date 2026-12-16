@@ -1,0 +1,1050 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/System/InferenceEngine.tscn" id="engine"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/TranslationUI.tscn" id="translation"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ReconstructionUI.tscn" id="recon"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/CaseInterestInspectionUI.tscn" id="inspect"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/DetectiveCommunicatorUI.tscn" id="comm"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/CaseDecisionPanel.tscn" id="decision"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="click"]
+[ext_resource type="Resource" path="res://Data/Cases/Case02_EcosEnLaCarne.tres" id="case02"]
+[ext_resource type="Resource" path="res://Data/NPCs/Case02/Dr_Solace_Verrin.tres" id="npc_solace"]
+[ext_resource type="Resource" path="res://Data/NPCs/Case02/Ori-8.tres" id="npc_ori"]
+[ext_resource type="Resource" path="res://Data/NPCs/Case02/Kade_Filament.tres" id="npc_kade"]
+[ext_resource type="Script" path="res://Game/Cases/CaseController.cs" id="s_controller"]
+[ext_resource type="Script" path="res://Game/Lobby/LobbyReturnBridge.cs" id="s_bridge"]
+[ext_resource type="Script" path="res://Game/Cases/CaseRelevantObjectGate.cs" id="s_gate"]
+[ext_resource type="Script" path="res://Game/Cases/CaseReconstructionBinder.cs" id="s_rbinder"]
+[ext_resource type="Script" path="res://Game/Cases/CaseInterestObject2D.cs" id="s_interest"]
+[ext_resource type="Script" path="res://Game/Cases/CaseGuardInterrogationTarget2D.cs" id="s_guard"]
+[ext_resource type="Script" path="res://Game/Cases/CaseInterestInput2D.cs" id="s_input"]
+[ext_resource type="Script" path="res://Game/Cases/UI/CaseObjectiveBannerUpdater.cs" id="s_banner"]
+[ext_resource type="Script" path="res://Game/Cases/UI/CaseReturnToLobbyButton.cs" id="s_return"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="s_sliced"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="s_tint"]
+[ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="s_autolabel"]
+[ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeRichText.cs" id="s_autorich"]
+[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationAssistController.cs" id="s_assist"]
+[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationHackButton.cs" id="s_hack"]
+[ext_resource type="Script" path="res://Game/Translation/UI/WordGridContainer.cs" id="s_grid"]
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="theme"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="f_cinzel"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="f_rajbold"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="f_rajmed"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/HelpTokenTile.tscn" id="tile"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="t_botones"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedorLargo1.png" id="t_largo1"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedorLargo0.png" id="t_largo0"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/LHBG.png" id="t_lhbg"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/LHMID.png" id="t_lhmid"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/LHFront.png" id="t_lhfront"]
+[ext_resource type="Texture2D" path="res://Art/Interactables/InterestObject_Square.png" id="t_square"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case02/case02_consent.tres" id="shard_consent"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case02/case02_waiver.tres" id="shard_waiver"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case02/case02_scalpel.tres" id="shard_scalpel"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case02/case02_vitals.tres" id="shard_vitals"]
+[ext_resource type="Resource" path="res://Data/RuneShards/Case02/case02_protocol_delta.tres" id="shard_protocol_delta"]
+
+[sub_resource type="FontVariation" id="FontVariation_italic"]
+base_font = ExtResource("f_rajmed")
+variation_transform = Transform2D(1, 0, 0.2, 1, 0, 0)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_9"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_10"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_11"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_12"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_13"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_14"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_15"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_16"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_17"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_18"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_19"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_20"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_assist"]
+bg_color = Color(0.02, 0.025, 0.055, 0.7)
+border_width_left = 1
+expand_margin_left = 1.0
+border_width_top = 1
+expand_margin_top = 1.0
+border_width_right = 1
+expand_margin_right = 1.0
+border_width_bottom = 1
+expand_margin_bottom = 1.0
+border_color = Color(0.5, 0.3, 1.0, 0.0196)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase0_n"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase0_h"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase0_p"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase0_d"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase0_f"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_n"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_h"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_p"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_d"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase1_f"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_n"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_h"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_p"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_d"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase2_f"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interest"]
+size = Vector2(85, 85)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_guard"]
+size = Vector2(120, 160)
+
+[node name="Case02Test" type="Node2D"]
+
+[node name="Main Camera" type="Camera2D" parent="."]
+physics_interpolation_mode = 2
+zoom = Vector2(1.08, 1.08)
+
+[node name="CameraBackground" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="ClearColor" type="ColorRect" parent="CameraBackground"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.008, 0.012, 0.018, 1)
+
+[node name="Case02_Runtime" type="Node" parent="."]
+script = ExtResource("s_controller")
+CaseData = ExtResource("case02")
+StartOnAwake = true
+PersistAcrossScenes = false
+
+[node name="LobbyReturnBridge" type="Node" parent="Case02_Runtime"]
+script = ExtResource("s_bridge")
+LobbyScenePath = "res://Scenes/Lobby.tscn"
+ReturnDelaySeconds = 5.0
+
+[node name="Case02_SolaceGate" type="Node" parent="." node_paths=PackedStringArray("CaseController")]
+script = ExtResource("s_gate")
+CaseController = NodePath("../Case02_Runtime")
+Title = "Silk Loom Recon Complete"
+Information = "You've read the paperwork and scanned the surgical tray. Dr. Solace will see you now."
+Status = "Talk to Dr. Solace"
+
+[node name="Case02Interrogation" parent="." instance=ExtResource("engine")]
+
+[node name="InterrogationUI" parent="Case02Interrogation" node_paths=PackedStringArray("CaseController")]
+NpcProfile = ExtResource("npc_solace")
+AllowExitAfterFirstResponse = true
+CaseController = NodePath("../../Case02_Runtime")
+
+[node name="CaseInterrogationBinder" parent="Case02Interrogation" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../Case02_Runtime")
+
+[node name="Canvas" parent="Case02Interrogation/InterrogationUI"]
+visible = false
+
+[node name="AssistArea" type="Control" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel" index="3" node_paths=PackedStringArray("Interrogation", "PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "ChatArea", "PhraseButtons")]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_assist")
+Interrogation = NodePath("../../..")
+PhrasesPanel = NodePath("AssistPanel/PhrasesPanel")
+PhraseButtons = [NodePath("AssistPanel/PhrasesPanel/PhraseOption1"), NodePath("AssistPanel/PhrasesPanel/PhraseOption2"), NodePath("AssistPanel/PhrasesPanel/PhraseOption3")]
+WordBankPanel = NodePath("AssistPanel/WordBankPanel")
+WordBankContainer = NodePath("AssistPanel/WordBankPanel/WordBankGrid")
+WordTileScene = ExtResource("tile")
+DeleteWordButton = NodePath("AssistPanel/WordBankPanel/DeleteWordButton")
+AssistStatusLabel = NodePath("AssistLabel")
+PanelBackground = NodePath("AssistPanel")
+ChatArea = NodePath("../ChatScroll")
+
+[node name="AssistLabel" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -333.0
+offset_right = -30.0
+offset_bottom = -315.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0, 0.9, 1, 0.7)
+theme_override_fonts/font = ExtResource("f_rajbold")
+theme_override_font_sizes/font_size = 14
+text = "// AYUDA"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="AssistPanel" type="Panel" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -310.0
+offset_right = -15.0
+offset_bottom = -185.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_assist")
+
+[node name="PhrasesPanel" type="VBoxContainer" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="PhraseOption1" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_phrase0_n")
+theme_override_styles/hover = SubResource("StyleBoxFlat_phrase0_h")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase0_p")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase0_d")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase0_f")
+
+[node name="Accent" type="ColorRect" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption1"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0, 0.9, 1, 0.9)
+
+[node name="Label" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption1"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
+theme_override_fonts/font = ExtResource("f_rajmed")
+theme_override_font_sizes/font_size = 18
+text = "..."
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+
+[node name="PhraseOption2" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_phrase1_n")
+theme_override_styles/hover = SubResource("StyleBoxFlat_phrase1_h")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase1_p")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase1_d")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase1_f")
+
+[node name="Accent" type="ColorRect" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption2"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0, 0.9, 1, 0.9)
+
+[node name="Label" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption2"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
+theme_override_fonts/font = ExtResource("f_rajmed")
+theme_override_font_sizes/font_size = 18
+text = "..."
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+
+[node name="PhraseOption3" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_phrase2_n")
+theme_override_styles/hover = SubResource("StyleBoxFlat_phrase2_h")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase2_p")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase2_d")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase2_f")
+
+[node name="Accent" type="ColorRect" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption3"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0, 0.9, 1, 0.9)
+
+[node name="Label" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption3"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
+theme_override_fonts/font = ExtResource("f_rajmed")
+theme_override_font_sizes/font_size = 18
+text = "..."
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+
+[node name="WordBankPanel" type="Control" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WordBankGrid" type="Container" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = -165.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_grid")
+CellSize = Vector2(120, 46)
+Spacing = Vector2(8, 8)
+ChildAlignment = 0
+FitHeight = false
+
+[node name="DeleteWordButton" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -23.0
+offset_right = 0.0
+offset_bottom = 23.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_1")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_2")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_3")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_4")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_5")
+
+[node name="Image" type="Control" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_sliced")
+Texture = ExtResource("t_botones")
+Region = Rect2(31, 1056, 1024, 271)
+Border = Vector4i(135, 92, 130, 87)
+PixelsPerUnitMultiplier = 7.21
+self_modulate = Color(1, 1, 1, 1)
+
+[node name="ColorTint" type="Node" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("s_tint")
+Button = NodePath("..")
+Target = NodePath("../Image")
+
+[node name="ButtonClickAudio" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton" instance=ExtResource("click")]
+
+[node name="Label" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("f_cinzel")
+theme_override_font_sizes/font_size = 15
+text = "< BORRAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HackButton" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row" index="1" node_paths=PackedStringArray("Interrogation", "Decoder")]
+layout_mode = 2
+custom_minimum_size = Vector2(150, 0)
+theme_override_styles/normal = SubResource("StyleBoxEmpty_6")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_7")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_8")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_9")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_10")
+script = ExtResource("s_hack")
+Interrogation = NodePath("../../../../..")
+Decoder = NodePath("../../../../../../../Case02_TranslationUI")
+
+[node name="Image" type="Control" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_sliced")
+Texture = ExtResource("t_botones")
+Region = Rect2(31, 736, 1024, 270)
+Border = Vector4i(133, 88, 134, 93)
+PixelsPerUnitMultiplier = 7.21
+self_modulate = Color(1, 1, 1, 1)
+
+[node name="ColorTint" type="Node" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("s_tint")
+Button = NodePath("..")
+Target = NodePath("../Image")
+
+[node name="ButtonClickAudio" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton" instance=ExtResource("click")]
+
+[node name="Label" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("f_cinzel")
+theme_override_font_sizes/font_size = 15
+text = "> HACKEAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Case02_TranslationUI" parent="." instance=ExtResource("translation")]
+layer = 60
+HideCanvasOnReady = true
+
+[node name="Case02_ReconstructionUI" parent="." instance=ExtResource("recon")]
+
+[node name="Case02_ReconstructionBinder" type="Node" parent="." node_paths=PackedStringArray("CaseController", "ReconstructionUI", "WaitWhileVisible", "ReopenButton")]
+script = ExtResource("s_rbinder")
+CaseController = NodePath("../Case02_Runtime")
+ReconstructionUI = NodePath("../Case02_ReconstructionUI")
+WaitWhileVisible = [NodePath("../Case02Interrogation/InterrogationUI/Canvas")]
+ReopenButton = NodePath("../Case02_Canvas/Canvas/ReopenReconstructionButton")
+
+[node name="Case02_Canvas" type="CanvasLayer" parent="."]
+layer = 40
+
+[node name="Canvas" type="Control" parent="Case02_Canvas"]
+layout_mode = 3
+offset_right = 1280.0
+offset_bottom = 720.0
+scale = Vector2(1.5, 1.5)
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="HeaderFrame" type="Control" parent="Case02_Canvas/Canvas"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0
+anchor_right = 0.5
+anchor_bottom = 0
+offset_left = -560.0
+offset_top = 9.0
+offset_right = 560.0
+offset_bottom = 91.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_sliced")
+Texture = ExtResource("t_largo1")
+Region = Rect2(198, 232, 1771, 262)
+Border = Vector4i(95, 77, 114, 81)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.95, 0.98, 1, 0.96)
+
+[node name="Title" type="Label" parent="Case02_Canvas/Canvas/HeaderFrame"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0.5
+anchor_right = 0
+anchor_bottom = 0.5
+offset_left = -50.0
+offset_top = -25.0
+offset_right = 570.0
+offset_bottom = 9.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.32, 1)
+theme_override_fonts/font = ExtResource("f_cinzel")
+theme_override_font_sizes/font_size = 20
+text = "CASE 02 · ECHOES IN THE FLESH"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+script = ExtResource("s_autolabel")
+MinFontSize = 17
+MaxFontSize = 20
+
+[node name="Subtitle" type="Label" parent="Case02_Canvas/Canvas/HeaderFrame"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0.5
+anchor_right = 0
+anchor_bottom = 0.5
+offset_left = -50.0
+offset_top = 11.0
+offset_right = 570.0
+offset_bottom = 33.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.9, 1, 0.86)
+theme_override_fonts/font = SubResource("FontVariation_italic")
+theme_override_font_sizes/font_size = 15
+text = "sector 7 · silk loom · bio-alchemy shell"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+script = ExtResource("s_autolabel")
+MinFontSize = 12
+MaxFontSize = 15
+
+[node name="ReturnToLobbyButton" type="Button" parent="Case02_Canvas/Canvas/HeaderFrame"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 0.5
+anchor_right = 1
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -23.0
+offset_right = -30.0
+offset_bottom = 23.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_11")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_12")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_13")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_14")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_15")
+
+[node name="Image" type="Control" parent="Case02_Canvas/Canvas/HeaderFrame/ReturnToLobbyButton"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_sliced")
+Texture = ExtResource("t_botones")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.0144, 0.0784, 0.1764, 1)
+
+[node name="ColorTint" type="Node" parent="Case02_Canvas/Canvas/HeaderFrame/ReturnToLobbyButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("s_tint")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(0.12, 0.28, 0.42, 1)
+NormalColor = Color(0.12, 0.28, 0.42, 1)
+HighlightedColor = Color(0.2784, 0.4096, 0.5244, 1)
+PressedColor = Color(0.0984, 0.2296, 0.3444, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="Label" type="Label" parent="Case02_Canvas/Canvas/HeaderFrame/ReturnToLobbyButton"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("f_cinzel")
+theme_override_font_sizes/font_size = 17
+text = "Return to Lobby"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 1
+script = ExtResource("s_autolabel")
+MinFontSize = 13
+MaxFontSize = 17
+
+[node name="ReturnToLobby" type="Node" parent="Case02_Canvas/Canvas/HeaderFrame/ReturnToLobbyButton" node_paths=PackedStringArray("Button")]
+script = ExtResource("s_return")
+Button = NodePath("..")
+
+[node name="ObjectiveBanner" type="Control" parent="Case02_Canvas/Canvas"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0
+anchor_right = 0.5
+anchor_bottom = 0
+offset_left = -360.0
+offset_top = 107.0
+offset_right = 360.0
+offset_bottom = 149.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_sliced")
+Texture = ExtResource("t_largo0")
+Region = Rect2(276, 211, 1624, 262)
+Border = Vector4i(74, 72, 97, 79)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.1, 0.14, 0.2, 0.92)
+
+[node name="Objective" type="RichTextLabel" parent="Case02_Canvas/Canvas/ObjectiveBanner"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -340.0
+offset_top = -15.0
+offset_right = 340.0
+offset_bottom = 15.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+bbcode_enabled = true
+theme_override_fonts/normal_font = ExtResource("f_rajbold")
+theme_override_font_sizes/normal_font_size = 16
+theme_override_colors/default_color = Color(0.62, 0.95, 1, 1)
+text = "Objective: — awaiting case start —"
+scroll_active = false
+autowrap_mode = 0
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("s_autorich")
+MinFontSize = 12
+MaxFontSize = 16
+
+[node name="CaseObjectiveBannerUpdater" type="Node" parent="Case02_Canvas/Canvas/ObjectiveBanner" node_paths=PackedStringArray("CaseController", "Label")]
+script = ExtResource("s_banner")
+CaseController = NodePath("../../../../Case02_Runtime")
+Label = NodePath("../Objective")
+
+[node name="DecisionPanel" parent="Case02_Canvas/Canvas" instance=ExtResource("decision")]
+HeaderText = "Decide the Loom's fate"
+
+[node name="Visibility" parent="Case02_Canvas/Canvas/DecisionPanel" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../../../Case02_Runtime")
+
+[node name="ReopenReconstructionButton" type="Button" parent="Case02_Canvas/Canvas"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0
+anchor_right = 0.5
+anchor_bottom = 0
+offset_left = -160.0
+offset_top = 162.0
+offset_right = 160.0
+offset_bottom = 206.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_16")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_17")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_18")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_19")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_20")
+visible = false
+
+[node name="Image" type="Control" parent="Case02_Canvas/Canvas/ReopenReconstructionButton"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_sliced")
+Texture = ExtResource("t_botones")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 1.0
+self_modulate = Color(0.0, 0.2025, 0.25, 1)
+
+[node name="ColorTint" type="Node" parent="Case02_Canvas/Canvas/ReopenReconstructionButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("s_tint")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(0.0, 0.45, 0.5, 1)
+NormalColor = Color(0.0, 0.45, 0.5, 1)
+HighlightedColor = Color(0.18, 0.549, 0.59, 1)
+PressedColor = Color(0.0, 0.369, 0.41, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="Label" type="Label" parent="Case02_Canvas/Canvas/ReopenReconstructionButton"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("f_cinzel")
+theme_override_font_sizes/font_size = 17
+text = "Abrir simulación"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 1
+script = ExtResource("s_autolabel")
+MinFontSize = 13
+MaxFontSize = 17
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Backdrop" type="Node2D" parent="World"]
+
+[node name="BG_Back" type="Sprite2D" parent="World/Backdrop"]
+texture_filter = 1
+z_index = -50
+self_modulate = Color(0.35, 0.42, 0.55, 1)
+texture = ExtResource("t_lhbg")
+region_enabled = true
+region_rect = Rect2(239, 0, 1190, 890)
+
+[node name="BG_Mid" type="Sprite2D" parent="World/Backdrop"]
+texture_filter = 1
+z_index = -30
+self_modulate = Color(0.28, 0.34, 0.44, 1)
+texture = ExtResource("t_lhmid")
+region_enabled = true
+region_rect = Rect2(0, 0, 289, 688)
+
+[node name="BG_Front" type="Sprite2D" parent="World/Backdrop"]
+texture_filter = 1
+z_index = -10
+self_modulate = Color(0.22, 0.26, 0.35, 0.9)
+texture = ExtResource("t_lhfront")
+region_enabled = true
+region_rect = Rect2(0, 490, 1672, 451)
+
+[node name="Interest_Objects" type="Node2D" parent="World"]
+
+[node name="Interest_case02_consent" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+position = Vector2(-430.0, 160.0)
+script = ExtResource("s_interest")
+CaseController = NodePath("../../../Case02_Runtime")
+InspectionUi = NodePath("../../../CaseInterestInspectionUI")
+Kind = 1
+RewardShard = ExtResource("shard_consent")
+DisplayNameRaw = "Discarded consent"
+CaseInformation = "Ancestral-English fragment recovered. Shard: [CONSENT]."
+
+[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case02_consent"]
+texture_filter = 1
+z_index = 10
+self_modulate = Color(0.9, 0.9, 1, 0.98)
+scale = Vector2(5.3125, 5.3125)
+texture = ExtResource("t_square")
+
+[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case02_consent"]
+shape = SubResource("RectangleShape2D_interest")
+
+[node name="Interest_case02_waiver" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+position = Vector2(-310.0, 210.0)
+script = ExtResource("s_interest")
+CaseController = NodePath("../../../Case02_Runtime")
+InspectionUi = NodePath("../../../CaseInterestInspectionUI")
+Kind = 1
+RewardShard = ExtResource("shard_waiver")
+DisplayNameRaw = "Torn waiver page"
+CaseInformation = "Ancestral-English fragment recovered. Shard: [WAIVER]."
+
+[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case02_waiver"]
+texture_filter = 1
+z_index = 10
+self_modulate = Color(0.9, 0.9, 1, 0.98)
+scale = Vector2(5.3125, 5.3125)
+texture = ExtResource("t_square")
+
+[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case02_waiver"]
+shape = SubResource("RectangleShape2D_interest")
+
+[node name="Interest_case02_scalpel" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+position = Vector2(40.0, 130.0)
+script = ExtResource("s_interest")
+CaseController = NodePath("../../../Case02_Runtime")
+InspectionUi = NodePath("../../../CaseInterestInspectionUI")
+Kind = 1
+RewardShard = ExtResource("shard_scalpel")
+DisplayNameRaw = "Surgical scalpel"
+CaseInformation = "Ancestral-English fragment recovered. Shard: [SCALPEL]."
+
+[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case02_scalpel"]
+texture_filter = 1
+z_index = 10
+self_modulate = Color(0.9, 0.9, 1, 0.98)
+scale = Vector2(5.3125, 5.3125)
+texture = ExtResource("t_square")
+
+[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case02_scalpel"]
+shape = SubResource("RectangleShape2D_interest")
+
+[node name="Interest_case02_vitals" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+position = Vector2(160.0, 170.0)
+script = ExtResource("s_interest")
+CaseController = NodePath("../../../Case02_Runtime")
+InspectionUi = NodePath("../../../CaseInterestInspectionUI")
+Kind = 1
+RewardShard = ExtResource("shard_vitals")
+DisplayNameRaw = "Vitals monitor"
+CaseInformation = "Ancestral-English fragment recovered. Shard: [VITALS]."
+
+[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case02_vitals"]
+texture_filter = 1
+z_index = 10
+self_modulate = Color(0.9, 0.9, 1, 0.98)
+scale = Vector2(5.3125, 5.3125)
+texture = ExtResource("t_square")
+
+[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case02_vitals"]
+shape = SubResource("RectangleShape2D_interest")
+
+[node name="Interest_case02_protocol_delta" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+position = Vector2(320.0, 120.0)
+script = ExtResource("s_interest")
+CaseController = NodePath("../../../Case02_Runtime")
+InspectionUi = NodePath("../../../CaseInterestInspectionUI")
+Kind = 1
+RewardShard = ExtResource("shard_protocol_delta")
+DisplayNameRaw = "Protocol Delta record"
+CaseInformation = "Ancestral-English fragment recovered. Shard: [PROTOCOL DELTA]."
+
+[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case02_protocol_delta"]
+texture_filter = 1
+z_index = 10
+self_modulate = Color(0.9, 0.9, 1, 0.98)
+scale = Vector2(5.3125, 5.3125)
+texture = ExtResource("t_square")
+
+[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case02_protocol_delta"]
+shape = SubResource("RectangleShape2D_interest")
+
+[node name="Interrogation_Targets" type="Node2D" parent="World"]
+
+[node name="Guard_Ori-8" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose")]
+position = Vector2(-550.0, -60.0)
+script = ExtResource("s_guard")
+NpcProfile = ExtResource("npc_ori")
+InterrogationUI = NodePath("../../../Case02Interrogation/InterrogationUI")
+InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
+RequireGateUnlock = false
+
+[node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Ori-8"]
+texture_filter = 1
+z_index = 20
+self_modulate = Color(0.55, 0.85, 1, 1)
+scale = Vector2(7.5, 10)
+texture = ExtResource("t_square")
+
+[node name="Collider" type="CollisionShape2D" parent="World/Interrogation_Targets/Guard_Ori-8"]
+shape = SubResource("RectangleShape2D_guard")
+
+[node name="Guard_Kade" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose")]
+position = Vector2(480.0, -110.0)
+script = ExtResource("s_guard")
+NpcProfile = ExtResource("npc_kade")
+InterrogationUI = NodePath("../../../Case02Interrogation/InterrogationUI")
+InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
+RequireGateUnlock = false
+
+[node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Kade"]
+texture_filter = 1
+z_index = 20
+self_modulate = Color(1, 0.75, 0.4, 1)
+scale = Vector2(7.5, 10)
+texture = ExtResource("t_square")
+
+[node name="Collider" type="CollisionShape2D" parent="World/Interrogation_Targets/Guard_Kade"]
+shape = SubResource("RectangleShape2D_guard")
+
+[node name="Guard_Dr Solace" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose", "RelevantObjectGate")]
+position = Vector2(270.0, -190.0)
+script = ExtResource("s_guard")
+NpcProfile = ExtResource("npc_solace")
+InterrogationUI = NodePath("../../../Case02Interrogation/InterrogationUI")
+InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
+RequireGateUnlock = true
+RelevantObjectGate = NodePath("../../../Case02_SolaceGate")
+
+[node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Dr Solace"]
+texture_filter = 1
+z_index = 20
+self_modulate = Color(0.85, 0.4, 0.55, 1)
+scale = Vector2(7.5, 10)
+texture = ExtResource("t_square")
+
+[node name="Collider" type="CollisionShape2D" parent="World/Interrogation_Targets/Guard_Dr Solace"]
+shape = SubResource("RectangleShape2D_guard")
+
+[node name="CaseInterestInput2D" type="Node" parent="."]
+script = ExtResource("s_input")
+
+[node name="CaseInterestInspectionUI" parent="." node_paths=PackedStringArray("InferenceEngine") instance=ExtResource("inspect")]
+InferenceEngine = NodePath("../Case02Interrogation/GemmaEngine")
+
+[node name="DetectiveCommunicatorUI" parent="." node_paths=PackedStringArray("CaseController", "InferenceEngine") instance=ExtResource("comm")]
+CaseController = NodePath("../Case02_Runtime")
+InferenceEngine = NodePath("../Case02Interrogation/GemmaEngine")
