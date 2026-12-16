@@ -51,11 +51,17 @@ namespace G3MM4.Game.Cases.UI
             Hide();
         }
 
+        // Unity's OnDisable only silenced the typing; the request was cancelled in OnDestroy. A
+        // reparent (exit + enter) therefore keeps the narration running, and only freeing cancels it.
         public override void _ExitTree()
         {
-            _narrator?.Cancel();
             _typingAudio?.Stop();
             if (CloseButton != null && IsInstanceValid(CloseButton)) CloseButton.Pressed -= Hide;
+        }
+
+        public override void _Notification(int what)
+        {
+            if (what == NotificationPredelete) _narrator?.Cancel();
         }
 
         public void Show(CaseInterestObject2D interestObject, bool shardWasNew)
@@ -71,6 +77,11 @@ namespace G3MM4.Game.Cases.UI
                 interestObject.BuildDetectivePrompt(shardWasNew));
         }
 
+        /// <summary>
+        /// Closes the card and cancels the narration. It hides <see cref="CanvasLayer.Hide"/>, which
+        /// only toggles the layer: call it through a <see cref="CaseInterestInspectionUI"/> reference,
+        /// since a call through <c>CanvasLayer</c> or <c>Node</c> runs the engine method and skips the cancel.
+        /// </summary>
         public new void Hide()
         {
             _narrator?.Cancel();

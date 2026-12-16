@@ -50,6 +50,7 @@ namespace G3MM4.Game.Detective.UI
         private DetectiveNarratorRequest _narrator;
         private TypingAudioLoop _typingAudio;
         private CaseController _bound;
+        private CaseController _initialized;
         private readonly List<(BaseButton, Action)> _quickHandlers = new();
 
         public int HintsRemaining => _budget != null ? _budget.Remaining : 0;
@@ -145,42 +146,6 @@ namespace G3MM4.Game.Detective.UI
                 hasCase ? CaseController.State : null,
                 hasCase ? CaseController.Inventory : null,
                 Config, kind, question, hintsLeft);
-        }
-
-        private void Bind(CaseController controller)
-        {
-            Unbind();
-            _bound = controller;
-            _bound.CaseStarted += HandleCaseStarted;
-            _bound.ObjectiveChanged += HandleObjectiveChanged;
-            ResetBudget();
-            if (_bound.State.IsStarted && !_bound.State.IsCompleted)
-                HandleObjectiveChanged(_bound.State.CurrentObjective);
-        }
-
-        private void Unbind()
-        {
-            if (_bound == null) return;
-            if (IsInstanceValid(_bound))
-            {
-                _bound.CaseStarted -= HandleCaseStarted;
-                _bound.ObjectiveChanged -= HandleObjectiveChanged;
-            }
-            _bound = null;
-        }
-
-        private void HandleCaseStarted(CaseData _) => ResetBudget();
-
-        private void HandleObjectiveChanged(CaseObjective objective)
-        {
-            if (AutoOpenOnBriefing && objective.Type == CaseObjectiveType.Briefing)
-                OpenBriefing();
-        }
-
-        private void ResetBudget()
-        {
-            _budget.Reset(Config != null ? Config.HintsPerCase : 3);
-            RefreshHints();
         }
 
         private bool EngineReady()

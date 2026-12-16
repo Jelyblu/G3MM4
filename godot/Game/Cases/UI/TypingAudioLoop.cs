@@ -7,6 +7,9 @@ namespace G3MM4.Game.Cases.UI
     /// the audio pitch inside a configurable range on each start so
     /// repeated inspections don't feel identical. Plain class — owned by
     /// UI nodes as a plain field.
+    /// Unity set <c>AudioSource.loop</c> on the player. Godot keeps the loop flag on the
+    /// stream, which every player of the clip shares, so the clip is imported with
+    /// <c>loop=true</c> instead of being changed here (the typing clip loops wherever Unity used it).
     /// </summary>
     public sealed class TypingAudioLoop
     {
@@ -22,13 +25,6 @@ namespace G3MM4.Game.Cases.UI
         public void Start()
         {
             if (!IsUsable()) return;
-            // Unity's AudioSource.loop; Godot keeps the loop flag on the stream (mp3, ogg, wav all have it).
-            // The wrapper is disposed at once so C# does not hold the stream past the scene's lifetime.
-            using (var stream = _source.Stream)
-            {
-                if (stream == null) return;
-                if (stream.Get("loop").VariantType == Variant.Type.Bool) stream.Set("loop", true);
-            }
             _source.PitchScale = RandomPitch();
             if (!_source.Playing) _source.Play();
         }

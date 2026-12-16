@@ -17,11 +17,11 @@ namespace G3MM4.Game.Shared.UI
         private string _fittedText;
         private Vector2 _fittedSize;
 
-        public override void _Ready()
-        {
-            Resized += Refit;
-            Refit();
-        }
+        public override void _EnterTree() => Resized += Refit;
+
+        public override void _ExitTree() => Resized -= Refit;
+
+        public override void _Ready() => Refit();
 
         public override void _Process(double delta)
         {

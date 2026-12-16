@@ -14,6 +14,9 @@ namespace G3MM4.Game.Cases.UI
     [GlobalClass]
     public partial class CaseDebugPanel : CanvasLayer
     {
+        /// <summary>InputMap action bound to F2 in project.godot (Unity read Keyboard.current.f2Key).</summary>
+        public const string ToggleAction = "debug_toggle_case_panel";
+
         [Export] public CaseController Controller { get; set; }
         [Export] public bool StartVisible { get; set; } = true;
         [Export] public PackedScene RowScene { get; set; }
@@ -73,7 +76,7 @@ namespace G3MM4.Game.Cases.UI
 
         public override void _UnhandledInput(InputEvent inputEvent)
         {
-            if (inputEvent is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F2 } && Window != null)
+            if (inputEvent.IsActionPressed(ToggleAction) && Window != null)
                 Window.Visible = !Window.Visible;
         }
 
@@ -135,6 +138,7 @@ namespace G3MM4.Game.Cases.UI
             ObjectiveDescription.Text = objective.Description ?? "";
 
             ClearRows(ShardRows);
+            if (caseData.AvailableShards != null)
             foreach (var shard in caseData.AvailableShards)
             {
                 if (shard == null) continue;
@@ -144,6 +148,7 @@ namespace G3MM4.Game.Cases.UI
             }
 
             ClearRows(NpcRows);
+            if (caseData.Npcs != null)
             foreach (var npc in caseData.Npcs)
             {
                 if (npc == null) continue;
@@ -153,7 +158,7 @@ namespace G3MM4.Game.Cases.UI
             }
 
             ClearRows(EndingRows);
-            for (int i = 0; i < caseData.Endings.Count; i++)
+            for (int i = 0; i < (caseData.Endings?.Count ?? 0); i++)
             {
                 int index = i;
                 var ending = caseData.Endings[i];

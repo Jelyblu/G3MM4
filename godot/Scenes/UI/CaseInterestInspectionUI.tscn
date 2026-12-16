@@ -14,6 +14,7 @@
 [ext_resource type="AudioStream" path="res://Audio/SFX/audio-Maquina-de-escribir-ciberpunk-en-bucle-sonido-de-t.mp3" id="12_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="13_r"]
 [ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="14_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="15_r"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_iconos7"]
 atlas = ExtResource("6_r")
@@ -25,7 +26,7 @@ region = Rect2(234, 142, 777, 849)
 
 [sub_resource type="FontVariation" id="FontVariation_italic"]
 base_font = ExtResource("14_r")
-variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
+variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
 
 [node name="CaseInterestInspectionUI" type="CanvasLayer" node_paths=PackedStringArray("Root", "PhotoImage", "BadgeImage", "TitleLabel", "BadgeLabel", "InfoLabel", "DetectiveLabel", "StatusLabel", "CloseButton", "TypingAudioSource")]
 layer = 240
@@ -86,7 +87,7 @@ offset_top = 41.0
 offset_right = -41.0
 offset_bottom = -41.0
 grow_horizontal = 2
-grow_vertical = 2
+grow_vertical = 1
 mouse_filter = 2
 theme_override_constants/separation = 37
 
@@ -171,6 +172,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+self_modulate = Color(1, 1, 1, 1)
 script = ExtResource("3_r")
 Texture = ExtResource("8_r")
 Region = Rect2(31, 736, 1024, 270)
@@ -251,7 +253,7 @@ grow_vertical = 2
 theme_override_colors/font_color = Color(0.88, 0.95, 1, 1)
 text = "No object selected."
 autowrap_mode = 3
-clip_text = true
+clip_text = false
 script = ExtResource("4_r")
 MinFontSize = 12
 MaxFontSize = 25
@@ -281,7 +283,7 @@ grow_vertical = 2
 theme_override_colors/font_color = Color(0.86, 1, 0.98, 1)
 theme_override_fonts/font = SubResource("FontVariation_italic")
 autowrap_mode = 3
-clip_text = true
+clip_text = false
 script = ExtResource("4_r")
 MinFontSize = 10
 MaxFontSize = 21
@@ -297,3 +299,13 @@ vertical_alignment = 1
 [node name="TypingAudio" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("12_r")
 volume_db = -7.535
+
+[node name="ColorTint" type="Node" parent="InspectionRoot/Panel/Layout/Header/HeaderRow/Close" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("15_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(1, 1, 1, 1)
+NormalColor = Color(1, 1, 1, 1)
+HighlightedColor = Color(0.960784, 0.960784, 0.960784, 1)
+PressedColor = Color(0.784314, 0.784314, 0.784314, 1)
+DisabledColor = Color(0.784314, 0.784314, 0.784314, 0.501961)

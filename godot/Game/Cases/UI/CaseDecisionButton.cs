@@ -40,12 +40,15 @@ namespace G3MM4.Game.Cases.UI
 
         private void HandleCaseStarted(CaseData _) => ApplyTitle();
 
+        // Unity's builders made one button per ending the case has, so a case with fewer
+        // endings than the panel has buttons hides the extra ones.
         private void ApplyTitle()
         {
             var endings = CaseController?.CaseData?.Endings;
-            if (TitleLabel == null || endings == null || EndingIndex < 0 || EndingIndex >= endings.Count) return;
-            var ending = endings[EndingIndex];
-            if (ending != null) TitleLabel.Text = ending.Title.ToUpperInvariant();
+            if (endings == null) return;
+            bool exists = EndingIndex >= 0 && EndingIndex < endings.Count && endings[EndingIndex] != null;
+            if (Button != null) Button.Visible = exists;
+            if (exists && TitleLabel != null) TitleLabel.Text = endings[EndingIndex].Title.ToUpperInvariant();
         }
     }
 }

@@ -2,13 +2,54 @@ using System;
 using System.Linq;
 using G3MM4.Cases;
 using G3MM4.Detective;
+using G3MM4.Game.Cases;
 using Godot;
 
 namespace G3MM4.Game.Detective.UI
 {
-    /// <summary>Button and input wiring of the communicator, kept apart from its question flow.</summary>
+    /// <summary>Case and button wiring of the communicator, kept apart from its question flow.</summary>
     public partial class DetectiveCommunicatorUI
     {
+        private void Bind(CaseController controller)
+        {
+            Unbind();
+            _bound = controller;
+            _bound.CaseStarted += HandleCaseStarted;
+            _bound.ObjectiveChanged += HandleObjectiveChanged;
+            // Unity bound once in Start. Re-entering the tree (a reparent) re-subscribes the
+            // events but must not refill the hint budget or reopen the briefing.
+            if (_initialized == controller) return;
+            _initialized = controller;
+            ResetBudget();
+            if (_bound.State.IsStarted && !_bound.State.IsCompleted)
+                HandleObjectiveChanged(_bound.State.CurrentObjective);
+        }
+
+        private void Unbind()
+        {
+            if (_bound == null) return;
+            if (IsInstanceValid(_bound))
+            {
+                _bound.CaseStarted -= HandleCaseStarted;
+                _bound.ObjectiveChanged -= HandleObjectiveChanged;
+            }
+            _bound = null;
+        }
+
+        private void HandleCaseStarted(CaseData _) => ResetBudget();
+
+        private void HandleObjectiveChanged(CaseObjective objective)
+        {
+            if (AutoOpenOnBriefing && objective.Type == CaseObjectiveType.Briefing)
+                OpenBriefing();
+        }
+
+        private void ResetBudget()
+        {
+            _budget.Reset(Config != null ? Config.HintsPerCase : 3);
+            RefreshHints();
+        }
+
         private void Acknowledge()
         {
             SetAcknowledgeVisible(false);

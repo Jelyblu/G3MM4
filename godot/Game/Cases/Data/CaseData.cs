@@ -52,8 +52,31 @@ namespace G3MM4.Game.Cases
         IReadOnlyList<IRuneShard> ICaseData.RequiredShards => RequiredShards?.ToArray() ?? System.Array.Empty<RuneShard>();
         IReadOnlyList<INpcProfile> ICaseData.Npcs => Npcs?.ToArray() ?? System.Array.Empty<NPCProfile>();
         IReadOnlyList<CaseObjective> ICaseData.Objectives =>
-            Objectives?.Select(o => o != null ? o.ToObjective() : default).ToArray() ?? System.Array.Empty<CaseObjective>();
+            Converted(Objectives, ref _objectiveSources, ref _objectives, o => o != null ? o.ToObjective() : default);
         IReadOnlyList<CaseEnding> ICaseData.Endings =>
-            Endings?.Select(e => e != null ? e.ToEnding() : default).ToArray() ?? System.Array.Empty<CaseEnding>();
+            Converted(Endings, ref _endingSources, ref _endings, e => e != null ? e.ToEnding() : default);
+
+        // State.CurrentObjective reads these on every event, so the converted structs are kept
+        // until the exported array holds different entries. Edits to a field of an entry after
+        // the first read are not seen; the .tres data does not change while a case runs.
+        private CaseObjectiveData[] _objectiveSources;
+        private CaseObjective[] _objectives;
+        private CaseEndingData[] _endingSources;
+        private CaseEnding[] _endings;
+
+        private static TOut[] Converted<[MustBeVariant] TIn, TOut>(Godot.Collections.Array<TIn> source, ref TIn[] keys,
+            ref TOut[] cache, System.Func<TIn, TOut> convert) where TIn : GodotObject
+        {
+            if (source == null) return System.Array.Empty<TOut>();
+            if (keys != null && keys.Length == source.Count)
+            {
+                bool same = true;
+                for (int i = 0; i < keys.Length && same; i++) same = ReferenceEquals(keys[i], source[i]);
+                if (same) return cache;
+            }
+            keys = source.ToArray();
+            cache = keys.Select(convert).ToArray();
+            return cache;
+        }
     }
 }

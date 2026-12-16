@@ -66,7 +66,8 @@ namespace G3MM4.Game.Cases.UI
                 return;
             }
             var current = CaseController.State.CurrentObjective;
-            Label.Text = string.Format(ObjectiveFormat, current.Title);
+            // TMP showed '[' as text; in BBCode it opens a tag, so the title is escaped.
+            Label.Text = string.Format(ObjectiveFormat, (current.Title ?? "").Replace("[", "[lb]"));
         }
     }
 }

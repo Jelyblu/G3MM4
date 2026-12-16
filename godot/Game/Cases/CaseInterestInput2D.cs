@@ -11,6 +11,9 @@ namespace G3MM4.Game.Cases
     /// frame through the camera; here the hover follows the viewport's mouse position through
     /// the canvas transform and the press arrives as an unhandled input event, so a click that
     /// a Control already took never reaches the world.
+    /// On a touchscreen Unity had a pointer only while a finger was down, so an object is lit only
+    /// while it is touched. Godot's touch-to-mouse emulation leaves the mouse position at the last
+    /// tap, so touches are tracked here and hover is dropped once the finger lifts.
     /// </summary>
     [GlobalClass]
     public partial class CaseInterestInput2D : Node
@@ -21,6 +24,8 @@ namespace G3MM4.Game.Cases
 
         private List<CaseInterestObject2D> _objects;
         private CaseInterestObject2D _hoveredObject;
+        private bool _pointerIsTouch;
+        private bool _touchDown;
 
         public override void _Ready() => RefreshObjects();
 
@@ -28,7 +33,7 @@ namespace G3MM4.Game.Cases
 
         public override void _Process(double delta)
         {
-            if (ShouldIgnorePointer())
+            if ((_pointerIsTouch && !_touchDown) || ShouldIgnorePointer())
             {
                 SetHoveredObject(null);
                 return;
@@ -37,7 +42,35 @@ namespace G3MM4.Game.Cases
             SetHoveredObject(FindObjectAt(GetViewport().GetMousePosition()));
         }
 
+        // With IgnoreClicksOverUi a Control under the pointer takes the press before
+        // _UnhandledInput, which is Unity's EventSystem check. Without it the press is read in
+        // _Input so an object under UI still scans, as in Unity.
         public override void _UnhandledInput(InputEvent inputEvent)
+        {
+            if (IgnoreClicksOverUi) ReadPress(inputEvent);
+        }
+
+        public override void _Input(InputEvent inputEvent)
+        {
+            TrackPointerKind(inputEvent);
+            if (!IgnoreClicksOverUi) ReadPress(inputEvent);
+        }
+
+        private void TrackPointerKind(InputEvent inputEvent)
+        {
+            switch (inputEvent)
+            {
+                case InputEventScreenTouch touch:
+                    _pointerIsTouch = true;
+                    _touchDown = touch.Pressed;
+                    break;
+                case InputEventMouse mouse when mouse.Device != InputEvent.DeviceIdEmulation:
+                    _pointerIsTouch = false;
+                    break;
+            }
+        }
+
+        private void ReadPress(InputEvent inputEvent)
         {
             if (!PointerInputReader.TryGetPressedScreenPosition(inputEvent, out Vector2 screenPosition)) return;
             if (ShouldIgnorePointer()) return;
