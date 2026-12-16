@@ -7,10 +7,11 @@
 [ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="5_r"]
 [ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="6_r"]
 [ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="7_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="8_r"]
 
 [sub_resource type="FontVariation" id="FontVariation_italic"]
 base_font = ExtResource("7_r")
-variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
+variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_input"]
 content_margin_left = 12.0
@@ -74,7 +75,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-self_modulate = Color(0.98, 0.62, 0.22, 1)
+self_modulate = Color(0.9604, 0.3844, 0.0484, 1)
 script = ExtResource("4_r")
 Texture = ExtResource("6_r")
 Region = Rect2(31, 104, 1024, 270)
@@ -130,6 +131,12 @@ theme_override_colors/font_color = Color(0.98, 0.62, 0.22, 1)
 theme_override_font_sizes/font_size = 25
 text = "COMUNICADOR · MARIUS"
 vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 3
+script = ExtResource("5_r")
+MinFontSize = 21
+MaxFontSize = 25
 
 [node name="CloseButton" type="Button" parent="Root/Window"]
 layout_mode = 1
@@ -158,7 +165,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-self_modulate = Color(0.12, 0.2, 0.3, 1)
+self_modulate = Color(0.0144, 0.04, 0.09, 1)
 script = ExtResource("4_r")
 Texture = ExtResource("6_r")
 Region = Rect2(31, 104, 1024, 270)
@@ -199,6 +206,12 @@ theme_override_colors/font_color = Color(0.9, 0.92, 0.97, 1)
 theme_override_font_sizes/font_size = 17
 text = "Consultas: 3/3"
 vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 3
+script = ExtResource("5_r")
+MinFontSize = 13
+MaxFontSize = 17
 
 [node name="QuestionLabel" type="Label" parent="Root/Window"]
 layout_mode = 1
@@ -218,6 +231,10 @@ theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 autowrap_mode = 3
 clip_text = true
+text_overrun_behavior = 3
+script = ExtResource("5_r")
+MinFontSize = 15
+MaxFontSize = 20
 
 [node name="AnswerLabel" type="Label" parent="Root/Window"]
 layout_mode = 1
@@ -264,7 +281,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-self_modulate = Color(0.98, 0.62, 0.22, 1)
+self_modulate = Color(0.9604, 0.3844, 0.0484, 1)
 script = ExtResource("4_r")
 Texture = ExtResource("6_r")
 Region = Rect2(31, 104, 1024, 270)
@@ -316,7 +333,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-self_modulate = Color(0.12, 0.2, 0.3, 1)
+self_modulate = Color(0.0144, 0.04, 0.09, 1)
 script = ExtResource("4_r")
 Texture = ExtResource("6_r")
 Region = Rect2(31, 104, 1024, 270)
@@ -368,7 +385,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-self_modulate = Color(0.12, 0.2, 0.3, 1)
+self_modulate = Color(0.0144, 0.04, 0.09, 1)
 script = ExtResource("4_r")
 Texture = ExtResource("6_r")
 Region = Rect2(31, 104, 1024, 270)
@@ -420,7 +437,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-self_modulate = Color(0.12, 0.2, 0.3, 1)
+self_modulate = Color(0.0144, 0.04, 0.09, 1)
 script = ExtResource("4_r")
 Texture = ExtResource("6_r")
 Region = Rect2(31, 104, 1024, 270)
@@ -491,7 +508,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-self_modulate = Color(0.12, 0.2, 0.3, 1)
+self_modulate = Color(0.0144, 0.04, 0.09, 1)
 script = ExtResource("4_r")
 Texture = ExtResource("6_r")
 Region = Rect2(31, 104, 1024, 270)
@@ -517,3 +534,73 @@ vertical_alignment = 1
 text_overrun_behavior = 1
 
 [node name="TypingAudio" type="AudioStreamPlayer" parent="."]
+
+[node name="ColorTint" type="Node" parent="Root/OpenButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("8_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(0.98, 0.62, 0.22, 1)
+NormalColor = Color(0.98, 0.62, 0.22, 1)
+HighlightedColor = Color(0.9836, 0.6884, 0.3604, 1)
+PressedColor = Color(0.8036, 0.5084, 0.1804, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="ColorTint" type="Node" parent="Root/Window/CloseButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("8_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(0.12, 0.2, 0.3, 1)
+NormalColor = Color(0.12, 0.2, 0.3, 1)
+HighlightedColor = Color(0.2784, 0.344, 0.426, 1)
+PressedColor = Color(0.0984, 0.164, 0.246, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="ColorTint" type="Node" parent="Root/Window/AcknowledgeButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("8_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(0.98, 0.62, 0.22, 1)
+NormalColor = Color(0.98, 0.62, 0.22, 1)
+HighlightedColor = Color(0.9836, 0.6884, 0.3604, 1)
+PressedColor = Color(0.8036, 0.5084, 0.1804, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="ColorTint" type="Node" parent="Root/Window/QuickButton1" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("8_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(0.12, 0.2, 0.3, 1)
+NormalColor = Color(0.12, 0.2, 0.3, 1)
+HighlightedColor = Color(0.2784, 0.344, 0.426, 1)
+PressedColor = Color(0.0984, 0.164, 0.246, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="ColorTint" type="Node" parent="Root/Window/QuickButton2" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("8_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(0.12, 0.2, 0.3, 1)
+NormalColor = Color(0.12, 0.2, 0.3, 1)
+HighlightedColor = Color(0.2784, 0.344, 0.426, 1)
+PressedColor = Color(0.0984, 0.164, 0.246, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="ColorTint" type="Node" parent="Root/Window/QuickButton3" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("8_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(0.12, 0.2, 0.3, 1)
+NormalColor = Color(0.12, 0.2, 0.3, 1)
+HighlightedColor = Color(0.2784, 0.344, 0.426, 1)
+PressedColor = Color(0.0984, 0.164, 0.246, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="ColorTint" type="Node" parent="Root/Window/SendButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("8_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(0.12, 0.2, 0.3, 1)
+NormalColor = Color(0.12, 0.2, 0.3, 1)
+HighlightedColor = Color(0.2784, 0.344, 0.426, 1)
+PressedColor = Color(0.0984, 0.164, 0.246, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
