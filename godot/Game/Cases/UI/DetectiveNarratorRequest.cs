@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 using G3MM4.Inference;
 using Godot;
 
@@ -9,6 +10,10 @@ namespace G3MM4.Game.Cases.UI
     /// Streams the "detective commentary" from the LLM into a <see cref="Label"/>
     /// while a <see cref="TypingAudioLoop"/> plays a typing sound. Cancels any
     /// in-flight request when <see cref="RequestStreaming"/> is called again.
+    /// Unity left the text empty when the engine was busy. A case's first scan
+    /// starts the case, and Marius' briefing then holds the one engine, so the
+    /// inspection card's comment never came; here the request waits for the
+    /// engine to go idle instead (cancelled like any other request).
     /// Plain class — owned by <see cref="CaseInterestInspectionUI"/> and the
     /// detective communicator.
     /// </summary>
@@ -16,6 +21,7 @@ namespace G3MM4.Game.Cases.UI
     {
         private readonly Label _target;
         private readonly TypingAudioLoop _typingAudio;
+        private const int IdlePollMilliseconds = 100;
         private CancellationTokenSource _cts;
 
         public DetectiveNarratorRequest(Label target, TypingAudioLoop typingAudio)
@@ -37,7 +43,7 @@ namespace G3MM4.Game.Cases.UI
             Cancel();
             _cts = new CancellationTokenSource();
 
-            if (engine == null || engine.State != ModelLoadState.Ready || engine.IsGenerating)
+            if (engine == null || engine.State != ModelLoadState.Ready)
             {
                 _typingAudio?.Stop();
                 SetText(string.Empty);
@@ -45,6 +51,32 @@ namespace G3MM4.Game.Cases.UI
             }
 
             SetText(string.Empty);
+            if (engine.IsGenerating)
+            {
+                _ = StartWhenIdle(engine, prompt, _cts.Token);
+                return;
+            }
+            Start(engine, prompt, _cts.Token);
+        }
+
+        private async Task StartWhenIdle(IInferenceEngine engine, string prompt, CancellationToken ct)
+        {
+            try
+            {
+                while (engine.IsGenerating && EngineAlive(engine))
+                    await Task.Delay(IdlePollMilliseconds, ct);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            if (ct.IsCancellationRequested || !TargetAlive() || !EngineAlive(engine)) return;
+            if (engine.State != ModelLoadState.Ready) return;
+            Start(engine, prompt, ct);
+        }
+
+        private void Start(IInferenceEngine engine, string prompt, CancellationToken ct)
+        {
             _typingAudio?.Start();
 
             try
@@ -63,7 +95,7 @@ namespace G3MM4.Game.Cases.UI
                         GD.PushWarning($"[DetectiveNarratorRequest] Generation failed: {ex.Message}");
                         SetText(string.Empty);
                     },
-                    ct: _cts.Token);
+                    ct: ct);
             }
             catch (Exception ex)
             {
@@ -72,6 +104,9 @@ namespace G3MM4.Game.Cases.UI
                 SetText(string.Empty);
             }
         }
+
+        private static bool EngineAlive(IInferenceEngine engine) =>
+            engine is not GodotObject node || GodotObject.IsInstanceValid(node);
 
         private bool TargetAlive() => _target != null && GodotObject.IsInstanceValid(_target);
 

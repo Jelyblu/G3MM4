@@ -29,7 +29,7 @@ namespace G3MM4.Game.Cases.Diagnostics
             var objects = FindAllInScene<CaseInterestObject2D>().OrderByDescending(o => o.IsUseful).ToArray();
             Check(objects.Length == 10 && objects.Count(o => o.IsUseful) == 8, $"10 interest objects, 8 useful ({objects.Length})");
             // The first scan starts the case, so Marius' briefing and the card's comment ask the one engine
-            // at once and the briefing wins; the card comment is checked on the second scan.
+            // at once: the briefing streams first and the card's comment follows when the engine is free.
             var communicator = FindInScene<DetectiveCommunicatorUI>();
             for (int i = 0; i < objects.Length; i++)
             {
@@ -37,18 +37,15 @@ namespace G3MM4.Game.Cases.Diagnostics
                 Check(discovered == objects[i].IsUseful, $"scan '{objects[i].DisplayName}' (shard new: {discovered})");
                 await Frames(2);
                 if (!await WaitUntil(() => !engine.IsGenerating)) return false;
-                if (i == 0)
-                {
-                    if (!Check(communicator.AcknowledgeButton.Visible, "starting the case opens Marius' briefing")) return false;
-                    Check(communicator.AnswerLabel.Text.Trim().Length > 0, $"briefing: {communicator.AnswerLabel.Text.Trim()}");
-                    communicator.AcknowledgeButton.EmitSignal(BaseButton.SignalName.Pressed);
-                }
-                else if (i == 1)
-                {
-                    Check(inspection.Root.Visible && inspection.DetectiveLabel.Text.Trim().Length > 0,
-                          $"the inspection card shows Marius' comment: {inspection.DetectiveLabel.Text.Trim()}");
-                    await Shot("case01_inspection_card.png");
-                }
+                if (i != 0) continue;
+                if (!Check(communicator.AcknowledgeButton.Visible, "starting the case opens Marius' briefing")) return false;
+                Check(communicator.AnswerLabel.Text.Trim().Length > 0, $"briefing: {communicator.AnswerLabel.Text.Trim()}");
+                communicator.AcknowledgeButton.EmitSignal(BaseButton.SignalName.Pressed);
+                if (!await WaitUntil(() => inspection.DetectiveLabel.Text.Trim().Length > 0 && !engine.IsGenerating))
+                    return false;
+                Check(inspection.Root.Visible && inspection.DetectiveLabel.Text.Trim().Length > 0,
+                      $"the first inspection card shows Marius' comment after the briefing: {inspection.DetectiveLabel.Text.Trim()}");
+                await Shot("case01_inspection_card.png");
             }
             Check(_controller.Inventory.DiscoveredShards.Count == 8, "all 8 Case 01 shards are in the inventory");
             var gate = FindInScene<CaseRelevantObjectGate>() ?? _controller.GetNodeOrNull<CaseRelevantObjectGate>("CaseRelevantObjectGate");
