@@ -36,3 +36,7 @@ pointer_press={
 
 renderer/rendering_method="mobile"
 textures/canvas_textures/default_texture_filter=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/g3mm4_android_llm/plugin.cfg")

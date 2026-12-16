@@ -1,0 +1,20 @@
+// G3MM4's Godot Android plugins (v2). Build with Gradle 8.11 and JDK 17-21:
+//   gradle -p godot/android/plugins assemble copyAarsToAddon
+// The AARs land in res://addons/g3mm4_android_llm/bin, where the export plugin picks them up.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'g3mm4-android-llm'
+include ':litertlm', ':mediapipe'

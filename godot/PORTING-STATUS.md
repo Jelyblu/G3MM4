@@ -31,9 +31,9 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404TextBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/UI/Room404UnlockGate.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Cases/Runtime/UI/TypingAudioLoop.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatBootstrap.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatManager.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatUI.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatBootstrap.cs` | `Game/Chat/GemmaChatBootstrap.cs` + `Scenes/Test/GemmaChatTest.tscn` | done | Instances `Scenes/UI/GemmaChat.tscn` and sets typed properties instead of `SetPrivateField`. |
+| `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatManager.cs` | `Game/Chat/GemmaChatManager.cs` | done | Verified a send → streamed answer round trip with a screenshot. |
+| `Assets/G3MM4/Gameplay/Chat/Runtime/GemmaChatUI.cs` | `Game/Chat/GemmaChatUI.cs` + `Scenes/UI/GemmaChat.tscn` + `Scenes/UI/ChatMessageBubble.tscn` | done | UI built in the scene instead of from code; same colors, texts and sizes (no bold button font). |
 | `Assets/G3MM4/Gameplay/Detective/Data/DetectiveCommunicatorConfig.cs` | `godot/Game/Detective/Data/DetectiveCommunicatorConfig.cs`; Core `Detective/IDetectiveCommunicatorConfig.cs`, `DetectiveCommunicatorDefaults.cs` | done | Stored fields are `HintsPerCaseRaw`/`PersonaRaw`; `HintsPerCase`/`Persona` apply the Unity clamp and fallback. |
 | `Assets/G3MM4/Gameplay/Detective/Data/DetectiveQuestionKind.cs` | `godot/Core/Detective/DetectiveQuestionKind.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Detective/Data/DetectiveQuickQuestion.cs` | `godot/Core/Detective/DetectiveQuickQuestion.cs`, `godot/Game/Detective/Data/DetectiveQuickQuestionData.cs` | done | Core value struct; the resource stores one. |
@@ -42,24 +42,24 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Gameplay/Detective/Runtime/DetectivePromptBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Detective/Runtime/DetectivePromptContext.cs` |  | todo |  |
 | `Assets/G3MM4/Gameplay/Detective/Runtime/UI/DetectiveCommunicatorUI.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/Diagnostics/AndroidApiProbe.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/Diagnostics/InferenceProbeReport.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/Diagnostics/InferenceSmokeTest.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/GemmaEngine.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/IInferenceEngine.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/InferenceConfig.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/InferenceEngineBase.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/LiteRtLmClient.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/MediaPipeEngine.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/MediaPipeJni.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/OllamaEngine.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/OllamaErrors.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/OllamaJson.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/OllamaRequestBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/StreamingAssetsResolver.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/StreamingCallbackCoordinator.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/StructuredOutputRetryLoop.cs` |  | todo |  |
-| `Assets/G3MM4/Gameplay/Inference/Runtime/StubEngine.cs` |  | todo |  |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/Diagnostics/AndroidApiProbe.cs` | `Game/Inference/Diagnostics/AndroidApiProbe.cs` | done | Reflection runs in the G3MM4LiteRtLm plugin (`classExists`/`classMethods`). Not device-tested. |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/Diagnostics/InferenceProbeReport.cs` | `Core/Inference/Diagnostics/InferenceProbeReport.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/Diagnostics/InferenceSmokeTest.cs` | `Game/Inference/Diagnostics/InferenceSmokeTest.cs` + `Scenes/Test/AndroidInferenceTest.tscn` | done | OnGUI replaced by real Control nodes. Desktop run verified against Ollama (3/3); not device-tested. Memory via the plugin's `processPssKb`. Headless live check: `Game/Inference/Diagnostics/InferenceSmokeRunner.cs` + `Scenes/Test/InferenceSmoke.tscn`. |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/GemmaEngine.cs` | `Game/Inference/GemmaEngine.cs` + `Scenes/System/GemmaEngine.tscn` | done | Ollama off-device; on Android (`OS.HasFeature("android")`) an `OnDeviceEngineCore` over the G3MM4LiteRtLm plugin. Android path compiles but is not device-tested. |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/IInferenceEngine.cs` | `Core/Inference/IInferenceEngine.cs` | done | Same members and signatures. |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/InferenceConfig.cs` | `Core/Inference/InferenceConfig.cs` | done | Struct + enums unchanged. Nodes export its fields one by one (Godot cannot export a struct). |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/InferenceEngineBase.cs` | `Core/Inference/InferenceEngineCore.cs` + `Game/Inference/InferenceEngineBase.cs` | done | Logic in the engine-free core (tested); the node holds the exports, forwards `IInferenceEngine` and adds `Active`/`Find`. Unloads on free, not on exit tree, so reparenting keeps the model. |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/LiteRtLmClient.cs` | `Game/Inference/AndroidLlmPluginClient.cs` + `android/plugins/litertlm/…/LiteRtLmPlugin.kt` | done | Godot v2 Android plugin; compiles with Gradle 8.11 against litertlm-android 0.18.0 and godot 4.8.0. Not device-tested. |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/MediaPipeEngine.cs` | `Game/Inference/MediaPipeEngine.cs` + `android/plugins/mediapipe/…/MediaPipePlugin.kt` | done | Optional plugin, packed only when its AAR is built. Pins tasks-genai 0.10.24 at compile time instead of Unity's by-name JNI fallbacks. Not device-tested. |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/MediaPipeJni.cs` | `Game/Inference/AndroidLlmPluginClient.cs`, `Core/Inference/AndroidRuntime.cs` | done | JNI helpers are unneeded with a Kotlin plugin; class names and settings moved to `AndroidRuntime`. |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/OllamaEngine.cs` | `Core/Inference/OllamaEngineCore.cs` + `Game/Inference/OllamaEngine.cs` | done | HTTP, NDJSON streaming, `format` schema and fallback ported as-is; verified live (InferenceSmoke). |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/OllamaErrors.cs` | `Core/Inference/OllamaErrors.cs` | done |  |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/OllamaJson.cs` | `Core/Inference/OllamaJson.cs` | done | Byte-identical logic. |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/OllamaRequestBuilder.cs` | `Core/Inference/OllamaRequestBuilder.cs` | done | Body locked by `OllamaRequestBuilderTests`. |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/StreamingAssetsResolver.cs` | `Game/Inference/ModelPathResolver.cs` | done | user:// first, then res:// on disk in the editor, else copies res:// (APK/PCK) to user://. Export filter must include `*.task, *.litertlm` if a model is bundled. Godot's user:// on Android is internal storage: `adb push` needs `run-as`. |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/StreamingCallbackCoordinator.cs` | `Core/Inference/StreamingCallbackCoordinator.cs` | done | Posts to the captured Godot SynchronizationContext; runs inline when there is none (tests). |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/StructuredOutputRetryLoop.cs` | `Core/Inference/StructuredOutputRetryLoop.cs` | done | JsonUtility → `LenientJson` (see PORTING.md, Inference access). |
+| `Assets/G3MM4/Gameplay/Inference/Runtime/StubEngine.cs` | `Core/Inference/StubEngineCore.cs` + `Game/Inference/StubEngine.cs` | done | Same canned texts and delays; dev logs dropped. |
 | `Assets/G3MM4/Gameplay/Interrogation/Data/HelpToken.cs` | `godot/Game/Interrogation/Data/HelpToken.cs`; Core `Interrogation/IHelpToken.cs`, `HelpTokenType.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Interrogation/Data/InterrogationDifficulty.cs` | `godot/Core/Interrogation/InterrogationDifficulty.cs` | done |  |
 | `Assets/G3MM4/Gameplay/Interrogation/Data/NPCProfile.cs` | `godot/Game/Interrogation/Data/NPCProfile.cs`; Core `Interrogation/INpcProfile.cs`, `NPCRole.cs`, `NPCDisposition.cs`, `NpcSystemPrompt.cs` | done | `_systemPrompt` is stored as `LegacySystemPrompt`, so `SystemPrompt` keeps Unity's meaning (resolved prompt). Portrait is a `Texture2D` on the resource only. |
@@ -178,8 +178,8 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Editor/Detective/DetectiveCommunicatorSceneInstaller.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Detective/DetectiveCommunicatorSeeder.cs` | `godot/Tools/unity_data/seeders.py` → `godot/Data/Detective/DetectiveCommunicatorConfig.tres` | done | No .asset in Unity; built from the seeder. |
 | `Assets/G3MM4/Editor/GemmaSetupWindow.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Inference/AndroidInferenceTestSceneBuilder.cs` |  | todo |  |
-| `Assets/G3MM4/Editor/Inference/AndroidSetupChecker.cs` |  | todo |  |
+| `Assets/G3MM4/Editor/Inference/AndroidInferenceTestSceneBuilder.cs` | `Scenes/Test/AndroidInferenceTest.tscn` | n/a | Scene builder replaced by the `.tscn`. |
+| `Assets/G3MM4/Editor/Inference/AndroidSetupChecker.cs` | `addons/g3mm4_android_llm/AndroidSetupChecker.cs` | done | Tool menu "G3MM4: Check Android Setup". Checks model, built AAR, Android export preset (Gradle build, arm64, min SDK) and test scene; IL2CPP has no Godot counterpart. |
 | `Assets/G3MM4/Editor/Interrogation/InterrogationAssistStyle.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Interrogation/InterrogationAssistUIBuilder.cs` |  | todo |  |
 | `Assets/G3MM4/Editor/Interrogation/InterrogationHeaderBuilder.cs` |  | todo |  |
@@ -224,7 +224,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/DetectiveHintBudgetTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/DetectivePromptBuilderTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/EidolonQuestionClassifierTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/InferenceProbeReportTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/InferenceProbeReportTests.cs` | `Tests/Inference/InferenceProbeReportTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/InterrogationAssistParserTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/InterrogationGrammarFilterTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/InterrogationLoadoutContextTests.cs` |  | todo |  |
@@ -236,8 +236,8 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/LobbyStateMarkCompletedTests.cs` | `godot/Tests/Lobby/LobbyStateMarkCompletedTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/LobbyStateTests.cs` | `godot/Tests/Lobby/LobbyStateTests.cs` | done | Migration tests parse with `LobbyStateJson` instead of `JsonUtility`. |
 | `Assets/G3MM4/Tests/EditMode/MariusGreetingPickerTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/OllamaEngineResponseParserTests.cs` |  | todo |  |
-| `Assets/G3MM4/Tests/EditMode/OllamaJsonEscapeTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/OllamaEngineResponseParserTests.cs` | `Tests/Inference/OllamaEngineResponseParserTests.cs` | done |  |
+| `Assets/G3MM4/Tests/EditMode/OllamaJsonEscapeTests.cs` | `Tests/Inference/OllamaJsonEscapeTests.cs` | done |  |
 | `Assets/G3MM4/Tests/EditMode/PromptTemplateRendererTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ReconstructionBankBuilderTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ReconstructionEvaluatorTests.cs` |  | todo |  |
@@ -247,7 +247,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/G3MM4/Tests/EditMode/ShardLoadoutTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ShardSynergyResolverTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/ShardTestFactory.cs` | `godot/Tests/Shards/ShardTestFactory.cs` | done | Builds `FakeRuneShard`s (`Tests/Support/Fakes.cs`); `DestroyAll` is a no-op. |
-| `Assets/G3MM4/Tests/EditMode/StructuredOutputExtractJsonTests.cs` |  | todo |  |
+| `Assets/G3MM4/Tests/EditMode/StructuredOutputExtractJsonTests.cs` | `Tests/Inference/StructuredOutputExtractJsonTests.cs` | done | New Core tests too: `LenientJsonTests`, `OllamaRequestBuilderTests`, `InferenceEngineCoreTests`. |
 | `Assets/G3MM4/Tests/EditMode/TestTypeLookup.cs` | — | n/a | Tests call Core directly; no reflection lookup needed. |
 | `Assets/G3MM4/Tests/EditMode/TranslationDirectionPromptTests.cs` |  | todo |  |
 | `Assets/G3MM4/Tests/EditMode/TranslationPromptBuilderTests.cs` |  | todo |  |
@@ -277,7 +277,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 | `Assets/Gemma/Prefabs/PrototypeUI/InterrogationUI.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/PrototypeUI/TranslationUI.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/System/EventSystem.prefab` |  | todo |  |
-| `Assets/Gemma/Prefabs/System/InferenceEngine.prefab` |  | todo |  |
+| `Assets/Gemma/Prefabs/System/InferenceEngine.prefab` |  | todo | Engine part ported as `Scenes/System/GemmaEngine.tscn` (same settings); the InterrogationGameUI part belongs to the Interrogation port. |
 | `Assets/Gemma/Prefabs/System/InterrogationUI.prefab` |  | todo |  |
 | `Assets/Gemma/Prefabs/System/UIAudioBus.prefab` | `godot/Scenes/UI/UIAudioBus.tscn` | done |  |
 | `Assets/Gemma/Prefabs/UI/CaseInterestInspectionUI.prefab` |  | todo |  |
@@ -372,7 +372,7 @@ One row per Unity item. Fill `Godot` with the path that replaces it, or `—` pl
 |---|---|---|---|
 | `Assets/Gemma/Physics/CharacterNoFriction.physicsMaterial2D` | `godot/Scenes/Characters/G3MM4.tscn` | done | PhysicsMaterial sub-resource (friction 0, bounce 0) on the body. |
 | `Assets/Gemma/Rendering/Case01HotelVolume.asset` |  | todo |  |
-| `Assets/Plugins/Android/LiteRtLmBridge.java` |  | todo |  |
-| `Assets/Plugins/Android/README.txt` |  | todo |  |
-| `Assets/Plugins/Android/gradleTemplate.properties` |  | todo |  |
-| `Assets/Plugins/Android/mainTemplate.gradle` |  | todo |  |
+| `Assets/Plugins/Android/LiteRtLmBridge.java` | `android/plugins/litertlm/src/main/java/com/g3mm4/inference/litertlm/LiteRtLmPlugin.kt` | done | Same Engine/Conversation calls, async on a worker with signals. |
+| `Assets/Plugins/Android/README.txt` | — | n/a | Build steps are in `android/plugins/settings.gradle` and PORTING-STATUS. |
+| `Assets/Plugins/Android/gradleTemplate.properties` | `android/plugins/gradle.properties` | done |  |
+| `Assets/Plugins/Android/mainTemplate.gradle` | `android/plugins/*/build.gradle` + `addons/g3mm4_android_llm/AndroidLlmEditorPlugin.cs` | done | Dependencies declared by the export plugin; needs Use Gradle Build. |

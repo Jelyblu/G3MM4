@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/Inference/GemmaEngine.cs" id="1_engine"]
+
+[node name="GemmaEngine" type="Node"]
+script = ExtResource("1_engine")
+ModelFileName = "Models/gemma3-1b-int4.task"
+MaxTokens = 2048
+Temperature = 0.8
+TopK = 40
+RandomSeed = 0
+Backend = 0
+LoadOnStart = true
+OllamaUrl = "http://localhost:11434"
+OllamaModel = "gemma4:e2b"
+TimeoutSeconds = 120
+AndroidModelFileName = "Models/gemma-4-E2B-it.litertlm"
