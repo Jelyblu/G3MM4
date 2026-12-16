@@ -6,8 +6,10 @@
 [ext_resource type="Script" path="res://Game/Cases/UI/CaseDecisionButton.cs" id="4_r"]
 [ext_resource type="Texture2D" path="res://Art/UI/Fondo.png" id="5_r"]
 [ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="6_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="7_r"]
+[ext_resource type="Script" path="res://Game/Cases/UI/CaseDecisionPanel.cs" id="8_r"]
 
-[node name="DecisionPanel" type="Control"]
+[node name="DecisionPanel" type="Control" node_paths=PackedStringArray("HeaderLabel")]
 layout_mode = 1
 anchor_left = 0.5
 anchor_top = 1.0
@@ -19,13 +21,15 @@ offset_right = 500.0
 offset_bottom = -0.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme = ExtResource("1_r")
 self_modulate = Color(0.95, 0.98, 1, 0.96)
-script = ExtResource("2_r")
+script = ExtResource("8_r")
 Texture = ExtResource("5_r")
 Region = Rect2(86, 149, 1272, 790)
 Border = Vector4i(199, 165, 165, 162)
 PixelsPerUnitMultiplier = 1.0
+HeaderLabel = NodePath("Header")
 
 [node name="Header" type="Label" parent="."]
 layout_mode = 1
@@ -39,10 +43,10 @@ offset_right = 450.0
 offset_bottom = 45.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = "BodyBoldLabel"
+theme_type_variation = "HeaderLabel"
 theme_override_colors/font_color = Color(0.98, 0.42, 0.28, 1)
-theme_override_font_sizes/font_size = 23
-text = "Decide the Loom's fate"
+theme_override_font_sizes/font_size = 18
+text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -87,7 +91,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-self_modulate = Color(0.2, 0.44, 0.62, 1)
+self_modulate = Color(0.04, 0.1936, 0.3844, 1)
 script = ExtResource("2_r")
 Texture = ExtResource("6_r")
 Region = Rect2(31, 104, 1024, 270)
@@ -105,8 +109,8 @@ offset_right = 0.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = "BodyBoldLabel"
-theme_override_font_sizes/font_size = 21
+theme_type_variation = "HeaderLabel"
+theme_override_font_sizes/font_size = 17
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -145,7 +149,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-self_modulate = Color(0.72, 0.3, 0.24, 1)
+self_modulate = Color(0.5184, 0.09, 0.0576, 1)
 script = ExtResource("2_r")
 Texture = ExtResource("6_r")
 Region = Rect2(31, 104, 1024, 270)
@@ -163,8 +167,8 @@ offset_right = 0.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = "BodyBoldLabel"
-theme_override_font_sizes/font_size = 21
+theme_type_variation = "HeaderLabel"
+theme_override_font_sizes/font_size = 17
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -179,3 +183,23 @@ TitleLabel = NodePath("../Label")
 [node name="Visibility" type="Node" parent="." node_paths=PackedStringArray("Panel")]
 script = ExtResource("3_r")
 Panel = NodePath("..")
+
+[node name="ColorTint" type="Node" parent="DecisionRow/End_0" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("7_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(0.2, 0.44, 0.62, 1)
+NormalColor = Color(0.2, 0.44, 0.62, 1)
+HighlightedColor = Color(0.344, 0.5408, 0.6884, 1)
+PressedColor = Color(0.164, 0.3608, 0.5084, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="ColorTint" type="Node" parent="DecisionRow/End_1" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("7_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(0.72, 0.3, 0.24, 1)
+NormalColor = Color(0.72, 0.3, 0.24, 1)
+HighlightedColor = Color(0.7704, 0.426, 0.3768, 1)
+PressedColor = Color(0.5904, 0.246, 0.1968, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)

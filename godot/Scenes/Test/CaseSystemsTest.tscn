@@ -96,6 +96,7 @@ InferenceEngine = NodePath("../GemmaEngine")
 layer = 50
 
 [node name="CaseDecisionPanel" parent="DecisionLayer" instance=ExtResource("14_r")]
+HeaderText = "Decide Vesper's Fate"
 
 [node name="CaseDebugPanel" parent="." node_paths=PackedStringArray("Controller") instance=ExtResource("13_r")]
 Controller = NodePath("../CaseController")
