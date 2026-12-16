@@ -61,6 +61,9 @@ namespace G3MM4.Game.Translation.UI
         private int ColumnsFor(float width) =>
             Mathf.Max(1, Mathf.FloorToInt((width - _padding.X - _padding.Y + _spacing.X + 0.001f) / (_cellSize.X + _spacing.X)));
 
+        private int RowsFor(float height) =>
+            Mathf.Max(1, Mathf.FloorToInt((height - _padding.Z - _padding.W + _spacing.Y + 0.001f) / (_cellSize.Y + _spacing.Y)));
+
         private int CountCells()
         {
             int count = 0;
@@ -76,10 +79,12 @@ namespace G3MM4.Game.Translation.UI
 
             int columns = ColumnsFor(Size.X);
             int usedColumns = Mathf.Clamp(columns, 1, count);
-            int rows = Mathf.CeilToInt(count / (float)columns);
+            // Like GridLayoutGroup, align by the rows that fit the rect, not all rows: a fixed-height
+            // zone with more rows than room lets the extra ones overflow below instead of re-centring.
+            int usedRows = Mathf.Clamp(RowsFor(Size.Y), 1, Mathf.CeilToInt(count / (float)columns));
             var required = new Vector2(
                 usedColumns * _cellSize.X + (usedColumns - 1) * _spacing.X,
-                rows * _cellSize.Y + (rows - 1) * _spacing.Y);
+                usedRows * _cellSize.Y + (usedRows - 1) * _spacing.Y);
             var start = new Vector2(
                 _padding.X + (Size.X - _padding.X - _padding.Y - required.X) * ((int)_childAlignment % 3) * 0.5f,
                 _padding.Z + (Size.Y - _padding.Z - _padding.W - required.Y) * ((int)_childAlignment / 3) * 0.5f);
