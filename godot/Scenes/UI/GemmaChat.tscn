@@ -1,9 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://Scenes/System/GemmaEngine.tscn" id="1_engine"]
 [ext_resource type="Script" path="res://Game/Chat/GemmaChatUI.cs" id="2_ui"]
 [ext_resource type="Script" path="res://Game/Chat/GemmaChatManager.cs" id="3_manager"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ChatMessageBubble.tscn" id="4_bubble"]
+[ext_resource type="Script" path="res://Game/Chat/ChatCanvasScaler.cs" id="5_scaler"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_input"]
 content_margin_left = 16.0
@@ -37,11 +38,10 @@ StopButton = NodePath("GemmaChatCanvas/InputBar/InputBarPadding/InputBarLayout/S
 
 [node name="GemmaChatCanvas" type="Control" parent="GemmaChatUI"]
 layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+anchors_preset = 0
+offset_right = 1080.0
+offset_bottom = 1920.0
+script = ExtResource("5_scaler")
 
 [node name="Background" type="ColorRect" parent="GemmaChatUI/GemmaChatCanvas"]
 layout_mode = 1
