@@ -56,7 +56,7 @@ Unity-only code with no Godot counterpart is not ported, but every case must be 
 
 ## World scale
 
-**1 Unity unit = 100 Godot pixels, and Y points down.** A Unity position `(x, y)` is `(100x, -100y)` in Godot; speeds, distances and sizes scale by 100 (G3MM4 walks at 1.96 u/s = 196 px/s). Rotations change sign. Unity's gravity (9.81 u/s²) is Godot's default 980 px/s², so `gravity_scale` copies across unchanged.
+**1 Unity unit = 100 Godot pixels, and Y points down.** A Unity position `(x, y)` is `(100x, -100y)` in Godot; speeds, distances and sizes scale by 100 (G3MM4 walks at 1.96 u/s = 196 px/s). Rotations change sign. Unity's gravity (9.81 u/s²) is within 0.1% of Godot's default 980 px/s², so `gravity_scale` copies across unchanged.
 
 - **Sprite size.** Unity draws a texture at `pixels / PPU` units. In Godot a node's scale is `100 / PPU` times its Unity scale: PPU 100 → 1, PPU 200 (G3MM4, Aegis, hotel props) → 0.5, PPU 16 (`Ground_Sprite`, `InterestObject_Square`) → 6.25. Read the PPU from the texture's `.meta` (`spritePixelsToUnits`). Converted SpriteFrames carry it as `metadata/pixels_per_unit`.
 - **Pivot.** Unity draws a sprite around its pivot; Godot's `centered` sprites draw around the texture centre. The animation converter pads every frame (AtlasTexture `margin`) so its pivot sits at the centre: put the node where Unity's transform was. For single sprites with the default centre pivot nothing changes; with another pivot use `offset`.
