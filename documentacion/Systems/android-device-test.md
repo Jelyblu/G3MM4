@@ -73,6 +73,7 @@ En `~/.config/godot/editor_settings-4.8.tres` van `export/android/android_sdk_pa
 - Paquete `com.g3mm4.game`. **Es una decisión nuestra:** Unity no tenía id de Android, solo el de escritorio `com.DefaultCompany.2D-URP`, que no es válido en Android por el guion.
 - Sin icono propio: Unity no tenía iconos asignados, así que sale el de Godot.
 - Godot exige importar texturas ETC2/ASTC para Android: `rendering/textures/vram_compression/import_etc2_astc=true`.
+- Fuera del APK (`exclude_filter`): `Tests/`, `Tools/`, `Core/obj/` y las escenas de `Scenes/Test/` salvo `AndroidInferenceTest.tscn`, que es la prueba en el dispositivo. Los scripts C# de diagnóstico van igual dentro de `G3MM4.dll`. Una escena de prueba nueva se añade a esa lista.
 
 **Comandos**, desde la raíz del repo:
 
