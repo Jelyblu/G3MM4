@@ -21,7 +21,7 @@ Toolchain: Godot 4.8 .NET at `~/.local/bin/godot`, the .NET 10 SDK (`dotnet`) vi
 - Import after adding or moving assets: `godot --headless --path godot --import`.
 - Smoke-run a scene: `godot --headless --path godot --quit-after 30 res://Scenes/Lobby.tscn`. No `ERROR`/`SCRIPT ERROR` lines allowed.
 - Data check: `godot --headless --path godot res://Tools/ValidateData.tscn` loads every `.tres` under `Data/` and exits 1 on a missing reference, a resource without its script or a null where a reference is required.
-- Flow tests (headless, add `-- --quit-when-done`, exit 0 on success, save slots 90/91 so the player's slot 0 is untouched):
+- Flow tests (headless, add `-- --quit-when-done`, exit 0 on success, save slots 90–93 so the player's slot 0 is untouched; pick 94+ for new probes):
   - `res://Scenes/Test/LobbyRoundTripTest.tscn`: Lobby → fake case → Lobby. Its two `ERROR: … Scene file not found` lines are expected (it checks the missing-scene path).
   - `res://Scenes/Test/Case01FlowTest.tscn`, `Case02FlowTest.tscn`, `Case03FlowTest.tscn`: a whole case from the Lobby and back, against live Ollama. Interrogations that do not reach full cooperation are forced through the binder's success path and print `FORCED`; Case01 takes `--force-interrogation` to skip the live turns. `--shots-dir=/abs/dir` saves screens (windowed runs only).
   - `res://Scenes/Test/CaseSystemsTest.tscn`, `InterrogationLiveCheck.tscn`, `TranslationLiveCheck.tscn` check single systems the same way.

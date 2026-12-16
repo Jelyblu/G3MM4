@@ -67,6 +67,7 @@ Unity-only code with no Godot counterpart is not ported, but every case must be 
 - **Draw order.** `sortingOrder` becomes `z_index` (same number); equal values fall back to tree order.
 - **Physics layers.** Unity layer N is Godot physics layer N + 1, so the bit value is the same: `Ground` (Unity 8) is layer 9, mask 256.
 - **Camera.** The game renders at 1920x1080 with `canvas_items`/`expand`, like the 1920x1080 CanvasScaler. A Unity orthographic size S shows 2·S·100 px of world vertically: `CameraFollow2D.OrthographicSize` sets the Camera2D zoom to `viewport height / (200·S)` (Case01's 3.74 → zoom 1.444 at 1080 p).
+- **Canvas scaling.** `expand` equals Unity's "match height" on any screen at least 16:9 wide. A canvas Unity scaled from a 1280x720 reference (Case02/03 overlays, Room 404) uses `Game/Shared/UI/ReferenceCanvasScaler.cs` with Unity's match value. The 1920x1080 canvases with match 0.5 (interrogation, inspection card, communicator, reconstruction) come out about 11 % smaller than in Unity on a 20:9 phone, and `TranslationUI` (match 0) about 20 %; the layout stays correct and this is accepted. The same scaler closes it per canvas if it matters.
 - **Physics interpolation is on project-wide** (`physics/common/physics_interpolation`), standing in for Unity's `Rigidbody2D` interpolation, so bodies render smoothly on screens faster than the 60 Hz tick. Two duties come with it:
   - A node moved every rendered frame in `_Process` (camera, parallax, UI motion) sets `PhysicsInterpolationMode = Off`, or it renders held to tick steps. A `Camera2D` must do it before entering the tree (constructor): an interpolated camera switches itself to physics-tick updates.
   - Code that teleports an interpolated node (writes its position outside the physics step, or reparents it to a new place) calls `ResetPhysicsInterpolation()` right after, or it is drawn sliding from the old place for one tick. Move bodies with velocities, not by writing their transform.
@@ -95,7 +96,7 @@ The inference port lives in `Core/Inference` (namespace `G3MM4.Inference`, no Go
 - `EnterCase` loads `CaseData.WorldSceneName` (or `{0}Test` on the case id) through `CaseScenePathFormat` = `res://Scenes/Cases/{0}.tscn`: put case scenes there under their Unity names, `Case01Test.tscn`, `Case02Test.tscn`, `Case03Test.tscn`. A missing file is refused with a `GD.PushError`, and nothing is saved.
 - Every case scene carries a `LobbyReturnBridge` node after its `CaseController`; it returns to `res://Scenes/Lobby.tscn`.
 - Check a change with `godot --headless --path godot res://Scenes/Test/LobbyRoundTripTest.tscn -- --quit-when-done` (exit 0), which uses save slot 90, not the player's.
-- A whole case is checked by `res://Scenes/Test/Case03FlowTest.tscn -- --quit-when-done` (save slot 91): Lobby → Case03 → shards, live and forced interrogations, ending → Lobby. Its `CooperativeNpcEngine` is a test-only engine whose NPC always cooperates; never put it in a game scene.
+- A whole case is checked by `res://Scenes/Test/Case03FlowTest.tscn -- --quit-when-done` (save slot 93): Lobby → Case03 → shards, live and forced interrogations, ending → Lobby. Its `CooperativeNpcEngine` is a test-only engine whose NPC always cooperates; never put it in a game scene.
 
 ## Setup guide
 

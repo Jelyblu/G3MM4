@@ -51,7 +51,7 @@ El botón **ENTENDIDO** del briefing completa el objetivo `Briefing` (opción `C
 2. En el Inspector, asigna `CaseController` (el de la escena) y, si quieres fijarlo, `InferenceEngine`; si no, lo busca con `InferenceEngineBase.Find`. `Config` ya apunta a `Data/Detective/DetectiveCommunicatorConfig.tres`.
 3. Guarda la escena (es una edición pedida, no de cortesía).
 
-Ya está en `Case01Test.tscn`, `Case02Test.tscn` y `Scenes/Test/CaseSystemsTest.tscn`. Esta última prueba el briefing sola: `godot --headless --path godot res://Scenes/Test/CaseSystemsTest.tscn -- --quit-when-done`.
+Ya está en `Case01Test.tscn`, `Case02Test.tscn`, `Case03Test.tscn` y `Scenes/Test/CaseSystemsTest.tscn`. Esta última prueba el briefing sola: `godot --headless --path godot res://Scenes/Test/CaseSystemsTest.tscn -- --quit-when-done`.
 
 ## Dependencias
 
@@ -75,7 +75,7 @@ Ya está en `Case01Test.tscn`, `Case02Test.tscn` y `Scenes/Test/CaseSystemsTest.
 - Entrada de texto: `LineEdit` (el placeholder no va en cursiva: un `LineEdit` tiene una sola fuente).
 - Los labels eran LiberationSans en Unity; en Godot son Rajdhani al ×1,15, con autoajuste hasta `max(10, tamaño − 4)` y elipsis. Los botones tiñen con `ButtonColorTint`.
 - `DetectiveContextCollector` recibe caso, estado, inventario y config en vez del controlador, así que tiene tests.
-- Case02 y Case01 lo traen puesto en la escena (en Unity dependía del menú de instalación).
+- Case01, Case02 y Case03 lo traen puesto en la escena (en Unity dependía del menú de instalación).
 
 ## Decisiones vivas
 

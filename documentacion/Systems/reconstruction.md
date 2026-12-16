@@ -68,6 +68,7 @@ El evaluador compara contra la frase objetivo y cada variante, elige la coincide
 - Una zona de respuesta vacía conserva su altura de diseño como mínimo. En Unity el ContentSizeFitter la colapsaba a 0 px y no se podía soltar la primera ficha. Efecto secundario: el banco es una caja fija con las fichas centradas en vertical.
 - Escape: Unity sondeaba el teclado en `Update`, así que una pulsación cerraba todos los paneles abiertos; con `_UnhandledInput` cierra uno solo, y un `Control` con foco que consuma la tecla lo bloquea.
 - La ficha arrastrada es una vista previa al 75 % de opacidad; la original se oculta y reaparece si se suelta fuera.
+- El `ReopenButton` de Case02 («Abrir simulación») se conecta en la escena a `OpenCurrentPuzzle`, como el listener persistente que añadía el builder de Unity.
 
 ## Post-mortems
 

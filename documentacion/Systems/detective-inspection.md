@@ -78,6 +78,7 @@ TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 - `Info` y `DetectiveComment` no recortan el texto (TMP estaba en modo Overflow).
 - La petición se cancela al liberar el nodo (el `OnDestroy` de Unity); salir del árbol solo detiene el tecleo (el `OnDisable`).
 - El loop del audio de tecleo vive en el stream importado (`loop=true`), no en el reproductor.
+- Está en las tres escenas de caso. En Unity, Case02 y Case03 no la tenían (el builder pedía soltar el prefab a mano): se añadió para que los escaneos y el mensaje de la puerta de cada caso se vean.
 - Tras cada token y cada `await`, el narrador comprueba que el nodo siga vivo (`IsInstanceValid`).
 
 ## Decisiones vivas
