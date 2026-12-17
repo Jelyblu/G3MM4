@@ -17,20 +17,5 @@ namespace G3MM4.Game.Translation.UI
             label.Text = text;
             label.AddThemeColorOverride("font_color", color);
         }
-
-        /// <summary>The key bound to an input action, for prompts like "Press T to begin".</summary>
-        public static string KeyName(StringName action)
-        {
-            if (action == null || !InputMap.HasAction(action)) return action?.ToString() ?? "";
-            foreach (InputEvent e in InputMap.ActionGetEvents(action))
-            {
-                if (e is InputEventKey key)
-                {
-                    Key code = key.Keycode != Key.None ? key.Keycode : key.PhysicalKeycode;
-                    return OS.GetKeycodeString(code);
-                }
-            }
-            return action.ToString();
-        }
     }
 }

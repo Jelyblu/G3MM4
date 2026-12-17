@@ -66,7 +66,10 @@ namespace G3MM4.Game.Translation.UI
             var preview = (Control)Duplicate(0);
             preview.Modulate = new Color(1, 1, 1, DragAlpha);
             preview.Size = Size;
-            preview.Position = -atPosition;
+            // Match the tile as drawn: the decoder may shrink its board to fit a long signal.
+            Vector2 scale = GetGlobalTransform().Scale;
+            preview.Scale = scale;
+            preview.Position = -atPosition * scale;
             var holder = new Control();
             holder.AddToGroup(DragPreviewGroup);
             holder.AddChild(preview);

@@ -19,7 +19,7 @@ GODOT_SIGNALS = {
     "AnimationFinished", "AnimationLooped", "AreaEntered", "AreaExited", "BodyEntered",
     "BodyExited", "Canceled", "Changed", "Confirmed", "Draw", "Finished", "FocusEntered",
     "FocusExited", "GuiInput", "InputEvent", "ItemActivated", "ItemRectChanged", "ItemSelected",
-    "MouseEntered", "MouseExited", "Pressed", "Ready", "Resized", "SizeChanged", "SortChildren",
+    "MinimumSizeChanged", "MouseEntered", "MouseExited", "Pressed", "Ready", "Resized", "SizeChanged", "SortChildren",
     "TextChanged", "TextSubmitted", "Timeout", "Toggled", "TreeEntered", "TreeExited",
     "TreeExiting", "ValueChanged", "VisibilityChanged",
 }

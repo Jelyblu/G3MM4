@@ -3,18 +3,21 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using G3MM4.Game.Cases.UI;
+using G3MM4.Game.Reconstruction.UI;
 using G3MM4.Game.Translation.UI;
 using G3MM4.Inference;
-using G3MM4.Translation;
 using Godot;
 
 namespace G3MM4.Game.Translation.Diagnostics
 {
     /// <summary>
     /// Headless check (Scenes/Test/DecoderFromCardCheck.tscn) of the decoder opened from an
-    /// inspection card, against live Ollama: «Traducir» on the card's text opens it on top, a
-    /// traced-out and a wrong round can be retried, every result can be closed, and closing (button
-    /// or Escape) returns to the card untouched. User args: --quit-when-done, --shots-dir=/abs.
+    /// inspection card, against live Ollama: «Traducir» on the card opens it on top; a traced-out
+    /// and a wrong round can be retried; every result can be closed (header ✕ included); closing
+    /// returns to the card and drops a request still running; a failed request leaves NUEVA SEÑAL
+    /// usable (<see cref="FailingDecoder"/> runs on a StubEngine that never gives a puzzle); a
+    /// 40-word signal fits and can be solved; Escape closes the decoder before a reconstruction
+    /// under it. Steps are in DecoderFromCardCheck.Steps.cs. User args: --quit-when-done, --shots-dir=/abs.
     /// </summary>
     public partial class DecoderFromCardCheck : Node
     {
@@ -22,9 +25,22 @@ namespace G3MM4.Game.Translation.Diagnostics
 
         [Export] public CaseInterestInspectionUI Card { get; set; }
         [Export] public TranslationGameUI Decoder { get; set; }
-        [Export] public float TimeoutSeconds { get; set; } = 120f;
+        [Export] public TranslationGameUI FailingDecoder { get; set; }
+        [Export] public ReconstructionGameUI Reconstruction { get; set; }
+        [Export] public float TimeoutSeconds { get; set; } = 180f;
 
         private bool _ok = true;
+        private int _checkedEvents;
+
+        public override void _EnterTree()
+        {
+            if (Decoder != null) Decoder.PuzzleChecked += OnPuzzleChecked;
+        }
+
+        public override void _ExitTree()
+        {
+            if (Decoder != null && IsInstanceValid(Decoder)) Decoder.PuzzleChecked -= OnPuzzleChecked;
+        }
 
         public override async void _Ready()
         {
@@ -47,82 +63,18 @@ namespace G3MM4.Game.Translation.Diagnostics
                 "A half-empty glass of red wine. Lipstick on the rim, still warm.", "", "Shard added to inventory");
             if (!await OpenFromCard()) return;
             Check(Decoder.Visible && Decoder.Layer > Card.Layer, $"the decoder (layer {Decoder.Layer}) opens above the card (layer {Card.Layer})");
-            var blocker = Decoder.GetNode<Control>("Background");
-            Check(blocker.MouseFilter == Control.MouseFilterEnum.Stop, "the decoder's backdrop blocks clicks to the card");
+            Check(Decoder.GetNode<Control>("Background").MouseFilter == Control.MouseFilterEnum.Stop, "the decoder's backdrop blocks clicks to the card");
             await Shot("decoder_from_card.png");
 
-            var puzzle = Decoder.CurrentPuzzle;
-            float limit = Decoder.BaseTimeLimit;
-            Decoder.BaseTimeLimit = 1.5f;
-            if (!await WaitUntil(() => Decoder.Phase == TranslationDecoderPhase.Solving)) return;
-            Decoder.NewBtn.EmitSignal(BaseButton.SignalName.Pressed);
-            if (!await WaitUntil(() => Decoder.CurrentPuzzle != puzzle && Decoder.Phase == TranslationDecoderPhase.Solving)) return;
-            if (!await WaitUntil(() => Decoder.Phase == TranslationDecoderPhase.TracedOut)) return;
-            await Frames(10);
-            Check(Decoder.ResultPanel.Visible && Decoder.RetryBtn.IsVisibleInTree() && Decoder.ResultNewBtn.IsVisibleInTree()
-                  && Decoder.ResultCloseBtn.IsVisibleInTree(), "a traced-out round offers retry, new signal and close");
-            Check(Decoder.ResultLabel.GetLineCount() == 1, $"the result title fits one line ({Decoder.ResultLabel.Text})");
-            await Shot("decoder_failure.png");
-
-            Decoder.BaseTimeLimit = limit;
-            puzzle = Decoder.CurrentPuzzle;
-            Decoder.RetryBtn.EmitSignal(BaseButton.SignalName.Pressed);
-            await Frames(3);
-            int tiles = puzzle.correct_words.Length + (puzzle.distractor_words?.Length ?? 0);
-            Check(Decoder.Phase == TranslationDecoderPhase.Solving && Decoder.CurrentPuzzle == puzzle && !Decoder.ResultPanel.Visible
-                  && Decoder.BankZone.GetTiles().Count == tiles, "retry puts the same signal back on a fresh board");
-
-            Place(puzzle.correct_words.Reverse().ToArray());
-            await Frames(10);
-            await Shot("decoder_answer.png");
-            Decoder.CheckBtn.EmitSignal(BaseButton.SignalName.Pressed);
-            await Frames(10);
-            bool wrong = Decoder.Phase == TranslationDecoderPhase.WrongAnswer;
-            Check(!wrong || Decoder.RetryBtn.IsVisibleInTree(), $"a wrong answer offers retry ({Decoder.Phase})");
-            if (wrong)
-            {
-                await Shot("decoder_wrong.png");
-                Decoder.RetryBtn.EmitSignal(BaseButton.SignalName.Pressed);
-                await Frames(3);
-                Place(puzzle.correct_words);
-                Decoder.CheckBtn.EmitSignal(BaseButton.SignalName.Pressed);
-                await Frames(10);
-            }
-            Check(Decoder.Phase == TranslationDecoderPhase.Decoded && !Decoder.RetryBtn.IsVisibleInTree()
-                  && Decoder.ResultCloseBtn.IsVisibleInTree(), "a decoded signal offers new signal and close, not retry");
-            await Shot("decoder_success.png");
-
-            Decoder.ResultCloseBtn.EmitSignal(BaseButton.SignalName.Pressed);
-            await Frames(5);
-            Check(!Decoder.Visible && Card.Root.Visible, "closing the decoder leaves the card as it was");
-            await Shot("back_to_card.png");
-
-            if (!await OpenFromCard()) return;
-            var escape = new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = true };
-            GetViewport().PushInput(escape, true);
-            await Frames(3);
-            Check(!Decoder.Visible && Card.Root.Visible, "Escape closes the decoder, not the card under it");
+            if (!await RetryAndResults()) return;
+            if (!await CloseDropsTheRequest()) return;
+            if (!await FailedRequestLeavesAWayForward()) return;
+            if (!await LongSignalFits()) return;
+            await EscapeOrder();
         }
 
-        private async Task<bool> OpenFromCard()
-        {
-            var previous = Decoder.CurrentPuzzle;
-            if (!await WaitUntil(() => TranslateButtonOf(Card.InfoLabel) != null)) return false;
-            await Frames(2);
-            TranslateButtonOf(Card.InfoLabel).EmitSignal(BaseButton.SignalName.Pressed);
-            if (!await WaitUntil(() => Decoder.CurrentPuzzle != previous && Decoder.Phase == TranslationDecoderPhase.Solving)) return false;
-            await Frames(10);
-            return true;
-        }
-
-        private void Place(string[] words)
-        {
-            foreach (var word in words)
-            {
-                var tile = Decoder.BankZone.GetTiles().Find(t => string.Equals(t.Word, word, StringComparison.OrdinalIgnoreCase));
-                tile?.AcceptDrop(Decoder.AnswerZone);
-            }
-        }
+        private void OnPuzzleChecked(G3MM4.Translation.TranslationPuzzle puzzle, G3MM4.Translation.TranslationDirection direction, bool correct) =>
+            _checkedEvents++;
 
         private static TranslatableTextButton TranslateButtonOf(Control label) =>
             label.GetNodeOrNull<TranslatableTextButton>(TranslatableTextButton.ButtonName);
@@ -132,6 +84,34 @@ namespace G3MM4.Game.Translation.Diagnostics
             GD.Print($"{Tag} {(condition ? "ok  " : "FAIL")} {what}");
             _ok &= condition;
             return condition;
+        }
+
+        private async Task Click(Control target)
+        {
+            Vector2 at = target.GetGlobalRect().GetCenter();
+            await Push(new InputEventMouseMotion { Position = at, GlobalPosition = at });
+            await Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = at, GlobalPosition = at });
+            await Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = at, GlobalPosition = at });
+        }
+
+        private async Task MouseDrag(Control tile, Control target)
+        {
+            Vector2 from = tile.GetGlobalRect().GetCenter();
+            Vector2 to = target.GetGlobalRect().GetCenter();
+            await Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = from, GlobalPosition = from });
+            const int steps = 12;
+            for (int i = 1; i <= steps && IsInstanceValid(this); i++)
+            {
+                Vector2 at = from.Lerp(to, i / (float)steps);
+                await Push(new InputEventMouseMotion { ButtonMask = MouseButtonMask.Left, Position = at, GlobalPosition = at, Relative = (to - from) / steps });
+            }
+            await Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = to, GlobalPosition = to });
+        }
+
+        private async Task Push(InputEvent e)
+        {
+            GetViewport().PushInput(e, true);
+            await Frames(1);
         }
 
         private async Task Shot(string name)

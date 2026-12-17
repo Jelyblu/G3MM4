@@ -19,12 +19,14 @@ namespace G3MM4.Game.Translation.UI
 
         public TranslationDecoderView(TranslationGameUI ui) => _ui = ui;
 
-        public void Reset(string newPuzzleKey)
+        public void Reset()
         {
             SetResultVisible(false);
             SetCheckEnabled(false);
+            SetNewEnabled(true);
             SetSource("SIN SEÑAL");
-            SetStatus($"Pulsa {newPuzzleKey} para interceptar una señal", TranslationLabels.Cyan);
+            SetCaption(TranslationDirection.EnglishToSpanish);
+            SetStatus("Pulsa NUEVA SEÑAL para interceptar una transmisión", TranslationLabels.Cyan);
             if (_ui.TracerBar != null) _ui.TracerBar.Value = 1f;
         }
 
@@ -38,11 +40,14 @@ namespace G3MM4.Game.Translation.UI
             if (_ui.TracerBar != null) _ui.TracerBar.Value = 1f;
         }
 
-        public void ShowEmptySignal()
+        /// <summary>The request ended without a puzzle: say so and leave NUEVA SEÑAL as the way forward.</summary>
+        public void ShowLoadFailed(string message)
         {
+            SetResultVisible(false);
+            SetCheckEnabled(false);
             SetNewEnabled(true);
-            SetSource("SEÑAL VACÍA");
-            SetStatus("La señal llegó vacía. Intercepta otra.", TranslationLabels.Yellow);
+            SetSource("SIN SEÑAL");
+            SetStatus(message, TranslationLabels.Yellow);
         }
 
         public void ShowPuzzle(TranslationPuzzle puzzle, TranslationDirection direction)
@@ -50,6 +55,7 @@ namespace G3MM4.Game.Translation.UI
             SetResultVisible(false);
             SetNewEnabled(true);
             SetSource(puzzle.source_text ?? "???");
+            SetCaption(direction);
             SetStatus(direction == TranslationDirection.SpanishToEnglish
                 ? "Arma la frase en inglés antes de que te rastreen"
                 : "Arma la traducción antes de que te rastreen", Body);
@@ -94,6 +100,12 @@ namespace G3MM4.Game.Translation.UI
         private void SetNewEnabled(bool enabled)
         {
             if (_ui.NewBtn != null) _ui.NewBtn.Disabled = !enabled;
+        }
+
+        private void SetCaption(TranslationDirection direction)
+        {
+            if (_ui.SourceCaption == null) return;
+            _ui.SourceCaption.Text = direction == TranslationDirection.SpanishToEnglish ? "TU FRASE" : "SEÑAL INTERCEPTADA";
         }
 
         private void SetSource(string text)

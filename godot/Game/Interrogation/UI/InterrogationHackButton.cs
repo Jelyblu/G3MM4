@@ -87,7 +87,7 @@ namespace G3MM4.Game.Interrogation.UI
             // Realtime, as Unity's WaitForSecondsRealtime: ignores the time scale.
             await ToSignal(GetTree().CreateTimer(CloseDelay, true, false, true), SceneTreeTimer.SignalName.Timeout);
             if (!IsInstanceValid(this)) return;
-            if (Decoder != null && IsInstanceValid(Decoder)) Decoder.SetVisible(false);
+            if (Decoder != null && IsInstanceValid(Decoder)) Decoder.Close();
             if (Interrogation != null && IsInstanceValid(Interrogation)) Interrogation.ActivateInputField();
         }
     }

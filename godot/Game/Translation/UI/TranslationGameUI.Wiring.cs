@@ -8,11 +8,19 @@ namespace G3MM4.Game.Translation.UI
     {
         private const string TranslateButtonScenePath = "res://Scenes/UI/TranslateButton.tscn";
 
-        /// <summary>Hides the decoder and drops what it was doing: a pending request and the tracer.</summary>
+        /// <summary>
+        /// Hides the decoder and drops what it was doing: a request still running is orphaned (its
+        /// reply is ignored), the board, the tracer and the round are cleared.
+        /// </summary>
         public void Close()
         {
+            _request++;
+            _pending = null;
             _cts?.Cancel();
             _tracer.Stop();
+            _round.Abandon();
+            _board?.Clear();
+            _view?.Reset();
             SetVisible(false);
         }
 

@@ -16,9 +16,9 @@ namespace G3MM4.Translation
     }
 
     /// <summary>
-    /// The decoder's round rules, free of the engine. Every phase can be closed; a failed
-    /// round can be retried on the same puzzle or swapped for a new signal, so the player
-    /// is never left on a result with nothing to press.
+    /// The decoder's round rules, free of the engine. A failed round (or a failed request) can
+    /// be retried or swapped for a new signal, so the player is never left on a screen with
+    /// nothing to press; closing abandons the round, and a puzzle that arrives afterwards is refused.
     /// </summary>
     public sealed class TranslationDecoderRound
     {
@@ -33,9 +33,6 @@ namespace G3MM4.Translation
             or TranslationDecoderPhase.WrongAnswer or TranslationDecoderPhase.TracedOut;
 
         public bool IsFailure => Phase is TranslationDecoderPhase.WrongAnswer or TranslationDecoderPhase.TracedOut;
-
-        /// <summary>Closing the decoder is always allowed, whatever the round is doing.</summary>
-        public bool CanClose => true;
 
         public bool CanRetry => IsFailure && HasWords(Puzzle);
 
@@ -54,9 +51,14 @@ namespace G3MM4.Translation
             Phase = TranslationDecoderPhase.Idle;
         }
 
-        /// <summary>Puts a puzzle on the board. A puzzle without answer words cannot be played.</summary>
+        /// <summary>
+        /// Puts the requested puzzle on the board. Refused unless a request is pending, so a reply
+        /// that outlived its request (the decoder was closed meanwhile) never reaches the board.
+        /// A puzzle without answer words cannot be played.
+        /// </summary>
         public bool Start(TranslationPuzzle puzzle)
         {
+            if (Phase != TranslationDecoderPhase.Loading) return false;
             if (!HasWords(puzzle))
             {
                 Puzzle = null;
@@ -82,6 +84,13 @@ namespace G3MM4.Translation
             if (!IsSolving) return false;
             Phase = TranslationDecoderPhase.TracedOut;
             return true;
+        }
+
+        /// <summary>The decoder was closed: whatever was pending or on the board is dropped.</summary>
+        public void Abandon()
+        {
+            Puzzle = null;
+            Phase = TranslationDecoderPhase.Idle;
         }
 
         /// <summary>Back to solving the same puzzle after a failure.</summary>

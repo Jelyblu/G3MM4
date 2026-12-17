@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/CaseInterestInspectionUI.tscn" id="1_card"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/PrototypeUI/TranslationUI.tscn" id="2_decoder"]
 [ext_resource type="Script" path="res://Game/Translation/Diagnostics/DecoderFromCardCheck.cs" id="3_check"]
+[ext_resource type="Script" path="res://Game/Inference/StubEngine.cs" id="4_stub"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ReconstructionUI.tscn" id="5_recon"]
 
 [node name="DecoderFromCardCheck" type="Node"]
 
@@ -12,7 +14,24 @@ InferenceEngine = NodePath("../DecoderUI/GemmaEngine")
 [node name="DecoderUI" parent="." instance=ExtResource("2_decoder")]
 HideCanvasOnReady = true
 
-[node name="Runner" type="Node" parent="." node_paths=PackedStringArray("Card", "Decoder")]
+[node name="StubEngine" type="Node" parent="."]
+script = ExtResource("4_stub")
+TokenDelayMs = 0
+
+[node name="FailingDecoder" parent="." node_paths=PackedStringArray("InferenceEngine") instance=ExtResource("2_decoder")]
+InferenceEngine = NodePath("../StubEngine")
+HideCanvasOnReady = true
+
+[node name="TranslatableTextBinder" parent="FailingDecoder"]
+process_mode = 4
+
+[node name="ReconstructionUI" parent="." instance=ExtResource("5_recon")]
+
+[node name="Runner" type="Node" parent="." node_paths=PackedStringArray("Card", "Decoder", "FailingDecoder", "Reconstruction")]
 script = ExtResource("3_check")
 Card = NodePath("../CaseInterestInspectionUI")
 Decoder = NodePath("../DecoderUI")
+FailingDecoder = NodePath("../FailingDecoder")
+Reconstruction = NodePath("../ReconstructionUI")
+
+[editable path="FailingDecoder"]

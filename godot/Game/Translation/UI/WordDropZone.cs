@@ -53,7 +53,8 @@ namespace G3MM4.Game.Translation.UI
             int count = GetChildCount();
             for (int i = 0; i < count; i++)
             {
-                if (GetChild(i) is Control c && globalPos.X < c.GlobalPosition.X + c.Size.X * 0.5f)
+                // The global rect carries the decoder's fit scale; Size alone does not.
+                if (GetChild(i) is Control c && globalPos.X < c.GetGlobalRect().GetCenter().X)
                     return i;
             }
             return count;

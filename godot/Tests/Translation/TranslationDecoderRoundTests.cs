@@ -5,7 +5,7 @@ using NUnit.Framework.Legacy;
 
 namespace G3MM4.Tests
 {
-    /// <summary>The decoder must always offer a way out of every state, failure included.</summary>
+    /// <summary>The decoder must always offer a way forward, failure included, and drop what it closes.</summary>
     public class TranslationDecoderRoundTests
     {
         private static TranslationPuzzle Puzzle() => new()
@@ -24,15 +24,38 @@ namespace G3MM4.Tests
         }
 
         [Test]
-        public void EveryPhaseCanBeClosed()
+        public void Abandon_FromEveryPhase_LeavesAnEmptyIdleRoundThatCanRequestAgain()
         {
-            var round = new TranslationDecoderRound();
             foreach (TranslationDecoderPhase phase in Enum.GetValues(typeof(TranslationDecoderPhase)))
             {
+                var round = new TranslationDecoderRound();
                 Reach(round, phase);
                 Assert.AreEqual(phase, round.Phase);
-                Assert.IsTrue(round.CanClose, phase.ToString());
+                round.Abandon();
+                Assert.AreEqual(TranslationDecoderPhase.Idle, round.Phase, phase.ToString());
+                Assert.IsNull(round.Puzzle, phase.ToString());
+                Assert.IsTrue(round.CanRequestNew, phase.ToString());
             }
+        }
+
+        [Test]
+        public void APuzzleArrivingAfterAbandon_IsRefused()
+        {
+            var round = new TranslationDecoderRound();
+            round.BeginLoading();
+            round.Abandon();
+            Assert.IsFalse(round.Start(Puzzle()));
+            Assert.AreEqual(TranslationDecoderPhase.Idle, round.Phase);
+            Assert.IsNull(round.Puzzle);
+        }
+
+        [Test]
+        public void Start_OnlyAcceptsAPuzzleThatWasRequested()
+        {
+            var round = Solving();
+            var first = round.Puzzle;
+            Assert.IsFalse(round.Start(Puzzle()));
+            Assert.AreSame(first, round.Puzzle);
         }
 
         [Test]

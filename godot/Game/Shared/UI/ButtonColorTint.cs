@@ -75,11 +75,18 @@ namespace G3MM4.Game.Shared.UI
             Button ??= GetParent() as BaseButton;
             // A Button redraws whenever its draw mode (hover, pressed, disabled) changes.
             if (Button != null) Button.Draw += OnButtonDraw;
+            // A button hidden (or under a hidden layer) does not draw, so a state set meanwhile
+            // (e.g. disabled) would show stale until the next change: catch up when it shows.
+            if (Button != null) Button.VisibilityChanged += OnButtonVisibilityChanged;
         }
 
         public override void _ExitTree()
         {
-            if (Button != null && IsInstanceValid(Button)) Button.Draw -= OnButtonDraw;
+            if (Button != null && IsInstanceValid(Button))
+            {
+                Button.Draw -= OnButtonDraw;
+                Button.VisibilityChanged -= OnButtonVisibilityChanged;
+            }
             _fade?.Kill();
             _fade = null;
         }
@@ -96,6 +103,11 @@ namespace G3MM4.Game.Shared.UI
             _fade = null;
             _shown = _imageColor * StateColor();
             if (Target != null && IsInstanceValid(Target)) Target.SelfModulate = _shown;
+        }
+
+        private void OnButtonVisibilityChanged()
+        {
+            if (_ready && Button.IsVisibleInTree()) Snap();
         }
 
         private void OnButtonDraw()

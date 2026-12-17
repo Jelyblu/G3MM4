@@ -27,6 +27,10 @@ namespace G3MM4.Game.Translation.UI
         [ExportGroup("UI References")]
         [Export] public Label TitleLabel { get; set; }
         [Export] public Label SourceLabel { get; set; }
+        /// <summary>Caption over the source: an intercepted signal, or the player's own sentence on HACK.</summary>
+        [Export] public Label SourceCaption { get; set; }
+        /// <summary>Shrinks the board for long signals; refitted on every new puzzle.</summary>
+        [Export] public DecoderLayoutFrame LayoutFrame { get; set; }
         [Export] public Label StatusLabel { get; set; }
         [Export] public Label ResultLabel { get; set; }
         [Export] public Label SolutionLabel { get; set; }
@@ -35,7 +39,7 @@ namespace G3MM4.Game.Translation.UI
         [Export] public Control AnswerSlotsZone { get; set; }
         [Export] public Button CheckBtn { get; set; }
         [Export] public Button NewBtn { get; set; }
-        /// <summary>Header close: always available, so no state can trap the player.</summary>
+        /// <summary>Header close: clickable in every state, the result card included.</summary>
         [Export] public Button CloseBtn { get; set; }
         [Export] public Button RetryBtn { get; set; }
         [Export] public Button ResultNewBtn { get; set; }

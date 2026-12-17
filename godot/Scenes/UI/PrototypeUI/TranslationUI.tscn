@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" path="res://Art/UI/ContenedoresDeColores.png" id="17_Contenedores"]
 [ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="18_ColorTint"]
 [ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="19_HoverScale"]
+[ext_resource type="Script" path="res://Game/Translation/UI/DecoderLayoutFrame.cs" id="20_LayoutFrame"]
 
 [sub_resource type="FontVariation" id="FontVariation_display_sp1"]
 base_font = ExtResource("8_Cinzel-Bold")
@@ -79,20 +80,21 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="TranslationUI" type="CanvasLayer" node_paths=PackedStringArray("InferenceEngine", "TitleLabel", "SourceLabel", "StatusLabel", "ResultLabel", "SolutionLabel", "AnswerZone", "BankZone", "AnswerSlotsZone", "CheckBtn", "NewBtn", "CloseBtn", "RetryBtn", "ResultNewBtn", "ResultCloseBtn", "ResultPanel", "TracerBar")]
+[node name="TranslationUI" type="CanvasLayer" node_paths=PackedStringArray("InferenceEngine", "TitleLabel", "SourceLabel", "SourceCaption", "LayoutFrame", "StatusLabel", "ResultLabel", "SolutionLabel", "AnswerZone", "BankZone", "AnswerSlotsZone", "CheckBtn", "NewBtn", "CloseBtn", "RetryBtn", "ResultNewBtn", "ResultCloseBtn", "ResultPanel", "TracerBar")]
 layer = 250
 script = ExtResource("1_TranslationG")
 Topic = 4
-Difficulty = 1
 InferenceEngine = NodePath("GemmaEngine")
 TitleLabel = NodePath("MainPanel/Title")
-SourceLabel = NodePath("MainPanel/Layout/SourceArea/SourceText")
+SourceLabel = NodePath("MainPanel/LayoutFrame/Layout/SourceArea/SourceText")
+SourceCaption = NodePath("MainPanel/LayoutFrame/Layout/InterceptLabel")
+LayoutFrame = NodePath("MainPanel/LayoutFrame")
 StatusLabel = NodePath("MainPanel/Status")
 ResultLabel = NodePath("MainPanel/ResultPanel/ResultCard/ResultLabel")
 SolutionLabel = NodePath("MainPanel/ResultPanel/ResultCard/SolutionLabel")
-AnswerZone = NodePath("MainPanel/Layout/AnswerArea/AnswerZone")
-BankZone = NodePath("MainPanel/Layout/WordBank")
-AnswerSlotsZone = NodePath("MainPanel/Layout/AnswerArea/AnswerSlotsZone")
+AnswerZone = NodePath("MainPanel/LayoutFrame/Layout/AnswerArea/AnswerZone")
+BankZone = NodePath("MainPanel/LayoutFrame/Layout/WordBank")
+AnswerSlotsZone = NodePath("MainPanel/LayoutFrame/Layout/AnswerArea/AnswerSlotsZone")
 CheckBtn = NodePath("MainPanel/CheckButton")
 NewBtn = NodePath("MainPanel/NewButton")
 CloseBtn = NodePath("MainPanel/CloseButton")
@@ -115,7 +117,7 @@ TranslationUi = NodePath("..")
 TranslateButtonScene = ExtResource("6_TranslateBut")
 
 [node name="Background" type="ColorRect" parent="."]
-layout_mode = 1
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -123,8 +125,8 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.01, 0.01, 0.025, 0.86)
 
-[node name="MainPanel" type="Control" parent="."]
-layout_mode = 1
+[node name="MainPanel" type="Control" parent="." groups=["player_language"]]
+layout_mode = 3
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -166,7 +168,6 @@ offset_top = 42.0
 offset_right = -140.0
 offset_bottom = 80.0
 grow_horizontal = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_display_sp2")
 theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(1, 0.78, 0.36, 1)
@@ -188,7 +189,6 @@ offset_top = 80.0
 offset_right = -140.0
 offset_bottom = 108.0
 grow_horizontal = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_italic")
 theme_override_font_sizes/font_size = 19
 theme_override_colors/font_color = Color(0.45, 0.9, 1, 0.9)
@@ -218,7 +218,7 @@ step = 0.0
 value = 1.0
 show_percentage = false
 
-[node name="Layout" type="VBoxContainer" parent="MainPanel"]
+[node name="LayoutFrame" type="Control" parent="MainPanel" node_paths=PackedStringArray("Content")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -230,17 +230,25 @@ offset_bottom = -140.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("20_LayoutFrame")
+Content = NodePath("Layout")
+
+[node name="Layout" type="VBoxContainer" parent="MainPanel/LayoutFrame"]
+layout_mode = 1
+anchors_preset = 0
+offset_right = 1200.0
+offset_bottom = 714.0
+mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="InterceptLabel" type="Label" parent="MainPanel/Layout"]
+[node name="InterceptLabel" type="Label" parent="MainPanel/LayoutFrame/Layout"]
 layout_mode = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_bold_sp1")
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(1, 0.78, 0.36, 0.95)
 text = "SEÑAL INTERCEPTADA"
 
-[node name="SourceArea" type="Control" parent="MainPanel/Layout"]
+[node name="SourceArea" type="Control" parent="MainPanel/LayoutFrame/Layout"]
 custom_minimum_size = Vector2(0, 130)
 layout_mode = 2
 mouse_filter = 2
@@ -250,7 +258,7 @@ Region = Rect2(53, 380, 980, 334)
 Border = Vector4i(114, 119, 110, 111)
 PixelsPerUnitMultiplier = 3.0
 
-[node name="SourceText" type="Label" parent="MainPanel/Layout/SourceArea"]
+[node name="SourceText" type="Label" parent="MainPanel/LayoutFrame/Layout/SourceArea"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -261,7 +269,6 @@ offset_right = -48.0
 offset_bottom = -22.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.9, 0.91, 0.96, 1)
 text = "--- INCOMING TRANSMISSION ---"
@@ -274,19 +281,18 @@ script = ExtResource("15_AutoSize")
 MinFontSize = 16
 MaxFontSize = 28
 
-[node name="AssembleLabel" type="Label" parent="MainPanel/Layout"]
+[node name="AssembleLabel" type="Label" parent="MainPanel/LayoutFrame/Layout"]
 layout_mode = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_bold_sp1")
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.45, 0.9, 1, 0.95)
 text = "ARMA LA TRADUCCIÓN"
 
-[node name="AnswerArea" type="MarginContainer" parent="MainPanel/Layout"]
+[node name="AnswerArea" type="MarginContainer" parent="MainPanel/LayoutFrame/Layout"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="AnswerSlotsZone" type="Container" parent="MainPanel/Layout/AnswerArea"]
+[node name="AnswerSlotsZone" type="Container" parent="MainPanel/LayoutFrame/Layout/AnswerArea"]
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("10_WordGridCont")
@@ -295,10 +301,9 @@ Spacing = Vector2(8, 8)
 Padding = Vector4i(16, 16, 12, 12)
 ChildAlignment = 0
 MinHeight = 70.0
-FitHeight = true
 Background = SubResource("StyleBoxFlat_answer")
 
-[node name="AnswerZone" type="Container" parent="MainPanel/Layout/AnswerArea"]
+[node name="AnswerZone" type="Container" parent="MainPanel/LayoutFrame/Layout/AnswerArea"]
 layout_mode = 2
 mouse_filter = 0
 script = ExtResource("11_WordDropZone")
@@ -307,17 +312,15 @@ Spacing = Vector2(8, 8)
 Padding = Vector4i(16, 16, 12, 12)
 ChildAlignment = 0
 MinHeight = 70.0
-FitHeight = true
 
-[node name="BankLabel" type="Label" parent="MainPanel/Layout"]
+[node name="BankLabel" type="Label" parent="MainPanel/LayoutFrame/Layout"]
 layout_mode = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_bold_sp1")
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.78, 0.62, 1, 0.95)
 text = "FRAGMENTOS DISPONIBLES"
 
-[node name="WordBank" type="Container" parent="MainPanel/Layout"]
+[node name="WordBank" type="Container" parent="MainPanel/LayoutFrame/Layout"]
 layout_mode = 2
 mouse_filter = 0
 script = ExtResource("11_WordDropZone")
@@ -326,16 +329,13 @@ Spacing = Vector2(8, 8)
 Padding = Vector4i(16, 16, 12, 12)
 ChildAlignment = 1
 MinHeight = 124.0
-FitHeight = true
 Background = SubResource("StyleBoxFlat_bank")
 
 [node name="CloseButton" type="Button" parent="MainPanel"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = -114.0
 offset_top = 38.0
 offset_right = -52.0
@@ -368,7 +368,6 @@ offset_left = 18.0
 offset_right = -18.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_display_sp1")
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -432,7 +431,6 @@ offset_left = 18.0
 offset_right = -18.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_display_sp1")
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -496,7 +494,6 @@ offset_left = 18.0
 offset_right = -18.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_display_sp1")
 theme_override_font_sizes/font_size = 21
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -528,7 +525,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = 24.0
+offset_top = 136.0
 offset_right = -24.0
 offset_bottom = -24.0
 grow_horizontal = 2
@@ -577,7 +574,6 @@ offset_top = 52.0
 offset_right = -90.0
 offset_bottom = 104.0
 grow_horizontal = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_display_sp2")
 theme_override_font_sizes/font_size = 36
 theme_override_colors/font_color = Color(0.35, 1, 0.52, 1)
@@ -601,10 +597,8 @@ offset_right = -90.0
 offset_bottom = -126.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_font_sizes/font_size = 23
 theme_override_colors/font_color = Color(0.9, 0.91, 0.96, 1)
-text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -659,7 +653,6 @@ offset_left = 18.0
 offset_right = -18.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_display_sp1")
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -713,7 +706,6 @@ offset_left = 18.0
 offset_right = -18.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_display_sp1")
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -767,7 +759,6 @@ offset_left = 18.0
 offset_right = -18.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_fonts/font = SubResource("FontVariation_display_sp1")
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 1, 1, 1)
