@@ -6,9 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 G3MM4 is a mobile narrative-detective game for learning English, built in **Godot 4.8 .NET (C#)** on the `godot` branch. The player is a robot detective whose language module only understands Spanish, and progresses through LLM-driven interrogations, translation puzzles and collecting vocabulary "rune shards". LLM inference is Gemma: Ollama on desktop and in the editor, LiteRT-LM on-device on Android.
 
-The game was ported 1:1 from Unity 6.7, and the port is finished. **The Unity version is not a spec** (Angi, 2026-12-16): it was very incomplete and badly built, and the work now is fixing the game, not preserving it. "Unity did it this way" is never a reason to keep a behavior or to call it expected; judge by the design (GDD, lore) and by what plays well, and fix what doesn't. Unity stays on `main` (and in `Assets/` on this branch, untouched) only to look up what something was meant to do. `godot/PORTING.md` holds the port conventions (Unity → Godot mapping, world scale, inference access) and `godot/PORTING-STATUS.md` maps every Unity script, scene, prefab and asset to its Godot counterpart, with every deviation and deliberate bug fix.
+The game was ported 1:1 from Unity 6.7, and the port is finished. **The Unity version is not a spec** (Angi, 2026-12-16): it was very incomplete and badly built, and the work now is fixing the game, not preserving it. "Unity did it this way" is never a reason to keep a behavior or to call it expected; judge by the design (GDD, lore) and by what plays well, and fix what doesn't. The Unity project was removed from this branch on 2026-12-16 (commit `b339a14`); it lives only in git history (and on `main` for now), to look up what something was meant to do. `godot/PORTING.md` holds the port conventions (Unity → Godot mapping, world scale, inference access) and `godot/PORTING-STATUS.md` maps every Unity script, scene, prefab and asset to its Godot counterpart, with every deviation and deliberate bug fix; its Unity paths refer to that history.
 
-The maintained documentation lives in `documentacion/` (Spanish). Start from `documentacion/README.md`, and read `documentacion/Systems/<system>.md` before touching a system; each one ends with a «Diferencias con Unity» list. `documentacion/CONTRIBUTING.md` has step-by-step recipes (new NPC / shard / case / prompt / runtime script / test). `documentacion/AGENTS-godot-base.md` holds the team's agent rules, summarized below. The docs can lag the code, so check claims against the source.
+The maintained documentation lives in `documentacion/` (Spanish). Start from `documentacion/README.md`, and read `documentacion/Systems/<system>.md` before touching a system; most end with a «Historia del port» list of what changed from Unity (history, no new entries needed). `documentacion/CONTRIBUTING.md` has step-by-step recipes (new NPC / shard / case / prompt / runtime script / test). `documentacion/AGENTS-godot-base.md` holds the team's agent rules, summarized below. The docs can lag the code, so check claims against the source.
 
 The world lore is an Obsidian vault at `documentacion/G3mm4 world/`. A companion novel (Spanish, in progress) lives in its `Novela/` folder. Before writing or continuing the novel, read `Novela/LEEME_Agentes.md`; it holds the workflow, conventions and Angi's rules (no spoilers to her, no `agy` for prose).
 
@@ -30,7 +30,7 @@ Toolchain: Godot 4.8 .NET at `~/.local/bin/godot`, the .NET 10 SDK (`dotnet`) vi
 - Screenshot (needs the desktop display, not `--headless`): `godot --path godot --resolution 1920x1080 res://Tools/Screenshot.tscn -- --scene=res://Scenes/Lobby.tscn --out=/abs/path.png --frames=60`. On Hyprland the window is tiled and the PNG comes out at the tile size: for the run, create an uncommitted `godot/override.cfg` with `[display]` / `window/size/resizable=false`, and delete it afterwards.
 - Open the editor: `godot --path godot -e`. Play: `godot --path godot` (main scene `Scenes/Lobby.tscn`).
 
-Unity's Play Mode checks are now these flow tests and screenshots. Anything they don't cover (touch input, Android, most UI details) needs a manual run in the editor. Say what you verified and what you didn't. Live-Ollama flow tests can fail once on a slow model answer; rerun before blaming code.
+Anything the flow tests and screenshots don't cover (touch input, Android, most UI details) needs a manual run in the editor. Say what you verified and what you didn't. Live-Ollama flow tests can fail once on a slow model answer; rerun before blaming code.
 
 LLM setup:
 - Desktop: Ollama at `http://localhost:11434` with `ollama pull gemma4:e2b`. Every case and test scene instances `Scenes/System/GemmaEngine.tscn` (`GemmaEngine`: Ollama off-device, LiteRT-LM on Android).
@@ -48,14 +48,14 @@ godot/
   Data/<Kind>/        .tres content: Cases, NPCs, RuneShards, Prompts, HelpTokens, Lobby, Shards, Reconstruction, Detective
   Art/ Audio/ Fonts/  imported assets; UI/G3MM4Theme.tres is the shared theme
   Tests/<System>/     NUnit tests of Core (G3MM4.Core.Tests.csproj), fakes in Tests/Support
-  Tools/              ValidateData, Screenshot, event_map.py, convert_unity_data.py, convert_unity_anims.py
+  Tools/              ValidateData, Screenshot, event_map.py
   addons/g3mm4_android_llm/   editor + export plugin for the Android LLM runtimes
 ```
 
 - Systems keep Unity's names: Cases, Chat, Detective, Inference, Interrogation, Lobby, Player, Prompts, Reconstruction, Shards, Shared, Translation.
 - Tests call Core directly (no reflection, unlike Unity). Anything decidable without the engine goes in Core with a test.
 - Commit the `*.import` and `*.uid` files Godot writes next to assets and scripts: they carry import settings and the stable ids scenes refer to.
-- `Tools/convert_unity_data.py` and `convert_unity_anims.py` regenerate `Data/` and the SpriteFrames from `Assets/`. They overwrite their output: once a `.tres` is edited in Godot, don't re-run them over it.
+- The `.tres` under `Data/` and `Art/` are the source: edit them in Godot (or by hand). The Unity converters that first generated them were removed with the Unity project. Painted animation SpriteFrames are rewritten by `Tools/WanAnimate` (`instalar-hoja`).
 - **Renames are dangerous.** An `[Export]` renamed in C# silently drops its value in every `.tres`/`.tscn`; a renamed node breaks `NodePath`s and `%Unique` lookups. Grep the old name in `godot/` (scripts, `.tscn`, `.tres`) before renaming.
 
 ## Architecture
@@ -121,5 +121,5 @@ godot/
 
 ## Tools
 
-- Character animations (walk, idle) are painted with Wan 2.2 Animate: `Tools/WanAnimate/README.md` (the `animar-personaje` skill). `Tools/WanAnimate/rehacer_caminar.sh` rebuilds G3MM4's installed walk from inputs kept in the repo. The tool installs a sheet into `Assets/Gemma/Graphics/...`; the README explains copying it to `godot/Art/...`.
+- Character animations (walk, idle) are painted with Wan 2.2 Animate: `Tools/WanAnimate/README.md` (the `animar-personaje` skill). `Tools/WanAnimate/rehacer_caminar.sh` rebuilds G3MM4's installed walk from inputs kept in the repo. `wananimate.py instalar-hoja` copies a sheet into `godot/Art/...` and rebuilds its animation in the SpriteFrames `.tres` named in the `anim.toml` (README, «Instalar en Godot»).
 - Fonts: Cinzel (titles, short button labels) and Rajdhani (everything read) in `godot/Fonts/`, applied through the theme.

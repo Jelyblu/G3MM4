@@ -71,7 +71,7 @@ TranslationGameUI (186 + Exports + Wiring)    TranslationPromptBuilder (static)
 - **2026-07-12** — Migrado de `GenerateStructuredAsync<TranslationPuzzle>` (Ollama `format:schema`) a **plaintext protocol** (`SOURCE=`/`TRANSLATION=`/`DISTRACTORS=` líneas + parser). El structured output nativo agrupó los tokens de forma inconsistente con `gemma4:e2b` (arrays con oraciones enteras en un elemento). El plaintext protocol es más robusto con modelos pequeños.
 - **2026-07-12** — `Difficulty` y `TopicTag` vivían como enums anidados en `TranslationGameUI`. En Godot son enums de Core (`TranslationDifficulty`, `TranslationTopicTag`), porque el prompt builder de Core los necesita sin depender de la UI.
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 - UI: prefab → escena (`TranslationUI.tscn`). El Slider es un `ProgressBar`, los Outline son bordes de `StyleBoxFlat`, espaciado y cursiva son `FontVariation`. `CanvasGroup` alpha/raycasts → `CanvasLayer.Visible`.
 - Teclas: acciones `translation_new_puzzle` (T) y `ui_cancel`. Unity sondeaba el teclado en `Update`, así que un Escape cerraba todos los paneles abiertos; ahora cierra uno, y un `Control` con foco que consuma la tecla lo bloquea.
@@ -99,7 +99,7 @@ TranslationGameUI (186 + Exports + Wiring)    TranslationPromptBuilder (static)
 ## Referencias
 
 - Código: [`godot/Game/Translation/`](../../godot/Game/Translation/), [`godot/Core/Translation/`](../../godot/Core/Translation/); tests en `godot/Tests/Translation/`
-- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Translation/`
+- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Translation/`
 - Diseño: [[GDD]] §5.4 (Translation Puzzle — comunicaciones interceptadas)
 - Contrato LLM: [[inference]]
 - Reglas de agentes: [[AGENTS-godot-base]] §3.3 (≤200 líneas), §2.2 (UI editable por diseñadores)

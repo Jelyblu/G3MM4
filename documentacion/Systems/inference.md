@@ -103,7 +103,7 @@ Carga de modelo: ModelPathResolver — carpeta externa de la app, luego user://,
 - **2026-12-11** — Runtime Android: LiteRT-LM con Gemma 4 E2B (elegido por Angi). `GemmaEngine` hereda de `OllamaEngine` para que escenas y prefabs conserven su configuración de Ollama; solo cambió el script. El modelo (2,6 GB) se copia al teléfono con `adb push` en vez de ir en el APK. CPU hasta declarar las librerías de OpenCL para GPU.
 - **2026-04-22** — `format: schema` en Ollama con `pattern`, `enum`, `minItems/maxItems` para constraints hard. Combinado con few-shot examples en el prompt, elimina errores de tokenización con modelos pequeños.
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 Del port a Godot (detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md), filas de Inference, y en [`godot/PORTING.md`](../../godot/PORTING.md), «Inference access»):
 
@@ -124,7 +124,7 @@ Del port a Godot (detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STA
 
 > [!bug] Ollama deja de contestar tras cancelar una petición (2026-12-16, Godot; Unity está expuesto igual)
 > **Causa raíz:** un fallo de Ollama 0.40.19, no del juego. Si el cliente corta una petición mientras Ollama la responde (justo al salir el primer token, o en mitad del streaming), a veces el runner no suelta su cerrojo: toda petición posterior acaba en `aborting completion request due to client closing the connection` tras esperar el timeout del juego (120 s), y cada intento renueva el keep-alive de 5 minutos. Medido por el revisor: ~2 cuelgues en ~380 cortes a mitad de stream con un cliente Python, y uno en el flow test de Case03, que cerraba las tarjetas 26 ms después de pedir el comentario. Unity cierra la conexión igual al cerrar una tarjeta, así que también está expuesto; Android no (usa LiteRT-LM).
-> **Fix (Godot):** el juego ya no corta nunca una petición a Ollama al cancelarla: libera el motor y lee la respuesta hasta el final para descartarla (ver «Diferencias con Unity»). Además el comentario de Marius arranca un turno más tarde, así que el gate del último escaneo ya no manda una petición para cancelarla al momento.
+> **Fix (Godot):** el juego ya no corta nunca una petición a Ollama al cancelarla: libera el motor y lee la respuesta hasta el final para descartarla (ver «Historia del port»). Además el comentario de Marius arranca un turno más tarde, así que el gate del último escaneo ya no manda una petición para cancelarla al momento.
 > **Recuperar un Ollama colgado:** `ollama stop gemma4:e2b` (o esperar 5 minutos sin pedirle nada). El timeout de cada petición ahora lo sugiere en su mensaje.
 > **Verificado:** tests de Core contra un servidor falso que detecta cortes (`OllamaCancelTests`, fallan con el código anterior); una sonda contra el Ollama real que cancela peticiones a los 0–60 ms y a mitad de stream y comprueba que cada petición siguiente contesta; los flow tests de los tres casos con Ollama. **No verificado:** si una versión más nueva de Ollama lo corrige, ni si se ha reportado aguas arriba. Unity no se ha tocado.
 
@@ -145,7 +145,7 @@ Del port a Godot (detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STA
 
 - Código: [`godot/Core/Inference/`](../../godot/Core/Inference/) y [`godot/Game/Inference/`](../../godot/Game/Inference/); plugins en `godot/android/plugins/`
 - Tests: `godot/Tests/Inference/`
-- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Inference/Runtime/`
+- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Inference/Runtime/`
 - Diseño global: [[TDD]] §3.1, §3.2, §4.1
 - Sistemas consumidores: [[interrogation]], [[translation]]
 - Reglas de agentes: [[AGENTS-godot-base]] §3.3 (límite ≤200), §6.2 (ciclo de vida, `IsInstanceValid` tras `await`)

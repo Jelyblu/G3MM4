@@ -9,9 +9,7 @@ indicacion = "prompt.txt"
 semillas = [7]
 fotogramas = 77
 hoja_pixel = "../../../PaintedAnimation/pixel/GemmaWalckCicle.png"   # da el tamaño y el apoyo de los pies
-destino = "../../../../Assets/Gemma/Graphics/Characters/G3MM4/GemmaWalckCicle.png"
-# Godot (rama godot): «instalar» copia solo a «destino». Copia también la hoja a
-#   godot/Art/Characters/G3MM4/GemmaWalckCicle.png   (ver README.md, «Instalar en Godot»)
+destino = "res://Art/Characters/G3MM4/GemmaWalckCicle.png"   # «instalar-hoja» la copia ahí, en godot/
 fps = 14
 
 [poses]
@@ -26,3 +24,9 @@ pasos = []
 
 [comprobar]
 brazos = true            # arm_identity.py: el brazo cercano tiene que alternar (PASS)
+
+[godot]                  # la animación que «instalar-hoja» rehace con la rejilla de la hoja (spriteframes.py)
+spriteframes = "res://Art/Characters/G3MM4/Animations/G3MM4.tres"
+animacion = "Walk"
+velocidad = 30.0         # se reproduce a 30/14 de «fps»: 1,2 s por ciclo, a juego con MoveSpeed (cases.md)
+pivote = [0.573, 0.5]    # cabeza del caminar sobre la del reposo; se recalcula con cada hoja nueva (cases.md)

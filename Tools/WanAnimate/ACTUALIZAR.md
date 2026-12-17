@@ -14,7 +14,7 @@ Una versión nueva puede traer mejoras, pero también cambiar el resultado sin a
 1. **Una sola cosa cada vez, en una rama.** `git switch -c actualizar-<qué>`. Si cambias tres cosas y algo empeora, no sabrás cuál fue.
 2. **Guarda las medidas de antes.** Con lo instalado:
    ```
-   uv run wananimate.py medir ../../Assets/Gemma/Graphics/Characters/G3MM4/GemmaWalckCicle.png ../../Assets/Gemma/Graphics/Characters/Aegis/AegisIdle.png
+   uv run wananimate.py medir ../../godot/Art/Characters/G3MM4/GemmaWalckCicle.png ../../godot/Art/Characters/Aegis/AegisIdle.png
    ```
 3. **Cambia la versión.**
    - Un paquete de Python: `uv add "numpy==X.Y.Z"` (actualiza `pyproject.toml` y `uv.lock`). Para ver qué hay nuevo: `uv lock --upgrade --dry-run`.

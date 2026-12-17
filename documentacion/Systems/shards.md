@@ -84,7 +84,7 @@ Encaja con el pilar del GDD §5.5: *"el equipo de G3MM4 no son armas sino conoci
 
 - **2026-12-11** — Efectos de juego del loadout (no solo prompt). Las sinergias actúan por facción del NPC (`NPCProfile.FactionTag`, coincidencia exacta) porque los tags de facción de los NPCs no siguen los temas de los shards. Las bajas de cooperación no se acumulan entre sinergias: aplica la mayor. El bono por usar una palabra solo cuenta si el turno no restó tensión, para premiar el uso correcto y no repetir palabras al azar. (En Unity, re-ejecutar *Seed Shard Loadout* agregaba estos efectos a configs viejas; en Godot ya están en el `.tres`.)
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 - ScriptableObject → Resource; la lógica del loadout (`ShardLoadout`, `ShardSynergyResolver`, `ShardLoadoutSession`…) está en Core y trabaja sobre `IRuneShard`.
 - `ShardLoadoutConfig.CreateLoadout()` es nuevo.
@@ -106,6 +106,6 @@ Encaja con el pilar del GDD §5.5: *"el equipo de G3MM4 no son armas sino conoci
 - Código: [`godot/Core/Shards/`](../../godot/Core/Shards/), [`godot/Game/Shards/Data/`](../../godot/Game/Shards/Data/)
 - Datos: `godot/Data/Shards/RuneShardCatalog.tres`, `ShardLoadoutConfig.tres`, `godot/Data/RuneShards/Case0N/*.tres`
 - Tests: `godot/Tests/Shards/` (`ShardLoadoutTests`, `ShardSynergyResolverTests`) y `godot/Tests/Interrogation/InterrogationLoadoutContextTests.cs`
-- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Shards/`
+- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Shards/`
 - Diseño: [[GDD]] §5.5 (Data Shards/Loadout), [[TDD]] §4.4 (Rune Shards)
 - Consumidores: [[cases]], [[interrogation]]

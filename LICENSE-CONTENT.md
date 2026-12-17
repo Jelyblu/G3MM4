@@ -2,12 +2,12 @@ G3MM4 — content license
 =======================
 
 Scope: everything that is not source code, namely
-  - art, sprites, animations and UI graphics (Assets/Gemma/Graphics, Tools/*/refs, Tools/*/inputs),
-  - music and sound effects (Assets/Gemma/Audio),
-  - game data and writing: cases, NPCs, prompts (Assets/Gemma/Data),
+  - art, sprites, animations and UI graphics (godot/Art, Tools/*/refs, Tools/*/inputs),
+  - music and sound effects (godot/Audio),
+  - game data and writing: cases, NPCs, prompts (godot/Data),
   - the world, lore and novel (documentacion/G3mm4 world).
 Source code and tools are under the MIT License (LICENSE).
-Third-party fonts in Assets/Gemma/Fonts keep their own license (SIL Open Font License 1.1, see OFL-*.txt).
+Third-party fonts in godot/Fonts keep their own license (SIL Open Font License 1.1, see OFL-*.txt).
 
 Most of this content was made with generative AI under human direction, selection and editing. To the
 extent any rights exist in it, they are licensed under Creative Commons Attribution 4.0 International

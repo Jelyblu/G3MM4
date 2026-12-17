@@ -86,7 +86,7 @@ Escena: godot/Scenes/Characters/G3MM4.tscn
 - **Hacia abajo**: física 2D de Godot (consulta de punto), el InputMap (`pointer_press`).
 - **Terceros**: ninguno.
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 - `Rigidbody2D` + `MovePosition` → `RigidBody2D` con velocidades en `_IntegrateForces`; en `Free2D` la velocidad cubre el paso para que el solver la barra. La interpolación de Unity es `physics/common/physics_interpolation` en todo el proyecto.
 - Escala del mundo: 1 unidad = 100 px, Y hacia abajo. La escala del prefab (2.397) vive en un hijo `Rig` porque los cuerpos físicos no se escalan; la cápsula lleva la escala horneada.
@@ -105,7 +105,7 @@ Escena: godot/Scenes/Characters/G3MM4.tscn
 ## Referencias
 
 - Código: [`godot/Game/Player/`](../../godot/Game/Player/), [`godot/Core/Player/`](../../godot/Core/Player/)
-- Escena: `godot/Scenes/Characters/G3MM4.tscn`; animaciones generadas por `godot/Tools/convert_unity_anims.py`
-- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Player/Runtime/`, prefab `Assets/Gemma/Prefabs/Characters/G3MM4.prefab`
+- Escena: `godot/Scenes/Characters/G3MM4.tscn`; animaciones en `godot/Art/Characters/G3MM4/Animations/G3MM4.tres` (el caminar y el reposo los reescribe `Tools/WanAnimate` al instalar una hoja)
+- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Player/Runtime/`, prefab `Assets/Gemma/Prefabs/Characters/G3MM4.prefab`
 - Consumers: [[cases]] `CaseGuardInterrogationTarget2D` reusa `PointerInputReader`.
 - Reglas: [[AGENTS-godot-base]] §8 (input solo por acciones del InputMap; escala y capas de física).

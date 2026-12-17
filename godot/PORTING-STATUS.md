@@ -1,5 +1,7 @@
 # Porting status
 
+> **Port finished (2026-12-16).** The Unity project was removed from this branch in commit `b339a14`, together with the converters (`godot/Tools/convert_unity_data.py`, `convert_unity_anims.py`, `unity_data/`, `unity_anims/`). Every Unity path in this file, and every mention of those converters, refers to git history (`git show b339a14^:<path>`). Unity is no longer the reference for how the game should behave (see `CLAUDE.md`). The `.tres` in `godot/Data/` and `godot/Art/` are now the source and are edited in Godot.
+
 One row per Unity item. Fill `Godot` with the path that replaces it, or `—` plus the reason in `Notes`. Status: `todo`, `done`, `n/a`.
 
 ## Runtime scripts

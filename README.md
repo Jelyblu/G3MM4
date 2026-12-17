@@ -12,7 +12,7 @@ Docs are in Spanish; code and comments are in English.*
 
 - **El juego** (Godot 4.8 .NET, C#), en `godot/`: `Core/` (lógica sin motor, con tests), `Game/` (nodos y
   recursos), `Scenes/` (escenas) y `Data/` (contenido en `.tres`). Es un port 1:1 del proyecto Unity, que
-  sigue en la rama `main` (y en `Assets/`) como referencia; qué cambió y por qué está en
+  se quitó del repositorio el 16-dic-2026 y queda solo en el historial de git; qué cambió y por qué está en
   `godot/PORTING-STATUS.md`.
 - **Inferencia en el dispositivo:** `godot/Core/Inference/` y `godot/Game/Inference/`, detrás de una
   interfaz común (`IInferenceEngine`) con motores para Ollama, Android (plugin LiteRT-LM en

@@ -9,9 +9,7 @@ indicacion = "prompt.txt"
 semillas = [42]
 fotogramas = 77
 hoja_pixel = "../../../PaintedAnimation/pixel/GemmaIdle0.png"
-destino = "../../../../Assets/Gemma/Graphics/Characters/G3MM4/GemmaIdle0.png"
-# Godot (rama godot): «instalar» copia solo a «destino». Copia también la hoja a
-#   godot/Art/Characters/G3MM4/GemmaIdle0.png   (ver README.md, «Instalar en Godot»)
+destino = "res://Art/Characters/G3MM4/GemmaIdle0.png"
 fps = 12
 
 [poses]
@@ -20,3 +18,7 @@ ciclo = "ninguno"
 
 [limpieza]
 pasos = ["smoothsway", "plantfeet"]
+
+[godot]                  # la animación que «instalar-hoja» rehace con la rejilla de la hoja (spriteframes.py)
+spriteframes = "res://Art/Characters/G3MM4/Animations/G3MM4.tres"
+animacion = "Idle"       # sin «velocidad»: usa «fps»; sin «pivote»: el centro de la celda

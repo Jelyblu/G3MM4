@@ -9,13 +9,13 @@ summary: Cómo añadir contenido y código nuevo al proyecto Godot respetando la
 
 Esta guía consolida los **patrones establecidos** para añadir contenido y código al juego en Godot 4.8 .NET (rama `godot`, carpeta `godot/`). Antes de improvisar un enfoque nuevo, comprueba si tu caso encaja aquí. La regla general: **contenido nuevo = un `.tres` editable, no código nuevo**.
 
-Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`TDD.md`](TDD.md), el `Systems/*.md` del sistema que vas a tocar y, para entender de dónde viene cada pieza, [`godot/PORTING.md`](../godot/PORTING.md). El proyecto Unity sigue en `main` como referencia; esta guía ya no lo usa.
+Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`TDD.md`](TDD.md), el `Systems/*.md` del sistema que vas a tocar y, para entender de dónde viene cada pieza, [`godot/PORTING.md`](../godot/PORTING.md). El proyecto Unity se quitó del repositorio el 16-dic-2026 y queda solo en el historial de git.
 
 **Crear un recurso en el editor de Godot:** panel *FileSystem* (*Sistema de archivos*) → clic derecho en la carpeta → *Create New > Resource…* (*Crear nuevo > Recurso…*; abajo, «Recurso…») → busca el tipo (`NPCProfile`, `RuneShard`, `CaseData`, `PromptAsset`…; aparecen porque son `[GlobalClass]`) → guárdalo como `.tres`. También vale duplicar un `.tres` parecido (clic derecho → *Duplicate…*) y cambiar sus campos, que es lo más rápido. Los `.tres` son texto: se revisan con `git diff`.
 
 **Comprobar datos siempre que toques `Data/`:** `godot --headless --path godot res://Tools/ValidateData.tscn` (desde la raíz). Falla si un `.tres` apunta a un archivo que no existe, si un recurso perdió su script o si hay un `null` donde hace falta una referencia.
 
-> No vuelvas a ejecutar `godot/Tools/convert_unity_data.py` después de editar `.tres` en Godot: regenera `godot/Data/` desde `Assets/` y pisa los cambios.
+> Los `.tres` de `godot/Data/` son la fuente: se editan en Godot (o a mano). Los conversores desde Unity que los generaron se retiraron con el proyecto Unity.
 
 ---
 
@@ -261,4 +261,4 @@ git log --oneline -20   # ver historial
 git reset --hard <sha>  # rollback duro (destructivo)
 ```
 
-El proyecto Unity completo, de referencia, está en la rama `main`.
+El proyecto Unity completo queda en el historial de git (se quitó en el commit `b339a14`, 16-dic-2026).

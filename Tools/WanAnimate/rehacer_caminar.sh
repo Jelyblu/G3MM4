@@ -2,7 +2,8 @@
 # Rebuilds G3MM4's installed walk (GemmaWalckCicle.png) from the inputs saved in inputs/walk/.
 # Needs ComfyUI running on :8188 (see README.md, "Setup"). Takes ~5 min on an RTX 5070.
 # ComfyUI is read from $COMFYUI_DIR (default ~/ComfyUI).
-# Usage: rehacer_caminar.sh [work dir=$COMFYUI_DIR/output/g3mm4/rebuild]  [--install]  (copies the sheet into Assets)
+# Usage: rehacer_caminar.sh [work dir=$COMFYUI_DIR/output/g3mm4/rebuild]  [--install]
+#   --install copies the sheet into godot/Art and rebuilds the Walk animation of G3MM4.tres (spriteframes.py)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
 COMFY=${COMFYUI_DIR:-$HOME/ComfyUI}; export COMFYUI_DIR=$COMFY
@@ -30,6 +31,6 @@ $PY "$HERE/pack.py" "$OUT/anim_walk_rebuild_s${SEED}_" "$REPO/Tools/PaintedAnima
 $PY "$HERE/preview.py" walk_sheet.png walk_strip.png walk.gif 14
 echo "sheet: $WORK/walk_sheet.png (seed $SEED)"
 if [[ " $* " == *" --install "* ]]; then
-  cp walk_sheet.png "$REPO/Assets/Gemma/Graphics/Characters/G3MM4/GemmaWalckCicle.png"
-  echo "installed. Recompute the walk pivot (head over the idle's head) and _moveSpeed: see documentacion/Systems/cases.md"
+  $PY "$HERE/wananimate.py" instalar-hoja "$HERE/inputs/walk/anim.toml" --hoja "$WORK/walk_sheet.png"
+  echo "Recompute the walk pivot (pivote in inputs/walk/anim.toml) and MoveSpeed: see documentacion/Systems/cases.md"
 fi

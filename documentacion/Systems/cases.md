@@ -90,7 +90,7 @@ El orden lo define `CaseData.Objectives`. `CompleteCurrentObjective()` avanza al
 - **`CameraFollow2D`:** la cámara sigue a G3MM4 en X entre -2,5 y 1.
 - **Luces 2D y posprocesado:** una luz global algo tenue y cuatro puntos de color sobre el loto, el ascensor, el bar y los ventanales (`Case01HotelAtmosphere`). El volumen `Rendering/Case01HotelVolume.asset` lleva bloom, viñeta y un poco de contraste. Se crea una sola vez, así que lo ajustado en el Inspector se conserva.
 - **Objetos:** el terminal, la campanilla, la placa del 404 y la caja de señales se recolocan sobre el dibujo nuevo (`Case01HotelProps`). El resto de objetos conserva su posición.
-- **Personajes repintados** (en Godot: `godot/Art/Characters/`, `SpriteFrames` generados por `godot/Tools/convert_unity_anims.py`; la velocidad del caminar es `MoveSpeed` = 196 px/s en `Scenes/Characters/G3MM4.tscn`; cómo instalar una hoja nueva: `Tools/WanAnimate/README.md`, «Instalar en Godot») desde su pixel art con img2img de Z-Image (`/sdapi/v1/img2img`; el endpoint `/v1/images/edits` del servidor se cae con una violación de segmento):
+- **Personajes repintados** (en Godot: `godot/Art/Characters/`, `SpriteFrames` en `Animations/*.tres`, que `Tools/WanAnimate` reescribe al instalar una hoja; la velocidad del caminar es `MoveSpeed` = 196 px/s en `Scenes/Characters/G3MM4.tscn`; cómo instalar una hoja nueva: `Tools/WanAnimate/README.md`, «Instalar en Godot») desde su pixel art con img2img de Z-Image (`/sdapi/v1/img2img`; el endpoint `/v1/images/edits` del servidor se cae con una violación de segmento):
   - **Caminar y reposo de G3MM4 (`GemmaWalckCicle`, `GemmaIdle0`): Wan 2.2 Animate**, un modelo de vídeo que anima UNA pintura de referencia con el movimiento de un vídeo de pose. Genera todos los fotogramas juntos, así que el diseño no cambia de uno a otro (no repinta cada fotograma por separado) y el cuerpo se deforma como un cuerpo: nada de piezas rígidas ni cortes en las articulaciones. Corre en local, en ComfyUI (carpeta en `COMFYUI_DIR`), en unos 4 minutos por animación. Herramientas y pasos en `Tools/WanAnimate/README.md`.
     - El movimiento sale del pixel art original: las poses se detectan con DWPose sobre los fotogramas pintados que lo siguen. DWPose confunde la pierna izquierda con la derecha en las vistas laterales y se inventa el brazo tapado; `fixposes.py` elige el etiquetado de toda la secuencia que mantiene cada extremidad en su trayectoria y cierra el ciclo, rehace el brazo lejano con el cercano desfasado medio ciclo y suaviza el movimiento.
     - Se generan 77 fotogramas (dos ciclos y algo) y se usa el segundo: el primero arranca menos estable. La misma pose en la vuelta siguiente difiere en 3,3 de media, frente a 8 entre dos fotogramas seguidos, y los 5 primeros fotogramas del ciclo se funden con los de la vuelta siguiente moviéndolos con flujo óptico (fundirlos sin más dejaba piernas fantasma), así que el último pasa al primero sin salto.
@@ -177,7 +177,7 @@ Relacionado: [[lobby]] (`LobbyController.Resolve`, la misma regla para el autolo
 | Persistencia entre partidas (save) | 🟡 | El progreso del caso en curso no se guarda; al terminarlo, el Lobby guarda finales y shards (ver [[lobby]]). |
 | Múltiples casos activos | 🔴 | Solo puede haber un controlador persistido a la vez, y la Habitación 404 lo comparte por `Resolve`. Los nodos de las escenas de caso ya no dependen de eso: llevan su controlador cableado. |
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md) (filas de Cases y de los `Case0x` del editor):
 
@@ -218,7 +218,7 @@ Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md) (filas de 
 ## Referencias
 
 - Código: [`godot/Game/Cases/`](../../godot/Game/Cases/) (nodos y UI), [`godot/Core/Cases/`](../../godot/Core/Cases/) (lógica), tests en `godot/Tests/Cases/`
-- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Cases/`
+- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Cases/`
 - Diseño: [[GDD]] §4 (bucle principal), §5.5 (Data Shards/Loadout), [[TDD]] §4.3 (Case Flow)
 - Sistemas conectados: [[interrogation]], [[shards]], [[translation]]
 - Datos activos: `godot/Data/Cases/*.tres`

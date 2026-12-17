@@ -2,7 +2,7 @@
 
 > **Género:** RPG cyberpunk / detective / aventura narrativa educativa
 > **Plataforma:** Móvil (Android / iOS) con inferencia LLM on-device
-> **Motor:** Unity 6.7 LTS · C# · Universal Render Pipeline
+> **Motor:** Godot 4.8 .NET · C# (portado desde Unity 6.7 en dic-2026)
 > **Modelo:** Gemma (vía MediaPipe en dispositivo / Ollama en desarrollo)
 > **Idioma objetivo:** Inglés · **Idioma nativo del jugador:** Español
 > **Pilar de diseño:** *Aprender el idioma de la ciudad es calibrar tu software. No sabes inglés porque estás rota — y arreglarte es el juego.*
@@ -120,7 +120,7 @@ El "equipo" de G3MM4 no son armas sino **módulos de lenguaje instalados**.
 
 ## 6. Sistema de NPCs
 
-Cada NPC es un `ScriptableObject` (`NPCProfile`) con:
+Cada NPC es un recurso `.tres` (`NPCProfile`) con:
 
 - Nombre, avatar, facción.
 - Hostilidad base (−1.0 a +1.0).
@@ -151,7 +151,7 @@ Gemma nunca devuelve texto plano al gameplay. Devuelve un DTO C# tipado:
 
 - `InterrogationResponse` — duelos dialectales.
 - `TranslationPuzzle` — minijuego de traducción.
-- `CrimeReconstruction` — reconstrucción de escena generada por LLM (futuro; hoy los puzzles son ScriptableObjects de autoría).
+- `CrimeReconstruction` — reconstrucción de escena generada por LLM (futuro; hoy los puzzles son recursos `.tres` de autoría).
 - `CluePayload` — pistas escaneadas en la escena (futuro).
 - `NPCProfile`, `MissionBriefing`, etc. — iteraciones posteriores.
 
@@ -169,9 +169,9 @@ Cada DTO tiene un **JSON Schema** embebido como constante. El engine lo usa:
 
 - **Dependency Inversion:** `IInferenceEngine` desacopla plataforma de gameplay.
 - **FSM** para escenas: Oficina / Calle / Investigación / Simulación / Interrogatorio.
-- **ScriptableObjects** para System Prompts, NPCProfiles, Cases — iteración sin recompilar.
+- **Recursos `.tres`** para System Prompts, NPCProfiles, Cases — iteración sin recompilar.
 - **KISS:** scripts de gameplay ignoran JSON y HTTP. Solo ven tipos C#.
-- **Threading:** toda inferencia corre off main thread; callbacks se marshallan a Unity sync context.
+- **Threading:** toda inferencia corre off main thread; callbacks se devuelven al hilo principal.
 
 ## 8. Estado actual de implementación
 
@@ -184,10 +184,10 @@ Cada DTO tiene un **JSON Schema** embebido como constante. El engine lo usa:
 | `GenerateStructuredAsync<T>` (contrato + fallback + Ollama override) | ✅ Implementado y validado |
 | `InterrogationResponse` DTO + test | ✅ Validado end-to-end en inglés |
 | `TranslationPuzzle` DTO + test | ✅ Implementado (iterando prompt para tokenización correcta) |
-| Reconstrucción de escena (puzzles de autoría, `Systems/reconstruction.md`) | ✅ Implementado, pendiente validar en Play Mode |
+| Reconstrucción de escena (puzzles de autoría, `Systems/reconstruction.md`) | ✅ Implementado, pendiente validar jugando |
 | `CrimeReconstruction` DTO (puzzles generados por LLM) | ⏳ Pendiente |
 | `CluePayload` DTO (escaneo de escena) | ⏳ Pendiente |
-| `NPCProfile` ScriptableObject | ⏳ Pendiente |
+| `NPCProfile` como recurso | ⏳ Pendiente |
 | Sistema de turnos persistente (memoria conversacional) | ⏳ Pendiente |
 | Comunicador del detective (tutor diegético) | ✅ Implementado: briefing gratis y 3 consultas por caso (ver `Systems/detective-communicator.md`) |
 | FSM de escenas | ⏳ Pendiente |
@@ -198,7 +198,7 @@ Cada DTO tiene un **JSON Schema** embebido como constante. El engine lo usa:
 
 **Fase 1 — Motor (en curso):** validar MediaPipe en dispositivo Android real.
 
-**Fase 2 — Contenido editable:** `NPCProfile` y `CaseData` como ScriptableObjects, Prompt Library.
+**Fase 2 — Contenido editable:** `NPCProfile` y `CaseData` como recursos `.tres`, Prompt Library.
 
 **Fase 3 — Vertical slice del primer caso:** un caso completo end-to-end — comunicador del detective → ir a escena → escanear pistas → interrogar sospechoso → reconstruir escena → reportar. Todas las mecánicas principales tocadas una vez.
 

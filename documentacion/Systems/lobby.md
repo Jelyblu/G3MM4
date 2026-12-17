@@ -173,7 +173,7 @@ Para cambiar medidas o colores, edita los nodos de `Scenes/Lobby.tscn` (o `CaseS
 > **Arreglo:** *despill* sobre los PNG de `Assets/Gemma/Graphics` (copiados así a `godot/Art/`): el verde de cada píxel se limita al mayor de rojo y azul, y el verde fuerte en bordes blandos se atenúa a la mitad. La paleta del juego no tiene verdes (el cian lleva el azul tan alto como el verde), así que solo cambia el halo. Se tocaron 27 archivos; tamaño, `.meta` y cortes de sprite siguen igual.
 > **Verificado:** comparación visual antes y después de las hojas más tocadas (Items, Iconos) y capturas del Lobby. No se revisaron una a una las escenas de los casos.
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md), filas de Lobby:
 

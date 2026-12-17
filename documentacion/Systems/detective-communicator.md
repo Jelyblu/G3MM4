@@ -68,7 +68,7 @@ Ya está en `Case01Test.tscn`, `Case02Test.tscn`, `Case03Test.tscn` y `Scenes/Te
 | Audio de tecleo | ⏳ | La escena trae su `AudioStreamPlayer` sin clip |
 | Costo en créditos o reputación | ⏳ | Hoy solo hay un límite de consultas |
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 - Los menús *Seed Detective Communicator*, *Build Detective Communicator Prefab* y *Add Detective Communicator to Open Scene* no existen: el recurso y la escena ya están hechos y se instancian a mano.
 - El inicio por corrutina pasa a una espera async diferida de `CaseController.Resolve` (ver [[cases]], «Cómo llega cada nodo a su `CaseController`»).
@@ -89,5 +89,5 @@ Ya está en `Case01Test.tscn`, `Case02Test.tscn`, `Case03Test.tscn` y `Scenes/Te
 
 - Código: `godot/Game/Detective/`, `godot/Core/Detective/`, escena `godot/Scenes/UI/DetectiveCommunicatorUI.tscn`
 - Tests: `godot/Tests/Detective/` (`DetectiveHintBudgetTests`, `DetectivePromptBuilderTests`, `DetectiveContextCollectorTests`)
-- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Detective/`
+- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Detective/`
 - Diseño: [[GDD]] §2, §3, §4 paso 1, §7

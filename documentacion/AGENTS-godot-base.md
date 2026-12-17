@@ -1,8 +1,8 @@
 # Documento Base para Agentes de Programación en G3MM4 (Godot)
 
-> Reglas de comportamiento para agentes de IA (Claude Code u otros) que trabajen en el port de G3MM4 a **Godot 4.8 .NET (C#)**, en la rama `godot`. Es la adaptación de [`AGENTS-unity-base.md`](AGENTS-unity-base.md), que sigue valiendo para el proyecto Unity de `main`. Las convenciones del port (mapa Unity → Godot, escala del mundo, acceso a la inferencia) están en [`godot/PORTING.md`](../godot/PORTING.md).
+> Reglas de comportamiento para agentes de IA (Claude Code u otros) que trabajen en el port de G3MM4 a **Godot 4.8 .NET (C#)**, en la rama `godot`. Nació como adaptación de las reglas del proyecto Unity, que se quitó del repositorio el 16-dic-2026 y queda solo en el historial de git. Las convenciones del port (mapa Unity → Godot, escala del mundo, acceso a la inferencia) están en [`godot/PORTING.md`](../godot/PORTING.md).
 
-> **La versión de Unity no es la referencia de cómo debe funcionar el juego** (Angi, 16-dic-2026). Estaba muy incompleta y mal hecha; el port ya está terminado y ahora se arregla el juego. «En Unity era así» nunca justifica dejar algo igual ni llamarlo comportamiento esperado: se decide por el diseño (GDD, lore) y por lo que se juega bien. Unity se consulta solo para ver qué se pretendía.
+> **La versión de Unity no es la referencia de cómo debe funcionar el juego** (Angi, 16-dic-2026). Estaba muy incompleta y mal hecha; el port ya está terminado y ahora se arregla el juego. «En Unity era así» nunca justifica dejar algo igual ni llamarlo comportamiento esperado: se decide por el diseño (GDD, lore) y por lo que se juega bien. Unity (en el historial de git) se consulta solo para ver qué se pretendía.
 
 ---
 
@@ -26,7 +26,7 @@ godot/
   Data/<Tipo>/        -- contenido en .tres (casos, NPCs, shards, prompts…)
   Art/ Audio/ Fonts/  -- recursos importados
   Tests/<Sistema>/    -- tests NUnit de Core (corren sin motor)
-  Tools/              -- conversores desde Unity, ValidateData, Screenshot
+  Tools/              -- ValidateData, Screenshot, event_map.py
 ```
 
 - Namespace = carpeta: `G3MM4.<Sistema>` en Core y `G3MM4.Game.<Sistema>` en Game. Un archivo nuevo respeta esta convención.
@@ -123,7 +123,7 @@ summary: Una línea que resume de qué trata el documento
 - `maintained` se actualiza **en el mismo turno** que el código que describe.
 - Enlazar con `[[nombre-del-doc]]`.
 - Bugs no triviales: callout `> [!bug]` con causa raíz, arreglo y qué se verificó y qué no.
-- Cada ficha de sistema lleva una lista «Diferencias con Unity» mientras el proyecto Unity siga en `main`.
+- Las listas «Diferencias con Unity» de las fichas son historia del port: se conservan bajo el título «Historia del port» y no hace falta añadirles entradas nuevas.
 
 ### 4.4 Documentar al tocar el código, no después
 

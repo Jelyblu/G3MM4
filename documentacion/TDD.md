@@ -1,6 +1,6 @@
 # G3MM4 - Technical Design Document
 
-> **Nota (16-dic-2026):** este TDD se escribió para Unity. El juego ahora es un proyecto Godot 4.8 .NET (`godot/`, rama `godot`) portado 1:1; la arquitectura de módulos sigue valiendo, pero las rutas y tipos de Unity de abajo tienen su equivalente en [`godot/PORTING-STATUS.md`](../godot/PORTING-STATUS.md), y el estado actual de cada sistema está en `Systems/`.
+> **Nota (16-dic-2026):** este TDD se escribió para Unity. El juego ahora es un proyecto Godot 4.8 .NET (`godot/`, rama `godot`) portado 1:1, y el proyecto Unity se quitó del repositorio ese mismo día (queda en el historial de git). La arquitectura de módulos sigue valiendo, pero las rutas y tipos de Unity de abajo son historia: su equivalente está en [`godot/PORTING-STATUS.md`](../godot/PORTING-STATUS.md), y el estado actual de cada sistema en `Systems/`. Para la estructura de hoy, `CLAUDE.md` («Layout»).
 
 > Estado: borrador inicial  
 > Proyecto Unity: `Gemma/`  
@@ -18,7 +18,7 @@ El proyecto esta en fase de prototipo tecnico. Ya existen pruebas de inferencia 
 La raiz de codigo y assets propios del juego es:
 
 ```text
-Assets/G3MM4/                        Codigo del juego (AGENTS-unity-base §2.1)
+Assets/G3MM4/                        Codigo del juego
   Gameplay/
     <Sistema>/
       Runtime/                         MonoBehaviours, DTOs, tipos runtime
@@ -348,7 +348,7 @@ Limitacion importante: como `StubEngine` devuelve respuestas enlatadas, esta esc
 - Instancias de ScriptableObjects (.asset con datos concretos): `Assets/Gemma/Data/`.
 - Escenas de prueba manual: `Assets/Gemma/Scenes/Test`.
 - Escenas exploratorias: `Assets/Gemma/Scenes/Prototype`.
-- Limite duro de tamanio por script: ~200 lineas (AGENTS-unity-base §3.3).
+- Limite duro de tamanio por script: ~200 lineas ([`AGENTS-godot-base.md`](AGENTS-godot-base.md)).
 
 No se deben crear nuevos assets propios de codigo en `Assets/Scripts`, `Assets/Gemma/Scripts` (carpeta legacy eliminada en Fase 2 del refactor) ni namespaces `Gemma.*` — la migracion a `G3MM4.*` es completa y unica direccion valida.
 

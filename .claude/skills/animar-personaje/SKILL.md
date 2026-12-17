@@ -20,13 +20,12 @@ Reglas que han costado caro aprenderlas:
 5. **Guarda lo que hace falta para rehacerla** en `Tools/WanAnimate/inputs/<animación>/` (fotogramas guía,
    puntos de DWPose, indicación) y anota la semilla. Una animación que solo existe en tu disco no se puede
    repetir.
-6. **El juego está en Godot** (rama `godot`). `instalar-hoja` solo copia al `destino` de Unity
-   (`Assets/Gemma/Graphics/...`): copia también la hoja a su gemela en `godot/Art/...` (cada `anim.toml` la
-   lleva en un comentario). Si cambian el pivote o los cortes, cámbialos en el `.meta` de Unity y regenera con
-   `python3 godot/Tools/convert_unity_anims.py`; la velocidad del caminar es `MoveSpeed` de
-   `godot/Scenes/Characters/G3MM4.tscn`, en px/s. Pasos en el README, «Instalar en Godot».
+6. **Instalar es un comando:** `uv run wananimate.py instalar-hoja <anim.toml> --semilla N` copia la hoja a su
+   `destino` en `godot/Art/...` y rehace su animación en el `SpriteFrames` de la tabla `[godot]` (velocidad,
+   pivote y rejilla salen de ahí). No edites los `.tres` de animación a mano. La velocidad del caminar es
+   `MoveSpeed` de `godot/Scenes/Characters/G3MM4.tscn`, en px/s. Pasos en el README, «Instalar en Godot».
 7. Generar ocupa la gráfica unos 4 minutos y necesita ComfyUI abierto (`curl -s localhost:8188/system_stats`), en la carpeta de `COMFYUI_DIR`.
-   Si el editor de Godot (o Unity) está abierto, avisa a Angi: compiten por la VRAM.
+   Si el editor de Godot está abierto, avisa a Angi: compiten por la VRAM.
 8. **Antes de instalar, un juez independiente:** un subagente con `model: fable` que recibe las hojas de antes y
    después como «A» y «B» (sin tu opinión), mide y escribe un informe con números. Pídele un resumen corto y el
    informe en un archivo. Funcionó con los saltos del caminar y con los pies del reposo.
