@@ -6,7 +6,9 @@ using Godot;
 namespace G3MM4.Game.Cases
 {
     /// <summary>
-    /// Hover and click for every <see cref="CaseInterestObject2D"/> in the scene: the object
+    /// Hover and click for every <see cref="CaseInterestObject2D"/> in the scene (the members of
+    /// <see cref="CaseInterestObject2D.Group"/>; seeing all of them is the design, so the scene
+    /// lists none, and a new object works without rewiring): the object
     /// under the pointer is highlighted, and a press scans it. Unity polled the pointer each
     /// frame through the camera; here the hover follows the viewport's mouse position through
     /// the canvas transform and the press arrives as an unhandled input event, so a click that
@@ -83,8 +85,8 @@ namespace G3MM4.Game.Cases
 
         public void RefreshObjects()
         {
-            _objects = SceneQuery.FindAll<CaseInterestObject2D>(GetTree());
-            _guards = SceneQuery.FindAll<CaseGuardInterrogationTarget2D>(GetTree());
+            _objects = SceneGroup.Members<CaseInterestObject2D>(GetTree(), CaseInterestObject2D.Group);
+            _guards = SceneGroup.Members<CaseGuardInterrogationTarget2D>(GetTree(), CaseGuardInterrogationTarget2D.Group);
         }
 
         // Unity polled guards and objects separately, so a press on Aegis-7 over the WINE glass did

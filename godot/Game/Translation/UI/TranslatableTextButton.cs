@@ -64,10 +64,8 @@ namespace G3MM4.Game.Translation.UI
 
         private void OnTranslateClicked()
         {
-            if (TranslationUi == null || !IsInstanceValid(TranslationUi))
-                TranslationUi = GetTree().GetFirstNodeInGroup(TranslationGameUI.Group) as TranslationGameUI;
-
-            if (TranslationUi == null || _label == null)
+            // Configured by the TranslatableTextBinder that created this button.
+            if (TranslationUi == null || !IsInstanceValid(TranslationUi) || _label == null)
                 return;
 
             string sourceText = TextOf(_label);

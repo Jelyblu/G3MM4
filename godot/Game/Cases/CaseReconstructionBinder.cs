@@ -1,5 +1,6 @@
 using G3MM4.Cases;
 using G3MM4.Game.Reconstruction.UI;
+using G3MM4.Game.Shared;
 using G3MM4.Reconstruction;
 using Godot;
 
@@ -33,7 +34,7 @@ namespace G3MM4.Game.Cases
         public override void _EnterTree()
         {
             CaseController = CaseController.Resolve(this, CaseController);
-            ReconstructionUI ??= GetTree().GetFirstNodeInGroup(ReconstructionGameUI.Group) as ReconstructionGameUI;
+            RequiredWire.Check(this, ReconstructionUI, nameof(ReconstructionUI));
 
             if (CaseController != null)
             {

@@ -146,9 +146,10 @@ script = ExtResource("14_r")
 CaseController = NodePath("../CaseController")
 ReturnDelaySeconds = 5.0
 
-[node name="Case03_HollowayGate" type="Node" parent="." node_paths=PackedStringArray("CaseController")]
+[node name="Case03_HollowayGate" type="Node" parent="." node_paths=PackedStringArray("CaseController", "InspectionUi")]
 script = ExtResource("15_r")
 CaseController = NodePath("../Case03_Runtime/CaseController")
+InspectionUi = NodePath("../CaseInterestInspectionUI")
 Title = "Foundry Recon Complete"
 Information = "You've read the ledger and walked the slag gate. The numbers don't add up, and Foreman Holloway knows it."
 Status = "Talk to Foreman Holloway"

@@ -69,13 +69,13 @@ namespace G3MM4.Game.Cases.UI
         {
             ButtonRoot ??= Button ?? (CanvasItem)GetChildOrNull<CanvasItem>(0);
             CaseController = CaseController.Resolve(this, CaseController);
-            if (InterrogationUI == null || !IsInstanceValid(InterrogationUI))
-                InterrogationUI = SceneQuery.FindFirst<InterrogationGameUI>(GetTree());
+            if (InterrogationUI != null && !IsInstanceValid(InterrogationUI)) InterrogationUI = null;
+            RequiredWire.Check(this, InterrogationUI, nameof(InterrogationUI));
             SubscribeToInterrogation();
             if (Label != null) Label.Text = ButtonText;
         }
 
-        // The UI may be found late (it can sit in another scene), so subscription follows the resolved reference.
+        // Subscription follows the wired reference, which may be replaced at runtime.
         private void SubscribeToInterrogation()
         {
             if (InterrogationUI == _subscribedUi) return;

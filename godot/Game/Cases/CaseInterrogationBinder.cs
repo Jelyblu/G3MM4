@@ -20,8 +20,7 @@ namespace G3MM4.Game.Cases
         public override void _EnterTree()
         {
             CaseController = CaseController.Resolve(this, CaseController);
-            InterrogationUI ??= SceneQuery.FindFirst<InterrogationGameUI>(GetTree());
-            if (InterrogationUI == null) return;
+            if (!RequiredWire.Check(this, InterrogationUI, nameof(InterrogationUI))) return;
             InterrogationUI.InterrogationSucceeded += HandleSuccess;
             InterrogationUI.InterrogationFailed += HandleFailure;
         }

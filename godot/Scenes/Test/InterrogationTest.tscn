@@ -19,3 +19,8 @@ InferenceEngine = NodePath("../InferenceEngine")
 [node name="DecoderUI" parent="." instance=ExtResource("4_r")]
 layer = 20
 HideCanvasOnReady = true
+
+[node name="HackButton" parent="InterrogationUI/Canvas/MainPanel/InputBar/Row" node_paths=PackedStringArray("Decoder")]
+Decoder = NodePath("../../../../../../DecoderUI")
+
+[editable path="InterrogationUI"]

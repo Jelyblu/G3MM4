@@ -54,6 +54,7 @@ namespace G3MM4.Game.Cases.Diagnostics
             try { ok = await Run(lobby); }
             catch (Exception ex) { GD.PrintErr($"{Tag} {ex}"); }
             ok &= Check(CaseController.UnwiredWarnings == 0, $"no node fell back for a missing CaseController wire ({CaseController.UnwiredWarnings})");
+            ok &= Check(G3MM4.Game.Shared.RequiredWire.Warnings == 0, $"no required export was left unwired ({G3MM4.Game.Shared.RequiredWire.Warnings})");
             if (lobby != null && IsInstanceValid(lobby))
             {
                 lobby.ResetProgress();

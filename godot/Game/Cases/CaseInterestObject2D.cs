@@ -17,10 +17,15 @@ namespace G3MM4.Game.Cases
     /// <see cref="CaseInterestSpriteHighlighter"/>; text rendering to
     /// <see cref="CaseInterestTextBuilder"/>. Hover and clicks come from
     /// <see cref="CaseInterestInput2D"/>; the area's collision shapes are its hit area.
+    /// Every instance joins <see cref="Group"/>, which is how the input router and the
+    /// <see cref="CaseRelevantObjectGate"/> see all the objects of the scene.
     /// </summary>
     [GlobalClass]
     public partial class CaseInterestObject2D : Area2D
     {
+        /// <summary>Every interest object in the tree; joined on enter, so no scene has to list them.</summary>
+        public const string Group = "case_interest_objects";
+
         public event Action<CaseInterestObject2D, bool> Scanned;
 
         [ExportGroup("Case")]
@@ -61,10 +66,12 @@ namespace G3MM4.Game.Cases
         public Texture2D PreviewSprite => Highlighter.FirstSprite;
         public Color PreviewColor => Highlighter.FirstColor;
 
+        public override void _EnterTree() => AddToGroup(Group);
+
         public override void _Ready()
         {
             CaseController = CaseController.Resolve(this, CaseController);
-            InspectionUi ??= SceneQuery.FindFirst<CaseInterestInspectionUI>(GetTree());
+            RequiredWire.Check(this, InspectionUi, nameof(InspectionUi));
             // Unity's OnMouse* callbacks never fired (Input System only); CaseInterestInput2D drives hover and clicks.
             InputPickable = false;
             Highlighter.Cache();
@@ -162,9 +169,8 @@ namespace G3MM4.Game.Cases
 
         private void ShowInspection(bool shardWasNew)
         {
-            if (InspectionUi == null || !IsInstanceValid(InspectionUi))
-                InspectionUi = SceneQuery.FindFirst<CaseInterestInspectionUI>(GetTree());
-            InspectionUi?.Show(this, shardWasNew);
+            if (RequiredWire.Check(this, InspectionUi, nameof(InspectionUi)))
+                InspectionUi.Show(this, shardWasNew);
         }
 
         private void ApplyRestingVisual()

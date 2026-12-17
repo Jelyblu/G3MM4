@@ -16,8 +16,6 @@ namespace G3MM4.Game.Translation.UI
     [GlobalClass]
     public partial class TranslationGameUI : CanvasLayer
     {
-        public const string Group = "translation_game_ui";
-
         private IInferenceEngine _engine;
         private TranslationCanvasVisibility _visibility;
         private TranslationTracerTimer _tracer;
@@ -36,7 +34,6 @@ namespace G3MM4.Game.Translation.UI
 
         public override void _EnterTree()
         {
-            AddToGroup(Group);
             _tracer ??= new TranslationTracerTimer(TracerBar, TimerSafeColor, TimerDangerColor);
             _tracer.TimeExpired += OnTimeUp;
             if (CheckBtn != null) CheckBtn.Pressed += OnCheck;

@@ -53,6 +53,11 @@ namespace G3MM4.Game.Cases.Diagnostics
                 GD.PrintErr($"[CaseSystemsTest] {CaseController.UnwiredWarnings} node(s) fell back for a missing CaseController wire");
                 ok = false;
             }
+            if (G3MM4.Game.Shared.RequiredWire.Warnings != 0)
+            {
+                GD.PrintErr($"[CaseSystemsTest] {G3MM4.Game.Shared.RequiredWire.Warnings} required export(s) left unwired");
+                ok = false;
+            }
             GD.Print(ok ? "[CaseSystemsTest] OK" : "[CaseSystemsTest] FAILED");
 
             var args = OS.GetCmdlineUserArgs();

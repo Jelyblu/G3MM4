@@ -236,8 +236,9 @@ MinX = -250.0
 MaxX = 100.0
 OrthographicSize = 3.7407408
 
-[node name="Room404EntranceCanvas" parent="." node_paths=PackedStringArray("CaseController") instance=ExtResource("5_r")]
+[node name="Room404EntranceCanvas" parent="." node_paths=PackedStringArray("CaseController", "InterrogationUI") instance=ExtResource("5_r")]
 CaseController = NodePath("../Case01_Runtime")
+InterrogationUI = NodePath("../InferenceEngine/InterrogationUI")
 TargetScenePath = "res://Scenes/Cases/Case01Room404.tscn"
 
 [node name="Case01_Runtime" type="Node" parent="."]
@@ -269,10 +270,11 @@ IgnoreClicksOverUi = true
 
 [node name="Case01_InterestObjects" type="Node2D" parent="."]
 
-[node name="Interest_ROOM_DoorPlaque" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_ROOM_DoorPlaque" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(207.0, -35.0)
 script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
+InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("13_r")
 StartCaseIfNeeded = true
@@ -293,10 +295,11 @@ texture = ExtResource("14_r")
 position = Vector2(-2.915546, 0.628324)
 shape = SubResource("RectangleShape2D_Interest_ROOM_DoorPlaque")
 
-[node name="Interest_BOOKED_Terminal" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_BOOKED_Terminal" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(-340.0, 113.91001)
 script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
+InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("15_r")
 StartCaseIfNeeded = true
@@ -317,10 +320,11 @@ texture = ExtResource("16_r")
 position = Vector2(-1.581044, 3e-06)
 shape = SubResource("RectangleShape2D_Interest_BOOKED_Terminal")
 
-[node name="Interest_SERVICE_Bell" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_SERVICE_Bell" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(-100.0, 155.565)
 script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
+InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("17_r")
 StartCaseIfNeeded = true
@@ -341,10 +345,11 @@ texture = ExtResource("18_r")
 position = Vector2(-1.017503, 2.374178)
 shape = SubResource("RectangleShape2D_Interest_SERVICE_Bell")
 
-[node name="Interest_CLEAN_ServiceCart" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_CLEAN_ServiceCart" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(-583.0, 324.0)
 script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
+InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("19_r")
 StartCaseIfNeeded = true
@@ -365,10 +370,11 @@ texture = ExtResource("20_r")
 position = Vector2(-3.347375, 0.600124)
 shape = SubResource("RectangleShape2D_Interest_CLEAN_ServiceCart")
 
-[node name="Interest_WINE_Glass" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_WINE_Glass" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(339.4, 250.7)
 script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
+InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("21_r")
 StartCaseIfNeeded = true
@@ -389,10 +395,11 @@ texture = ExtResource("22_r")
 position = Vector2(-1.362157, 1.537772)
 shape = SubResource("RectangleShape2D_Interest_WINE_Glass")
 
-[node name="Interest_TWO_GLASSES_BarTable" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_TWO_GLASSES_BarTable" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(401.0, 312.0)
 script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
+InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("23_r")
 StartCaseIfNeeded = true
@@ -413,10 +420,11 @@ texture = ExtResource("24_r")
 position = Vector2(29.103813, 3.731239)
 shape = SubResource("RectangleShape2D_Interest_TWO_GLASSES_BarTable")
 
-[node name="Interest_ILLEGAL_SignalCache" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_ILLEGAL_SignalCache" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(590.0, 285.25)
 script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
+InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("25_r")
 StartCaseIfNeeded = true
@@ -437,10 +445,11 @@ texture = ExtResource("26_r")
 position = Vector2(4.042158, -14.841145)
 shape = SubResource("RectangleShape2D_Interest_ILLEGAL_SignalCache")
 
-[node name="Interest_SURGERY_MedCase" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_SURGERY_MedCase" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(134.0, 290.0)
 script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
+InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
 RewardShard = ExtResource("27_r")
 StartCaseIfNeeded = true
@@ -461,10 +470,11 @@ texture = ExtResource("28_r")
 position = Vector2(1.795766, 4.130294)
 shape = SubResource("RectangleShape2D_Interest_SURGERY_MedCase")
 
-[node name="Interest_Trash_BrokenNeon" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_Trash_BrokenNeon" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(-434.0, 342.2)
 script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
+InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 0
 StartCaseIfNeeded = true
 RequireShardInActiveCase = true
@@ -484,10 +494,11 @@ texture = ExtResource("29_r")
 position = Vector2(-1.578348, 6.313408)
 shape = SubResource("RectangleShape2D_Interest_Trash_BrokenNeon")
 
-[node name="Interest_Trash_EmptyTray" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController")]
+[node name="Interest_Trash_EmptyTray" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
 position = Vector2(-711.3, 247.0)
 script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
+InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 0
 StartCaseIfNeeded = true
 RequireShardInActiveCase = true

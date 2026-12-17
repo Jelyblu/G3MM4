@@ -181,9 +181,10 @@ CaseController = NodePath("..")
 LobbyScenePath = "res://Scenes/Lobby.tscn"
 ReturnDelaySeconds = 5.0
 
-[node name="Case02_SolaceGate" type="Node" parent="." node_paths=PackedStringArray("CaseController")]
+[node name="Case02_SolaceGate" type="Node" parent="." node_paths=PackedStringArray("CaseController", "InspectionUi")]
 script = ExtResource("s_gate")
 CaseController = NodePath("../Case02_Runtime")
+InspectionUi = NodePath("../CaseInterestInspectionUI")
 Title = "Silk Loom Recon Complete"
 Information = "You've read the paperwork and scanned the surgical tray. Dr. Solace will see you now."
 Status = "Talk to Dr. Solace"

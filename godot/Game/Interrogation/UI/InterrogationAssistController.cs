@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using G3MM4.Game.Prompts;
+using G3MM4.Game.Shared;
 using G3MM4.Inference;
 using G3MM4.Interrogation;
 using Godot;
@@ -57,8 +58,7 @@ namespace G3MM4.Game.Interrogation.UI
 
         public override void _EnterTree()
         {
-            Interrogation ??= FindInterrogation();
-            if (Interrogation != null)
+            if (RequiredWire.Check(this, Interrogation, nameof(Interrogation)))
             {
                 Interrogation.EncounterStarted += RequestAssist;
                 Interrogation.TurnFinished += RequestAssist;
@@ -110,13 +110,6 @@ namespace G3MM4.Game.Interrogation.UI
             _enabled = false;
             _cts?.Cancel();
             _pending = false;
-        }
-
-        private InterrogationGameUI FindInterrogation()
-        {
-            for (Node n = GetParent(); n != null; n = n.GetParent())
-                if (n is InterrogationGameUI ui) return ui;
-            return G3MM4.Game.Shared.SceneQuery.FindFirst<InterrogationGameUI>(GetTree());
         }
 
         private void ApplyMode()
