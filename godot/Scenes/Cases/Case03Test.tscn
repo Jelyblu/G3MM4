@@ -920,3 +920,5 @@ CaseController = NodePath("../Case03_Runtime/CaseController")
 InferenceEngine = NodePath("../Case03Interrogation/GemmaEngine")
 
 [editable path="Case03Interrogation"]
+
+[editable path="Case03_Canvas/Canvas/DecisionPanel"]

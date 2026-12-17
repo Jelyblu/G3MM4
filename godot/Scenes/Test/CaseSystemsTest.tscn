@@ -121,3 +121,7 @@ InferenceEngine = NodePath("../GemmaEngine")
 Target = NodePath("../Interest_WINE_Glass")
 InspectionUi = NodePath("../CaseInterestInspectionUI")
 Communicator = NodePath("../DetectiveCommunicatorUI")
+
+[editable path="CaseHUD"]
+
+[editable path="DecisionLayer/CaseDecisionPanel"]

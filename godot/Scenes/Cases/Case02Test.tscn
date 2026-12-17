@@ -1054,3 +1054,7 @@ CaseController = NodePath("../Case02_Runtime")
 InferenceEngine = NodePath("../Case02Interrogation/GemmaEngine")
 
 [connection signal="pressed" from="Case02_Canvas/Canvas/ReopenReconstructionButton" to="Case02_ReconstructionBinder" method="OpenCurrentPuzzle"]
+
+[editable path="Case02Interrogation"]
+
+[editable path="Case02_Canvas/Canvas/DecisionPanel"]

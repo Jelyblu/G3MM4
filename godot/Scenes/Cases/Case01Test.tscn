@@ -1001,3 +1001,5 @@ InferenceEngine = NodePath("../InferenceEngine/GemmaEngine")
 [editable path="InferenceEngine"]
 
 [editable path="InferenceEngine/InterrogationUI"]
+
+[editable path="CaseHUD"]
