@@ -13,7 +13,7 @@ Mecánica de "comunicaciones interceptadas" del GDD §5.4: G3MM4 recibe texto en
 
 ## Contrato público
 
-- **`TranslationGameUI`** — `CanvasLayer` raíz de `godot/Scenes/UI/TranslationUI.tscn` (y de `Scenes/UI/PrototypeUI/TranslationUI.tscn`), en el grupo `translation_game_ui`. Coordina el ciclo completo. Punto de entrada externo: `TranslateText(string sourceText)` — invocado por `TranslatableTextButton` cuando el jugador pincha "Traducir" sobre un texto del mundo.
+- **`TranslationGameUI`** — `CanvasLayer` raíz de `godot/Scenes/UI/TranslationUI.tscn` (y de `Scenes/UI/PrototypeUI/TranslationUI.tscn`). Coordina el ciclo completo. Punto de entrada externo: `TranslateText(string sourceText)` — invocado por `TranslatableTextButton` cuando el jugador pincha "Traducir" sobre un texto del mundo.
 - **`TranslationPuzzle`** — DTO plano (`source_text`, `correct_words[]`, `distractor_words[]`, `difficulty`, `topic_tag`). Ver [`TranslationPuzzle.cs`](../../godot/Core/Translation/TranslationPuzzle.cs).
 - **`TranslatableTextBinder`** — nodo hijo de la UI de traducción; escanea los `Label`/`RichTextLabel` visibles cada 0.5 s y les instancia un botón "Traducir" (`Scenes/UI/TranslateButton.tscn`) al hacer hover. Frontera del sistema con el resto del UI del juego.
 

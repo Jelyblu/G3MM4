@@ -15,8 +15,6 @@ namespace G3MM4.Game.Reconstruction.UI
     [GlobalClass]
     public partial class ReconstructionGameUI : CanvasLayer
     {
-        public const string Group = "reconstruction_game_ui";
-
         public event Action<IReconstructionPuzzle> ReconstructionSucceeded;
         public event Action<IReconstructionPuzzle> ReconstructionFailed;
 
@@ -31,7 +29,6 @@ namespace G3MM4.Game.Reconstruction.UI
 
         public override void _EnterTree()
         {
-            AddToGroup(Group);
             _tracer ??= new TranslationTracerTimer(TracerBar, TimerSafeColor, TimerDangerColor);
             _tracer.TimeExpired += HandleTimeExpired;
             if (CheckButton != null) CheckButton.Pressed += Check;

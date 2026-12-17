@@ -97,6 +97,7 @@ color = Color(0, 0, 0, 0.35)
 
 [node name="OpenButton" type="Button" parent="Root"]
 layout_mode = 1
+anchors_preset = 3
 anchor_left = 1
 anchor_top = 1
 anchor_right = 1
@@ -146,6 +147,7 @@ clip_text = true
 
 [node name="Window" type="Control" parent="Root"]
 layout_mode = 1
+anchors_preset = 3
 anchor_left = 1
 anchor_top = 1
 anchor_right = 1
@@ -178,6 +180,7 @@ color = Color(0.02, 0.02, 0.04, 0.62)
 
 [node name="Header" type="Label" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 10
 anchor_left = 0
 anchor_top = 0
 anchor_right = 1
@@ -203,6 +206,7 @@ MaxFontSize = 22
 
 [node name="HintsLabel" type="Label" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 10
 anchor_left = 0
 anchor_top = 0
 anchor_right = 1
@@ -228,6 +232,7 @@ MaxFontSize = 16
 
 [node name="CloseButton" type="Button" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 1
 anchor_left = 1
 anchor_top = 0
 anchor_right = 1
@@ -277,6 +282,7 @@ clip_text = true
 
 [node name="Divider" type="ColorRect" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 10
 anchor_left = 0
 anchor_top = 0
 anchor_right = 1
@@ -291,6 +297,7 @@ color = Color(1, 0.78, 0.36, 0.3)
 
 [node name="QuestionLabel" type="Label" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 10
 anchor_left = 0
 anchor_top = 0
 anchor_right = 1
@@ -316,6 +323,7 @@ MaxFontSize = 20
 
 [node name="AnswerLabel" type="Label" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 15
 anchor_left = 0
 anchor_top = 0
 anchor_right = 1
@@ -340,6 +348,7 @@ MaxFontSize = 22
 
 [node name="AcknowledgeButton" type="Button" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1
 anchor_right = 0.5
@@ -389,6 +398,7 @@ clip_text = true
 
 [node name="QuickButton1" type="Button" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 2
 anchor_left = 0
 anchor_top = 1
 anchor_right = 0
@@ -438,6 +448,7 @@ clip_text = true
 
 [node name="QuickButton2" type="Button" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 2
 anchor_left = 0
 anchor_top = 1
 anchor_right = 0
@@ -487,6 +498,7 @@ clip_text = true
 
 [node name="QuickButton3" type="Button" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 2
 anchor_left = 0
 anchor_top = 1
 anchor_right = 0
@@ -536,6 +548,7 @@ clip_text = true
 
 [node name="InputField" type="LineEdit" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 12
 anchor_left = 0
 anchor_top = 1
 anchor_right = 1
@@ -557,6 +570,7 @@ placeholder_text = "Pregúntale a Marius..."
 
 [node name="SendButton" type="Button" parent="Root/Window"]
 layout_mode = 1
+anchors_preset = 3
 anchor_left = 1
 anchor_top = 1
 anchor_right = 1

@@ -24,3 +24,5 @@ InterrogationUI = NodePath("../InterrogationUI")
 [node name="Portrail" parent="InterrogationUI/Canvas"]
 offset_left = 28.925
 offset_right = -1436.545
+
+[editable path="InterrogationUI"]

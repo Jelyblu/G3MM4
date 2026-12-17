@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="50_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="51_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="52_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="53_r"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="54_r"]
+[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationHackButton.cs" id="55_r"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hack_0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hack_1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hack_2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hack_3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hack_4"]
+
+[node name="HackButton" type="Button"]
+layout_mode = 2
+custom_minimum_size = Vector2(150.0, 0.0)
+theme_override_styles/normal = SubResource("StyleBoxEmpty_hack_0")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_hack_1")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_hack_2")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hack_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_hack_4")
+script = ExtResource("55_r")
+
+[node name="Image" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("50_r")
+Texture = ExtResource("51_r")
+Region = Rect2(31, 736, 1024, 270)
+Border = Vector4i(133, 88, 134, 93)
+PixelsPerUnitMultiplier = 7.21
+self_modulate = Color(1.0, 1.0, 1.0, 1.0)
+
+[node name="ColorTint" type="Node" parent="." node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("52_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(1.0, 1.0, 1.0, 1.0)
+NormalColor = Color(1.0, 1.0, 1.0, 1.0)
+HighlightedColor = Color(0.9607843, 0.9607843, 0.9607843, 1)
+PressedColor = Color(0.78431374, 0.78431374, 0.78431374, 1)
+DisabledColor = Color(0.78431374, 0.78431374, 0.78431374, 0.5019608)
+
+[node name="ButtonClickAudio" parent="." instance=ExtResource("53_r")]
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+theme_override_fonts/font = ExtResource("54_r")
+theme_override_font_sizes/font_size = 15
+text = "> HACKEAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

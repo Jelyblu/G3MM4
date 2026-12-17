@@ -21,6 +21,13 @@ namespace G3MM4.Game.Cases.Diagnostics
             Check(banner.CaseController == _controller && banner.Label.Text == expected,
                   $"the reloaded banner shows the live objective ('{banner.Label.Text}')");
 
+            // Aegis-7's gate is wired under the discarded controller copy; it must reach the live gate.
+            var guard = FindInScene<CaseGuardInterrogationTarget2D>();
+            var gate = guard.RelevantObjectGate;
+            Check(gate != null && IsInstanceValid(gate) && gate.GetParent() == _controller,
+                  "the reloaded Aegis-7 uses the live case's gate");
+            Check(guard.CanStartInterrogation(), "Aegis-7 can still be interrogated after the return");
+
             var entrance = FindInScene<Room404EntranceButton>();
             if (!await WaitUntil(() => entrance.Button.Visible && !entrance.Button.Disabled)) return false;
             entrance.Button.EmitSignal(BaseButton.SignalName.Pressed);

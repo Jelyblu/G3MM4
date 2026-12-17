@@ -1,0 +1,368 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationAssistController.cs" id="45_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/HelpTokenTile.tscn" id="46_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="47_r"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="48_r"]
+[ext_resource type="Script" path="res://Game/Translation/UI/WordGridContainer.cs" id="49_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="50_r"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="51_r"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="52_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="53_r"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="54_r"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_assist_panel"]
+bg_color = Color(0.02, 0.025, 0.055, 0.7)
+border_width_left = 1
+expand_margin_left = 1.0
+border_width_top = 1
+expand_margin_top = 1.0
+border_width_right = 1
+expand_margin_right = 1.0
+border_width_bottom = 1
+expand_margin_bottom = 1.0
+border_color = Color(0.5, 0.3, 1.0, 0.0137)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_0"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_1"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_2"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_3"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase1_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_0"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_1"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_2"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_3"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase2_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase3_0"]
+bg_color = Color(0.05, 0.06, 0.12, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase3_1"]
+bg_color = Color(0.005, 0.0072, 0.03, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase3_2"]
+bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase3_3"]
+bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase3_focus"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_4"]
+
+[node name="AssistArea" type="Control" node_paths=PackedStringArray("PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "PhraseButtons")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("45_r")
+DifficultyWhenNoLobby = 2
+PhrasesPanel = NodePath("AssistPanel/PhrasesPanel")
+PhraseButtons = [NodePath("AssistPanel/PhrasesPanel/PhraseOption1"), NodePath("AssistPanel/PhrasesPanel/PhraseOption2"), NodePath("AssistPanel/PhrasesPanel/PhraseOption3")]
+WordBankPanel = NodePath("AssistPanel/WordBankPanel")
+WordBankContainer = NodePath("AssistPanel/WordBankPanel/WordBankGrid")
+WordTileScene = ExtResource("46_r")
+DeleteWordButton = NodePath("AssistPanel/WordBankPanel/DeleteWordButton")
+AssistStatusLabel = NodePath("AssistLabel")
+PanelBackground = NodePath("AssistPanel")
+
+[node name="AssistLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -333.0
+offset_right = -30.0
+offset_bottom = -315.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 0.7)
+theme_override_fonts/font = ExtResource("47_r")
+theme_override_font_sizes/font_size = 14
+text = "// AYUDA"
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="AssistPanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -310.0
+offset_right = -15.0
+offset_bottom = -185.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_assist_panel")
+
+[node name="PhrasesPanel" type="VBoxContainer" parent="AssistPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="PhraseOption1" type="Button" parent="AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_phrase1_0")
+theme_override_styles/hover = SubResource("StyleBoxFlat_phrase1_1")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase1_2")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase1_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase1_focus")
+
+[node name="Accent" type="ColorRect" parent="AssistPanel/PhrasesPanel/PhraseOption1"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.0, 0.9, 1.0, 0.9)
+
+[node name="Label" type="Label" parent="AssistPanel/PhrasesPanel/PhraseOption1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1.0)
+theme_override_fonts/font = ExtResource("48_r")
+theme_override_font_sizes/font_size = 18
+text = "..."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="PhraseOption2" type="Button" parent="AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_phrase2_0")
+theme_override_styles/hover = SubResource("StyleBoxFlat_phrase2_1")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase2_2")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase2_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase2_focus")
+
+[node name="Accent" type="ColorRect" parent="AssistPanel/PhrasesPanel/PhraseOption2"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.0, 0.9, 1.0, 0.9)
+
+[node name="Label" type="Label" parent="AssistPanel/PhrasesPanel/PhraseOption2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1.0)
+theme_override_fonts/font = ExtResource("48_r")
+theme_override_font_sizes/font_size = 18
+text = "..."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="PhraseOption3" type="Button" parent="AssistPanel/PhrasesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_phrase3_0")
+theme_override_styles/hover = SubResource("StyleBoxFlat_phrase3_1")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase3_2")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase3_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase3_focus")
+
+[node name="Accent" type="ColorRect" parent="AssistPanel/PhrasesPanel/PhraseOption3"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.0, 0.9, 1.0, 0.9)
+
+[node name="Label" type="Label" parent="AssistPanel/PhrasesPanel/PhraseOption3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1.0)
+theme_override_fonts/font = ExtResource("48_r")
+theme_override_font_sizes/font_size = 18
+text = "..."
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="WordBankPanel" type="Control" parent="AssistPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WordBankGrid" type="Container" parent="AssistPanel/WordBankPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = -165.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("49_r")
+CellSize = Vector2(120.0, 46.0)
+Spacing = Vector2(8.0, 8.0)
+ChildAlignment = 0
+FitHeight = false
+
+[node name="DeleteWordButton" type="Button" parent="AssistPanel/WordBankPanel"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -23.0
+offset_right = 0.0
+offset_bottom = 23.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_delete_0")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_delete_1")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_delete_2")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_delete_3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_delete_4")
+
+[node name="Image" type="Control" parent="AssistPanel/WordBankPanel/DeleteWordButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("50_r")
+Texture = ExtResource("51_r")
+Region = Rect2(31, 1056, 1024, 271)
+Border = Vector4i(135, 92, 130, 87)
+PixelsPerUnitMultiplier = 7.21
+self_modulate = Color(1.0, 1.0, 1.0, 1.0)
+
+[node name="ColorTint" type="Node" parent="AssistPanel/WordBankPanel/DeleteWordButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("52_r")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(1.0, 1.0, 1.0, 1.0)
+NormalColor = Color(1.0, 1.0, 1.0, 1.0)
+HighlightedColor = Color(0.9607843, 0.9607843, 0.9607843, 1)
+PressedColor = Color(0.78431374, 0.78431374, 0.78431374, 1)
+DisabledColor = Color(0.78431374, 0.78431374, 0.78431374, 0.5019608)
+
+[node name="ButtonClickAudio" parent="AssistPanel/WordBankPanel/DeleteWordButton" instance=ExtResource("53_r")]
+
+[node name="Label" type="Label" parent="AssistPanel/WordBankPanel/DeleteWordButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+theme_override_fonts/font = ExtResource("54_r")
+theme_override_font_sizes/font_size = 15
+text = "< BORRAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

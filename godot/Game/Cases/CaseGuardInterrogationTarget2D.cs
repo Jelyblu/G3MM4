@@ -19,6 +19,9 @@ namespace G3MM4.Game.Cases
     [GlobalClass]
     public partial class CaseGuardInterrogationTarget2D : Area2D
     {
+        /// <summary>Every guard in the tree; <see cref="CaseInterestInput2D"/> asks them before scanning an object.</summary>
+        public const string Group = "case_guard_targets";
+
         [ExportGroup("Gate")]
         [Export] public CaseRelevantObjectGate RelevantObjectGate { get; set; }
         [Export] public bool RequireGateUnlock { get; set; } = true;
@@ -41,10 +44,13 @@ namespace G3MM4.Game.Cases
         private bool _isHovered;
         private ulong _lastStartFrame = ulong.MaxValue;
 
+        public override void _EnterTree() => AddToGroup(Group);
+
         public override void _Ready()
         {
             InputPickable = false;
-            ResolveReferences();
+            RelevantObjectGate = CaseController.ResolveChild(RelevantObjectGate);
+            CheckWires();
             EnsureTint().Cache();
         }
 
@@ -75,19 +81,14 @@ namespace G3MM4.Game.Cases
         public bool CanStartInterrogation()
         {
             if (!RequireGateUnlock) return true;
-            ResolveReferences();
-            return RelevantObjectGate != null && RelevantObjectGate.IsUnlocked;
+            return RequiredWire.Check(this, RelevantObjectGate, nameof(RelevantObjectGate))
+                && RelevantObjectGate.IsUnlocked;
         }
 
         public void StartInterrogation()
         {
-            ResolveReferences();
-            if (InterrogationUI == null)
-            {
-                GD.PushWarning("[CaseGuardInterrogationTarget2D] Cannot find InterrogationGameUI.");
-                return;
-            }
-            if (CloseInspectionUiOnStart && InspectionUiToClose != null)
+            if (!RequiredWire.Check(this, InterrogationUI, nameof(InterrogationUI))) return;
+            if (CloseInspectionUiOnStart && RequiredWire.Check(this, InspectionUiToClose, nameof(InspectionUiToClose)))
                 InspectionUiToClose.Hide();
             InterrogationUI.BeginInterrogation(NpcProfile);
         }
@@ -126,11 +127,11 @@ namespace G3MM4.Game.Cases
 
         private SpriteTintCache EnsureTint() => _tint ??= new SpriteTintCache(this);
 
-        private void ResolveReferences()
+        private void CheckWires()
         {
-            RelevantObjectGate ??= SceneQuery.FindFirst<CaseRelevantObjectGate>(GetTree());
-            InterrogationUI ??= SceneQuery.FindFirst<InterrogationGameUI>(GetTree());
-            InspectionUiToClose ??= SceneQuery.FindFirst<CaseInterestInspectionUI>(GetTree());
+            if (RequireGateUnlock) RequiredWire.Check(this, RelevantObjectGate, nameof(RelevantObjectGate));
+            RequiredWire.Check(this, InterrogationUI, nameof(InterrogationUI));
+            if (CloseInspectionUiOnStart) RequiredWire.Check(this, InspectionUiToClose, nameof(InspectionUiToClose));
         }
 
         private void TryStartInterrogation()

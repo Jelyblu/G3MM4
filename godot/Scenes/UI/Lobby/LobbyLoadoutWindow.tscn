@@ -1,0 +1,347 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="11_SlicedImage"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="12_Cinzel_Bold"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="13_Rajdhani_Medium"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="14_Rajdhani_Bold"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedoresDeColores.png" id="17_ContenedoresDeColore"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="21_Botones"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="22_ButtonColorTint"]
+[ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="23_UIHoverScale"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="24_ButtonClickAudio"]
+[ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="31_AutoSizeLabel"]
+
+[sub_resource type="FontVariation" id="FontVariation_italic"]
+base_font = ExtResource("13_Rajdhani_Medium")
+variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
+
+[node name="LoadoutWindow" type="ColorRect"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+color = Color(0.0, 0.0, 0.0, 0.85)
+
+[node name="Body" type="Control" parent="."]
+script = ExtResource("11_SlicedImage")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.05
+anchor_right = 0.5
+anchor_bottom = 0.95
+offset_left = -480.0
+offset_top = 0.0
+offset_right = 480.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+Texture = ExtResource("17_ContenedoresDeColore")
+Region = Rect2(53, 726, 980, 332)
+Border = Vector4i(112, 107, 111, 110)
+PixelsPerUnitMultiplier = 2.0
+
+[node name="Shade" type="ColorRect" parent="Body"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.04, 0.62)
+
+[node name="Title" type="Label" parent="Body"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 70.0
+offset_top = 44.0
+offset_right = -70.0
+offset_bottom = 88.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("12_Cinzel_Bold")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1.0, 0.78, 0.36, 1.0)
+text = "MÓDULOS DE LENGUAJE"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+
+[node name="RamLabel" type="Label" parent="Body"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = 100.0
+offset_top = 102.0
+offset_right = 0.0
+offset_bottom = 134.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("14_Rajdhani_Bold")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.7, 0.85, 1.0, 1.0)
+text = "RAM: 0/6"
+horizontal_alignment = 0
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="SynergyLabel" type="Label" parent="Body"]
+script = ExtResource("31_AutoSizeLabel")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 102.0
+offset_right = -100.0
+offset_bottom = 134.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = SubResource("FontVariation_italic")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.6, 0.95, 0.7, 1.0)
+text = "Sin sinergias activas."
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+MinFontSize = 15
+MaxFontSize = 20
+
+[node name="ShardList" type="ScrollContainer" parent="Body"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 150.0
+offset_right = -60.0
+offset_bottom = -175.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="GridContainer" parent="Body/ShardList"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="EmptyLabel" type="Label" parent="Body"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 150.0
+offset_right = -60.0
+offset_bottom = -175.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = SubResource("FontVariation_italic")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.75, 0.78, 0.86, 1.0)
+text = "Todavía no hay módulos. Descubre palabras en los casos para instalarlas aquí."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+
+[node name="FeedbackLabel" type="Label" parent="Body"]
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 70.0
+offset_top = -165.0
+offset_right = -70.0
+offset_bottom = -135.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("13_Rajdhani_Medium")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1.0, 0.55, 0.45, 1.0)
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+
+[node name="ClearButton" type="Button" parent="Body"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -126.0
+offset_right = -20.0
+offset_bottom = -64.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="Body/ClearButton"]
+script = ExtResource("11_SlicedImage")
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+Texture = ExtResource("21_Botones")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 4.5
+
+[node name="Label" type="Label" parent="Body/ClearButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("12_Cinzel_Bold")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+text = "QUITAR TODO"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 1
+clip_text = true
+
+[node name="ColorTint" type="Node" parent="Body/ClearButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("22_ButtonColorTint")
+Target = NodePath("../Image")
+NormalColor = Color(1.0, 1.0, 1.0, 1.0)
+HighlightedColor = Color(1.0, 1.0, 1.0, 1.0)
+PressedColor = Color(0.82, 0.82, 0.82, 1.0)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="Body/ClearButton"]
+script = ExtResource("23_UIHoverScale")
+
+[node name="ButtonClickAudio" parent="Body/ClearButton" instance=ExtResource("24_ButtonClickAudio")]
+
+[node name="CloseButton" type="Button" parent="Body"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -126.0
+offset_right = 280.0
+offset_bottom = -64.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="Body/CloseButton"]
+script = ExtResource("11_SlicedImage")
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+Texture = ExtResource("21_Botones")
+Region = Rect2(31, 414, 1024, 271)
+Border = Vector4i(136, 91, 132, 92)
+PixelsPerUnitMultiplier = 4.5
+
+[node name="Label" type="Label" parent="Body/CloseButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("12_Cinzel_Bold")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+text = "LISTO"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 1
+clip_text = true
+
+[node name="ColorTint" type="Node" parent="Body/CloseButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("22_ButtonColorTint")
+Target = NodePath("../Image")
+NormalColor = Color(1.0, 1.0, 1.0, 1.0)
+HighlightedColor = Color(1.0, 1.0, 1.0, 1.0)
+PressedColor = Color(0.82, 0.82, 0.82, 1.0)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="Body/CloseButton"]
+script = ExtResource("23_UIHoverScale")
+
+[node name="ButtonClickAudio" parent="Body/CloseButton" instance=ExtResource("24_ButtonClickAudio")]

@@ -8,7 +8,8 @@ using Godot;
 namespace G3MM4.Game.Cases
 {
     /// <summary>
-    /// Unlocks once every relevant (useful) interest object in the scene has been scanned
+    /// Unlocks once every relevant (useful) interest object in the scene (every useful member of
+    /// <see cref="CaseInterestObject2D.Group"/>, by design: a new object counts without rewiring) has been scanned
     /// and its shard is in the inventory: optionally advances the case to its interrogation
     /// objective and shows a completion card on the inspection UI.
     /// </summary>
@@ -32,8 +33,7 @@ namespace G3MM4.Game.Cases
         public bool IsUnlocked { get; private set; }
         public int RelevantObjectCount => _relevantObjects.Count;
 
-        // Unity's Awake/OnEnable saw every object of the scene; _Ready runs before later siblings
-        // are ready, so the lookup waits for the deferred call, when the whole scene is in.
+        // The objects join their group on enter; waiting for the deferred call means the whole scene is in.
         public override void _EnterTree() => CallDeferred(MethodName.Enable);
 
         public override void _ExitTree() => UnsubscribeFromRelevantObjects();
@@ -57,14 +57,14 @@ namespace G3MM4.Game.Cases
         private void ResolveReferences()
         {
             CaseController = CaseController.Resolve(this, CaseController);
-            InspectionUi ??= SceneQuery.FindFirst<CaseInterestInspectionUI>(GetTree());
+            RequiredWire.Check(this, InspectionUi, nameof(InspectionUi));
         }
 
         private void CacheRelevantObjects()
         {
             UnsubscribeFromRelevantObjects();
             _relevantObjects.Clear();
-            foreach (var interestObject in SceneQuery.FindAll<CaseInterestObject2D>(GetTree()))
+            foreach (var interestObject in SceneGroup.Members<CaseInterestObject2D>(GetTree(), CaseInterestObject2D.Group))
                 if (interestObject.IsUseful) _relevantObjects.Add(interestObject);
         }
 
@@ -142,10 +142,8 @@ namespace G3MM4.Game.Cases
 
         private void ShowCompletionMessage()
         {
-            if (InspectionUi == null || !IsInstanceValid(InspectionUi))
-                InspectionUi = SceneQuery.FindFirst<CaseInterestInspectionUI>(GetTree());
-
-            InspectionUi?.ShowDetectiveMessage(Title, Information, string.Empty, Status);
+            if (RequiredWire.Check(this, InspectionUi, nameof(InspectionUi)))
+                InspectionUi.ShowDetectiveMessage(Title, Information, string.Empty, Status);
         }
     }
 }

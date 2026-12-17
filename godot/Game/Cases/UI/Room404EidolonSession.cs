@@ -8,7 +8,7 @@ namespace G3MM4.Game.Cases.UI
 {
     /// <summary>
     /// Encapsulates the Eidolon-404 companion conversation lifecycle inside
-    /// the Room 404 scene: locating the NPC profile and interrogation UI,
+    /// the Room 404 scene: holding the NPC profile and the wired interrogation UI,
     /// subscribing to <see cref="InterrogationGameUI.InterrogationClosed"/>,
     /// and tracking whether the conversation has been completed so the
     /// decision buttons can unlock. Plain class — owned by
@@ -34,11 +34,15 @@ namespace G3MM4.Game.Cases.UI
         public NPCProfile Profile => _profile;
         public InterrogationGameUI UI => _ui;
 
-        /// <summary>Resolve profile + UI references from the current case and scene.</summary>
-        public void Resolve(NPCProfile explicitProfile, InterrogationGameUI explicitUi, CaseController caseController, SceneTree tree)
+        /// <summary>
+        /// The wired UI (warned about by <paramref name="owner"/> under <paramref name="uiExportName"/>
+        /// when missing) and the profile, else the case's Eidolon.
+        /// </summary>
+        public void Resolve(NPCProfile explicitProfile, InterrogationGameUI explicitUi, CaseController caseController,
+                            Node owner, string uiExportName)
         {
             _profile = explicitProfile ?? FindProfileInCase(caseController);
-            _ui = explicitUi ?? FindInterrogationUI(_profile, tree);
+            _ui = RequiredWire.Check(owner, explicitUi, uiExportName) ? explicitUi : null;
         }
 
         // Idempotent: the cached delegate is the only handle used both to subscribe and unsubscribe.
@@ -91,18 +95,6 @@ namespace G3MM4.Game.Cases.UI
                     return npc;
             }
             return null;
-        }
-
-        private static InterrogationGameUI FindInterrogationUI(NPCProfile eidolonProfile, SceneTree tree)
-        {
-            var candidates = SceneQuery.FindAll<InterrogationGameUI>(tree);
-            foreach (var ui in candidates)
-            {
-                if (ui != null && ui.NpcProfile != null && eidolonProfile != null &&
-                    string.Equals(ui.NpcProfile.NpcId, eidolonProfile.NpcId, StringComparison.OrdinalIgnoreCase))
-                    return ui;
-            }
-            return candidates.Count > 0 ? candidates[0] : null;
         }
     }
 }

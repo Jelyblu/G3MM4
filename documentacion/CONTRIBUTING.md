@@ -33,10 +33,10 @@ Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`T
    - **A) `PromptAsset` (recomendado):** crea `godot/Data/Prompts/Interrogation/npc_<id>_default.tres` (*Recurso… > PromptAsset*). Rellena `PromptId` (`interrogation.<id>`), `Template` con el placeholder `{NPC}`, y arrástralo al campo `SystemPromptAsset` del NPC. Ver [[Systems/prompts]].
    - **B) `LegacySystemPrompt`:** el texto pegado en el propio NPC (era `_systemPrompt` en Unity). Solo para NPCs existentes.
 4. **Añadirlo al caso:** abre `godot/Data/Cases/CaseNN_*.tres` y añade el NPC al array `Npcs`.
-5. **Colocarlo en la escena** del caso (`godot/Scenes/Cases/CaseNNTest.tscn`): un nodo `CaseGuardInterrogationTarget2D` (Area2D con su `CollisionShape2D` y un sprite), con:
-   - `NpcProfile`: el nuevo NPC.
-   - `InterrogationUI`: el `InterrogationGameUI` de la escena (la instancia de `Scenes/System/InferenceEngine.tscn`).
-   - `RelevantObjectGate` (opcional) y `RequireGateUnlock`: para exigir shards antes de poder hablar.
+5. **Colocarlo en la escena** del caso (`godot/Scenes/Cases/CaseNNTest.tscn`): instancia `Scenes/Cases/Parts/GuardTarget.tscn` bajo `World/Interrogation_Targets` (arrastrarla al árbol o *Instanciar escena hija*), llámala `Guard_<Nombre>` y activa **Hijos editables** (clic derecho sobre la instancia). Luego:
+   - En la instancia: `NpcProfile` (el nuevo NPC), `InterrogationUI` (el `InterrogationGameUI` de la escena, dentro de la instancia de `Scenes/System/InferenceEngine.tscn`) e `InspectionUiToClose` (el `CaseInterestInspectionUI` de la escena). Son obligatorios: si faltan, la consola dice `has no InterrogationUI wired` y el guardia no abre nada.
+   - `RequireGateUnlock` y `RelevantObjectGate`: para exigir los objetos relevantes antes de poder hablar. Con `RequireGateUnlock` activo, la puerta también es obligatoria.
+   - En sus hijos: la textura y escala de `Sprite` y la forma de `Collider`. La plantilla trae un cuadrado de 16 px y una forma de 16×16 propia de la instancia; si copias la forma de otro guardia, pulsa **«Make Unique»** antes de redimensionarla, o cambiarás la de todos los que la comparten.
 6. `ValidateData`, y el flow test del caso (`Scenes/Test/CaseNNFlowTest.tscn`) si existe.
 
 **Cross-reference:** [[Systems/interrogation]], [[Systems/prompts]], [[Systems/cases]]
@@ -57,9 +57,24 @@ Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`T
    - `GrammarTag`, `TopicTag`, `FactionTag`, `Description`: contexto pedagógico y de mundo.
 3. **Añadirlo al caso:** en `CaseData.AvailableShards` (todos los obtenibles) y/o `RequiredShards` (los necesarios para el objetivo).
 4. **Añadirlo al catálogo** `godot/Data/Shards/RuneShardCatalog.tres`, que alimenta el loadout del Lobby. `ValidateData` comprueba que cubra los shards de los casos registrados.
-5. **Asociarlo a un objeto de escena:** en un `CaseInterestObject2D` de la escena del caso, `RewardShard` = el shard y `Kind = Useful`.
+5. **Asociarlo a un objeto de escena:** ver «Añadir un objeto de interés» abajo; en el objeto, `RewardShard` = el shard y `Kind = Useful`.
 
 **Cross-reference:** [[Systems/shards]], [[Systems/cases]]
+
+---
+
+## Añadir un objeto de interés
+
+**Cuándo:** algo del escenario que el jugador puede escanear (útil, con su shard, o basura que solo da texto).
+
+1. En la escena del caso, **instancia `Scenes/Cases/Parts/InterestObject.tscn`** bajo el nodo de objetos (`World/Interest_Objects` en los casos 02 y 03, `Case01_InterestObjects` en el 01) y llámalo `Interest_<PALABRA>_<Cosa>`.
+2. **Activa Hijos editables** en la instancia (clic derecho). Sin eso no se pueden tocar `Sprite` ni `Collider`, y si se editan a mano en el `.tscn` sin la marca `[editable path="…"]`, el siguiente guardado del editor los borra.
+3. **En la instancia** (Inspector, grupo *Case*): `CaseController` y `InspectionUi` (el `CaseInterestInspectionUI` de la escena) son obligatorios; `Kind` (`Useful` o `Trash`), `RewardShard` si es útil, y en *Inspection* `DisplayNameRaw`, `CaseInformation` (útil) o `IrrelevantInformation` (basura). Colócalo moviendo la instancia.
+4. **En sus hijos:** la textura, escala y orden de dibujo de `Sprite`, y la forma de `Collider`, que es la zona que se puede pulsar. La plantilla trae un cuadrado de 16 px (`InterestObject_Square.png`) y un `RectangleShape2D` de 16×16 propio de cada instancia, para que el objeto se vea y se pueda seleccionar en cuanto se suelta. **Antes de cambiar el tamaño de una forma copiada de otro objeto, pulsa «Make Unique»** en el recurso: los objetos que ya existen comparten una sola forma por escena (`RectangleShape2D_interest` en el Caso 02, por ejemplo), y redimensionarla cambia la zona de todos.
+5. No hace falta registrarlo en ningún sitio: el objeto entra solo en el grupo `case_interest_objects`, donde lo ven `CaseInterestInput2D` (ratón y toque) y la puerta `CaseRelevantObjectGate` (si es útil, cuenta para desbloquear el interrogatorio).
+6. Prueba: smoke-run de la escena sin líneas `has no … wired`, y el flow test del caso.
+
+**Cross-reference:** [[Systems/cases]], [[Systems/detective-inspection]]
 
 ---
 
@@ -75,10 +90,11 @@ Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`T
 6. **`Endings`:** al menos 2 `CaseEndingData`, con `EndingId`, `Title`, `Summary`.
 7. **Escena de investigación:** duplica `godot/Scenes/Cases/Case03Test.tscn` como `CaseNNTest.tscn` (es la plantilla más limpia: mundo, `CaseNN_Runtime`, puerta, interrogatorio, traducción, HUD y panel de decisión) y cambia:
    - `CaseNN_Runtime/CaseController.CaseData` → tu caso. Deja el `LobbyReturnBridge` hermano: reporta la finalización y vuelve a `res://Scenes/Lobby.tscn`.
-   - Los `CaseInterestObject2D` (uno por shard) y los `CaseGuardInterrogationTarget2D` (uno por NPC).
+   - Los objetos de interés (uno por shard, instancias de `Scenes/Cases/Parts/InterestObject.tscn`, ver arriba) y los guardias (uno por NPC, instancias de `Scenes/Cases/Parts/GuardTarget.tscn`, ver «Añadir un NPC nuevo»).
    - El `HeaderText` del `CaseDecisionPanel` (`Scenes/UI/CaseDecisionPanel.tscn`): sus botones leen los finales del caso.
    - Si un objetivo es `ReconstructScene`, mira `Case02Test.tscn`: necesita `ReconstructionUI` y `CaseReconstructionBinder`, o el caso se queda parado antes de la decisión.
-   - **Los cables del `CaseController`.** Unos 15 nodos llevan `CaseController = NodePath("…/Case03_Runtime/CaseController")`: si renombras `Case03_Runtime`, cambia todas esas rutas (`grep -n Case03_Runtime` en la escena nueva). Conserva las líneas `[editable path="…"]` del final: sin ellas, guardar la escena en el editor borra los cables del `DecisionPanel` y del interrogatorio. Al probarla, ninguna línea `has no CaseController wired` (ver [[cases]], «Cómo llega cada nodo a su `CaseController`»).
+   - **Los cables del `CaseController`.** Unos 15 nodos llevan `CaseController = NodePath("…/Case03_Runtime/CaseController")`: si renombras `Case03_Runtime`, cambia todas esas rutas (`grep -n Case03_Runtime` en la escena nueva). Conserva las líneas `[editable path="…"]` del final: sin ellas, guardar la escena en el editor borra los cables del `DecisionPanel` y del interrogatorio. Al probarla, ninguna línea `has no CaseController wired` ni `has no … wired` (ver [[cases]], «Cómo llega cada nodo a su `CaseController`» y «Las demás dependencias»).
+   - **El botón HACKEAR** ya viene dentro del interrogatorio: cablea su `Decoder` a la `TranslationUI` de la escena (override de `…/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton`, como en `Case03Test.tscn`).
 8. **Registrar en el Lobby:** en `godot/Data/Lobby/LobbyCaseRegistry.tres`, añade al array `Cases` un `LobbyCaseEntryData` con tu `CaseData` y `AlwaysAvailable = false`. Añade sus shards a `RuneShardCatalog.tres`.
 9. **Probarlo:**
    - `ValidateData` y `godot --headless --path godot --quit-after 30 res://Scenes/Cases/CaseNNTest.tscn`: sale con 0 y sin líneas `ERROR` (salvo la fuga de audio conocida: ver `CLAUDE.md`, «Smoke-run», y [[lobby]], «Post-mortems»).
@@ -239,6 +255,14 @@ Cuando un nodo recibe eventos de un singleton persistente (`LobbyController`, un
 ### `GetChildren()` y colecciones de Godot sin liberar — crash al salir
 
 `GetChildren()` devuelve un `Godot.Collections.Array` cuya parte nativa solo se libera en su finalizador de .NET si nadie lo libera antes. Si el finalizador corre cuando el motor ya se cerró, el proceso muere con un SIGSEGV al salir y sin ninguna línea `ERROR`. Se usa `NodeChildren.Of(node)` (`godot/Game/Shared/NodeChildren.cs`), y lo que devuelve el motor como `Array`/`Dictionary` (`IntersectPoint`…) se libera con `using`. Ver [[cases]], «Post-mortems».
+
+### Buscar colaboradores en el árbol en vez de cablearlos
+
+`SceneQuery.FindFirst<T>`, `GetFirstNodeInGroup` o subir por los padres «por si no está cableado» esconden los errores: con dos interrogatorios en la escena se elige uno al azar, y sin ninguno el nodo no hace nada en silencio. Exporta la dependencia, cabléala en el `.tscn` y compruébala con `RequiredWire.Check(this, Export, nameof(Export))`, que avisa una vez. Solo se busca cuando ver **todos** los nodos de un tipo es la función (objetos de interés, guardias): esos nodos entran solos en un grupo en `_EnterTree` y se leen con `SceneGroup.Members<T>`. Ver [[cases]], «Las demás dependencias».
+
+### Escena instanciada sin `anchors_preset` o sin `[editable]`
+
+Un override sobre un nodo interno de una instancia sin `[editable path="…"]` se pierde al guardar en el editor, también en instancias anidadas (hace falta la marca en cada nivel). Y una escena que se instancia debe guardar `anchors_preset` en sus `Control` anclados (también `0`, porque el valor por defecto de la clase es `-1`): si no, el guardado de la escena que la instancia lo escribe como override y al recargar reinicia los offsets. El preset también fija `grow_*`; un `grow_* = 1` escrito a mano tras un preset que implica otro valor no sobrevive al guardado (el editor no escribe valores por defecto). Ver [[cases]], «Escenas instanciadas y guardado del editor».
 
 ### `File.Delete` + `File.Move` no es atómico
 

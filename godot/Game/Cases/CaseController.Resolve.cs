@@ -50,6 +50,29 @@ namespace G3MM4.Game.Cases
             return active;
         }
 
+        /// <summary>
+        /// The live counterpart of <paramref name="exported"/>, a node wired under a persisted
+        /// controller. When a scene is reloaded (Case01Test from Room 404) its copy of the controller
+        /// is superseded and frees itself with its children, so the node at the same path under the
+        /// running controller is returned instead. Call it from <c>_Ready</c>, while the copy still exists.
+        /// </summary>
+        public static T ResolveChild<T>(T exported) where T : Node
+        {
+            if (exported == null || !IsInstanceValid(exported)) return exported;
+            var copy = ControllerAbove(exported);
+            if (copy == null || !copy.IsSuperseded) return exported;
+            var active = Active;
+            if (active == null || active == copy) return exported;
+            return active.GetNodeOrNull<T>(copy.GetPathTo(exported)) ?? exported;
+        }
+
+        private static CaseController ControllerAbove(Node node)
+        {
+            for (Node parent = node.GetParent(); parent != null; parent = parent.GetParent())
+                if (parent is CaseController controller) return controller;
+            return null;
+        }
+
         // Owner is set at instantiation, before any _EnterTree, so this also works for a node that
         // resolves before the controller entered the tree. The top owner is the case scene even if
         // the controller sits in a nested instanced scene.

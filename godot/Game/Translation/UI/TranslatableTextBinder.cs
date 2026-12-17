@@ -22,11 +22,10 @@ namespace G3MM4.Game.Translation.UI
 
         public override void _Process(double delta)
         {
-            if (TranslationUi == null || !IsInstanceValid(TranslationUi))
-                TranslationUi = GetTree().GetFirstNodeInGroup(TranslationGameUI.Group) as TranslationGameUI;
+            if (!RequiredWire.Check(this, TranslationUi, nameof(TranslationUi))) return;
 
             double now = Time.GetTicksMsec() / 1000.0;
-            if (TranslationUi == null || now < _nextScanTime)
+            if (now < _nextScanTime)
                 return;
 
             _nextScanTime = now + Mathf.Max(0.1f, ScanInterval);

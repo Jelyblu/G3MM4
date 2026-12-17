@@ -17,11 +17,6 @@
 [ext_resource type="Script" path="res://Game/Cases/CaseRelevantObjectGate.cs" id="15_r"]
 [ext_resource type="Resource" path="res://Data/NPCs/Case03/Brask_Holloway.tres" id="16_r"]
 [ext_resource type="PackedScene" path="res://Scenes/System/InferenceEngine.tscn" id="17_r"]
-[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationAssistController.cs" id="18_r"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/HelpTokenTile.tscn" id="19_r"]
-[ext_resource type="Script" path="res://Game/Translation/UI/WordGridContainer.cs" id="20_r"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="21_r"]
-[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationHackButton.cs" id="22_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/TranslationUI.tscn" id="23_r"]
 [ext_resource type="Texture2D" path="res://Art/UI/ContenedorLargo1.png" id="24_r"]
 [ext_resource type="Script" path="res://Game/Cases/UI/CaseReturnToLobbyButton.cs" id="25_r"]
@@ -31,66 +26,20 @@
 [ext_resource type="Texture2D" path="res://Art/Scenarios/LHBG.png" id="29_r"]
 [ext_resource type="Texture2D" path="res://Art/Scenarios/LHMID.png" id="30_r"]
 [ext_resource type="Texture2D" path="res://Art/Scenarios/LHFront.png" id="31_r"]
-[ext_resource type="Script" path="res://Game/Cases/CaseInterestObject2D.cs" id="32_r"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_ledger.tres" id="33_r"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_discrepancy.tres" id="34_r"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_must_have.tres" id="35_r"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_serial_number.tres" id="36_r"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_slag_gate.tres" id="37_r"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case03/case03_shatter_manifest.tres" id="38_r"]
-[ext_resource type="Script" path="res://Game/Cases/CaseGuardInterrogationTarget2D.cs" id="39_r"]
 [ext_resource type="Resource" path="res://Data/NPCs/Case03/Nim_Tallow.tres" id="40_r"]
 [ext_resource type="Resource" path="res://Data/NPCs/Case03/Cinder_Vale.tres" id="41_r"]
 [ext_resource type="Script" path="res://Game/Cases/CaseInterestInput2D.cs" id="42_r"]
 [ext_resource type="Script" path="res://Game/Shared/UI/ReferenceCanvasScaler.cs" id="s_scaler"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/CaseInterestInspectionUI.tscn" id="inspect"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/DetectiveCommunicatorUI.tscn" id="comm"]
-
-[sub_resource type="StyleBoxFlat" id="Sub_1"]
-bg_color = Color(0.02, 0.025, 0.055, 0.7)
-border_width_left = 1
-expand_margin_left = 1.0
-border_width_top = 1
-expand_margin_top = 1.0
-border_width_right = 1
-expand_margin_right = 1.0
-border_width_bottom = 1
-expand_margin_bottom = 1.0
-border_color = Color(0.5, 0.3, 1.0, 0.0137)
-
-[sub_resource type="StyleBoxFlat" id="Sub_2"]
-bg_color = Color(0.05, 0.06, 0.12, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="Sub_3"]
-bg_color = Color(0.005, 0.0072, 0.03, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="Sub_4"]
-bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="Sub_5"]
-bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
-
-[sub_resource type="StyleBoxEmpty" id="Sub_6"]
-
-[sub_resource type="StyleBoxEmpty" id="Sub_7"]
-
-[sub_resource type="StyleBoxEmpty" id="Sub_8"]
-
-[sub_resource type="StyleBoxEmpty" id="Sub_9"]
-
-[sub_resource type="StyleBoxEmpty" id="Sub_10"]
-
-[sub_resource type="StyleBoxEmpty" id="Sub_11"]
-
-[sub_resource type="StyleBoxEmpty" id="Sub_12"]
-
-[sub_resource type="StyleBoxEmpty" id="Sub_13"]
-
-[sub_resource type="StyleBoxEmpty" id="Sub_14"]
-
-[sub_resource type="StyleBoxEmpty" id="Sub_15"]
-
-[sub_resource type="StyleBoxEmpty" id="Sub_16"]
+[ext_resource type="PackedScene" path="res://Scenes/Cases/Parts/InterestObject.tscn" id="tpl_interestobject"]
+[ext_resource type="PackedScene" path="res://Scenes/Cases/Parts/GuardTarget.tscn" id="tpl_guardtarget"]
 
 [sub_resource type="FontVariation" id="Sub_17"]
 base_font = ExtResource("7_r")
@@ -114,7 +63,6 @@ size = Vector2(120, 160)
 
 [node name="Case03Test" type="Node2D"]
 
-
 [node name="Main Camera" type="Camera2D" parent="."]
 script = ExtResource("12_r")
 OrthographicSize = 5.0
@@ -134,7 +82,6 @@ color = Color(0.02, 0.012, 0.006, 1)
 
 [node name="Case03_Runtime" type="Node" parent="."]
 
-
 [node name="CaseController" type="Node" parent="Case03_Runtime"]
 script = ExtResource("13_r")
 CaseData = ExtResource("10_r")
@@ -146,15 +93,15 @@ script = ExtResource("14_r")
 CaseController = NodePath("../CaseController")
 ReturnDelaySeconds = 5.0
 
-[node name="Case03_HollowayGate" type="Node" parent="." node_paths=PackedStringArray("CaseController")]
+[node name="Case03_HollowayGate" type="Node" parent="." node_paths=PackedStringArray("CaseController", "InspectionUi")]
 script = ExtResource("15_r")
 CaseController = NodePath("../Case03_Runtime/CaseController")
+InspectionUi = NodePath("../CaseInterestInspectionUI")
 Title = "Foundry Recon Complete"
 Information = "You've read the ledger and walked the slag gate. The numbers don't add up, and Foreman Holloway knows it."
 Status = "Talk to Foreman Holloway"
 
 [node name="Case03Interrogation" parent="." instance=ExtResource("17_r")]
-
 
 [node name="CaseInterrogationBinder" parent="Case03Interrogation" node_paths=PackedStringArray("CaseController")]
 CaseController = NodePath("../../Case03_Runtime/CaseController")
@@ -166,327 +113,6 @@ AllowExitAfterFirstResponse = true
 
 [node name="Canvas" parent="Case03Interrogation/InterrogationUI"]
 visible = false
-
-[node name="AssistArea" type="Control" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel" index="3" node_paths=PackedStringArray("Interrogation", "PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "ChatArea", "PhraseButtons")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("18_r")
-Interrogation = NodePath("../../..")
-PhrasesPanel = NodePath("AssistPanel/PhrasesPanel")
-WordBankPanel = NodePath("AssistPanel/WordBankPanel")
-WordBankContainer = NodePath("AssistPanel/WordBankPanel/WordBankGrid")
-DeleteWordButton = NodePath("AssistPanel/WordBankPanel/DeleteWordButton")
-AssistStatusLabel = NodePath("AssistLabel")
-PanelBackground = NodePath("AssistPanel")
-ChatArea = NodePath("../ChatScroll")
-PhraseButtons = [NodePath("AssistPanel/PhrasesPanel/PhraseOption1"), NodePath("AssistPanel/PhrasesPanel/PhraseOption2"), NodePath("AssistPanel/PhrasesPanel/PhraseOption3")]
-WordTileScene = ExtResource("19_r")
-
-[node name="AssistLabel" type="Label" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 30.0
-offset_top = -333.0
-offset_right = -30.0
-offset_bottom = -315.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0, 0.9, 1, 0.7)
-theme_override_fonts/font = ExtResource("7_r")
-theme_override_font_sizes/font_size = 14
-text = "// AYUDA"
-horizontal_alignment = 0
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="AssistPanel" type="Panel" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 15.0
-offset_top = -310.0
-offset_right = -15.0
-offset_bottom = -185.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("Sub_1")
-
-[node name="PhrasesPanel" type="VBoxContainer" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = -10.0
-offset_bottom = -8.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/separation = 5
-
-[node name="PhraseOption1" type="Button" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_styles/normal = SubResource("Sub_2")
-theme_override_styles/hover = SubResource("Sub_3")
-theme_override_styles/pressed = SubResource("Sub_4")
-theme_override_styles/disabled = SubResource("Sub_5")
-theme_override_styles/focus = SubResource("Sub_6")
-
-[node name="Accent" type="ColorRect" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption1"]
-layout_mode = 1
-anchor_bottom = 1.0
-offset_top = 4.0
-offset_right = 4.0
-offset_bottom = -4.0
-mouse_filter = 2
-color = Color(0.0, 0.9, 1.0, 0.9)
-
-[node name="Label" type="Label" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption1"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_right = -10.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
-theme_override_fonts/font = ExtResource("7_r")
-theme_override_font_sizes/font_size = 18
-text = "..."
-horizontal_alignment = 0
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="PhraseOption2" type="Button" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_styles/normal = SubResource("Sub_2")
-theme_override_styles/hover = SubResource("Sub_3")
-theme_override_styles/pressed = SubResource("Sub_4")
-theme_override_styles/disabled = SubResource("Sub_5")
-theme_override_styles/focus = SubResource("Sub_6")
-
-[node name="Accent" type="ColorRect" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption2"]
-layout_mode = 1
-anchor_bottom = 1.0
-offset_top = 4.0
-offset_right = 4.0
-offset_bottom = -4.0
-mouse_filter = 2
-color = Color(0.0, 0.9, 1.0, 0.9)
-
-[node name="Label" type="Label" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption2"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_right = -10.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
-theme_override_fonts/font = ExtResource("7_r")
-theme_override_font_sizes/font_size = 18
-text = "..."
-horizontal_alignment = 0
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="PhraseOption3" type="Button" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_styles/normal = SubResource("Sub_2")
-theme_override_styles/hover = SubResource("Sub_3")
-theme_override_styles/pressed = SubResource("Sub_4")
-theme_override_styles/disabled = SubResource("Sub_5")
-theme_override_styles/focus = SubResource("Sub_6")
-
-[node name="Accent" type="ColorRect" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption3"]
-layout_mode = 1
-anchor_bottom = 1.0
-offset_top = 4.0
-offset_right = 4.0
-offset_bottom = -4.0
-mouse_filter = 2
-color = Color(0.0, 0.9, 1.0, 0.9)
-
-[node name="Label" type="Label" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption3"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_right = -10.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
-theme_override_fonts/font = ExtResource("7_r")
-theme_override_font_sizes/font_size = 18
-text = "..."
-horizontal_alignment = 0
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="WordBankPanel" type="Control" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = -10.0
-offset_bottom = -8.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="WordBankGrid" type="Container" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = -165.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("20_r")
-CellSize = Vector2(120.0, 46.0)
-Spacing = Vector2(8.0, 8.0)
-ChildAlignment = 0
-FitHeight = false
-
-[node name="DeleteWordButton" type="Button" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel"]
-layout_mode = 1
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = -23.0
-offset_right = 0.0
-offset_bottom = 23.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_styles/normal = SubResource("Sub_7")
-theme_override_styles/hover = SubResource("Sub_8")
-theme_override_styles/pressed = SubResource("Sub_9")
-theme_override_styles/disabled = SubResource("Sub_10")
-theme_override_styles/focus = SubResource("Sub_11")
-
-[node name="Image" type="Control" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("2_r")
-Texture = ExtResource("9_r")
-Region = Rect2(31, 1056, 1024, 271)
-Border = Vector4i(135, 92, 130, 87)
-PixelsPerUnitMultiplier = 7.21
-self_modulate = Color(1, 1, 1, 1)
-
-[node name="ColorTint" type="Node" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton" node_paths=PackedStringArray("Target")]
-script = ExtResource("5_r")
-Target = NodePath("../Image")
-ImageColor = Color(1, 1, 1, 1)
-NormalColor = Color(1, 1, 1, 1)
-HighlightedColor = Color(0.9607843, 0.9607843, 0.9607843, 1)
-PressedColor = Color(0.78431374, 0.78431374, 0.78431374, 1)
-DisabledColor = Color(0.78431374, 0.78431374, 0.78431374, 0.5019608)
-
-[node name="ButtonClickAudio" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton" instance=ExtResource("21_r")]
-
-
-[node name="Label" type="Label" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("6_r")
-theme_override_font_sizes/font_size = 15
-text = "< BORRAR"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="HackButton" type="Button" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row" index="1" node_paths=PackedStringArray("Interrogation", "Decoder")]
-layout_mode = 2
-custom_minimum_size = Vector2(150.0, 0.0)
-script = ExtResource("22_r")
-Interrogation = NodePath("../../../../..")
-Decoder = NodePath("../../../../../../../Case03_TranslationUI")
-theme_override_styles/normal = SubResource("Sub_12")
-theme_override_styles/hover = SubResource("Sub_13")
-theme_override_styles/pressed = SubResource("Sub_14")
-theme_override_styles/disabled = SubResource("Sub_15")
-theme_override_styles/focus = SubResource("Sub_16")
-
-[node name="Image" type="Control" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("2_r")
-Texture = ExtResource("9_r")
-Region = Rect2(31, 736, 1024, 270)
-Border = Vector4i(133, 88, 134, 93)
-PixelsPerUnitMultiplier = 7.21
-self_modulate = Color(1, 1, 1, 1)
-
-[node name="ColorTint" type="Node" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton" node_paths=PackedStringArray("Target")]
-script = ExtResource("5_r")
-Target = NodePath("../Image")
-ImageColor = Color(1, 1, 1, 1)
-NormalColor = Color(1, 1, 1, 1)
-HighlightedColor = Color(0.9607843, 0.9607843, 0.9607843, 1)
-PressedColor = Color(0.78431374, 0.78431374, 0.78431374, 1)
-DisabledColor = Color(0.78431374, 0.78431374, 0.78431374, 0.5019608)
-
-[node name="ButtonClickAudio" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton" instance=ExtResource("21_r")]
-
-
-[node name="Label" type="Label" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("6_r")
-theme_override_font_sizes/font_size = 15
-text = "> HACKEAR"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
 
 [node name="Case03_TranslationUI" parent="." instance=ExtResource("23_r")]
 layer = 60
@@ -700,9 +326,7 @@ CaseController = NodePath("../../../../../../Case03_Runtime/CaseController")
 
 [node name="World" type="Node2D" parent="."]
 
-
 [node name="Backdrop" type="Node2D" parent="World"]
-
 
 [node name="BG_Back" type="Sprite2D" parent="World/Backdrop"]
 texture_filter = 1
@@ -730,10 +354,8 @@ region_rect = Rect2(0, 490, 1672, 451)
 
 [node name="Interest_Objects" type="Node2D" parent="World"]
 
-
-[node name="Interest_case03_ledger" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_case03_ledger" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(-430, 160)
-script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
 InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
@@ -741,19 +363,18 @@ RewardShard = ExtResource("33_r")
 DisplayNameRaw = "Brass-bound ledger"
 CaseInformation = "Ancestral-English fragment recovered. Shard: [LEDGER]."
 
-[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case03_ledger"]
+[node name="Sprite" parent="World/Interest_Objects/Interest_case03_ledger"]
 texture_filter = 1
 self_modulate = Color(0.9, 0.9, 1, 0.98)
 z_index = 10
 scale = Vector2(5.3125, 5.3125)
 texture = ExtResource("11_r")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case03_ledger"]
+[node name="Collider" parent="World/Interest_Objects/Interest_case03_ledger"]
 shape = SubResource("Sub_23")
 
-[node name="Interest_case03_discrepancy" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_case03_discrepancy" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(-310, 210)
-script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
 InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
@@ -761,19 +382,18 @@ RewardShard = ExtResource("34_r")
 DisplayNameRaw = "Scale ticket"
 CaseInformation = "Ancestral-English fragment recovered. Shard: [DISCREPANCY]."
 
-[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case03_discrepancy"]
+[node name="Sprite" parent="World/Interest_Objects/Interest_case03_discrepancy"]
 texture_filter = 1
 self_modulate = Color(0.9, 0.9, 1, 0.98)
 z_index = 10
 scale = Vector2(5.3125, 5.3125)
 texture = ExtResource("11_r")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case03_discrepancy"]
+[node name="Collider" parent="World/Interest_Objects/Interest_case03_discrepancy"]
 shape = SubResource("Sub_23")
 
-[node name="Interest_case03_must_have" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_case03_must_have" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(-160, 140)
-script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
 InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
@@ -781,19 +401,18 @@ RewardShard = ExtResource("35_r")
 DisplayNameRaw = "Chalk note on the scale"
 CaseInformation = "Ancestral-English fragment recovered. Shard: [MUST HAVE]."
 
-[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case03_must_have"]
+[node name="Sprite" parent="World/Interest_Objects/Interest_case03_must_have"]
 texture_filter = 1
 self_modulate = Color(0.9, 0.9, 1, 0.98)
 z_index = 10
 scale = Vector2(5.3125, 5.3125)
 texture = ExtResource("11_r")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case03_must_have"]
+[node name="Collider" parent="World/Interest_Objects/Interest_case03_must_have"]
 shape = SubResource("Sub_23")
 
-[node name="Interest_case03_serial_number" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_case03_serial_number" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(90, 170)
-script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
 InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
@@ -801,19 +420,18 @@ RewardShard = ExtResource("36_r")
 DisplayNameRaw = "Chassis plate"
 CaseInformation = "Ancestral-English fragment recovered. Shard: [SERIAL NUMBER]."
 
-[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case03_serial_number"]
+[node name="Sprite" parent="World/Interest_Objects/Interest_case03_serial_number"]
 texture_filter = 1
 self_modulate = Color(0.9, 0.9, 1, 0.98)
 z_index = 10
 scale = Vector2(5.3125, 5.3125)
 texture = ExtResource("11_r")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case03_serial_number"]
+[node name="Collider" parent="World/Interest_Objects/Interest_case03_serial_number"]
 shape = SubResource("Sub_23")
 
-[node name="Interest_case03_slag_gate" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_case03_slag_gate" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(230, 130)
-script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
 InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
@@ -821,19 +439,18 @@ RewardShard = ExtResource("37_r")
 DisplayNameRaw = "Cart tracks at the slag gate"
 CaseInformation = "Ancestral-English fragment recovered. Shard: [SLAG GATE]."
 
-[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case03_slag_gate"]
+[node name="Sprite" parent="World/Interest_Objects/Interest_case03_slag_gate"]
 texture_filter = 1
 self_modulate = Color(0.9, 0.9, 1, 0.98)
 z_index = 10
 scale = Vector2(5.3125, 5.3125)
 texture = ExtResource("11_r")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case03_slag_gate"]
+[node name="Collider" parent="World/Interest_Objects/Interest_case03_slag_gate"]
 shape = SubResource("Sub_23")
 
-[node name="Interest_case03_shatter_manifest" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_case03_shatter_manifest" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(360, 190)
-script = ExtResource("32_r")
 CaseController = NodePath("../../../Case03_Runtime/CaseController")
 InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
@@ -841,72 +458,68 @@ RewardShard = ExtResource("38_r")
 DisplayNameRaw = "Sealed manifest"
 CaseInformation = "Ancestral-English fragment recovered. Shard: [SHATTER MANIFEST]."
 
-[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case03_shatter_manifest"]
+[node name="Sprite" parent="World/Interest_Objects/Interest_case03_shatter_manifest"]
 texture_filter = 1
 self_modulate = Color(0.9, 0.9, 1, 0.98)
 z_index = 10
 scale = Vector2(5.3125, 5.3125)
 texture = ExtResource("11_r")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case03_shatter_manifest"]
+[node name="Collider" parent="World/Interest_Objects/Interest_case03_shatter_manifest"]
 shape = SubResource("Sub_23")
 
 [node name="Interrogation_Targets" type="Node2D" parent="World"]
 
-
-[node name="Guard_Nim" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose")]
+[node name="Guard_Nim" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose") instance=ExtResource("tpl_guardtarget")]
 position = Vector2(-550, -60)
-script = ExtResource("39_r")
 RequireGateUnlock = false
 InterrogationUI = NodePath("../../../Case03Interrogation/InterrogationUI")
 NpcProfile = ExtResource("40_r")
 InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
 
-[node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Nim"]
+[node name="Sprite" parent="World/Interrogation_Targets/Guard_Nim"]
 texture_filter = 1
 self_modulate = Color(0.85, 0.8, 0.65, 1)
 z_index = 20
 scale = Vector2(7.5, 10)
 texture = ExtResource("11_r")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interrogation_Targets/Guard_Nim"]
+[node name="Collider" parent="World/Interrogation_Targets/Guard_Nim"]
 shape = SubResource("Sub_24")
 
-[node name="Guard_Cinder" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose")]
+[node name="Guard_Cinder" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose") instance=ExtResource("tpl_guardtarget")]
 position = Vector2(480, -110)
-script = ExtResource("39_r")
 RequireGateUnlock = false
 InterrogationUI = NodePath("../../../Case03Interrogation/InterrogationUI")
 NpcProfile = ExtResource("41_r")
 InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
 
-[node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Cinder"]
+[node name="Sprite" parent="World/Interrogation_Targets/Guard_Cinder"]
 texture_filter = 1
 self_modulate = Color(0.8, 0.25, 0.22, 1)
 z_index = 20
 scale = Vector2(7.5, 10)
 texture = ExtResource("11_r")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interrogation_Targets/Guard_Cinder"]
+[node name="Collider" parent="World/Interrogation_Targets/Guard_Cinder"]
 shape = SubResource("Sub_24")
 
-[node name="Guard_Holloway" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "RelevantObjectGate", "InspectionUiToClose")]
+[node name="Guard_Holloway" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "RelevantObjectGate", "InspectionUiToClose") instance=ExtResource("tpl_guardtarget")]
 position = Vector2(270, -190)
-script = ExtResource("39_r")
 RelevantObjectGate = NodePath("../../../Case03_HollowayGate")
 RequireGateUnlock = true
 InterrogationUI = NodePath("../../../Case03Interrogation/InterrogationUI")
 NpcProfile = ExtResource("16_r")
 InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
 
-[node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Holloway"]
+[node name="Sprite" parent="World/Interrogation_Targets/Guard_Holloway"]
 texture_filter = 1
 self_modulate = Color(1, 0.7, 0.3, 1)
 z_index = 20
 scale = Vector2(7.5, 10)
 texture = ExtResource("11_r")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interrogation_Targets/Guard_Holloway"]
+[node name="Collider" parent="World/Interrogation_Targets/Guard_Holloway"]
 shape = SubResource("Sub_24")
 
 [node name="CaseInterestInput2D" type="Node" parent="."]
@@ -919,6 +532,29 @@ InferenceEngine = NodePath("../Case03Interrogation/GemmaEngine")
 CaseController = NodePath("../Case03_Runtime/CaseController")
 InferenceEngine = NodePath("../Case03Interrogation/GemmaEngine")
 
+[node name="HackButton" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row" node_paths=PackedStringArray("Decoder")]
+Decoder = NodePath("../../../../../../../Case03_TranslationUI")
+
 [editable path="Case03Interrogation"]
 
+[editable path="Case03Interrogation/InterrogationUI"]
+
 [editable path="Case03_Canvas/Canvas/DecisionPanel"]
+
+[editable path="World/Interest_Objects/Interest_case03_ledger"]
+
+[editable path="World/Interest_Objects/Interest_case03_discrepancy"]
+
+[editable path="World/Interest_Objects/Interest_case03_must_have"]
+
+[editable path="World/Interest_Objects/Interest_case03_serial_number"]
+
+[editable path="World/Interest_Objects/Interest_case03_slag_gate"]
+
+[editable path="World/Interest_Objects/Interest_case03_shatter_manifest"]
+
+[editable path="World/Interrogation_Targets/Guard_Nim"]
+
+[editable path="World/Interrogation_Targets/Guard_Cinder"]
+
+[editable path="World/Interrogation_Targets/Guard_Holloway"]

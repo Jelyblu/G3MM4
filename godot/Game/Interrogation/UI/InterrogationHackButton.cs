@@ -1,3 +1,4 @@
+using G3MM4.Game.Shared;
 using G3MM4.Game.Translation.UI;
 using G3MM4.Translation;
 using Godot;
@@ -15,7 +16,7 @@ namespace G3MM4.Game.Interrogation.UI
     public partial class InterrogationHackButton : Button
     {
         [Export] public InterrogationGameUI Interrogation { get; set; }
-        /// <summary>Decoder to open. Found in the scene (group <c>translation_game_ui</c>) when left empty.</summary>
+        /// <summary>Decoder to open; required, wired in each case scene.</summary>
         [Export] public TranslationGameUI Decoder { get; set; }
         /// <summary>Seconds the decoder stays open to show the result before closing on success.</summary>
         [Export] public float CloseDelay { get; set; } = 1.2f;
@@ -25,12 +26,12 @@ namespace G3MM4.Game.Interrogation.UI
 
         public override void _EnterTree()
         {
-            Interrogation ??= FindInterrogation();
             Pressed += OnHack;
             VisibilityChanged += OnVisibilityChanged;
+            SubscribeDecoder();
         }
 
-        public override void _Ready() => SubscribeDecoder();
+        public override void _Ready() => RequiredWire.Check(this, Interrogation, nameof(Interrogation));
 
         public override void _ExitTree()
         {
@@ -48,28 +49,18 @@ namespace G3MM4.Game.Interrogation.UI
             if (!IsVisibleInTree()) _waiting = false;
         }
 
-        // The decoder may sit later in the tree than this button, so it is looked up once everything is ready.
         private void SubscribeDecoder()
         {
-            if (Decoder == null || !IsInstanceValid(Decoder))
-                Decoder = GetTree().GetFirstNodeInGroup(TranslationGameUI.Group) as TranslationGameUI;
-            if (Decoder == null || Decoder == _subscribedDecoder) return;
+            if (!RequiredWire.Check(this, Decoder, nameof(Decoder)) || Decoder == _subscribedDecoder) return;
             Decoder.PuzzleChecked += OnPuzzleChecked;
             _subscribedDecoder = Decoder;
-        }
-
-        private InterrogationGameUI FindInterrogation()
-        {
-            for (Node n = GetParent(); n != null; n = n.GetParent())
-                if (n is InterrogationGameUI ui) return ui;
-            return G3MM4.Game.Shared.SceneQuery.FindFirst<InterrogationGameUI>(GetTree());
         }
 
         private void OnHack()
         {
             SubscribeDecoder();
             var input = Interrogation != null ? Interrogation.InputField : null;
-            if (input == null || Decoder == null) return;
+            if (input == null || Decoder == null || !IsInstanceValid(Decoder)) return;
             string spanish = input.Text.Trim();
             if (spanish.Length == 0)
             {
