@@ -1,4 +1,4 @@
-# The ComfyUI side of the tool, pinned: `wananimate.py instalar` sets up exactly this and
+# The ComfyUI side of the tool, pinned: `wananimate.py montar-entorno` sets up exactly this and
 # `wananimate.py revisar` compares the machine against it. The tool's own Python packages are pinned in
 # pyproject.toml / uv.lock. To move to newer versions, follow ACTUALIZAR.md and update this file.
 # Last checked: 16-dic-2026, RTX 5070 12 GB, 46 GB RAM, Linux.

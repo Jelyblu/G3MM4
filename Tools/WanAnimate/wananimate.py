@@ -1,7 +1,7 @@
 """One command for a painted animation: reads the animation's anim.toml and runs its steps in order.
 
   uv run wananimate.py hacer <anim.toml> [--desde PASO] [--hasta PASO] [--semillas 7,21] [--prueba] [--trabajo DIR]
-  uv run wananimate.py instalar-hoja <anim.toml> --semilla N [--trabajo DIR]
+  uv run wananimate.py instalar-hoja <anim.toml> (--semilla N [--trabajo DIR] | --hoja PNG) [--godot DIR]
   uv run wananimate.py medir <hoja.png> ...
   uv run wananimate.py revisar            (is this PC ready? see entorno.py)
   uv run wananimate.py montar-entorno     (installs ComfyUI, nodes and models at the pinned versions)
@@ -27,7 +27,7 @@ def cargar(toml_path):
          'puntos': ruta(c['puntos']) if 'puntos' in c else None, 'indicacion': texto(c['indicacion']),
          'negativo': texto(c['negativo']) if 'negativo' in c else None, 'semillas': c.get('semillas', [7]),
          'fotogramas': c.get('fotogramas', 77), 'hoja_pixel': ruta(c['hoja_pixel']),
-         'destino': ruta(c['destino']) if 'destino' in c else None, 'fps': c.get('fps', 12),
+         'destino': c.get('destino'), 'godot': c.get('godot'), 'fps': c.get('fps', 12),
          'poses': c.get('poses', {}), 'limpieza': c.get('limpieza', {}).get('pasos', []),
          'comprobar': c.get('comprobar', {})}
     for k in ('referencia', 'guia', 'hoja_pixel'):
@@ -159,12 +159,17 @@ def hacer(op):
         print(f'   ({time.time() - t:.0f} s)')
 
 def instalar_hoja(op):
+    """Sheet -> godot/<destino>, and its animation rebuilt in the [godot] SpriteFrames (spriteframes.py)."""
+    import spriteframes
     a = cargar(op.anim)
-    w = op.trabajo or os.path.join(OUTPUT, 'wananimate', a['nombre'])
-    f = os.path.join(w, f'final_s{op.semilla}.png')
+    if op.hoja is None and op.semilla is None: raise Fallo('Di qué hoja instalar: --semilla N (la de «hacer») o --hoja ruta.png')
+    f = op.hoja or os.path.join(op.trabajo or os.path.join(OUTPUT, 'wananimate', a['nombre']), f'final_s{op.semilla}.png')
     if not os.path.exists(f): raise Fallo(f'Falta {f}: haz antes  hacer {op.anim} --semillas {op.semilla}')
-    if not a['destino']: raise Fallo('El anim.toml no tiene «destino».')
-    shutil.copy(f, a['destino']); print(f'instalada {f}\n      -> {a["destino"]}\nActualiza «semillas» en el anim.toml y documentacion/Systems/cases.md.')
+    if not a['destino'] or not a['godot']: raise Fallo('El anim.toml necesita «destino» (res://...) y una tabla [godot].')
+    g = {'velocidad': a['fps'], **a['godot']}
+    try: png, tres = spriteframes.instalar(f, a['destino'], g, op.godot or spriteframes.GODOT)
+    except (ValueError, KeyError) as e: raise Fallo(f'{op.anim}: {e}')
+    print(f'instalada {f}\n      -> {png}\n      -> {tres} (animación «{g["animacion"]}»)\nImporta (godot --headless --path godot --import) y actualiza «semillas» en el anim.toml y documentacion/Systems/cases.md.')
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -175,7 +180,8 @@ def main():
     h.add_argument('--prueba', action='store_true', help='mitad de resolución, solo para elegir semilla (carpeta de trabajo aparte)')
     h.add_argument('--rehacer', action='store_true', help='vuelve a generar semillas ya generadas')
     h.add_argument('--trabajo')
-    i = sub.add_parser('instalar-hoja'); i.add_argument('anim'); i.add_argument('--semilla', type=int, required=True); i.add_argument('--trabajo')
+    i = sub.add_parser('instalar-hoja'); i.add_argument('anim'); i.add_argument('--semilla', type=int); i.add_argument('--trabajo')
+    i.add_argument('--hoja', help='instala esta hoja en vez de final_sN.png'); i.add_argument('--godot', help='proyecto de Godot (por defecto godot/ del repo)')
     m = sub.add_parser('medir'); m.add_argument('hojas', nargs='+')
     sub.add_parser('revisar'); sub.add_parser('montar-entorno')
     op = ap.parse_args()

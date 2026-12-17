@@ -1,4 +1,4 @@
-"""Generated frames -> 6x6 Unity sheet that loops seamlessly and keeps the old sheet's size and footing.
+"""Generated frames -> 6x6 sheet that loops seamlessly and keeps the old sheet's size and footing.
 Usage: pack.py <frame prefix> <old sheet (pixel art)> <out sheet> [start=36] [period=36] [blend=5]"""
 import sys, glob, os, numpy as np, cv2
 from PIL import Image

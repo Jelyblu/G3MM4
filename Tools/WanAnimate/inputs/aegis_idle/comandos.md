@@ -2,7 +2,7 @@
 
 Instalada (Angi la eligió el 16-dic-2026): semilla 7, sin limpiezas después de `pack.py` (`smoothsway.py` y
 `plantfeet.py` empeoraban los pies: las botas ya salen quietas gracias a `idlepose.py`). La hoja de
-`Assets/Gemma/Graphics/Characters/Aegis/AegisIdle.png` es el `sheet.png` de abajo, sin retocar.
+`godot/Art/Characters/Aegis/AegisIdle.png` es el `sheet.png` de abajo, sin retocar.
 Defecto conocido: la tela trasera del tabardo se oscurece como una capa en los fotogramas ~4-20.
 
 Desde una carpeta de trabajo, con ComfyUI en marcha:
@@ -20,4 +20,4 @@ $PY $H/pack.py $COMFYUI_DIR/output/g3mm4/anim_aegis_idle_s7_ <repo>/Tools/Painte
 - `drive/`: la animación pintada anterior (`AegisIdle.png`) recortada al encuadre vertical (celda pixel
   (8,4)-(99,127)) sobre verde, 544×736. Solo sirve para detectar el esqueleto.
 - `refs/aegis_ref.png`: `Tools/PaintedAnimation/masters/aegis_f29.png` con el mismo recorte.
-- `pack.py` necesita unos 8 GB de RAM libres: con ComfyUI abierto y dos Unity, el sistema lo mató dos veces.
+- `pack.py` necesita unos 8 GB de RAM libres: con ComfyUI abierto y dos editores de Unity (cuando aún existía el proyecto), el sistema lo mató dos veces.
