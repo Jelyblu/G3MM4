@@ -39,12 +39,26 @@ namespace G3MM4.Inference
         {
             if (executeStreamingNative == null) throw new ArgumentNullException(nameof(executeStreamingNative));
             var ctx = mainThreadCtx;
-            int settled = 0;
-            bool TrySettle() => Interlocked.Exchange(ref settled, 1) == 0;
+            var gate = new object();
+            bool settled = false;
+
+            // Settling and posting the outcome happen under one lock, so a cancel that loses the
+            // race to the worker's own outcome still returns only after that outcome (generating
+            // flag cleared) has been posted. Without it a Cancel() landing between the two saw the
+            // request settled yet the engine still busy, and a new request could be refused.
+            void Settle(Action outcome)
+            {
+                lock (gate)
+                {
+                    if (settled) return;
+                    settled = true;
+                    MainThread.Post(ctx, outcome);
+                }
+            }
 
             // Registered before the task exists: an already-cancelled token settles right here.
             CancellationTokenRegistration release = releaseOnCancel
-                ? ct.Register(() => { if (TrySettle()) MainThread.Post(ctx, () => setGeneratingFlag?.Invoke(false)); })
+                ? ct.Register(() => Settle(() => setGeneratingFlag?.Invoke(false)))
                 : default;
 
             // No token on Task.Run: a task cancelled before a pool thread picks it up never runs
@@ -61,26 +75,25 @@ namespace G3MM4.Inference
                         }),
                         ct);
 
-                    if (TrySettle())
-                        MainThread.Post(ctx, () =>
-                        {
-                            setGeneratingFlag?.Invoke(false);
-                            onComplete?.Invoke(fullResponse);
-                        });
+                    Settle(() =>
+                    {
+                        setGeneratingFlag?.Invoke(false);
+                        // An answer that finished just as the caller cancelled is dropped, like its tokens.
+                        if (!ct.IsCancellationRequested) onComplete?.Invoke(fullResponse);
+                    });
                 }
                 catch (OperationCanceledException)
                 {
-                    if (TrySettle()) MainThread.Post(ctx, () => setGeneratingFlag?.Invoke(false));
+                    Settle(() => setGeneratingFlag?.Invoke(false));
                 }
                 catch (Exception ex)
                 {
-                    if (TrySettle())
-                        MainThread.Post(ctx, () =>
-                        {
-                            setGeneratingFlag?.Invoke(false);
-                            if (onError != null) onError.Invoke(ex);
-                            else InferenceLog.Fail($"[InferenceEngine] Streaming error: {ex}");
-                        });
+                    Settle(() =>
+                    {
+                        setGeneratingFlag?.Invoke(false);
+                        if (onError != null) onError.Invoke(ex);
+                        else InferenceLog.Fail($"[InferenceEngine] Streaming error: {ex}");
+                    });
                 }
                 finally
                 {

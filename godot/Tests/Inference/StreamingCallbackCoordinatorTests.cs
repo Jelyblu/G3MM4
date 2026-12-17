@@ -95,5 +95,20 @@ namespace G3MM4.Tests.Inference
             Assert.IsTrue(o.Generating, "the abandoned request must not clear the next one's flag");
             Assert.AreEqual(0, o.Completions + o.Errors);
         }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public async Task CancelAsTheAnswerEnds_ClearsTheFlagWithoutCompleting(bool releaseOnCancel)
+        {
+            var o = new Outcome();
+            using var cts = new CancellationTokenSource();
+
+            // The answer is whole when the cancel lands, before the worker posts its outcome.
+            Run(o, (_, _) => { cts.Cancel(); return "whole"; }, cts.Token, releaseOnCancel);
+
+            Assert.IsTrue(await Task.WhenAny(o.FlagCleared.Task, Task.Delay(5000)) == o.FlagCleared.Task);
+            await Task.Delay(20);
+            Assert.AreEqual(0, o.Completions + o.Errors, "a cancelled caller gets no onComplete");
+        }
     }
 }
