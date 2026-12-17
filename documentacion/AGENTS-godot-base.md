@@ -50,7 +50,7 @@ Hay diseñadoras y artistas que **no programan y no usan IA** — solo abren el 
 
 ### 2.4 Comunicación desacoplada
 
-- Entre sistemas, **eventos de C#** (`event Action<T>`), con los mismos nombres que en Unity. `[Signal]` solo donde una diseñadora lo conectaría en el editor.
+- Entre sistemas, **eventos de C#** (`event Action<T>`), con los mismos nombres que en Unity. `[Signal]` solo donde una diseñadora lo conectaría en el editor. Quién lanza y quién escucha cada uno está en [[eventos]], generado por `godot/Tools/event_map.py`.
 - Singletons mínimos: `LobbyController` es el único autoload; `CaseController.Active` e `InferenceEngineBase.Active` son estáticos de conveniencia, no un `GameManager`.
 
 ### 2.5 Pooling para objetos de vida corta
@@ -153,7 +153,7 @@ Desde la raíz del repo (Godot 4.8 .NET en `~/.local/bin/godot`, .NET 10 vía mi
 dotnet test godot/Tests                                   # tests de Core, sin motor
 dotnet build godot/G3MM4.csproj                           # 0 errores y 0 warnings nuevos
 godot --headless --path godot --import                    # tras añadir o mover recursos
-godot --headless --path godot --quit-after 30 res://Scenes/Lobby.tscn   # sin líneas ERROR
+godot --headless --path godot --quit-after 30 res://Scenes/Lobby.tscn   # sale con 0, sin ERROR (salvo la fuga de audio de CLAUDE.md)
 godot --headless --path godot res://Tools/ValidateData.tscn             # todos los .tres
 ```
 
@@ -198,7 +198,8 @@ godot --headless --path godot res://Tools/ValidateData.tscn             # todos 
 ## 9. Checklist rápido antes de cerrar cualquier tarea
 
 - [ ] ¿`dotnet test godot/Tests` pasa y `dotnet build` da 0 errores y 0 warnings nuevos?
-- [ ] ¿Las escenas tocadas cargan headless sin `ERROR`/`SCRIPT ERROR`, y se ejecutó el flow test que las cubre?
+- [ ] ¿Las escenas tocadas cargan headless, el proceso sale con 0 y sin líneas `ERROR` (salvo la fuga de audio conocida: ver `CLAUDE.md`, «Smoke-run», y [[lobby]], «Post-mortems»), y se ejecutó el flow test que las cubre?
+- [ ] Si se tocó un `event`, un `[Signal]` o una suscripción: ¿se regeneró [[eventos]] con `python3 godot/Tools/event_map.py` y sus «Avisos» no tienen nada nuevo sin explicar?
 - [ ] ¿Ningún script nuevo supera ~200 líneas sin justificación?
 - [ ] ¿La UI y los objetos nuevos son nodos y `.tres` reales, con `[Export]` en el Inspector?
 - [ ] ¿El contenido nuevo se añadió como datos, sin tocar el sistema?

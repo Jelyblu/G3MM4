@@ -2,41 +2,60 @@
 type: reference
 project: G3MM4
 status: maintained
-summary: Mapa generado de los eventos de C# y las señales de Godot conectadas desde código — quién los declara, quién los lanza y quién se suscribe.
+summary: Mapa generado de los eventos de C# y las señales de Godot conectadas desde código y en el editor — quién los declara, quién los lanza y quién se suscribe.
 ---
 
 # Mapa de eventos
 
 > [!warning] Archivo generado
 > Lo escribe `python3 godot/Tools/event_map.py`; no se edita a mano. Hay que regenerarlo al
-> añadir, quitar o mover un `event`, un `?.Invoke(` o un `+=`/`-=` (también si solo cambian
-> las líneas). `python3 godot/Tools/event_map.py --check` sale con 1 si está desactualizado.
+> añadir, quitar o cambiar un `event`, un `[Signal]`, un `?.Invoke(` o una suscripción
+> (`+=`/`-=`, `Connect`, conexiones del editor). `python3 godot/Tools/event_map.py --check` sale
+> con 1 si la estructura cambió; los números de línea pueden quedar corridos sin que falle.
 
 Los sistemas hablan entre sí con eventos de C# (`event Action<T>`), y la UI con señales de
-Godot conectadas desde código (`Pressed += …`). Esta página responde a «cuando pasa X, ¿quién
-reacciona?». El escáner es heurístico (expresiones regulares, no un compilador): resuelve la
-clase del emisor por el tipo declarado de la variable en la misma clase, y marca con `?` lo que
-no puede decidir. Quedan fuera los conductores de prueba de `Diagnostics/` (`--include-diagnostics`
-los incluye).
+Godot (`Pressed += …`). Esta página responde a «cuando pasa X, ¿quién reacciona?».
 
-Estado de cada `+=`:
+El escáner es heurístico (expresiones regulares, no un compilador), así que es una ayuda para
+revisar, no una garantía:
 
-- **ok**: hay un `-=` del mismo manejador (o sobre el mismo emisor) en la misma clase.
+- Resuelve la clase del emisor por el tipo declarado de la variable en la misma clase; `?` es un
+  evento del proyecto que no pudo atribuir y `—` un emisor del motor de tipo desconocido.
+- Solo ve lanzamientos con `Nombre?.Invoke(` / `Nombre.Invoke(` y `EmitSignal(SignalName.Nombre`.
+  Los ganchos estáticos que no son `event` (`InferenceLog.Warning`/`Error`, asignados en
+  `InferenceEngineBase`) no salen.
+- Escanea `godot/Game` y `godot/Core`; quedan fuera `addons/` y los conductores de prueba de
+  `Diagnostics/` y `Scenes/Test/` (`--include-diagnostics --out <archivo>` los incluye).
+
+Estado de cada suscripción:
+
+- **ok**: hay un `-=` del mismo manejador sobre el mismo emisor, en la misma clase.
+- **ok ≈**: hay un `-=` que coincide solo en el manejador o solo en el emisor. Suele ser el mismo
+  objeto con otro nombre (`_bound` y `_subscribedUi`), pero hay que mirarlo.
 - **propio**: no hay `-=`, pero el emisor lo instancia el propio suscriptor y muere con él.
 - **lambda**: se suscribe una lambda, que no se puede quitar. Solo es aceptable si el emisor muere antes o a la vez que el suscriptor.
 - **sin -=**: falta el `-=`. Si el emisor vive más que el suscriptor (un autoload, un `CaseController` persistente), es una fuga y el manejador corre sobre un nodo liberado.
 - **BUG -= lambda**: `x -= (…) => …` crea un delegado nuevo y no quita nada.
 
+Un aviso ya revisado lleva el motivo al lado (tabla `KNOWN` de `godot/Tools/event_render.py`).
 Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree`) están en
 [[CONTRIBUTING]] y en `godot/PORTING.md`.
 
 ## Avisos
 
-- **lambda**: ButtonClickAudioBus → `(expr).Timeout` en `godot/Game/Shared/UI/ButtonClickAudioBus.cs:68`
-- **lambda**: CaseDebugPanel → `button.Pressed` en `godot/Game/Cases/UI/CaseDebugPanel.Rows.cs:30`
-- **sin -=**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:26`
+- **lambda**: ButtonClickAudioBus → `(expr).Timeout` en `godot/Game/Shared/UI/ButtonClickAudioBus.cs:68` — revisado: `SceneTreeTimer` de un solo uso: el motor lo libera después de emitir
+- **lambda**: CaseDebugPanel → `button.Pressed` en `godot/Game/Cases/UI/CaseDebugPanel.Rows.cs:31` — revisado: botón de una fila que el panel instancia y libera al redibujar
+- **ok ≈**: CameraFollow2D → `GetViewport().SizeChanged` en `godot/Game/Shared/CameraFollow2D.cs:40` — revisado: el `-=` usa el mismo `GetViewport()` guardado en una variable
+- **ok ≈**: InterrogationAssistController → `PhraseButtons[i].Pressed` en `godot/Game/Interrogation/UI/InterrogationAssistController.cs:72` — revisado: el manejador se guarda en `_phraseHandlers[i]` y ese es el que se quita
+- **ok ≈**: InterrogationHackButton → `Decoder.PuzzleChecked` en `godot/Game/Interrogation/UI/InterrogationHackButton.cs:57` — revisado: `_subscribedDecoder` guarda el `Decoder` suscrito
+- **ok ≈**: LobbyUI → `button.SelectionRequested` en `godot/Game/Lobby/UI/LobbyUI.cs:105` — revisado: cada botón va a `_spawned`, y el `-=` recorre esa lista
+- **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationClosed` en `godot/Game/Cases/UI/Room404EntranceButton.cs:85` — revisado: `_subscribedUi` guarda la UI suscrita
+- **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationSucceeded` en `godot/Game/Cases/UI/Room404EntranceButton.cs:84` — revisado: `_subscribedUi` guarda la UI suscrita
+- **sin -=**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:26` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
 
-## Eventos de C#
+## Eventos del proyecto
+
+Eventos de C# y señales `[Signal]` declarados en el código del juego.
 
 ### `CaseController.CaseCompleted`
 
@@ -125,7 +144,7 @@ Se lanza en: `godot/Game/Cases/CaseController.cs:123`
 
 Declarado en `godot/Game/Cases/CaseInterestObject2D.cs:24` · sistema [[cases]]
 
-Se lanza en: `godot/Game/Cases/CaseInterestObject2D.cs:144`
+Se lanza en: `godot/Game/Cases/CaseInterestObject2D.cs:150`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -147,8 +166,8 @@ Se lanza en: `godot/Game/Lobby/UI/CaseSelectionButton.cs:73`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| LobbyUI | `HandleCaseSelected` | `godot/Game/Lobby/UI/LobbyUI.cs:78` | `godot/Game/Lobby/UI/LobbyUI.cs:67` | ok |
-| LobbyUI | `HandleCaseSelected` | `godot/Game/Lobby/UI/LobbyUI.cs:104` | `godot/Game/Lobby/UI/LobbyUI.cs:67` | ok |
+| LobbyUI | `HandleCaseSelected` | `godot/Game/Lobby/UI/LobbyUI.cs:79` | `godot/Game/Lobby/UI/LobbyUI.cs:68` | ok |
+| LobbyUI | `HandleCaseSelected` | `godot/Game/Lobby/UI/LobbyUI.cs:105` | `godot/Game/Lobby/UI/LobbyUI.cs:68` | ok ≈ |
 
 ### `GemmaChatUI.OnStopRequested`
 
@@ -178,8 +197,8 @@ Se lanza en: `godot/Game/Interrogation/UI/HelpTokenTile.cs:87`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| InterrogationAssistController | `AppendWord` | `godot/Game/Interrogation/UI/InterrogationAssistController.Fetch.cs:87` | — | propio |
-| InterrogationGameUI | `OnTokenInsert` | `godot/Game/Interrogation/UI/InterrogationGameUI.Wiring.cs:40` | — | propio |
+| InterrogationAssistController | `AppendWord` | `godot/Game/Interrogation/UI/InterrogationAssistController.Fetch.cs:88` | — | propio |
+| InterrogationGameUI | `OnTokenInsert` | `godot/Game/Interrogation/UI/InterrogationGameUI.Wiring.cs:41` | — | propio |
 
 ### `InterrogationGameUI.EncounterStarted`
 
@@ -200,7 +219,7 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Controls.cs:43`
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
 | Room404EidolonSession | `_cachedCloseHandler` | `godot/Game/Cases/UI/Room404EidolonSession.cs:50` | `godot/Game/Cases/UI/Room404EidolonSession.cs:56` | ok |
-| Room404EntranceButton | `HandleInterrogationClosed` | `godot/Game/Cases/UI/Room404EntranceButton.cs:85` | `godot/Game/Cases/UI/Room404EntranceButton.cs:94` | ok |
+| Room404EntranceButton | `HandleInterrogationClosed` | `godot/Game/Cases/UI/Room404EntranceButton.cs:85` | `godot/Game/Cases/UI/Room404EntranceButton.cs:94` | ok ≈ |
 
 ### `InterrogationGameUI.InterrogationFailed`
 
@@ -221,7 +240,7 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:178`
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
 | CaseInterrogationBinder | `HandleSuccess` | `godot/Game/Cases/CaseInterrogationBinder.cs:25` | `godot/Game/Cases/CaseInterrogationBinder.cs:32` | ok |
-| Room404EntranceButton | `HandleInterrogationSucceeded` | `godot/Game/Cases/UI/Room404EntranceButton.cs:84` | `godot/Game/Cases/UI/Room404EntranceButton.cs:93` | ok |
+| Room404EntranceButton | `HandleInterrogationSucceeded` | `godot/Game/Cases/UI/Room404EntranceButton.cs:84` | `godot/Game/Cases/UI/Room404EntranceButton.cs:93` | ok ≈ |
 
 ### `InterrogationGameUI.TurnFinished`
 
@@ -253,7 +272,7 @@ Se lanza en: `godot/Game/Lobby/LobbyController.cs:157`, `godot/Game/Lobby/LobbyC
 |---|---|---|---|---|
 | LobbyLoadoutController | `HandleStateChanged` | `godot/Game/Lobby/LobbyLoadoutController.cs:77` | `godot/Game/Lobby/LobbyLoadoutController.cs:62` | ok |
 | DifficultySelector | `OnStateChanged` | `godot/Game/Lobby/UI/DifficultySelector.cs:64` | `godot/Game/Lobby/UI/DifficultySelector.cs:53` | ok |
-| LobbyUI | `HandleStateChanged` | `godot/Game/Lobby/UI/LobbyUI.cs:77` | `godot/Game/Lobby/UI/LobbyUI.cs:66` | ok |
+| LobbyUI | `HandleStateChanged` | `godot/Game/Lobby/UI/LobbyUI.cs:78` | `godot/Game/Lobby/UI/LobbyUI.cs:67` | ok |
 
 ### `LobbyLoadoutController.LoadoutChanged`
 
@@ -319,7 +338,7 @@ Se lanza en: `godot/Game/Translation/UI/TranslationGameUI.cs:176`, `godot/Game/T
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| InterrogationHackButton | `OnPuzzleChecked` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:57` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:40` | ok |
+| InterrogationHackButton | `OnPuzzleChecked` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:57` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:40` | ok ≈ |
 
 ### `TranslationTracerTimer.TimeExpired`
 
@@ -332,13 +351,13 @@ Se lanza en: `godot/Game/Translation/UI/TranslationTracerTimer.cs:64`
 | ReconstructionGameUI | `HandleTimeExpired` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:36` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:68` | ok |
 | TranslationGameUI | `OnTimeUp` | `godot/Game/Translation/UI/TranslationGameUI.cs:41` | `godot/Game/Translation/UI/TranslationGameUI.cs:67` | ok |
 
-## Señales de Godot conectadas desde código
+## Señales del motor conectadas desde código
 
-Señales del motor (`Pressed`, `Resized`…) y señales por nombre de plugins (`Connect("…")`). Las conectadas en el editor (en los `.tscn`) no salen aquí.
+Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de plugins (`Connect("…")`).
 
 | Señal | Emisor | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|---|---|
-| `Pressed` | Button | CaseDebugPanel | `() => onPressed()` | `godot/Game/Cases/UI/CaseDebugPanel.Rows.cs:30` | — | lambda |
+| `Pressed` | Button | CaseDebugPanel | `() => onPressed()` | `godot/Game/Cases/UI/CaseDebugPanel.Rows.cs:31` | — | lambda |
 | `Pressed` | Button | CaseDebugPanel | `StartCase` | `godot/Game/Cases/UI/CaseDebugPanel.cs:50` | `godot/Game/Cases/UI/CaseDebugPanel.cs:63` | ok |
 | `Pressed` | Button | CaseDebugPanel | `CompleteObjective` | `godot/Game/Cases/UI/CaseDebugPanel.cs:51` | `godot/Game/Cases/UI/CaseDebugPanel.cs:65` | ok |
 | `Pressed` | BaseButton | CaseDecisionButton | `Pick` | `godot/Game/Cases/UI/CaseDecisionButton.cs:24` | `godot/Game/Cases/UI/CaseDecisionButton.cs:34` | ok |
@@ -357,17 +376,17 @@ Señales del motor (`Pressed`, `Resized`…) y señales por nombre de plugins (`
 | `Pressed` | BaseButton | DetectiveCommunicatorUI | `SubmitTyped` | `godot/Game/Detective/UI/DetectiveCommunicatorUI.Wiring.cs:81` | `godot/Game/Detective/UI/DetectiveCommunicatorUI.Wiring.cs:103` | ok |
 | `Pressed` | BaseButton | DetectiveCommunicatorUI | `Acknowledge` | `godot/Game/Detective/UI/DetectiveCommunicatorUI.Wiring.cs:82` | `godot/Game/Detective/UI/DetectiveCommunicatorUI.Wiring.cs:104` | ok |
 | `TextSubmitted` | LineEdit | DetectiveCommunicatorUI | `HandleSubmitted` | `godot/Game/Detective/UI/DetectiveCommunicatorUI.Wiring.cs:83` | `godot/Game/Detective/UI/DetectiveCommunicatorUI.Wiring.cs:105` | ok |
-| `Pressed` | ? | DetectiveCommunicatorUI | `handler` | `godot/Game/Detective/UI/DetectiveCommunicatorUI.Wiring.cs:94` | `godot/Game/Detective/UI/DetectiveCommunicatorUI.Wiring.cs:107` | ok |
-| `load_finished` | ? | AndroidLlmPluginClient | `_onLoadFinished` | `godot/Game/Inference/AndroidLlmPluginClient.cs:149` | `godot/Game/Inference/AndroidLlmPluginClient.cs:101` | ok |
-| `generation_token` | ? | AndroidLlmPluginClient | `_onToken` | `godot/Game/Inference/AndroidLlmPluginClient.cs:150` | `godot/Game/Inference/AndroidLlmPluginClient.cs:102` | ok |
-| `generation_done` | ? | AndroidLlmPluginClient | `_onDone` | `godot/Game/Inference/AndroidLlmPluginClient.cs:151` | `godot/Game/Inference/AndroidLlmPluginClient.cs:103` | ok |
-| `generation_failed` | ? | AndroidLlmPluginClient | `_onFailed` | `godot/Game/Inference/AndroidLlmPluginClient.cs:152` | `godot/Game/Inference/AndroidLlmPluginClient.cs:104` | ok |
+| `Pressed` | — | DetectiveCommunicatorUI | `handler` | `godot/Game/Detective/UI/DetectiveCommunicatorUI.Wiring.cs:94` | `godot/Game/Detective/UI/DetectiveCommunicatorUI.Wiring.cs:107` | ok |
+| `load_finished` | GodotObject | AndroidLlmPluginClient | `_onLoadFinished` | `godot/Game/Inference/AndroidLlmPluginClient.cs:149` | `godot/Game/Inference/AndroidLlmPluginClient.cs:101` | ok |
+| `generation_token` | GodotObject | AndroidLlmPluginClient | `_onToken` | `godot/Game/Inference/AndroidLlmPluginClient.cs:150` | `godot/Game/Inference/AndroidLlmPluginClient.cs:102` | ok |
+| `generation_done` | GodotObject | AndroidLlmPluginClient | `_onDone` | `godot/Game/Inference/AndroidLlmPluginClient.cs:151` | `godot/Game/Inference/AndroidLlmPluginClient.cs:103` | ok |
+| `generation_failed` | GodotObject | AndroidLlmPluginClient | `_onFailed` | `godot/Game/Inference/AndroidLlmPluginClient.cs:152` | `godot/Game/Inference/AndroidLlmPluginClient.cs:104` | ok |
 | `ValueChanged` | Range | CooperationSlider | `OnValueChanged` | `godot/Game/Interrogation/UI/CooperationSlider.cs:16` | `godot/Game/Interrogation/UI/CooperationSlider.cs:18` | ok |
 | `Pressed` | Button | HelpTokenTile | `HandleClick` | `godot/Game/Interrogation/UI/HelpTokenTile.cs:34` | `godot/Game/Interrogation/UI/HelpTokenTile.cs:36` | ok |
 | `Pressed` | BaseButton | InterrogationAssistController | `DeleteLastWord` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:66` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:88` | ok |
-| `Pressed` | BaseButton | InterrogationAssistController | `handler` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:72` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:90` | ok |
+| `Pressed` | BaseButton | InterrogationAssistController | `handler` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:72` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:90` | ok ≈ |
 | `VisibilityChanged` | Control | InterrogationAssistController | `SyncEnabled` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:74` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:82` | ok |
-| `Changed` | ? | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:26` | — | sin -= |
+| `Changed` | — | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:26` | — | sin -= |
 | `Pressed` | BaseButton | InterrogationGameUI | `OnSend` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:64` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:70` | ok |
 | `Pressed` | BaseButton | InterrogationGameUI | `OnStopOrExit` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:65` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:71` | ok |
 | `Pressed` | Button | InterrogationHackButton | `OnHack` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:29` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:37` | ok |
@@ -379,19 +398,19 @@ Señales del motor (`Pressed`, `Resized`…) y señales por nombre de plugins (`
 | `Pressed` | BaseButton | LobbyLoadoutPanel | `Open` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:35` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:44` | ok |
 | `Pressed` | BaseButton | LobbyLoadoutPanel | `Close` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:36` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:45` | ok |
 | `Pressed` | BaseButton | LobbyLoadoutPanel | `HandleClear` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:37` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:46` | ok |
-| `Pressed` | BaseButton | LobbyUI | `OnEnterCaseClicked` | `godot/Game/Lobby/UI/LobbyUI.cs:76` | `godot/Game/Lobby/UI/LobbyUI.cs:65` | ok |
+| `Pressed` | BaseButton | LobbyUI | `OnEnterCaseClicked` | `godot/Game/Lobby/UI/LobbyUI.cs:77` | `godot/Game/Lobby/UI/LobbyUI.cs:66` | ok |
 | `Pressed` | BaseButton | ShardLoadoutRow | `OnPressed` | `godot/Game/Lobby/UI/ShardLoadoutRow.cs:23` | `godot/Game/Lobby/UI/ShardLoadoutRow.cs:28` | ok |
 | `AnimationLooped` | AnimatedSprite2D | CharacterAnimator | `OnLooped` | `godot/Game/Player/CharacterAnimator.cs:32` | `godot/Game/Player/CharacterAnimator.cs:46` | ok |
 | `AnimationFinished` | AnimatedSprite2D | CharacterAnimator | `OnLooped` | `godot/Game/Player/CharacterAnimator.cs:33` | `godot/Game/Player/CharacterAnimator.cs:47` | ok |
-| `Finished` | AudioStreamPlayer | ClickToMoveCharacterController | `OnFootstepFinished` | `godot/Game/Player/ClickToMoveCharacterController.cs:48` | `godot/Game/Player/ClickToMoveCharacterController.cs:60` | ok |
+| `Finished` | AudioStreamPlayer | ClickToMoveCharacterController | `OnFootstepFinished` | `godot/Game/Player/ClickToMoveCharacterController.cs:49` | `godot/Game/Player/ClickToMoveCharacterController.cs:61` | ok |
 | `Pressed` | Button | ReconstructionGameUI | `Check` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:37` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:69` | ok |
 | `Pressed` | Button | ReconstructionGameUI | `Retry` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:38` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:70` | ok |
 | `Pressed` | Button | ReconstructionGameUI | `Close` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:39` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:71` | ok |
-| `SizeChanged` | Viewport | CameraFollow2D | `ApplyOrthographicSize` | `godot/Game/Shared/CameraFollow2D.cs:40` | `godot/Game/Shared/CameraFollow2D.cs:45` | ok |
+| `SizeChanged` | Viewport | CameraFollow2D | `ApplyOrthographicSize` | `godot/Game/Shared/CameraFollow2D.cs:40` | `godot/Game/Shared/CameraFollow2D.cs:45` | ok ≈ |
 | `Resized` | Label | AutoSizeLabel | `OnResized` | `godot/Game/Shared/UI/AutoSizeLabel.cs:25` | `godot/Game/Shared/UI/AutoSizeLabel.cs:27` | ok |
 | `Resized` | RichTextLabel | AutoSizeRichText | `Refit` | `godot/Game/Shared/UI/AutoSizeRichText.cs:25` | `godot/Game/Shared/UI/AutoSizeRichText.cs:27` | ok |
 | `Pressed` | BaseButton | ButtonClickAudio | `PlayClickSound` | `godot/Game/Shared/UI/ButtonClickAudio.cs:24` | `godot/Game/Shared/UI/ButtonClickAudio.cs:29` | ok |
-| `Timeout` | ? | ButtonClickAudioBus | `() =>` | `godot/Game/Shared/UI/ButtonClickAudioBus.cs:68` | — | lambda |
+| `Timeout` | — | ButtonClickAudioBus | `() =>` | `godot/Game/Shared/UI/ButtonClickAudioBus.cs:68` | — | lambda |
 | `Draw` | BaseButton | ButtonColorTint | `OnButtonDraw` | `godot/Game/Shared/UI/ButtonColorTint.cs:77` | `godot/Game/Shared/UI/ButtonColorTint.cs:82` | ok |
 | `SizeChanged` | Viewport | ReferenceCanvasScaler | `Fit` | `godot/Game/Shared/UI/ReferenceCanvasScaler.cs:18` | `godot/Game/Shared/UI/ReferenceCanvasScaler.cs:20` | ok |
 | `MouseEntered` | Control | UIHoverScale | `OnEnter` | `godot/Game/Shared/UI/UIHoverScale.cs:30` | `godot/Game/Shared/UI/UIHoverScale.cs:52` | ok |
@@ -405,9 +424,17 @@ Señales del motor (`Pressed`, `Resized`…) y señales por nombre de plugins (`
 | `Pressed` | Button | TranslatableTextButton | `OnTranslateClicked` | `godot/Game/Translation/UI/TranslatableTextButton.cs:33` | `godot/Game/Translation/UI/TranslatableTextButton.cs:46` | ok |
 | `MouseExited` | Button | TranslatableTextButton | `OnPointerExit` | `godot/Game/Translation/UI/TranslatableTextButton.cs:34` | `godot/Game/Translation/UI/TranslatableTextButton.cs:47` | ok |
 | `MouseEntered` | Control | TranslatableTextButton | `OnPointerEnter` | `godot/Game/Translation/UI/TranslatableTextButton.cs:39` | `godot/Game/Translation/UI/TranslatableTextButton.cs:50` | ok |
-| `MouseExited` | Control | TranslatableTextButton | `OnPointerExit` | `godot/Game/Translation/UI/TranslatableTextButton.cs:40` | `godot/Game/Translation/UI/TranslatableTextButton.cs:47` | ok |
+| `MouseExited` | Control | TranslatableTextButton | `OnPointerExit` | `godot/Game/Translation/UI/TranslatableTextButton.cs:40` | `godot/Game/Translation/UI/TranslatableTextButton.cs:51` | ok |
 | `Pressed` | Button | TranslationGameUI | `OnCheck` | `godot/Game/Translation/UI/TranslationGameUI.cs:42` | `godot/Game/Translation/UI/TranslationGameUI.cs:68` | ok |
 | `Pressed` | Button | TranslationGameUI | `OnNewPuzzle` | `godot/Game/Translation/UI/TranslationGameUI.cs:43` | `godot/Game/Translation/UI/TranslationGameUI.cs:69` | ok |
 | `MouseEntered` | ColorRect | WordTile | `OnPointerEnter` | `godot/Game/Translation/UI/WordTile.cs:39` | `godot/Game/Translation/UI/WordTile.cs:46` | ok |
 | `MouseExited` | ColorRect | WordTile | `OnPointerExit` | `godot/Game/Translation/UI/WordTile.cs:40` | `godot/Game/Translation/UI/WordTile.cs:47` | ok |
 | `Resized` | ColorRect | WordTile | `FitFont` | `godot/Game/Translation/UI/WordTile.cs:41` | `godot/Game/Translation/UI/WordTile.cs:48` | ok |
+
+## Conexiones hechas en el editor
+
+Entradas `[connection]` de los `.tscn`: no hay `+=` en el código y el editor las desconecta solo.
+
+| Escena | Señal | Desde | Hacia | Método |
+|---|---|---|---|---|
+| `godot/Scenes/Cases/Case02Test.tscn` | `pressed` | `Case02_Canvas/Canvas/ReopenReconstructionButton` | `Case02_ReconstructionBinder` | `OpenCurrentPuzzle` |
