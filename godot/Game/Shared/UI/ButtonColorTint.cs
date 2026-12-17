@@ -61,10 +61,10 @@ namespace G3MM4.Game.Shared.UI
             if (target == null || !IsInstanceValid(target)) return null;
             Node parent = target.GetParent();
             if (parent == null) return null;
-            foreach (Node sibling in parent.GetChildren())
+            foreach (Node sibling in NodeChildren.Of(parent))
             {
                 if (sibling is ButtonColorTint t && t.Target == target) return t;
-                foreach (Node child in sibling.GetChildren())
+                foreach (Node child in NodeChildren.Of(sibling))
                     if (child is ButtonColorTint c && c.Target == target) return c;
             }
             return null;

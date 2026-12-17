@@ -81,7 +81,7 @@ Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`T
    - **Los cables del `CaseController`.** Unos 15 nodos llevan `CaseController = NodePath("…/Case03_Runtime/CaseController")`: si renombras `Case03_Runtime`, cambia todas esas rutas (`grep -n Case03_Runtime` en la escena nueva). Conserva las líneas `[editable path="…"]` del final: sin ellas, guardar la escena en el editor borra los cables del `DecisionPanel` y del interrogatorio. Al probarla, ninguna línea `has no CaseController wired` (ver [[cases]], «Cómo llega cada nodo a su `CaseController`»).
 8. **Registrar en el Lobby:** en `godot/Data/Lobby/LobbyCaseRegistry.tres`, añade al array `Cases` un `LobbyCaseEntryData` con tu `CaseData` y `AlwaysAvailable = false`. Añade sus shards a `RuneShardCatalog.tres`.
 9. **Probarlo:**
-   - `ValidateData` y `godot --headless --path godot --quit-after 30 res://Scenes/Cases/CaseNNTest.tscn` sin líneas `ERROR`.
+   - `ValidateData` y `godot --headless --path godot --quit-after 30 res://Scenes/Cases/CaseNNTest.tscn`: sale con 0 y sin líneas `ERROR` (salvo la fuga de audio conocida: ver `CLAUDE.md`, «Smoke-run», y [[lobby]], «Post-mortems»).
    - Un flow test: copia `Scenes/Test/Case03FlowTest.tscn` y su driver `Game/Cases/Diagnostics/Case03FlowTestDriver*.cs`, y adapta los nombres de nodos. Se ejecuta con `-- --quit-when-done` (sale con 0 si todo va bien; usa la ranura de guardado 91, no la del jugador).
    - A mano: `godot --path godot`, entrar al caso desde el Lobby, jugarlo y volver.
 
@@ -163,7 +163,8 @@ Checklist obligatorio (AGENTS §9):
 - [ ] `dotnet build godot/G3MM4.csproj`: 0 errores, 0 warnings nuevos.
 - [ ] `dotnet test godot/Tests`: todo en verde.
 - [ ] `ValidateData` sin problemas si se tocó `Data/`.
-- [ ] Las escenas tocadas cargan headless sin `ERROR`/`SCRIPT ERROR`, y se ejecutó el flow test que las cubre.
+- [ ] Si se añadió, quitó o cambió un `event`, un `[Signal]`, un `?.Invoke(` o una suscripción (`+=`/`-=`, `Connect`, conexión del editor): `python3 godot/Tools/event_map.py` regenera [[eventos]] y su sección «Avisos» no tiene nada nuevo sin explicar. El mapa es heurístico: ayuda a revisar, no garantiza que cada `+=` tenga su `-=`. `--check` sale con 1 si su estructura quedó desactualizada.
+- [ ] Las escenas tocadas cargan headless, el proceso sale con 0 y sin líneas `ERROR` (salvo la fuga de audio conocida: ver `CLAUDE.md`, «Smoke-run», y [[lobby]], «Post-mortems»), y se ejecutó el flow test que las cubre.
 - [ ] Ningún script nuevo supera ~200 líneas sin justificación explícita.
 - [ ] Sin logs de desarrollo en el código del juego.
 - [ ] El contenido nuevo se agregó como `.tres`, no como ramas de código.
@@ -176,6 +177,8 @@ Checklist obligatorio (AGENTS §9):
 ## Anti-patrones aprendidos (evitar)
 
 ### Suscripción por lambda con closure — leaks garantizados
+
+[[eventos]] marca estos casos como **BUG -= lambda** y avisa de los `+=` sin `-=` que encuentra (es heurístico): revísalo después de tocar una suscripción.
 
 Al refactorizar una suscripción de *method-group* a *lambda con closure*, este patrón **es siempre bug**:
 
@@ -232,6 +235,10 @@ Descubierto en Unity por review adversarial (2026-07-13), con `DontDestroyOnLoad
 ### Handlers de singletons persistentes: comprueba cada nodo
 
 Cuando un nodo recibe eventos de un singleton persistente (`LobbyController`, un `CaseController` persistido) después de que su escena cambió, cada acceso a otro nodo debe ir guardado con `IsInstanceValid(node)`. Una sola excepción desanuda la invocación del evento e **impide que corran los handlers siguientes**, incluido el que devuelve al Lobby: el jugador queda atrapado en el caso terminado.
+
+### `GetChildren()` y colecciones de Godot sin liberar — crash al salir
+
+`GetChildren()` devuelve un `Godot.Collections.Array` cuya parte nativa solo se libera en su finalizador de .NET si nadie lo libera antes. Si el finalizador corre cuando el motor ya se cerró, el proceso muere con un SIGSEGV al salir y sin ninguna línea `ERROR`. Se usa `NodeChildren.Of(node)` (`godot/Game/Shared/NodeChildren.cs`), y lo que devuelve el motor como `Array`/`Dictionary` (`IntersectPoint`…) se libera con `using`. Ver [[cases]], «Post-mortems».
 
 ### `File.Delete` + `File.Move` no es atómico
 

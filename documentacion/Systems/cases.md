@@ -207,6 +207,14 @@ Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md) (filas de 
 - **2026-12-11** — Case03 copia la estructura de Case02 (seeder + 4 archivos de escena) y la misma secuencia de tipos de objetivo, para reusar el avance que ya funciona. Se eligió el arco "El Robo en el Distrito de Vapor" de la fase Sospecha; gramática nueva: presente perfecto vs pasado simple, estilo indirecto y modales de deducción.
 - **2026-07-12** — `RuneShardInventory` es estado de runtime, no dato editable. Reset al `StartCase`. En Godot pasó a ser un objeto de Core sin nodo.
 
+## Post-mortems
+
+> [!bug] `Case01Room404` moría con SIGSEGV al salir (2026-12-16)
+> **Síntoma:** `godot --headless --path godot --quit-after 30 res://Scenes/Cases/Case01Room404.tscn` salía con código 139 en 26 de 40 arranques (4 en paralelo), sin ninguna línea `ERROR`: la regla de «sin líneas ERROR» no lo veía. Con `--quit-after 60` casi nunca. Lobby, `Case01Test` y `Case02Test` no fallaron en 24 arranques cada uno. `coredumpctl` situaba el fallo en el hilo `.NET Finalizer`, dentro de un `pthread_mutex_lock` del motor.
+> **Causa raíz:** con `DOTNET_PerfMapEnabled=1` los marcos gestionados del volcado resultaron ser `Godot.Collections.Array::Finalize()` → `godotsharp_array_destroy`. `Node.GetChildren()` devuelve un `Array` cuya parte nativa solo libera su finalizador si nadie lo libera antes, y el juego no liberaba ninguno. En la Habitación 404 cargada sola no hay `CaseController`, así que `InterrogationGameUI._Process` pide `CaseController.Active` en cada fotograma, y eso recorre todo el árbol con `SceneQuery.FindFirst` y crea un `Array` por nodo. Si el recolector de .NET corre durante el cierre, esos finalizadores llaman al motor cuando ya liberó sus mutex.
+> **Arreglo:** `NodeChildren.Of(node)` (`godot/Game/Shared/NodeChildren.cs`) copia los hijos con `GetChildCount`/`GetChild` sin crear ningún `Array`. Sustituye a todos los `GetChildren()` de `godot/Game` salvo `Diagnostics/`, y los resultados de `IntersectPoint` se liberan con `using`. La búsqueda en cada fotograma sigue ahí: es asunto de cómo se resuelve `CaseController.Active`, que se cambia aparte.
+> **Verificado:** 0 de 40 arranques con `--quit-after 30` tras el arreglo (antes 26 de 40), 0 de 20 con 10 y con 20 fotogramas; `LobbyRoundTripTest` 5 de 5 seguidos con salida 0. Los SIGABRT de `LobbyRoundTripTest` y `Case01FlowTest` que `coredumpctl` registró antes ese día (aborto de `libcoreclr` en el hilo principal) no se reprodujeron y no se pudieron atribuir: no había mapa de símbolos de esos arranques. No verificado: Android, cierre con ventana.
+
 ## Referencias
 
 - Código: [`godot/Game/Cases/`](../../godot/Game/Cases/) (nodos y UI), [`godot/Core/Cases/`](../../godot/Core/Cases/) (lógica), tests en `godot/Tests/Cases/`

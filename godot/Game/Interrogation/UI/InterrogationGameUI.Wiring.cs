@@ -1,6 +1,7 @@
 using G3MM4.Game.Cases;
 using G3MM4.Game.Inference;
 using Godot;
+using G3MM4.Game.Shared;
 
 namespace G3MM4.Game.Interrogation.UI
 {
@@ -24,7 +25,7 @@ namespace G3MM4.Game.Interrogation.UI
         private void SpawnHelpTokens()
         {
             if (TokensContainer == null || HelpTokenScene == null) return;
-            foreach (Node child in TokensContainer.GetChildren())
+            foreach (Node child in NodeChildren.Of(TokensContainer))
             {
                 TokensContainer.RemoveChild(child);
                 child.QueueFree();

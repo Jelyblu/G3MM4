@@ -1,4 +1,5 @@
 using Godot;
+using G3MM4.Game.Shared;
 
 namespace G3MM4.Game.Translation.UI
 {
@@ -34,7 +35,7 @@ namespace G3MM4.Game.Translation.UI
 
         private void BindVisibleTexts(Node node)
         {
-            foreach (Node child in node.GetChildren())
+            foreach (Node child in NodeChildren.Of(node))
             {
                 if (child is Control label && (child is Label || child is RichTextLabel) && CanBind(label))
                     EnsureButton(label);

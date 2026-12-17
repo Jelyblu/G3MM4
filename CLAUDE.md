@@ -19,7 +19,8 @@ Toolchain: Godot 4.8 .NET at `~/.local/bin/godot`, the .NET 10 SDK (`dotnet`) vi
 - Core tests (NUnit, no engine): `dotnet test godot/Tests` (366 on 2026-12-16). One class: add `--filter LobbyStateTests`.
 - Game build: `dotnet build godot/G3MM4.csproj`. Must give 0 errors and 0 new warnings.
 - Import after adding or moving assets: `godot --headless --path godot --import`.
-- Smoke-run a scene: `godot --headless --path godot --quit-after 30 res://Scenes/Lobby.tscn`. No `ERROR`/`SCRIPT ERROR` lines allowed.
+- Smoke-run a scene: `godot --headless --path godot --quit-after 30 res://Scenes/Lobby.tscn`. The process must exit 0 (`echo $?`: a crash at exit prints no `ERROR` line) and print no `ERROR`/`SCRIPT ERROR` lines, with one known exception. A scene whose music is still playing at exit may end with a fixed pair: Lobby `WARNING: 4 ObjectDB instances were leaked` + `ERROR: 2 resources still in use at exit`; Case01Test and Case01Room404 `2` + `1`. It is a race, so some runs exit clean. Rerun with `--verbose` to check it: every `Leaked instance` must be `AudioStreamMP3` or `AudioStreamPlaybackMP3` and every `Resource still in use` a `res://Audio/…mp3`. Anything else, or a higher count, is a real leak. Cause: Godot 4.8's AudioServer (godotengine/godot#76745, fixed by PR #122742, not in 4.8-stable), not a C# reference; details in `documentacion/Systems/lobby.md`, «Post-mortems».
+- Event map: `python3 godot/Tools/event_map.py` regenerates `documentacion/Systems/eventos.md` (who declares, raises and subscribes to each C# event, `[Signal]` and Godot signal connection, with a heuristic check that each `+=` has a matching `-=`). Re-run it whenever you add, remove or change an `event`, a `[Signal]`, a `?.Invoke(` or a subscription, and read its «Avisos»; `--check` exits 1 if the map's structure is stale (shifted line numbers alone don't fail it). Its own tests: `python3 godot/Tools/event_map_test.py`.
 - Data check: `godot --headless --path godot res://Tools/ValidateData.tscn` loads every `.tres` under `Data/` and exits 1 on a missing reference, a resource without its script or a null where a reference is required.
 - Flow tests (headless, add `-- --quit-when-done`, exit 0 on success, save slots 90–93 so the player's slot 0 is untouched; pick 94+ for new probes):
   - `res://Scenes/Test/LobbyRoundTripTest.tscn`: Lobby → fake case → Lobby. Its two `ERROR: … Scene file not found` lines are expected (it checks the missing-scene path).
@@ -47,7 +48,7 @@ godot/
   Data/<Kind>/        .tres content: Cases, NPCs, RuneShards, Prompts, HelpTokens, Lobby, Shards, Reconstruction, Detective
   Art/ Audio/ Fonts/  imported assets; UI/G3MM4Theme.tres is the shared theme
   Tests/<System>/     NUnit tests of Core (G3MM4.Core.Tests.csproj), fakes in Tests/Support
-  Tools/              ValidateData, Screenshot, convert_unity_data.py, convert_unity_anims.py
+  Tools/              ValidateData, Screenshot, event_map.py, convert_unity_data.py, convert_unity_anims.py
   addons/g3mm4_android_llm/   editor + export plugin for the Android LLM runtimes
 ```
 
@@ -115,6 +116,7 @@ godot/
 - **Dependencies are exported and wired.** A node that uses the case has `[Export] public CaseController CaseController` set by a `NodePath` in the scene (for nodes inside an instanced UI scene, as an override in the case scene, and that instance needs `[editable path="…"]` or an editor save drops the override). The only lookups are `CaseController.Resolve(this, exported)`, `LobbyController.Resolve(this)` and `InferenceEngineBase.Find(this, exported)`; `Active` is private, and `Diagnostics/` drivers use `RunningForDiagnostics` (grep it: only `Diagnostics/` may). `CaseController.Resolve` falls back to the running case only for Room 404 and Case01Test reloaded from it (both share Case01's persisted controller); anywhere else an unwired node logs `has no CaseController wired` once and counts in `UnwiredWarnings`, which the flow tests assert is 0: wire it, don't silence it. Details in `documentacion/Systems/cases.md`.
 - **Handlers of events from persistent singletons** check `IsInstanceValid` on every node they touch. One exception stops every later handler, including the return to the Lobby.
 - **Null references in exported arrays.** A `null` entry in a reference array (e.g. `Prerequisites`) must fail the gate, never be skipped. `ValidateData` reports them.
+- **No `GetChildren()`.** Use `NodeChildren.Of(node)`, and dispose the `Godot.Collections` that engine calls return (`IntersectPoint`…). An undisposed one is freed by a .NET finalizer, which can run after the engine shut down and crash the process at exit (`documentacion/Systems/cases.md`, «Post-mortems»).
 - **Atomic saves.** Write to a temp file and replace (`LobbySaveStore`); never delete then move.
 
 ## Tools

@@ -1,5 +1,6 @@
 using G3MM4.Player;
 using Godot;
+using G3MM4.Game.Shared;
 
 namespace G3MM4.Game.Player
 {
@@ -118,7 +119,13 @@ namespace G3MM4.Game.Player
                 CollideWithAreas = true,
                 CollideWithBodies = true,
             };
-            if (GetWorld2D().DirectSpaceState.IntersectPoint(query, 1).Count == 0) return false;
+            // Disposed here: an undisposed result is released by a finalizer that can run after engine shutdown.
+            var hits = GetWorld2D().DirectSpaceState.IntersectPoint(query, 1);
+            using (var native = (Godot.Collections.Array)hits)
+            {
+                foreach (var hit in hits) hit.Dispose();
+                if (native.Count == 0) return false;
+            }
 
             _targetPosition = query.Position;
             _hasTarget = true;
@@ -134,13 +141,13 @@ namespace G3MM4.Game.Player
             Sprite ??= FindBelow<AnimatedSprite2D>(this);
             Animator ??= FindBelow<CharacterAnimator>(this);
             if (FootstepAudio == null)
-                foreach (var child in GetChildren())
+                foreach (var child in NodeChildren.Of(this))
                     if (child is AudioStreamPlayer player) { FootstepAudio = player; break; }
         }
 
         private static T FindBelow<T>(Node root) where T : Node
         {
-            foreach (var child in root.GetChildren())
+            foreach (var child in NodeChildren.Of(root))
             {
                 if (child is T match) return match;
                 var nested = FindBelow<T>(child);

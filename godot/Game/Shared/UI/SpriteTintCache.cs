@@ -59,7 +59,7 @@ namespace G3MM4.Game.Shared.UI
         private static void Collect(Node node, System.Collections.Generic.List<CanvasItem> into)
         {
             if (node is Sprite2D or AnimatedSprite2D) into.Add((CanvasItem)node);
-            foreach (var child in node.GetChildren()) Collect(child, into);
+            foreach (var child in NodeChildren.Of(node)) Collect(child, into);
         }
 
         private static Texture2D TextureOf(CanvasItem item) => item switch
