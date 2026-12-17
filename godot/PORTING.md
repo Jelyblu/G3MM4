@@ -37,8 +37,8 @@ Namespaces follow folders: `G3MM4.<System>` in Core and `G3MM4.Game.<System>` in
 | data the Core logic reads | A Core interface (`INpcProfile`, `ICaseData`, …) that the Resource implements. Core builders take interfaces, never Godot types; tests use small fakes. Enums live in Core. |
 | `[SerializeField] private T _x` + getter | `[Export] public T X { get; set; }` (Godot only serializes exported members). Keep the Unity field name in an XML comment only if it helps the converter. |
 | MonoBehaviour | `public partial class X : Node` / `Node2D` / `Control`. `Awake`/`OnEnable` → `_EnterTree`/`_Ready`; `Update` → `_Process`; `OnDestroy` → `_ExitTree`. |
-| `DontDestroyOnLoad` singleton (`LobbyController`) | **Autoload** registered in `project.godot`, still exposing `Active` |
-| `CaseController.Active`, optionally kept across scenes | Same `static Active`. To survive a scene change, reparent it under `GetTree().Root` before changing the scene. |
+| `DontDestroyOnLoad` singleton (`LobbyController`) | **Autoload** registered in `project.godot`; reached only through `LobbyController.Resolve(this)` |
+| `CaseController.Active`, optionally kept across scenes | An `[Export] CaseController` wired in the scene; `CaseController.Resolve(this, exported)` is the only lookup (its fallback is meant for Room 404 only and warns elsewhere). To survive a scene change, reparent it under `GetTree().Root` before changing the scene. |
 | C# events between systems | Keep plain C# events (same names). Add `[Signal]` only where a designer would wire it in the editor. Unsubscribe in `_ExitTree`. |
 | Coroutines, `UnityWebRequest` | `async`/`await` with `System.Net.Http.HttpClient`. Godot's SynchronizationContext resumes on the main thread. Guard against freed nodes with `IsInstanceValid(this)` after every `await`. |
 | `JsonUtility` | `System.Text.Json` with `[JsonPropertyName("snake_case")]`. Keep the lenient parsing (missing fields = defaults). |
@@ -92,9 +92,9 @@ The inference port lives in `Core/Inference` (namespace `G3MM4.Inference`, no Go
 
 ## Lobby and case scenes
 
-- `LobbyController` is the autoload `res://Scenes/System/LobbyController.tscn` (`LobbyController.Active`); `res://Scenes/Lobby.tscn` is the main scene.
+- `LobbyController` is the autoload `res://Scenes/System/LobbyController.tscn` (reached through `LobbyController.Resolve`); `res://Scenes/Lobby.tscn` is the main scene.
 - `EnterCase` loads `CaseData.WorldSceneName` (or `{0}Test` on the case id) through `CaseScenePathFormat` = `res://Scenes/Cases/{0}.tscn`: put case scenes there under their Unity names, `Case01Test.tscn`, `Case02Test.tscn`, `Case03Test.tscn`. A missing file is refused with a `GD.PushError`, and nothing is saved.
-- Every case scene carries a `LobbyReturnBridge` node after its `CaseController`; it returns to `res://Scenes/Lobby.tscn`.
+- Every case scene carries a `LobbyReturnBridge` node after its `CaseController`, with its `CaseController` export wired to it; it returns to `res://Scenes/Lobby.tscn`.
 - Check a change with `godot --headless --path godot res://Scenes/Test/LobbyRoundTripTest.tscn -- --quit-when-done` (exit 0), which uses save slot 90, not the player's.
 - A whole case is checked by `res://Scenes/Test/Case03FlowTest.tscn -- --quit-when-done` (save slot 93): Lobby → Case03 → shards, live and forced interrogations, ending → Lobby. Its `CooperativeNpcEngine` is a test-only engine whose NPC always cooperates; never put it in a game scene.
 

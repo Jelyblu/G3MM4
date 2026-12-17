@@ -30,7 +30,7 @@ Es la única línea de G3MM4 con Marius ([[GDD]] §2). Al empezar un caso abre e
 
 ```
 DetectiveCommunicatorUI (Control, Scenes/UI/DetectiveCommunicatorUI.tscn)
-  ├── se enlaza a CaseController (export, CaseController.Active o búsqueda; espera async si aún no existe)
+  ├── se enlaza a CaseController (export cableado en la escena; si falta, `CaseController.Resolve`, que avisa; espera async si aún no existe)
   │     CaseStarted      → reinicia el presupuesto
   │     ObjectiveChanged → si el objetivo es Briefing, abre el briefing
   ├── DetectiveHintBudget            (consultas del caso)
@@ -71,7 +71,7 @@ Ya está en `Case01Test.tscn`, `Case02Test.tscn`, `Case03Test.tscn` y `Scenes/Te
 ## Diferencias con Unity
 
 - Los menús *Seed Detective Communicator*, *Build Detective Communicator Prefab* y *Add Detective Communicator to Open Scene* no existen: el recurso y la escena ya están hechos y se instancian a mano.
-- El inicio por corrutina pasa a una espera async diferida de `CaseController.Active`.
+- El inicio por corrutina pasa a una espera async diferida de `CaseController.Resolve` (ver [[cases]], «Cómo llega cada nodo a su `CaseController`»).
 - Entrada de texto: `LineEdit` (el placeholder no va en cursiva: un `LineEdit` tiene una sola fuente).
 - **Rediseño (2026-12-16, pedido por Angi):** la ventana usa la misma estética que el Lobby: marco dorado de `ContenedoresDeColores.png` con sombra interior, título «COMUNICADOR» en Cinzel, la pregunta en cursiva cian (como la línea de Marius del Lobby), ENTENDIDO y MARIUS con el botón dorado de `Botones.png`, las preguntas rápidas en cian y ENVIAR y la X en morado, todos con `UIHoverScale` y sonido de clic. Los textos se autoajustan con `AutoSizeLabel`.
 - `DetectiveContextCollector` recibe caso, estado, inventario y config en vez del controlador, así que tiene tests.

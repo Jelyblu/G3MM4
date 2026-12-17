@@ -22,7 +22,7 @@ escena vuelve al Lobby automáticamente.
 ## Contrato público
 
 - **`LobbyController`** ([`godot/Game/Lobby/LobbyController.cs`](../../godot/Game/Lobby/LobbyController.cs))
-  — **autoload** `res://Scenes/System/LobbyController.tscn` registrado en `project.godot` (siempre persiste). Acceso global: `LobbyController.Active`. La escena principal es `res://Scenes/Lobby.tscn`.
+  — **autoload** `res://Scenes/System/LobbyController.tscn` registrado en `project.godot` (siempre persiste). Se llega a él solo con `LobbyController.Resolve(this)` (ver [Dependencias](#dependencias)). La escena principal es `res://Scenes/Lobby.tscn`.
 
   ```csharp
   CaseAvailability EvaluateAvailability(CaseData);   // Locked / Available / InProgress / Completed
@@ -92,10 +92,10 @@ Player picks a case
 
 Inside a case (Case01Test / Case02Test / Case03Test)
   ├─ CaseController.CaseStarted, ObjectiveChanged, ShardDiscovered, ...
-  └─ LobbyReturnBridge subscribes:
-       ├─ ShardDiscovered → LobbyController.Active.ReportShardDiscovered(shard.RuneId)
-       ├─ NpcInterrogated → LobbyController.Active.ReportNpcInterrogated()
-       └─ CaseCompleted   → LobbyController.Active.ReportCaseCompleted(caseData, State.SelectedEndingId)
+  └─ LobbyReturnBridge (export CaseController cableado al del caso) subscribes:
+       ├─ ShardDiscovered → LobbyController.Resolve(this).ReportShardDiscovered(shard.RuneId)
+       ├─ NpcInterrogated → LobbyController.Resolve(this).ReportNpcInterrogated()
+       └─ CaseCompleted   → LobbyController.Resolve(this).ReportCaseCompleted(caseData, State.SelectedEndingId)
                             → wait ReturnDelaySeconds → ChangeSceneToFile(LobbyScenePath)
 ```
 
@@ -181,6 +181,7 @@ Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md), filas de 
 - Nombre de escena → ruta: `res://Scenes/Cases/{0}.tscn`. No hay lista de escenas del build; un archivo que falta se rechaza con `GD.PushError` sin guardar nada, y si `ChangeSceneToPacked` falla se restaura `lastActiveCaseId` y el fundido se deshace.
 - `CaseEntered` se emite **antes** de cambiar de escena, porque Godot quita la escena saliente al momento (Unity cargaba un frame después).
 - `LobbyReturnBridge` libera el `CaseController` persistido al volver al Lobby (en Unity seguía vivo y `Active`, y al reentrar el caso nuevo se destruía a sí mismo). Arreglo deliberado.
+- `LobbyReturnBridge` recibe su `CaseController` por un export cableado; en Unity tomaba `CaseController.Active`, el que hubiera. Todo acceso al lobby pasa por `LobbyController.Resolve` (ver [Dependencias](#dependencias)).
 - `LobbyStatsPanel`: el truco de una sola etiqueta «nombre a la izquierda, valor a la derecha» (`<line-height=0>`) son dos `Label` por fila (`LobbyStatRow`); el valor empieza después del nombre y se corta con elipsis. Arreglo deliberado: en Unity «case02_ecos_en_la_carne» se dibujaba encima de «Último caso».
 - `LobbyStateJson` es más estricto que `JsonUtility`: un valor del tipo equivocado hace que el archivo pase a `.corrupted` y el progreso se reinicie. Unity nunca escribe un archivo así; solo afecta a saves editados a mano.
 - Las tarjetas oscurecen su placa con `ButtonColorTint.SetImageColor`, así hover y pulsado multiplican el oscurecido como en Unity. El título de la tarjeta es un `AutoSizeLabel` (21–25) para que «Crystal Vows and Neon Lies» quepa entero.
@@ -208,6 +209,14 @@ Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md), filas de 
 > Ese mismo día, con el arreglo hecho, el Lobby seguía viéndose plano y descuadrado. Se rediseñó sobre una rejilla común (ver *Estilo visual*) y se regeneró la escena con el constructor. Así recuperó también el botón **MÓDULOS**, que faltaba porque la escena se había construido antes del loadout.
 >
 > **Verificado:** Play Mode, con capturas del Lobby y del modal de módulos, y el paso Lobby → Caso 01. (Historia de Unity; en Godot la Habitación 404 y el comunicador son escenas propias, sin `StretchWithPadding`.)
+
+## Dependencias
+
+**Regla (2026-12-16):** las dependencias se exportan y se cablean; la única búsqueda es `LobbyController.Resolve(Node from)` ([`LobbyController.Resolve.cs`](../../godot/Game/Lobby/LobbyController.Resolve.cs)). `LobbyController.Active` es `internal`: solo lo leen `Resolve` y los drivers de prueba de `Diagnostics/`.
+
+El `LobbyController` es el autoload `/root/LobbyController` y ninguna escena lo contiene, así que ninguna puede cablearlo con un `NodePath`. Por eso todos sus consumidores pasan por `Resolve`, que es su camino de diseño y no avisa: `LobbyUI`, `DifficultySelector`, `MariusGreeting`, `LobbyStatsPanel`, `LobbyLoadoutController` y `LobbyReturnBridge`. Si el autoload falta (no debería pasar al correr el proyecto), `Resolve` avisa una vez con `GD.PushWarning`.
+
+`LobbyReturnBridge`, en cambio, sí tiene su `CaseController` cableado en cada escena de caso (`CaseController = NodePath("..")` o `"../CaseController"`): la regla de [[cases]] (`CaseController.Resolve`) avisa si falta.
 
 ## Cross-links
 

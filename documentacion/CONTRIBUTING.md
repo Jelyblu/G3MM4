@@ -224,7 +224,7 @@ Una petición al LLM tarda segundos; mientras tanto la escena puede cambiar y el
 
 Si un script que referencia hijos de un canvas de escena (labels, botones) vive en el autoload `LobbyController` o en un `CaseController` persistido, al cambiar de escena el canvas se libera y el script se queda con referencias a nodos muertos. **Regla:** separar estado persistente de UI local de escena. En el Lobby:
 - `LobbyController` es el autoload (`Scenes/System/LobbyController.tscn`): solo estado.
-- `LobbyUI` vive en el `LobbyCanvas` de `Scenes/Lobby.tscn` y busca `LobbyController.Active` en `_EnterTree`.
+- `LobbyUI` vive en el `LobbyCanvas` de `Scenes/Lobby.tscn` y llega al autoload con `LobbyController.Resolve(this)`.
 
 Descubierto en Unity por review adversarial (2026-07-13), con `DontDestroyOnLoad`; en Godot el autoload tiene el mismo riesgo.
 
