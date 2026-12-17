@@ -20,7 +20,7 @@ Es el punto donde el LLM entra al bucle de gameplay minuto-a-minuto, no solo en 
 
 ## Contrato público
 
-- **`CaseInterestInspectionUI`** ([`godot/Game/Cases/UI/CaseInterestInspectionUI.cs`](../../godot/Game/Cases/UI/CaseInterestInspectionUI.cs)) — `CanvasLayer` (capa 240) raíz de `godot/Scenes/UI/CaseInterestInspectionUI.tscn`. Entry points:
+- **`CaseInterestInspectionUI`** ([`godot/Game/Cases/UI/CaseInterestInspectionUI.cs`](../../godot/Game/Cases/UI/CaseInterestInspectionUI.cs)) — `CanvasLayer` (capa 240) raíz de `godot/Scenes/UI/CaseInterestInspectionUI.tscn`. El decodificador que abre su botón «Traducir» va en la capa 250, encima de la ficha, y al cerrarlo la ficha sigue igual ([[translation]]). Entry points:
   ```csharp
   void Show(CaseInterestObject2D interestObject, bool shardWasNew);
   void Hide();   // oculta el CanvasLayer.Hide: llámalo a través de este tipo

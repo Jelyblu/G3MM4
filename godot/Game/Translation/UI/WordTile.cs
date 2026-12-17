@@ -121,6 +121,8 @@ namespace G3MM4.Game.Translation.UI
         public void ShowResult(bool correct)
         {
             Color = correct ? CorrectColor : WrongColor;
+            // A 2 px border alone is easy to miss on a full board; the fill carries the verdict too.
+            if (Bg != null) Bg.Color = NormalBg.Lerp(Color, 0.3f);
             // Lock after check: no drags, no hover, drops fall through to the zone.
             _locked = true;
             MouseFilter = MouseFilterEnum.Ignore;

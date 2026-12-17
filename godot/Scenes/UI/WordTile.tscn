@@ -1,21 +1,30 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Translation/UI/WordTile.cs" id="1_WordTile"]
 [ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="2_G3MM4Theme"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="3_RajdhaniBold"]
+
+[sub_resource type="FontVariation" id="FontVariation_bold"]
+base_font = ExtResource("3_RajdhaniBold")
 
 [node name="WordTile" type="ColorRect" node_paths=PackedStringArray("Bg", "WordLabel")]
-theme = ExtResource("2_G3MM4Theme")
 offset_right = 150.0
 offset_bottom = 50.0
-custom_minimum_size = Vector2(0.0, 0.0)
 mouse_filter = 1
-color = Color(0.0, 1.0, 1.0, 0.6)
+theme = ExtResource("2_G3MM4Theme")
+color = Color(0.45, 0.9, 1, 0.75)
 script = ExtResource("1_WordTile")
 Bg = NodePath("Bg")
 WordLabel = NodePath("Bg/Label")
+NormalBg = Color(0.05, 0.07, 0.12, 1)
+HoverBg = Color(0.1, 0.16, 0.25, 1)
+BorderCyan = Color(0.45, 0.9, 1, 0.75)
+CorrectColor = Color(0.35, 1, 0.52, 1)
+WrongColor = Color(1, 0.3, 0.36, 1)
 
 [node name="Bg" type="ColorRect" parent="."]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 2.0
@@ -25,20 +34,33 @@ offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.08, 0.1, 0.18, 1.0)
+color = Color(0.05, 0.07, 0.12, 1)
+
+[node name="Accent" type="ColorRect" parent="Bg"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 10.0
+offset_right = -10.0
+offset_bottom = 2.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(1, 0.78, 0.36, 0.55)
 
 [node name="Label" type="Label" parent="Bg"]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = -10.0
-offset_bottom = -10.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -6.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
 theme_override_font_sizes/font_size = 25
 text = "WORD"
 horizontal_alignment = 1

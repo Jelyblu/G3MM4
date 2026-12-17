@@ -10,8 +10,8 @@ namespace G3MM4.Game.Translation.UI
 {
     /// <summary>
     /// UI controller for the Translation minigame, on the decoder's CanvasLayer.
-    /// Delegates prompts and LLM calls (<see cref="TranslationPuzzleRequester"/>),
-    /// the board, timer, scoring and visibility to helper classes.
+    /// Delegates prompts and LLM calls (<see cref="TranslationPuzzleRequester"/>), the round
+    /// rules (<see cref="TranslationDecoderRound"/>), the board, timer, scoring and visibility.
     /// </summary>
     [GlobalClass]
     public partial class TranslationGameUI : CanvasLayer
@@ -22,7 +22,7 @@ namespace G3MM4.Game.Translation.UI
         private TranslationPuzzleBoard _board;
         private TranslationDecoderView _view;
         private CancellationTokenSource _cts;
-        private bool _puzzleChecked;
+        private readonly TranslationDecoderRound _round = new();
         private TranslationDirection _direction = TranslationDirection.EnglishToSpanish;
 
         /// <summary>Raised after DECODE or time-out: the puzzle, its direction and whether the player got it right.</summary>
@@ -30,14 +30,15 @@ namespace G3MM4.Game.Translation.UI
 
         public TranslationPuzzle CurrentPuzzle { get; private set; }
 
+        public TranslationDecoderPhase Phase => _round.Phase;
+
         // ── Lifecycle ────────────────────────────────────────────────────
 
         public override void _EnterTree()
         {
             _tracer ??= new TranslationTracerTimer(TracerBar, TimerSafeColor, TimerDangerColor);
             _tracer.TimeExpired += OnTimeUp;
-            if (CheckBtn != null) CheckBtn.Pressed += OnCheck;
-            if (NewBtn != null) NewBtn.Pressed += OnNewPuzzle;
+            ConnectButtons();
         }
 
         public override void _Ready()
@@ -56,14 +57,13 @@ namespace G3MM4.Game.Translation.UI
 
         public override void _Process(double delta)
         {
-            if (!_puzzleChecked) _tracer.Tick((float)delta);
+            if (_round.IsSolving) _tracer.Tick((float)delta);
         }
 
         public override void _ExitTree()
         {
             if (_tracer != null) _tracer.TimeExpired -= OnTimeUp;
-            if (CheckBtn != null && IsInstanceValid(CheckBtn)) CheckBtn.Pressed -= OnCheck;
-            if (NewBtn != null && IsInstanceValid(NewBtn)) NewBtn.Pressed -= OnNewPuzzle;
+            DisconnectButtons();
         }
 
         // Unity cancelled on OnDestroy; _ExitTree also runs on a reparent, which must not drop the request.
@@ -95,6 +95,7 @@ namespace G3MM4.Game.Translation.UI
 
         private async void OnNewPuzzle()
         {
+            if (!_round.CanRequestNew) return;
             _direction = TranslationDirection.EnglishToSpanish;
             await GeneratePuzzle(null);
         }
@@ -105,16 +106,17 @@ namespace G3MM4.Game.Translation.UI
             var state = _engine?.State ?? ModelLoadState.Unloaded;
             if (state != ModelLoadState.Ready)
             {
-                _view.SetStatus($"Engine not ready ({state})", TranslationLabels.Yellow);
+                _view.SetStatus($"El motor de lenguaje no está listo ({state})", TranslationLabels.Yellow);
                 return;
             }
             if (_engine.IsGenerating)
             {
-                _view.SetStatus("Generation in progress...", TranslationLabels.Yellow);
+                _view.SetStatus("Hay otra generación en curso...", TranslationLabels.Yellow);
                 return;
             }
 
-            _puzzleChecked = false;
+            _round.BeginLoading();
+            _tracer.Stop();
             _board.Clear();
             _view.ShowLoading();
 
@@ -131,12 +133,21 @@ namespace G3MM4.Game.Translation.UI
                 var puzzle = await requester.RequestAsync(sourceText, _cts.Token);
                 if (!IsInstanceValid(this)) return;
                 CurrentPuzzle = puzzle;
+                if (!_round.Start(puzzle))
+                {
+                    _view.ShowEmptySignal();
+                    return;
+                }
                 ShowPuzzle(puzzle);
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException)
+            {
+                if (IsInstanceValid(this)) _round.LoadFailed();
+            }
             catch (Exception ex)
             {
                 if (!IsInstanceValid(this)) return;
+                _round.LoadFailed();
                 _view.SetStatus($"Error: {ex.Message}", TranslationLabels.Red);
                 GD.PushError($"[TranslationGameUI] {ex.Message}");
             }
@@ -144,8 +155,8 @@ namespace G3MM4.Game.Translation.UI
 
         private void ShowPuzzle(TranslationPuzzle puzzle)
         {
-            if (puzzle == null) return;
-            _view.ShowPuzzle(puzzle);
+            _board.Clear();
+            _view.ShowPuzzle(puzzle, _direction);
             _tracer.StartCountdown(GetTimeLimit());
             _board.Show(puzzle);
             _view.SetCheckEnabled(true);
@@ -163,21 +174,24 @@ namespace G3MM4.Game.Translation.UI
 
         private void OnCheck()
         {
-            if (CurrentPuzzle?.correct_words == null || _puzzleChecked) return;
-            _puzzleChecked = true;
+            if (!_round.CanCheck) return;
             _tracer.Stop();
-
-            bool allCorrect = TranslationAnswerEvaluator.Evaluate(CurrentPuzzle, AnswerZone, BankZone);
-            _view.ShowDecodeResult(allCorrect, CurrentPuzzle.correct_words);
-            _view.SetCheckEnabled(false);
-            PuzzleChecked?.Invoke(CurrentPuzzle, _direction, allCorrect);
+            bool allCorrect = TranslationAnswerEvaluator.Evaluate(_round.Puzzle, AnswerZone, BankZone);
+            _round.Check(allCorrect);
+            _view.ShowResult(_round);
+            PuzzleChecked?.Invoke(_round.Puzzle, _direction, allCorrect);
         }
 
         private void OnTimeUp()
         {
-            _puzzleChecked = true;
-            _view.ShowTimeout();
-            PuzzleChecked?.Invoke(CurrentPuzzle, _direction, false);
+            if (!_round.TimeUp()) return;
+            _view.ShowResult(_round);
+            PuzzleChecked?.Invoke(_round.Puzzle, _direction, false);
+        }
+
+        private void OnRetry()
+        {
+            if (_round.Retry()) ShowPuzzle(_round.Puzzle);
         }
     }
 }

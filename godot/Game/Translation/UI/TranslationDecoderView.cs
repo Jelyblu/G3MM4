@@ -4,12 +4,17 @@ using Godot;
 namespace G3MM4.Game.Translation.UI
 {
     /// <summary>
-    /// The decoder's labels, buttons and result overlay: every text and colour
-    /// change of <see cref="TranslationGameUI"/>, kept apart from the puzzle flow.
-    /// World-facing decoder text stays in English, as in Unity.
+    /// The decoder's labels, buttons and result card: every text and colour change of
+    /// <see cref="TranslationGameUI"/>, kept apart from the puzzle flow. The decoder is
+    /// G3MM4's own tool, so its texts are Spanish (GDD §3); only the intercepted signal is English.
     /// </summary>
     public sealed class TranslationDecoderView
     {
+        private static readonly Color Gold = new(1f, 0.78f, 0.36f);
+        private static readonly Color Success = new(0.35f, 1f, 0.52f);
+        private static readonly Color Failure = new(1f, 0.36f, 0.4f);
+        private static readonly Color Body = new(0.9f, 0.91f, 0.96f);
+
         private readonly TranslationGameUI _ui;
 
         public TranslationDecoderView(TranslationGameUI ui) => _ui = ui;
@@ -18,8 +23,8 @@ namespace G3MM4.Game.Translation.UI
         {
             SetResultVisible(false);
             SetCheckEnabled(false);
-            SetSource("READY FOR INTERCEPT");
-            if (_ui.StatusLabel != null) _ui.StatusLabel.Text = $"Press {newPuzzleKey} to begin";
+            SetSource("SIN SEÑAL");
+            SetStatus($"Pulsa {newPuzzleKey} para interceptar una señal", TranslationLabels.Cyan);
             if (_ui.TracerBar != null) _ui.TracerBar.Value = 1f;
         }
 
@@ -27,14 +32,27 @@ namespace G3MM4.Game.Translation.UI
         {
             SetResultVisible(false);
             SetCheckEnabled(false);
+            SetNewEnabled(false);
             SetSource("...");
-            SetStatus("Decrypting intercepted transmission...", TranslationLabels.Cyan);
+            SetStatus("Descifrando la transmisión interceptada...", TranslationLabels.Cyan);
+            if (_ui.TracerBar != null) _ui.TracerBar.Value = 1f;
         }
 
-        public void ShowPuzzle(TranslationPuzzle puzzle)
+        public void ShowEmptySignal()
         {
+            SetNewEnabled(true);
+            SetSource("SEÑAL VACÍA");
+            SetStatus("La señal llegó vacía. Intercepta otra.", TranslationLabels.Yellow);
+        }
+
+        public void ShowPuzzle(TranslationPuzzle puzzle, TranslationDirection direction)
+        {
+            SetResultVisible(false);
+            SetNewEnabled(true);
             SetSource(puzzle.source_text ?? "???");
-            SetStatus("Assemble the translation before trace complete", Colors.White);
+            SetStatus(direction == TranslationDirection.SpanishToEnglish
+                ? "Arma la frase en inglés antes de que te rastreen"
+                : "Arma la traducción antes de que te rastreen", Body);
         }
 
         public void SetStatus(string text, Color color) => TranslationLabels.Set(_ui.StatusLabel, text, color);
@@ -44,20 +62,38 @@ namespace G3MM4.Game.Translation.UI
             if (_ui.CheckBtn != null) _ui.CheckBtn.Disabled = !enabled;
         }
 
-        public void ShowDecodeResult(bool allCorrect, string[] correctWords)
-        {
-            if (_ui.ResultPanel == null) return;
-            SetResultVisible(true);
-            string solution = correctWords != null ? string.Join(" ", correctWords) : "";
-            if (allCorrect) SetResult("TRANSMISSION DECODED", TranslationLabels.Green, "");
-            else SetResult("DECRYPTION FAILED", TranslationLabels.Red, $"Correct: {solution}");
-        }
-
-        public void ShowTimeout()
+        /// <summary>The result card for an ended round, with only the ways forward the round allows.</summary>
+        public void ShowResult(TranslationDecoderRound round)
         {
             SetCheckEnabled(false);
+            SetNewEnabled(true);
+            string solution = round.Puzzle?.correct_words != null ? string.Join(" ", round.Puzzle.correct_words) : "";
+            switch (round.Phase)
+            {
+                case TranslationDecoderPhase.Decoded:
+                    SetResult("SEÑAL DESCIFRADA", Success, solution, Gold);
+                    SetStatus("Transmisión descifrada", Success);
+                    break;
+                case TranslationDecoderPhase.WrongAnswer:
+                    SetResult("DESCIFRADO INCORRECTO", Failure, $"Traducción correcta: {solution}", Body);
+                    SetStatus("Las fichas en rojo no van ahí", Failure);
+                    break;
+                case TranslationDecoderPhase.TracedOut:
+                    SetResult("RASTREO COMPLETADO", Failure,
+                        "Te localizaron antes de descifrar la señal. Reinténtalo o intercepta otra.", Body);
+                    SetStatus("Rastreo completado", Failure);
+                    break;
+                default:
+                    SetResultVisible(false);
+                    return;
+            }
+            if (_ui.RetryBtn != null) _ui.RetryBtn.Visible = round.CanRetry;
             SetResultVisible(true);
-            SetResult("ENCRYPTION TRACED - FAILED", TranslationLabels.Red, "Location compromised. Reset required.");
+        }
+
+        private void SetNewEnabled(bool enabled)
+        {
+            if (_ui.NewBtn != null) _ui.NewBtn.Disabled = !enabled;
         }
 
         private void SetSource(string text)
@@ -70,10 +106,10 @@ namespace G3MM4.Game.Translation.UI
             if (_ui.ResultPanel != null) _ui.ResultPanel.Visible = visible;
         }
 
-        private void SetResult(string result, Color resultColor, string solution)
+        private void SetResult(string result, Color resultColor, string detail, Color detailColor)
         {
             TranslationLabels.Set(_ui.ResultLabel, result, resultColor);
-            TranslationLabels.Set(_ui.SolutionLabel, solution, TranslationLabels.Gray);
+            TranslationLabels.Set(_ui.SolutionLabel, detail, detailColor);
         }
     }
 }

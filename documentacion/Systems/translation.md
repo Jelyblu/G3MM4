@@ -13,7 +13,8 @@ Mecánica de "comunicaciones interceptadas" del GDD §5.4: G3MM4 recibe texto en
 
 ## Contrato público
 
-- **`TranslationGameUI`** — `CanvasLayer` raíz de `godot/Scenes/UI/TranslationUI.tscn` (y de `Scenes/UI/PrototypeUI/TranslationUI.tscn`). Coordina el ciclo completo. Punto de entrada externo: `TranslateText(string sourceText)` — invocado por `TranslatableTextButton` cuando el jugador pincha "Traducir" sobre un texto del mundo.
+- **`TranslationGameUI`** — `CanvasLayer` (capa 250) raíz de `godot/Scenes/UI/PrototypeUI/TranslationUI.tscn`, el decodificador. `Scenes/UI/TranslationUI.tscn` es una escena heredada de esa que solo cambia el tema (Corporate) y el tiempo (30 s), para Case02, Case03 y la habitación 404. Coordina el ciclo completo. Entradas externas: `TranslateText(string sourceText[, TranslationDirection])` — invocado por `TranslatableTextButton` cuando el jugador pincha "Traducir" sobre un texto del mundo, y por el botón HACKEAR del interrogatorio —, `Close()` (oculta, cancela la petición pendiente y para el rastreo), `SetVisible(bool)` y `Phase` (la fase de la ronda, de solo lectura).
+- **`TranslationDecoderRound`** — reglas de la ronda en Core ([`TranslationDecoderRound.cs`](../../godot/Core/Translation/TranslationDecoderRound.cs), tests en `TranslationDecoderRoundTests`): `Idle → Loading → Solving → Decoded | WrongAnswer | TracedOut`. Cerrar se puede siempre; una ronda fallida se puede reintentar con el mismo puzzle (`Retry`) o cambiar por otra señal; mientras se genera no se pide otra.
 - **`TranslationPuzzle`** — DTO plano (`source_text`, `correct_words[]`, `distractor_words[]`, `difficulty`, `topic_tag`). Ver [`TranslationPuzzle.cs`](../../godot/Core/Translation/TranslationPuzzle.cs).
 - **`TranslatableTextBinder`** — nodo hijo de la UI de traducción; escanea los `Label`/`RichTextLabel` visibles cada 0.5 s y les instancia un botón "Traducir" (`Scenes/UI/TranslateButton.tscn`) al hacer hover. Frontera del sistema con el resto del UI del juego. Se salta todo lo que cuelga de un nodo del grupo `player_language` (la UI en español de G3MM4: no tiene sentido traducir el idioma que el jugador ya habla).
 
@@ -22,11 +23,12 @@ Mecánica de "comunicaciones interceptadas" del GDD §5.4: G3MM4 recibe texto en
 ```
 UI (godot/Game/Translation/UI/)               Domain (godot/Core/Translation/)
 ──────────────────────────────                ─────────────────────────
-TranslationGameUI (186 + Exports + Wiring)    TranslationPromptBuilder (static)
+TranslationGameUI (197 + Exports + Wiring)    TranslationPromptBuilder (static)
   └── coordinates:                                └── BuildFreeGeneration
       ├── TranslationCanvasVisibility               └── BuildFromSource
       │     └── CanvasLayer.Visible,              └── (retry reminder)
       │         defensive tree repair
+      ├── TranslationDecoderRound (Core) ───────── fases, reintento, salidas
       ├── TranslationTracerTimer                  TranslationPuzzleRequester
       │     └── countdown + fill color              └── prompt + IInferenceEngine +
       │                                                 retry ×3 + parse
@@ -50,11 +52,13 @@ TranslationGameUI (186 + Exports + Wiring)    TranslationPromptBuilder (static)
 
 | Componente | Estado | Notas |
 |---|---|---|
-| `TranslationGameUI` | ✅ | 186 líneas de flujo, con `TranslationGameUI.Exports.cs` (campos del Inspector) y `.Wiring.cs` (teclas, binder) aparte. Prueba en vivo: `Scenes/Test/TranslationLiveCheck.tscn` genera y resuelve un puzzle EN→ES y otro ES→EN y sale con 0. |
+| `TranslationGameUI` | ✅ | 197 líneas de flujo, con `TranslationGameUI.Exports.cs` (campos del Inspector) y `.Wiring.cs` (botones, teclas, binder, `Close`) aparte. Pruebas en vivo: `Scenes/Test/TranslationLiveCheck.tscn` genera y resuelve un puzzle EN→ES y otro ES→EN; `Scenes/Test/DecoderFromCardCheck.tscn` lo abre desde una ficha de inspección y recorre rastreo agotado, reintento, respuesta incorrecta, acierto y cierre. Las dos salen con 0. |
+| `TranslationDecoderRound` | ✅ | Core, con tests. Sustituye al `bool _puzzleChecked`. |
+| Salidas de cada estado | ✅ | Cabecera: ✕ siempre. Tarjeta de resultado: REINTENTAR (solo si falló), NUEVA SEÑAL y CERRAR. Escape cierra el decodificador y no lo que haya debajo. |
 | `TranslationPromptBuilder` | ✅ | Core, 158 líneas. Pure functions, plantillas byte a byte. |
 | `TranslationPuzzleRequester` | ✅ | Core, 85 líneas. Retry loop + parser, con tests. |
 | `TranslationPuzzleTextParser` | ✅ | 137 líneas. Extrae `SOURCE=`/`TRANSLATION=`/`DISTRACTORS=`. |
-| `TranslationCanvasVisibility` | ✅ | 59 líneas. `CanvasLayer.Visible`; la reparación salta `ResultPanel`, `*_Template`, fichas y botones de traducir. |
+| `TranslationCanvasVisibility` | ✅ | 59 líneas. `CanvasLayer.Visible`; la reparación salta `ResultPanel`, `*_Template`, fichas y botones de traducir. Los botones de resultado cuelgan de `ResultPanel`, así que la reparación no los toca. |
 | `TranslationTracerTimer` | ✅ | 68 líneas. Emite `TimeExpired`. |
 | `TranslationAnswerEvaluator` | ✅ | Puntuación en Core (`TranslationAnswerCheck`, con tests). |
 | `WordDropZone`, `WordTile`, `WordGridContainer` | ✅ | Drag & drop UI; `WordGridContainer` reproduce GridLayoutGroup + ContentSizeFitter. |
@@ -63,10 +67,15 @@ TranslationGameUI (186 + Exports + Wiring)    TranslationPromptBuilder (static)
 | Prompts como PromptAsset override | ✅ | 2 slots opcionales en Inspector: `FreeGenerationPromptOverride`, `FromSourcePromptOverride`. Default hardcoded como constantes `DefaultFreeGenerationTemplate`/`DefaultFromSourceTemplate` con placeholders `{Topic}` `{Difficulty}` `{WordTarget}` `{DistractorCount}` `{RetryReminder}` `{SourceText}`. Ver [[prompts]]. |
 | Auto-scan de todas las etiquetas | 🟡 | `TranslatableTextBinder` recorre la escena cada 0.5 s — costoso si la escena crece. Refactor pendiente a suscripción por evento. |
 | Dirección ES→EN | ✅ | `TranslationDirection` (`EnglishToSpanish` por defecto, `SpanishToEnglish`). `TranslateText(texto, dirección)` la fija; NEXT TARGET siempre genera EN→ES. El prompt propio es `DefaultFromSpanishTemplate` (ver post-mortem). Lo usa el botón HACKEAR del interrogatorio ([[interrogation]]). |
-| Evento `PuzzleChecked` | ✅ | `(puzzle, dirección, acierto)` tras DECODE o al acabarse el tiempo. |
+| Evento `PuzzleChecked` | ✅ | `(puzzle, dirección, acierto)` tras DESCIFRAR o al acabarse el tiempo; un reintento lo vuelve a lanzar con su propio resultado. |
 | Cleanup de suscripciones | ✅ | Señales de los botones y `TimeExpired` del tracer se desconectan en `_ExitTree`. |
 
 ## Decisiones vivas
+
+- **2026-12-17** — **El decodificador va encima de quien lo abre.** Capa 250: por encima de la ficha de inspección (240), el comunicador (60), la reconstrucción (70) y el interrogatorio (10); solo el panel de depuración (1000) queda encima. Su fondo cubre toda la pantalla y bloquea los clics (`mouse_filter = Stop`). Se eligió capa en vez de ocultar la ficha mientras se traduce: la ficha no se toca, el comentario de Marius sigue llegando debajo, y al cerrar el jugador vuelve exactamente a donde estaba, sin estado que restaurar. Las escenas de caso ya no fijan la capa del decodificador.
+- **2026-12-17** — **Ninguna pantalla sin salida.** Al fallar (respuesta incorrecta o rastreo completado) la tarjeta de resultado ofrece REINTENTAR (el mismo puzzle, tablero nuevo, sin llamar al modelo), NUEVA SEÑAL y CERRAR. Tras acertar, NUEVA SEÑAL y CERRAR. Tras el rastreo no se enseña la solución, para que reintentar tenga sentido; tras una respuesta incorrecta sí (aprender es el objetivo). Las reglas están en Core (`TranslationDecoderRound`).
+- **2026-12-17** — **Textos en español, señal en inglés.** El decodificador es una herramienta de G3MM4 (GDD §3, «logs de sistema»): título DECODIFICADOR, SEÑAL INTERCEPTADA, ARMA LA TRADUCCIÓN, FRAGMENTOS DISPONIBLES, DESCIFRAR, NUEVA SEÑAL, estado y resultados. La frase interceptada sigue en inglés. No hace falta el grupo `player_language`: el binder ya se salta todo lo que cuelga del decodificador.
+- **2026-12-17** — **Estilo del Lobby y del comunicador.** Marco turquesa de `ContenedoresDeColores` (`Rect2(52, 35, 981, 333)`, PPU 2), la señal en el marco dorado (`Rect2(53, 380, 980, 334)`), botones de `Botones.png` (turquesa, dorado, morado) con `ButtonColorTint` blanco (pulsado 0,82), `UIHoverScale` y `ButtonClickAudio`; Cinzel en títulos y botones, Rajdhani en el cuerpo. El contenido va en un `VBoxContainer` (`Layout`): la zona de respuesta (`AnswerArea`, un `MarginContainer` que apila casillas y fichas) crece con sus filas y empuja al banco hacia abajo. Fichas y casillas (`WordTile.tscn`, `WordSlot.tscn`) son las mismas de [[reconstruction]], que hereda el estilo.
 
 - **2026-12-17** — «Traducir» solo en el texto del mundo (inglés). La UI propia de G3MM4 (español, GDD §3) entra en el grupo `player_language` y el binder se salta su subárbol. Marcados: la raíz del [[detective-communicator]], el `LocationBanner` de `CaseHUD`, `HeaderFrame` y `ObjectiveBanner` de Case02/03 y la instrucción de [[reconstruction]]. Una UI nueva en español debe entrar en el grupo (receta en `CONTRIBUTING.md`).
 
@@ -77,10 +86,10 @@ TranslationGameUI (186 + Exports + Wiring)    TranslationPromptBuilder (static)
 
 - UI: prefab → escena (`TranslationUI.tscn`). El Slider es un `ProgressBar`, los Outline son bordes de `StyleBoxFlat`, espaciado y cursiva son `FontVariation`. `CanvasGroup` alpha/raycasts → `CanvasLayer.Visible`.
 - Teclas: acciones `translation_new_puzzle` (T) y `ui_cancel`. Unity sondeaba el teclado en `Update`, así que un Escape cerraba todos los paneles abiertos; ahora cierra uno, y un `Control` con foco que consuma la tecla lo bloquea.
-- La zona de respuesta y el banco conservan su altura de diseño (140/200) como mínimo; en Unity el ContentSizeFitter los colapsaba al vaciarse y no había dónde soltar la primera ficha.
+- La zona de respuesta y el banco conservan una altura mínima (una fila / dos filas); en Unity el ContentSizeFitter los colapsaba al vaciarse y no había dónde soltar la primera ficha.
 - `WordTile`: el arrastre es una vista previa al 75 %; la ficha se oculta y reaparece si se suelta fuera. El auto-size de TMP está reimplementado en tamaños enteros 10–25 (TMP daba 18,8 donde ahora sale 18). En la zona de respuesta del prototipo Godot mantiene la palabra a 10 px; según el código de TMP, Unity probablemente mostraba la ficha en blanco.
 - El botón Traducir es una escena instanciada (Unity lo construía por código); sus tintes son el ColorTint por defecto de uGUI (×0,96 hover, ×0,784 pulsado).
-- Se mantiene un defecto de Unity: en el prototipo `ResultLabel` mide 200×50 con ajuste de línea, y «DECRYPTION FAILED» se parte en tres líneas sobre «Correct:».
+- Hasta el 2026-12-17 se mantenía un defecto de Unity: `ResultLabel` medía 200×50 con ajuste de línea y el título se partía en varias líneas («ENCRYP / TION / TRACED / - FAILED»). Se rehízo con el rediseño (ver post-mortem).
 - `TranslationPuzzleTest` usa la acción `translation_new_puzzle` en vez de una tecla cruda.
 
 ## Post-mortems
@@ -97,6 +106,12 @@ TranslationGameUI (186 + Exports + Wiring)    TranslationPromptBuilder (static)
 > **Causa:** `TranslationCanvasVisibility.RepairContentTree()` reactiva todo el árbol del Canvas al mostrarse, y eso incluía `WordTile_Template`, la plantilla apagada que se clona por código.
 > **Arreglo:** el recorrido salta los nodos cuyo nombre termina en `_Template`. De paso, las casillas de respuesta del prefab `PrototypeUI/TranslationUI` pasaron de 130×48 a 110×34, porque con más de 7 palabras la segunda fila tapaba «AVAILABLE TOKENS».
 > **Verificado:** Play Mode en Case01Test, sin ficha suelta. No se probó la escena `TranslationTest` a mano.
+
+> [!bug] El decodificador se abría detrás de la ficha y el rastreo dejaba al jugador sin salida (2026-12-17)
+> **Síntomas (Angi):** «al darle traducir no quita la UI del frente»; «fallé la encriptación y se bloquea el juego».
+> **Causa 1:** el decodificador estaba en la capa 1 (20 en Case01, 60 en los demás casos, como en Unity) y la ficha de inspección en la 240, así que «Traducir» sobre el texto de la ficha abría el decodificador debajo de ella. **Arreglo:** capa 250 en la escena del decodificador y fuera las capas de las escenas de caso. Escape se lee en `_ShortcutInput`, antes que cualquier `_UnhandledInput`, para que cierre el decodificador y no el panel de debajo (la reconstrucción también cierra con Escape y va después en el árbol).
+> **Causa 2:** al agotarse el tiempo, `ResultPanel` tapaba todo el panel, botones incluidos, con «Reset required» y ningún botón; solo Escape cerraba, y nada lo decía. Además el título, en un rótulo de 200 px con ajuste de línea, salía partido en cuatro líneas. **Arreglo:** tarjeta de resultado con botones reales (REINTENTAR / NUEVA SEÑAL / CERRAR), ✕ fijo en la cabecera, título de una línea con `AutoSizeLabel`, y las reglas de qué se puede hacer en cada fase en Core con tests.
+> **Verificado:** `DecoderFromCardCheck` (sin ventana y con ventana, contra Ollama): capa por encima de la ficha, fondo que bloquea, rastreo agotado con las tres salidas y título en una línea, reintento con el mismo puzzle, respuesta incorrecta con reintento, acierto sin reintento, CERRAR y Escape devuelven a la ficha intacta. Capturas antes y después a 1920×1080. **Sin verificar:** táctil y Android; abrirlo desde el interrogatorio y desde la reconstrucción solo se cubre con los tests de flujo, no a mano.
 
 ## Referencias
 

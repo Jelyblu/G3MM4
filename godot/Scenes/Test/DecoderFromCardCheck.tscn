@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/UI/CaseInterestInspectionUI.tscn" id="1_card"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/PrototypeUI/TranslationUI.tscn" id="2_decoder"]
+[ext_resource type="Script" path="res://Game/Translation/Diagnostics/DecoderFromCardCheck.cs" id="3_check"]
+
+[node name="DecoderFromCardCheck" type="Node"]
+
+[node name="CaseInterestInspectionUI" parent="." node_paths=PackedStringArray("InferenceEngine") instance=ExtResource("1_card")]
+InferenceEngine = NodePath("../DecoderUI/GemmaEngine")
+
+[node name="DecoderUI" parent="." instance=ExtResource("2_decoder")]
+HideCanvasOnReady = true
+
+[node name="Runner" type="Node" parent="." node_paths=PackedStringArray("Card", "Decoder")]
+script = ExtResource("3_check")
+Card = NodePath("../CaseInterestInspectionUI")
+Decoder = NodePath("../DecoderUI")

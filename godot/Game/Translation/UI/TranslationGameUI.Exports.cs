@@ -35,6 +35,11 @@ namespace G3MM4.Game.Translation.UI
         [Export] public Control AnswerSlotsZone { get; set; }
         [Export] public Button CheckBtn { get; set; }
         [Export] public Button NewBtn { get; set; }
+        /// <summary>Header close: always available, so no state can trap the player.</summary>
+        [Export] public Button CloseBtn { get; set; }
+        [Export] public Button RetryBtn { get; set; }
+        [Export] public Button ResultNewBtn { get; set; }
+        [Export] public Button ResultCloseBtn { get; set; }
         [Export] public Control ResultPanel { get; set; }
 
         [ExportGroup("Scenes")]

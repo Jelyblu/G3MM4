@@ -17,7 +17,6 @@ NpcProfile = ExtResource("2_r")
 InferenceEngine = NodePath("../InferenceEngine")
 
 [node name="DecoderUI" parent="." instance=ExtResource("4_r")]
-layer = 20
 HideCanvasOnReady = true
 
 [node name="HackButton" parent="InterrogationUI/Canvas/MainPanel/InputBar/Row" node_paths=PackedStringArray("Decoder")]

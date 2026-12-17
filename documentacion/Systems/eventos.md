@@ -334,7 +334,7 @@ Se lanza en: `godot/Game/Lobby/UI/ShardLoadoutRow.cs:31`
 
 Declarado en `godot/Game/Translation/UI/TranslationGameUI.cs:29` · sistema [[translation]]
 
-Se lanza en: `godot/Game/Translation/UI/TranslationGameUI.cs:173`, `godot/Game/Translation/UI/TranslationGameUI.cs:180`
+Se lanza en: `godot/Game/Translation/UI/TranslationGameUI.cs:182`, `godot/Game/Translation/UI/TranslationGameUI.cs:189`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -349,7 +349,7 @@ Se lanza en: `godot/Game/Translation/UI/TranslationTracerTimer.cs:64`
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
 | ReconstructionGameUI | `HandleTimeExpired` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:33` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:65` | ok |
-| TranslationGameUI | `OnTimeUp` | `godot/Game/Translation/UI/TranslationGameUI.cs:38` | `godot/Game/Translation/UI/TranslationGameUI.cs:64` | ok |
+| TranslationGameUI | `OnTimeUp` | `godot/Game/Translation/UI/TranslationGameUI.cs:40` | `godot/Game/Translation/UI/TranslationGameUI.cs:65` | ok |
 
 ## Señales del motor conectadas desde código
 
@@ -425,8 +425,12 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `MouseExited` | Button | TranslatableTextButton | `OnPointerExit` | `godot/Game/Translation/UI/TranslatableTextButton.cs:34` | `godot/Game/Translation/UI/TranslatableTextButton.cs:47` | ok |
 | `MouseEntered` | Control | TranslatableTextButton | `OnPointerEnter` | `godot/Game/Translation/UI/TranslatableTextButton.cs:39` | `godot/Game/Translation/UI/TranslatableTextButton.cs:50` | ok |
 | `MouseExited` | Control | TranslatableTextButton | `OnPointerExit` | `godot/Game/Translation/UI/TranslatableTextButton.cs:40` | `godot/Game/Translation/UI/TranslatableTextButton.cs:51` | ok |
-| `Pressed` | Button | TranslationGameUI | `OnCheck` | `godot/Game/Translation/UI/TranslationGameUI.cs:39` | `godot/Game/Translation/UI/TranslationGameUI.cs:65` | ok |
-| `Pressed` | Button | TranslationGameUI | `OnNewPuzzle` | `godot/Game/Translation/UI/TranslationGameUI.cs:40` | `godot/Game/Translation/UI/TranslationGameUI.cs:66` | ok |
+| `Pressed` | Button | TranslationGameUI | `OnCheck` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:21` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:31` | ok |
+| `Pressed` | Button | TranslationGameUI | `OnNewPuzzle` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:22` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:32` | ok |
+| `Pressed` | Button | TranslationGameUI | `OnNewPuzzle` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:23` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:33` | ok |
+| `Pressed` | Button | TranslationGameUI | `OnRetry` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:24` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:34` | ok |
+| `Pressed` | Button | TranslationGameUI | `Close` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:25` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:35` | ok |
+| `Pressed` | Button | TranslationGameUI | `Close` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:26` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:36` | ok |
 | `MouseEntered` | ColorRect | WordTile | `OnPointerEnter` | `godot/Game/Translation/UI/WordTile.cs:39` | `godot/Game/Translation/UI/WordTile.cs:46` | ok |
 | `MouseExited` | ColorRect | WordTile | `OnPointerExit` | `godot/Game/Translation/UI/WordTile.cs:40` | `godot/Game/Translation/UI/WordTile.cs:47` | ok |
 | `Resized` | ColorRect | WordTile | `FitFont` | `godot/Game/Translation/UI/WordTile.cs:41` | `godot/Game/Translation/UI/WordTile.cs:48` | ok |

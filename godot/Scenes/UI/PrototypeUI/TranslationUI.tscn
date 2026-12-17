@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Translation/UI/TranslationGameUI.cs" id="1_TranslationG"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/WordTile.tscn" id="2_WordTile"]
@@ -13,223 +13,99 @@
 [ext_resource type="Script" path="res://Game/Translation/UI/WordDropZone.cs" id="11_WordDropZone"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="12_ButtonClickA"]
 [ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="13_Rajdhani-Bol"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="14_SlicedImage"]
+[ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="15_AutoSize"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="16_Botones"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedoresDeColores.png" id="17_Contenedores"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="18_ColorTint"]
+[ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="19_HoverScale"]
 
-[sub_resource type="FontVariation" id="FontVariation_1"]
+[sub_resource type="FontVariation" id="FontVariation_display_sp1"]
+base_font = ExtResource("8_Cinzel-Bold")
+spacing_glyph = 1
+
+[sub_resource type="FontVariation" id="FontVariation_display_sp2"]
 base_font = ExtResource("8_Cinzel-Bold")
 spacing_glyph = 2
 
-[sub_resource type="FontVariation" id="FontVariation_2"]
+[sub_resource type="FontVariation" id="FontVariation_bold_sp1"]
+base_font = ExtResource("13_Rajdhani-Bol")
+spacing_glyph = 1
+
+[sub_resource type="FontVariation" id="FontVariation_italic"]
 base_font = ExtResource("9_Rajdhani-Med")
 variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3"]
-bg_color = Color(0.06, 0.06, 0.1, 1.0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4"]
-bg_color = Color(0.0, 0.8, 1.0, 0.65)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5"]
-bg_color = Color(0.02, 0.025, 0.055, 0.9)
-border_width_left = 2
-expand_margin_left = 2.0
-border_width_top = 2
-expand_margin_top = 2.0
-border_width_right = 2
-expand_margin_right = 2.0
-border_width_bottom = 2
-expand_margin_bottom = 2.0
-border_color = Color(0.0, 0.75, 1.0, 0.18)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6"]
-bg_color = Color(0.025, 0.03, 0.065, 0.7)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tracer_bg"]
+bg_color = Color(0.03, 0.03, 0.06, 0.9)
 border_width_left = 1
-expand_margin_left = 1.0
 border_width_top = 1
-expand_margin_top = 1.0
 border_width_right = 1
-expand_margin_right = 1.0
 border_width_bottom = 1
-expand_margin_bottom = 1.0
-border_color = Color(0.0, 0.7, 1.0, 0.084)
+border_color = Color(1, 0.78, 0.36, 0.35)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7"]
-bg_color = Color(0.02, 0.025, 0.05, 0.6)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tracer_fill"]
+bg_color = Color(0.45, 0.9, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_answer"]
+bg_color = Color(0.03, 0.03, 0.06, 0.88)
 border_width_left = 1
-expand_margin_left = 1.0
 border_width_top = 1
-expand_margin_top = 1.0
 border_width_right = 1
-expand_margin_right = 1.0
 border_width_bottom = 1
-expand_margin_bottom = 1.0
-border_color = Color(0.5, 0.3, 1.0, 0.09)
+border_color = Color(0.45, 0.9, 1, 0.35)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8"]
-bg_color = Color(0.0, 0.65, 0.35, 1.0)
-border_width_left = 2
-expand_margin_left = 2.0
-border_width_top = 2
-expand_margin_top = 2.0
-border_width_right = 2
-expand_margin_right = 2.0
-border_width_bottom = 2
-expand_margin_bottom = 2.0
-border_color = Color(0.0, 1.0, 0.5, 0.35)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bank"]
+bg_color = Color(0.04, 0.03, 0.07, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.52, 1, 0.35)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_9"]
-bg_color = Color(0.0, 0.62451, 0.336275, 1.0)
-border_width_left = 2
-expand_margin_left = 2.0
-border_width_top = 2
-expand_margin_top = 2.0
-border_width_right = 2
-expand_margin_right = 2.0
-border_width_bottom = 2
-expand_margin_bottom = 2.0
-border_color = Color(0.0, 1.0, 0.5, 0.35)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_10"]
-bg_color = Color(0.0, 0.509804, 0.27451, 1.0)
-border_width_left = 2
-expand_margin_left = 2.0
-border_width_top = 2
-expand_margin_top = 2.0
-border_width_right = 2
-expand_margin_right = 2.0
-border_width_bottom = 2
-expand_margin_bottom = 2.0
-border_color = Color(0.0, 1.0, 0.5, 0.35)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_11"]
-bg_color = Color(0.0, 0.62451, 0.336275, 1.0)
-border_width_left = 2
-expand_margin_left = 2.0
-border_width_top = 2
-expand_margin_top = 2.0
-border_width_right = 2
-expand_margin_right = 2.0
-border_width_bottom = 2
-expand_margin_bottom = 2.0
-border_color = Color(0.0, 1.0, 0.5, 0.35)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_12"]
-bg_color = Color(0.0, 0.509804, 0.27451, 0.501961)
-border_width_left = 2
-expand_margin_left = 2.0
-border_width_top = 2
-expand_margin_top = 2.0
-border_width_right = 2
-expand_margin_right = 2.0
-border_width_bottom = 2
-expand_margin_bottom = 2.0
-border_color = Color(0.0, 1.0, 0.5, 0.175686)
-
-[sub_resource type="FontVariation" id="FontVariation_13"]
-base_font = ExtResource("8_Cinzel-Bold")
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_14"]
-bg_color = Color(0.12, 0.22, 0.55, 1.0)
-border_width_left = 2
-expand_margin_left = 2.0
-border_width_top = 2
-expand_margin_top = 2.0
-border_width_right = 2
-expand_margin_right = 2.0
-border_width_bottom = 2
-expand_margin_bottom = 2.0
-border_color = Color(0.2, 0.4, 1.0, 0.3)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_15"]
-bg_color = Color(0.115294, 0.211373, 0.528431, 1.0)
-border_width_left = 2
-expand_margin_left = 2.0
-border_width_top = 2
-expand_margin_top = 2.0
-border_width_right = 2
-expand_margin_right = 2.0
-border_width_bottom = 2
-expand_margin_bottom = 2.0
-border_color = Color(0.2, 0.4, 1.0, 0.3)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_16"]
-bg_color = Color(0.094118, 0.172549, 0.431373, 1.0)
-border_width_left = 2
-expand_margin_left = 2.0
-border_width_top = 2
-expand_margin_top = 2.0
-border_width_right = 2
-expand_margin_right = 2.0
-border_width_bottom = 2
-expand_margin_bottom = 2.0
-border_color = Color(0.2, 0.4, 1.0, 0.3)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_17"]
-bg_color = Color(0.115294, 0.211373, 0.528431, 1.0)
-border_width_left = 2
-expand_margin_left = 2.0
-border_width_top = 2
-expand_margin_top = 2.0
-border_width_right = 2
-expand_margin_right = 2.0
-border_width_bottom = 2
-expand_margin_bottom = 2.0
-border_color = Color(0.2, 0.4, 1.0, 0.3)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_18"]
-bg_color = Color(0.094118, 0.172549, 0.431373, 0.501961)
-border_width_left = 2
-expand_margin_left = 2.0
-border_width_top = 2
-expand_margin_top = 2.0
-border_width_right = 2
-expand_margin_right = 2.0
-border_width_bottom = 2
-expand_margin_bottom = 2.0
-border_color = Color(0.2, 0.4, 1.0, 0.150588)
-
-[sub_resource type="FontVariation" id="FontVariation_19"]
-base_font = ExtResource("8_Cinzel-Bold")
-
-[sub_resource type="FontVariation" id="FontVariation_20"]
-base_font = ExtResource("8_Cinzel-Bold")
-spacing_glyph = 2
-
-[sub_resource type="FontVariation" id="FontVariation_21"]
-base_font = ExtResource("13_Rajdhani-Bol")
-spacing_glyph = 1
-
-[sub_resource type="FontVariation" id="FontVariation_22"]
-base_font = ExtResource("13_Rajdhani-Bol")
-spacing_glyph = 1
-
-[sub_resource type="FontVariation" id="FontVariation_23"]
-base_font = ExtResource("13_Rajdhani-Bol")
-spacing_glyph = 1
-
-[sub_resource type="FontVariation" id="FontVariation_24"]
-base_font = ExtResource("9_Rajdhani-Med")
-
-[node name="TranslationUI" type="CanvasLayer" node_paths=PackedStringArray("InferenceEngine", "TitleLabel", "SourceLabel", "StatusLabel", "ResultLabel", "SolutionLabel", "AnswerZone", "BankZone", "AnswerSlotsZone", "CheckBtn", "NewBtn", "ResultPanel", "TracerBar")]
-layer = 1
+[node name="TranslationUI" type="CanvasLayer" node_paths=PackedStringArray("InferenceEngine", "TitleLabel", "SourceLabel", "StatusLabel", "ResultLabel", "SolutionLabel", "AnswerZone", "BankZone", "AnswerSlotsZone", "CheckBtn", "NewBtn", "CloseBtn", "RetryBtn", "ResultNewBtn", "ResultCloseBtn", "ResultPanel", "TracerBar")]
+layer = 250
 script = ExtResource("1_TranslationG")
 Topic = 4
 Difficulty = 1
 InferenceEngine = NodePath("GemmaEngine")
 TitleLabel = NodePath("MainPanel/Title")
-SourceLabel = NodePath("MainPanel/SourceArea/SourceText")
+SourceLabel = NodePath("MainPanel/Layout/SourceArea/SourceText")
 StatusLabel = NodePath("MainPanel/Status")
-ResultLabel = NodePath("MainPanel/ResultPanel/ResultLabel")
-SolutionLabel = NodePath("MainPanel/ResultPanel/SolutionLabel")
-AnswerZone = NodePath("MainPanel/AnswerZone")
-BankZone = NodePath("MainPanel/WordBank")
-AnswerSlotsZone = NodePath("MainPanel/AnswerSlotsZone")
+ResultLabel = NodePath("MainPanel/ResultPanel/ResultCard/ResultLabel")
+SolutionLabel = NodePath("MainPanel/ResultPanel/ResultCard/SolutionLabel")
+AnswerZone = NodePath("MainPanel/Layout/AnswerArea/AnswerZone")
+BankZone = NodePath("MainPanel/Layout/WordBank")
+AnswerSlotsZone = NodePath("MainPanel/Layout/AnswerArea/AnswerSlotsZone")
 CheckBtn = NodePath("MainPanel/CheckButton")
 NewBtn = NodePath("MainPanel/NewButton")
+CloseBtn = NodePath("MainPanel/CloseButton")
+RetryBtn = NodePath("MainPanel/ResultPanel/ResultCard/ResultButtons/RetryButton")
+ResultNewBtn = NodePath("MainPanel/ResultPanel/ResultCard/ResultButtons/ResultNewButton")
+ResultCloseBtn = NodePath("MainPanel/ResultPanel/ResultCard/ResultButtons/ResultCloseButton")
 ResultPanel = NodePath("MainPanel/ResultPanel")
 WordTileScene = ExtResource("2_WordTile")
 WordSlotScene = ExtResource("3_WordSlot")
 TracerBar = NodePath("MainPanel/TracerBar")
 BaseTimeLimit = 60.0
+TimerSafeColor = Color(0.45, 0.9, 1, 1)
+TimerDangerColor = Color(1, 0.3, 0.36, 1)
 
 [node name="GemmaEngine" parent="." instance=ExtResource("4_GemmaEngine")]
 
@@ -245,205 +121,231 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.012, 0.012, 0.035, 1.0)
+color = Color(0.01, 0.01, 0.025, 0.86)
 
-[node name="MainPanel" type="ColorRect" parent="."]
+[node name="MainPanel" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -600.0
-offset_top = -425.0
-offset_right = 600.0
-offset_bottom = 425.0
+offset_left = -680.0
+offset_top = -500.0
+offset_right = 680.0
+offset_bottom = 500.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("7_G3MM4Theme")
-color = Color(0.035, 0.045, 0.085, 0.95)
+script = ExtResource("14_SlicedImage")
+Texture = ExtResource("17_Contenedores")
+Region = Rect2(52, 35, 981, 333)
+Border = Vector4i(115, 120, 111, 109)
+PixelsPerUnitMultiplier = 2.0
 
-[node name="Border" type="ColorRect" parent="MainPanel"]
+[node name="Shade" type="ColorRect" parent="MainPanel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -2.0
-offset_top = -2.0
-offset_right = 2.0
-offset_bottom = 2.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0, 0.85, 1.0, 0.15)
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.04, 0.62)
 
 [node name="Title" type="Label" parent="MainPanel"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 40.0
-offset_bottom = 90.0
+offset_left = 140.0
+offset_top = 42.0
+offset_right = -140.0
+offset_bottom = 80.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_fonts/font = SubResource("FontVariation_1")
-theme_override_colors/font_color = Color(0.0, 0.92, 1.0, 0.9)
+theme_override_fonts/font = SubResource("FontVariation_display_sp2")
 theme_override_font_sizes/font_size = 28
-text = "[ UNIFIED DECODER v2.4 ]"
+theme_override_colors/font_color = Color(1, 0.78, 0.36, 1)
+text = "DECODIFICADOR"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 3
+script = ExtResource("15_AutoSize")
+MinFontSize = 20
+MaxFontSize = 28
 
 [node name="Status" type="Label" parent="MainPanel"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
+offset_left = 140.0
 offset_top = 80.0
-offset_bottom = 105.0
+offset_right = -140.0
+offset_bottom = 108.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_fonts/font = SubResource("FontVariation_2")
-theme_override_colors/font_color = Color(0.4, 0.5, 0.6, 0.85)
-theme_override_font_sizes/font_size = 16
-text = "SCANNING FOR INCOMING DATA..."
+theme_override_fonts/font = SubResource("FontVariation_italic")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.45, 0.9, 1, 0.9)
+text = "Pulsa T para interceptar una señal"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 3
+script = ExtResource("15_AutoSize")
+MinFontSize = 14
+MaxFontSize = 19
 
 [node name="TracerBar" type="ProgressBar" parent="MainPanel"]
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -500.0
-offset_top = 105.0
-offset_right = 500.0
-offset_bottom = 117.459
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 90.0
+offset_top = 118.0
+offset_right = -90.0
+offset_bottom = 128.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_3")
-theme_override_styles/fill = SubResource("StyleBoxFlat_4")
+theme_override_styles/background = SubResource("StyleBoxFlat_tracer_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_tracer_fill")
 max_value = 1.0
 step = 0.0
 value = 1.0
 show_percentage = false
 
-[node name="SourceArea" type="Panel" parent="MainPanel"]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -525.0
-offset_top = 180.0
-offset_right = 525.0
-offset_bottom = 270.0
-grow_horizontal = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_5")
-
-[node name="SourceText" type="Label" parent="MainPanel/SourceArea"]
+[node name="Layout" type="VBoxContainer" parent="MainPanel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = 20.0
-offset_right = -20.0
-offset_bottom = -20.0
+offset_left = 80.0
+offset_top = 146.0
+offset_right = -80.0
+offset_bottom = -140.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9, 0.95, 1.0, 1.0)
+theme_override_constants/separation = 8
+
+[node name="InterceptLabel" type="Label" parent="MainPanel/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = SubResource("FontVariation_bold_sp1")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1, 0.78, 0.36, 0.95)
+text = "SEÑAL INTERCEPTADA"
+
+[node name="SourceArea" type="Control" parent="MainPanel/Layout"]
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("14_SlicedImage")
+Texture = ExtResource("17_Contenedores")
+Region = Rect2(53, 380, 980, 334)
+Border = Vector4i(114, 119, 110, 111)
+PixelsPerUnitMultiplier = 3.0
+
+[node name="SourceText" type="Label" parent="MainPanel/Layout/SourceArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 22.0
+offset_right = -48.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.9, 0.91, 0.96, 1)
 text = "--- INCOMING TRANSMISSION ---"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 3
+script = ExtResource("15_AutoSize")
+MinFontSize = 16
+MaxFontSize = 28
 
-[node name="AnswerSlotsZone" type="Container" parent="MainPanel"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -525.0
-offset_top = -80.0
-offset_right = 525.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="AssembleLabel" type="Label" parent="MainPanel/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = SubResource("FontVariation_bold_sp1")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.45, 0.9, 1, 0.95)
+text = "ARMA LA TRADUCCIÓN"
+
+[node name="AnswerArea" type="MarginContainer" parent="MainPanel/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="AnswerSlotsZone" type="Container" parent="MainPanel/Layout/AnswerArea"]
+layout_mode = 2
 mouse_filter = 2
 script = ExtResource("10_WordGridCont")
-CellSize = Vector2(110.0, 34.0)
-Spacing = Vector2(6.0, 6.0)
-Padding = Vector4i(15, 15, 10, 10)
-ChildAlignment = 4
-MinHeight = 0.0
-FitHeight = false
-Background = SubResource("StyleBoxFlat_6")
+CellSize = Vector2(150, 46)
+Spacing = Vector2(8, 8)
+Padding = Vector4i(16, 16, 12, 12)
+ChildAlignment = 0
+MinHeight = 70.0
+FitHeight = true
+Background = SubResource("StyleBoxFlat_answer")
 
-[node name="AnswerZone" type="Container" parent="MainPanel"]
+[node name="AnswerZone" type="Container" parent="MainPanel/Layout/AnswerArea"]
+layout_mode = 2
+mouse_filter = 0
+script = ExtResource("11_WordDropZone")
+CellSize = Vector2(150, 46)
+Spacing = Vector2(8, 8)
+Padding = Vector4i(16, 16, 12, 12)
+ChildAlignment = 0
+MinHeight = 70.0
+FitHeight = true
+
+[node name="BankLabel" type="Label" parent="MainPanel/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = SubResource("FontVariation_bold_sp1")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.78, 0.62, 1, 0.95)
+text = "FRAGMENTOS DISPONIBLES"
+
+[node name="WordBank" type="Container" parent="MainPanel/Layout"]
+layout_mode = 2
+mouse_filter = 0
+script = ExtResource("11_WordDropZone")
+CellSize = Vector2(150, 46)
+Spacing = Vector2(8, 8)
+Padding = Vector4i(16, 16, 12, 12)
+ChildAlignment = 1
+MinHeight = 124.0
+FitHeight = true
+Background = SubResource("StyleBoxFlat_bank")
+
+[node name="CloseButton" type="Button" parent="MainPanel"]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -525.0
-offset_top = -40.0
-offset_right = 525.0
-offset_bottom = -40.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -114.0
+offset_top = 38.0
+offset_right = -52.0
+offset_bottom = 82.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
-script = ExtResource("11_WordDropZone")
-CellSize = Vector2(110.0, 34.0)
-Spacing = Vector2(6.0, 6.0)
-Padding = Vector4i(15, 15, 10, 10)
-ChildAlignment = 3
-MinHeight = 80.0
-FitHeight = true
+focus_mode = 0
+flat = true
 
-[node name="WordBank" type="Container" parent="MainPanel"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -525.0
-offset_top = -180.0
-offset_right = 525.0
-offset_bottom = -180.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 0
-script = ExtResource("11_WordDropZone")
-CellSize = Vector2(130.0, 48.0)
-Spacing = Vector2(8.0, 8.0)
-Padding = Vector4i(15, 15, 10, 10)
-ChildAlignment = 4
-MinHeight = 200.0
-FitHeight = true
-Background = SubResource("StyleBoxFlat_7")
-
-[node name="CheckButton" type="Button" parent="MainPanel"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -100.0
-offset_right = 240.0
-offset_bottom = -50.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_styles/normal = SubResource("StyleBoxFlat_8")
-theme_override_styles/hover = SubResource("StyleBoxFlat_9")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_10")
-theme_override_styles/focus = SubResource("StyleBoxFlat_11")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_12")
-
-[node name="Label" type="Label" parent="MainPanel/CheckButton"]
+[node name="Image" type="Control" parent="MainPanel/CloseButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -451,15 +353,45 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_fonts/font = SubResource("FontVariation_13")
-theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
-theme_override_font_sizes/font_size = 17
-text = "> DECODE"
+script = ExtResource("14_SlicedImage")
+Texture = ExtResource("16_Botones")
+Region = Rect2(31, 736, 1024, 270)
+Border = Vector4i(133, 88, 134, 93)
+PixelsPerUnitMultiplier = 3.5
+
+[node name="Label" type="Label" parent="MainPanel/CloseButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_right = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_fonts/font = SubResource("FontVariation_display_sp1")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "X"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+text_overrun_behavior = 3
+clip_text = true
 
-[node name="ButtonClickAudio" parent="MainPanel/CheckButton" instance=ExtResource("12_ButtonClickA")]
+[node name="ButtonClickAudio" parent="MainPanel/CloseButton" instance=ExtResource("12_ButtonClickA")]
+
+[node name="ColorTint" type="Node" parent="MainPanel/CloseButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("18_ColorTint")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(1, 1, 1, 1)
+NormalColor = Color(1, 1, 1, 1)
+HighlightedColor = Color(1, 1, 1, 1)
+PressedColor = Color(0.82, 0.82, 0.82, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="MainPanel/CloseButton"]
+script = ExtResource("19_HoverScale")
 
 [node name="NewButton" type="Button" parent="MainPanel"]
 layout_mode = 1
@@ -468,180 +400,243 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -240.0
-offset_top = -100.0
-offset_right = -20.0
-offset_bottom = -50.0
+offset_left = -330.0
+offset_top = -118.0
+offset_right = -30.0
+offset_bottom = -58.0
 grow_horizontal = 2
-grow_vertical = 0
-theme_override_styles/normal = SubResource("StyleBoxFlat_14")
-theme_override_styles/hover = SubResource("StyleBoxFlat_15")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_16")
-theme_override_styles/focus = SubResource("StyleBoxFlat_17")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_18")
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="MainPanel/NewButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("14_SlicedImage")
+Texture = ExtResource("16_Botones")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 4.5
 
 [node name="Label" type="Label" parent="MainPanel/NewButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 18.0
+offset_right = -18.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_fonts/font = SubResource("FontVariation_19")
-theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
-theme_override_font_sizes/font_size = 15
-text = "NEXT TARGET"
+theme_override_fonts/font = SubResource("FontVariation_display_sp1")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "NUEVA SEÑAL"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+text_overrun_behavior = 3
+clip_text = true
 
 [node name="ButtonClickAudio" parent="MainPanel/NewButton" instance=ExtResource("12_ButtonClickA")]
 
+[node name="ColorTint" type="Node" parent="MainPanel/NewButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("18_ColorTint")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(1, 1, 1, 1)
+NormalColor = Color(1, 1, 1, 1)
+HighlightedColor = Color(1, 1, 1, 1)
+PressedColor = Color(0.82, 0.82, 0.82, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="MainPanel/NewButton"]
+script = ExtResource("19_HoverScale")
+
+[node name="CheckButton" type="Button" parent="MainPanel"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -118.0
+offset_right = 330.0
+offset_bottom = -58.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="MainPanel/CheckButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("14_SlicedImage")
+Texture = ExtResource("16_Botones")
+Region = Rect2(31, 414, 1024, 271)
+Border = Vector4i(136, 91, 132, 92)
+PixelsPerUnitMultiplier = 4.5
+
+[node name="Label" type="Label" parent="MainPanel/CheckButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_right = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_fonts/font = SubResource("FontVariation_display_sp1")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "DESCIFRAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="ButtonClickAudio" parent="MainPanel/CheckButton" instance=ExtResource("12_ButtonClickA")]
+
+[node name="ColorTint" type="Node" parent="MainPanel/CheckButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("18_ColorTint")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(1, 1, 1, 1)
+NormalColor = Color(1, 1, 1, 1)
+HighlightedColor = Color(1, 1, 1, 1)
+PressedColor = Color(0.82, 0.82, 0.82, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="MainPanel/CheckButton"]
+script = ExtResource("19_HoverScale")
+
 [node name="ResultPanel" type="ColorRect" parent="MainPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 visible = false
-color = Color(0.01, 0.01, 0.03, 0.95)
-
-[node name="ResultLabel" type="Label" parent="MainPanel/ResultPanel"]
 layout_mode = 1
-anchors_preset = 8
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.01, 0.03, 0.45)
+
+[node name="ResultCard" type="Control" parent="MainPanel/ResultPanel"]
+layout_mode = 1
+anchors_preset = 7
 anchor_left = 0.5
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -100.0
-offset_top = -25.0
-offset_right = 100.0
-offset_bottom = 25.0
+anchor_bottom = 1.0
+offset_left = -540.0
+offset_top = -400.0
+offset_right = 540.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("14_SlicedImage")
+Texture = ExtResource("17_Contenedores")
+Region = Rect2(53, 380, 980, 334)
+Border = Vector4i(114, 119, 110, 111)
+PixelsPerUnitMultiplier = 2.0
+
+[node name="Shade" type="ColorRect" parent="MainPanel/ResultPanel/ResultCard"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_fonts/font = SubResource("FontVariation_20")
-theme_override_colors/font_color = Color(0.0, 1.0, 0.5, 1.0)
-theme_override_font_sizes/font_size = 39
-text = "SUCCESS"
+color = Color(0.02, 0.02, 0.04, 0.7)
+
+[node name="ResultLabel" type="Label" parent="MainPanel/ResultPanel/ResultCard"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 90.0
+offset_top = 52.0
+offset_right = -90.0
+offset_bottom = 104.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_fonts/font = SubResource("FontVariation_display_sp2")
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.35, 1, 0.52, 1)
+text = "SEÑAL DESCIFRADA"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 3
+script = ExtResource("15_AutoSize")
+MinFontSize = 22
+MaxFontSize = 36
 
-[node name="SolutionLabel" type="Label" parent="MainPanel/ResultPanel"]
+[node name="SolutionLabel" type="Label" parent="MainPanel/ResultPanel/ResultCard"]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -450.0
-offset_top = 40.0
-offset_right = 450.0
-offset_bottom = 100.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 90.0
+offset_top = 110.0
+offset_right = -90.0
+offset_bottom = -126.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 0.9)
 theme_override_font_sizes/font_size = 23
-text = "Correct answer here"
+theme_override_colors/font_color = Color(0.9, 0.91, 0.96, 1)
+text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 3
+script = ExtResource("15_AutoSize")
+MinFontSize = 15
+MaxFontSize = 23
 
-[node name="Divider_Source" type="ColorRect" parent="MainPanel"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -525.0
-offset_top = 249.5
-offset_right = 525.0
-offset_bottom = 250.5
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0, 0.7, 1.0, 0.15)
-
-[node name="InterceptLabel" type="Label" parent="MainPanel"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 30.0
-offset_top = 144.0
-offset_bottom = 162.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_override_fonts/font = SubResource("FontVariation_21")
-theme_override_colors/font_color = Color(0.0, 0.7, 0.9, 1.0)
-theme_override_font_sizes/font_size = 14
-text = "// INTERCEPTED SIGNAL"
-horizontal_alignment = 0
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="AssembleLabel" type="Label" parent="MainPanel"]
-layout_mode = 1
-anchors_preset = 14
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = 30.0
-offset_top = -114.0
-offset_bottom = -96.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_fonts/font = SubResource("FontVariation_22")
-theme_override_colors/font_color = Color(0.0, 0.7, 0.9, 1.0)
-theme_override_font_sizes/font_size = 14
-text = "// ASSEMBLE TRANSLATION"
-horizontal_alignment = 0
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="Divider_Answer" type="ColorRect" parent="MainPanel"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -525.0
-offset_top = 59.5
-offset_right = 525.0
-offset_bottom = 60.5
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0, 0.7, 1.0, 0.15)
-
-[node name="BankLabel" type="Label" parent="MainPanel"]
+[node name="ResultButtons" type="HBoxContainer" parent="MainPanel/ResultPanel/ResultCard"]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 30.0
-offset_top = -405.0
-offset_bottom = -387.0
-offset_right = -74.43567
+offset_left = 70.0
+offset_top = -122.0
+offset_right = -70.0
+offset_bottom = -62.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_fonts/font = SubResource("FontVariation_23")
-theme_override_colors/font_color = Color(0.55, 0.35, 1.0, 1.0)
-theme_override_font_sizes/font_size = 14
-text = "// AVAILABLE TOKENS"
-horizontal_alignment = 0
-vertical_alignment = 1
-autowrap_mode = 3
+theme_override_constants/separation = 24
+alignment = 1
 
-[node name="Corners" type="Control" parent="MainPanel"]
+[node name="RetryButton" type="Button" parent="MainPanel/ResultPanel/ResultCard/ResultButtons"]
+custom_minimum_size = Vector2(250, 60)
+layout_mode = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/RetryButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -649,152 +644,53 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("14_SlicedImage")
+Texture = ExtResource("16_Botones")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 4.5
 
-[node name="Corner_TL" type="Control" parent="MainPanel/Corners"]
+[node name="Label" type="Label" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/RetryButton"]
 layout_mode = 1
-anchors_preset = 0
-offset_left = 15.0
-offset_top = 15.0
-offset_right = 45.0
-offset_bottom = 45.0
-mouse_filter = 2
-
-[node name="H" type="ColorRect" parent="MainPanel/Corners/Corner_TL"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -1.0
-offset_bottom = 1.0
+offset_left = 18.0
+offset_right = -18.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.0, 0.85, 1.0, 0.35)
+theme_override_fonts/font = SubResource("FontVariation_display_sp1")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "REINTENTAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+clip_text = true
 
-[node name="V" type="ColorRect" parent="MainPanel/Corners/Corner_TL"]
-layout_mode = 1
-anchors_preset = 9
-anchor_bottom = 1.0
-offset_left = -1.0
-offset_right = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0, 0.85, 1.0, 0.35)
+[node name="ButtonClickAudio" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/RetryButton" instance=ExtResource("12_ButtonClickA")]
 
-[node name="Corner_TR" type="Control" parent="MainPanel/Corners"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -45.0
-offset_top = 15.0
-offset_right = -15.0
-offset_bottom = 45.0
-grow_horizontal = 0
-mouse_filter = 2
+[node name="ColorTint" type="Node" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/RetryButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("18_ColorTint")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(1, 1, 1, 1)
+NormalColor = Color(1, 1, 1, 1)
+HighlightedColor = Color(1, 1, 1, 1)
+PressedColor = Color(0.82, 0.82, 0.82, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
 
-[node name="H" type="ColorRect" parent="MainPanel/Corners/Corner_TR"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -1.0
-offset_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0, 0.85, 1.0, 0.35)
+[node name="UIHoverScale" type="Node" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/RetryButton"]
+script = ExtResource("19_HoverScale")
 
-[node name="V" type="ColorRect" parent="MainPanel/Corners/Corner_TR"]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -1.0
-offset_right = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0, 0.85, 1.0, 0.35)
+[node name="ResultNewButton" type="Button" parent="MainPanel/ResultPanel/ResultCard/ResultButtons"]
+custom_minimum_size = Vector2(250, 60)
+layout_mode = 2
+focus_mode = 0
+flat = true
 
-[node name="Corner_BL" type="Control" parent="MainPanel/Corners"]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 15.0
-offset_top = -45.0
-offset_right = 45.0
-offset_bottom = -15.0
-grow_vertical = 0
-mouse_filter = 2
-
-[node name="H" type="ColorRect" parent="MainPanel/Corners/Corner_BL"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = -1.0
-offset_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0, 0.85, 1.0, 0.35)
-
-[node name="V" type="ColorRect" parent="MainPanel/Corners/Corner_BL"]
-layout_mode = 1
-anchors_preset = 9
-anchor_bottom = 1.0
-offset_left = -1.0
-offset_right = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0, 0.85, 1.0, 0.35)
-
-[node name="Corner_BR" type="Control" parent="MainPanel/Corners"]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -45.0
-offset_top = -45.0
-offset_right = -15.0
-offset_bottom = -15.0
-grow_horizontal = 0
-grow_vertical = 0
-mouse_filter = 2
-
-[node name="H" type="ColorRect" parent="MainPanel/Corners/Corner_BR"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = -1.0
-offset_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0, 0.85, 1.0, 0.35)
-
-[node name="V" type="ColorRect" parent="MainPanel/Corners/Corner_BR"]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -1.0
-offset_right = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0, 0.85, 1.0, 0.35)
-
-[node name="ScanLines" type="ColorRect" parent="MainPanel"]
+[node name="Image" type="Control" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/ResultNewButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -802,23 +698,96 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.0, 0.8, 1.0, 0.015)
+script = ExtResource("14_SlicedImage")
+Texture = ExtResource("16_Botones")
+Region = Rect2(31, 414, 1024, 271)
+Border = Vector4i(136, 91, 132, 92)
+PixelsPerUnitMultiplier = 4.5
 
-[node name="Footer" type="Label" parent="MainPanel"]
+[node name="Label" type="Label" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/ResultNewButton"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -31.0
-offset_bottom = -15.0
+offset_left = 18.0
+offset_right = -18.0
 grow_horizontal = 2
-grow_vertical = 0
+grow_vertical = 2
 mouse_filter = 2
-theme_override_fonts/font = SubResource("FontVariation_24")
-theme_override_colors/font_color = Color(0.0, 1.0, 0.857, 0.867)
-theme_override_font_sizes/font_size = 12
-text = "SYS://GEMMA-4.DECODER  |  STATUS: ONLINE  |  AES-256"
+theme_override_fonts/font = SubResource("FontVariation_display_sp1")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "NUEVA SEÑAL"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="ButtonClickAudio" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/ResultNewButton" instance=ExtResource("12_ButtonClickA")]
+
+[node name="ColorTint" type="Node" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/ResultNewButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("18_ColorTint")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(1, 1, 1, 1)
+NormalColor = Color(1, 1, 1, 1)
+HighlightedColor = Color(1, 1, 1, 1)
+PressedColor = Color(0.82, 0.82, 0.82, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/ResultNewButton"]
+script = ExtResource("19_HoverScale")
+
+[node name="ResultCloseButton" type="Button" parent="MainPanel/ResultPanel/ResultCard/ResultButtons"]
+custom_minimum_size = Vector2(250, 60)
+layout_mode = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/ResultCloseButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("14_SlicedImage")
+Texture = ExtResource("16_Botones")
+Region = Rect2(31, 736, 1024, 270)
+Border = Vector4i(133, 88, 134, 93)
+PixelsPerUnitMultiplier = 4.5
+
+[node name="Label" type="Label" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/ResultCloseButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_right = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_fonts/font = SubResource("FontVariation_display_sp1")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "CERRAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="ButtonClickAudio" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/ResultCloseButton" instance=ExtResource("12_ButtonClickA")]
+
+[node name="ColorTint" type="Node" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/ResultCloseButton" node_paths=PackedStringArray("Button", "Target")]
+script = ExtResource("18_ColorTint")
+Button = NodePath("..")
+Target = NodePath("../Image")
+ImageColor = Color(1, 1, 1, 1)
+NormalColor = Color(1, 1, 1, 1)
+HighlightedColor = Color(1, 1, 1, 1)
+PressedColor = Color(0.82, 0.82, 0.82, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="MainPanel/ResultPanel/ResultCard/ResultButtons/ResultCloseButton"]
+script = ExtResource("19_HoverScale")

@@ -539,7 +539,6 @@ mouse_filter = 2
 CaseController = NodePath("../../../../Case01_Runtime")
 
 [node name="DecoderUI" parent="." instance=ExtResource("41_r")]
-layer = 20
 HideCanvasOnReady = true
 
 [node name="CaseInterestInspectionUI" parent="." node_paths=PackedStringArray("InferenceEngine") instance=ExtResource("42_r")]
