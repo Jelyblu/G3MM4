@@ -1,0 +1,308 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedorLargo1.png" id="10_ContenedorLargo1"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="11_SlicedImage"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="12_Cinzel_Bold"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="13_Rajdhani_Medium"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="14_Rajdhani_Bold"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="21_Botones"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="22_ButtonColorTint"]
+[ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="23_UIHoverScale"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="24_ButtonClickAudio"]
+[ext_resource type="Script" path="res://Game/Lobby/UI/DifficultySelector.cs" id="30_DifficultySelector"]
+
+[sub_resource type="FontVariation" id="FontVariation_italic"]
+base_font = ExtResource("13_Rajdhani_Medium")
+variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
+
+[sub_resource type="FontVariation" id="FontVariation_bold_sp2"]
+base_font = ExtResource("14_Rajdhani_Bold")
+spacing_glyph = 2
+
+[node name="DifficultyPanel" type="Control"]
+script = ExtResource("11_SlicedImage")
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -160.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+Texture = ExtResource("10_ContenedorLargo1")
+Region = Rect2(198, 232, 1771, 262)
+Border = Vector4i(95, 77, 114, 81)
+PixelsPerUnitMultiplier = 1.4
+
+[node name="Header" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.55
+anchor_bottom = 0.5
+offset_left = 70.0
+offset_top = -32.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = SubResource("FontVariation_bold_sp2")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1.0, 0.78, 0.36, 1.0)
+text = "AYUDA EN INTERROGATORIOS"
+horizontal_alignment = 0
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Description" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.55
+anchor_bottom = 0.5
+offset_left = 70.0
+offset_top = 6.0
+offset_right = 0.0
+offset_bottom = 34.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = SubResource("FontVariation_italic")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9, 0.91, 0.96, 1.0)
+text = ""
+horizontal_alignment = 0
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="EasyButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -750.0
+offset_top = -31.0
+offset_right = -540.0
+offset_bottom = 31.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="EasyButton"]
+script = ExtResource("11_SlicedImage")
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+Texture = ExtResource("21_Botones")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 4.5
+
+[node name="Label" type="Label" parent="EasyButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("12_Cinzel_Bold")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+text = "FÁCIL"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 1
+clip_text = true
+
+[node name="ColorTint" type="Node" parent="EasyButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("22_ButtonColorTint")
+Target = NodePath("../Image")
+NormalColor = Color(1.0, 1.0, 1.0, 1.0)
+HighlightedColor = Color(1.0, 1.0, 1.0, 1.0)
+PressedColor = Color(0.82, 0.82, 0.82, 1.0)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="EasyButton"]
+script = ExtResource("23_UIHoverScale")
+
+[node name="ButtonClickAudio" parent="EasyButton" instance=ExtResource("24_ButtonClickAudio")]
+
+[node name="MediumButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -31.0
+offset_right = -310.0
+offset_bottom = 31.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="MediumButton"]
+script = ExtResource("11_SlicedImage")
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+Texture = ExtResource("21_Botones")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 4.5
+
+[node name="Label" type="Label" parent="MediumButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("12_Cinzel_Bold")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+text = "MEDIO"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 1
+clip_text = true
+
+[node name="ColorTint" type="Node" parent="MediumButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("22_ButtonColorTint")
+Target = NodePath("../Image")
+NormalColor = Color(1.0, 1.0, 1.0, 1.0)
+HighlightedColor = Color(1.0, 1.0, 1.0, 1.0)
+PressedColor = Color(0.82, 0.82, 0.82, 1.0)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="MediumButton"]
+script = ExtResource("23_UIHoverScale")
+
+[node name="ButtonClickAudio" parent="MediumButton" instance=ExtResource("24_ButtonClickAudio")]
+
+[node name="HardButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -31.0
+offset_right = -80.0
+offset_bottom = 31.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="HardButton"]
+script = ExtResource("11_SlicedImage")
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+Texture = ExtResource("21_Botones")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 4.5
+
+[node name="Label" type="Label" parent="HardButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("12_Cinzel_Bold")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+text = "DIFÍCIL"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 1
+clip_text = true
+
+[node name="ColorTint" type="Node" parent="HardButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("22_ButtonColorTint")
+Target = NodePath("../Image")
+NormalColor = Color(1.0, 1.0, 1.0, 1.0)
+HighlightedColor = Color(1.0, 1.0, 1.0, 1.0)
+PressedColor = Color(0.82, 0.82, 0.82, 1.0)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="HardButton"]
+script = ExtResource("23_UIHoverScale")
+
+[node name="ButtonClickAudio" parent="HardButton" instance=ExtResource("24_ButtonClickAudio")]
+
+[node name="DifficultySelector" type="Node" parent="." node_paths=PackedStringArray("EasyButton", "MediumButton", "HardButton", "DescriptionLabel", "EasyFrame", "MediumFrame", "HardFrame")]
+script = ExtResource("30_DifficultySelector")
+EasyButton = NodePath("../EasyButton")
+MediumButton = NodePath("../MediumButton")
+HardButton = NodePath("../HardButton")
+DescriptionLabel = NodePath("../Description")
+EasyFrame = NodePath("../EasyButton/Image")
+MediumFrame = NodePath("../MediumButton/Image")
+HardFrame = NodePath("../HardButton/Image")
