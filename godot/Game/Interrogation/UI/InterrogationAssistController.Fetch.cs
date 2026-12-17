@@ -5,6 +5,7 @@ using G3MM4.Inference;
 using G3MM4.Interrogation;
 using Godot;
 using G3MM4.Game.Shared;
+using G3MM4.Game.Shared.UI;
 
 namespace G3MM4.Game.Interrogation.UI
 {
@@ -20,28 +21,36 @@ namespace G3MM4.Game.Interrogation.UI
             string bio = Interrogation.NpcProfile != null ? Interrogation.NpcProfile.ShortBio : "";
             var history = new List<string>(Interrogation.ConversationHistory);
             SetPhrasesInteractable(false);
-            SetStatus(_difficulty == InterrogationDifficulty.Easy ? "// Gemma está redactando opciones..." : "// Gemma está preparando palabras...");
+            SetStatus(_difficulty == InterrogationDifficulty.Easy ? "// Gemma redacta tres opciones" : "// Gemma prepara palabras");
+            SetWaiting(true);
             try
             {
                 if (_difficulty == InterrogationDifficulty.Easy)
                 {
                     var phrases = await requester.RequestPhrasesAsync(Interrogation.NpcDisplayName, bio, history, ct);
                     if (!IsInstanceValid(this)) return;
+                    SetWaiting(false);
                     ShowPhrases(phrases);
                 }
                 else
                 {
                     var words = await requester.RequestWordsAsync(Interrogation.NpcDisplayName, bio, history, ModelWordCount, ct);
                     if (!IsInstanceValid(this)) return;
+                    SetWaiting(false);
                     ShowWords(words);
                 }
                 if (!ct.IsCancellationRequested)
                     SetStatus(_difficulty == InterrogationDifficulty.Easy ? "// Elige qué decir. Solo una opción es buena." : "// Toca palabras para armar tu frase.");
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException)
+            {
+                // Only this request's own cancel hides the line: a newer request may already own it.
+                if (IsInstanceValid(this) && _cts != null && _cts.Token == ct) SetWaiting(false);
+            }
             catch (Exception ex)
             {
                 if (!IsInstanceValid(this)) return;
+                SetWaiting(false);
                 GD.PushWarning($"[InterrogationAssistController] Assist request failed: {ex.Message}");
                 SetStatus("// No pude generar ayuda. Escribe tu frase o vuelve a intentarlo.");
                 if (Interrogation != null && IsInstanceValid(Interrogation)) Interrogation.InputReadOnly = false;
@@ -113,6 +122,15 @@ namespace G3MM4.Game.Interrogation.UI
         private void SetPhrasesInteractable(bool on)
         {
             foreach (var b in PhraseButtons) if (b != null) b.Disabled = !on;
+        }
+
+        /// <summary>While waiting, the indicator takes the place of the options of the current mode.</summary>
+        private void SetWaiting(bool waiting)
+        {
+            if (waiting && AssistWaiting != null && IsInstanceValid(AssistWaiting)) AssistWaiting.ShowWaiting();
+            else ThinkingIndicator.HideIfAlive(AssistWaiting);
+            if (PhrasesPanel != null) PhrasesPanel.Visible = !waiting && _difficulty == InterrogationDifficulty.Easy;
+            if (WordBankPanel != null) WordBankPanel.Visible = !waiting && _difficulty == InterrogationDifficulty.Medium;
         }
 
         private void SetStatus(string text)

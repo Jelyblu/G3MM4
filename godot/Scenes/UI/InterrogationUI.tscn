@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" path="res://Art/Characters/Aegis/RetratoA7.png" id="19_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Interrogation/InterrogationAssistArea.tscn" id="20_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Interrogation/InterrogationHackButton.tscn" id="21_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ThinkingIndicator.tscn" id="90_think"]
 
 [sub_resource type="FontVariation" id="FontVariation_1"]
 base_font = ExtResource("12_r")
@@ -82,7 +83,7 @@ content_margin_bottom = 0.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_15"]
 
-[node name="InterrogationUI" type="CanvasLayer" node_paths=PackedStringArray("UiRoot", "TitleLabel", "NpcNameLabel", "StatusLabel", "CooperationBar", "CooperationFill", "CooperationLabel", "ChatScroll", "ChatContent", "TokensContainer", "InputField", "SendButton", "StopButton", "StopButtonLabel")]
+[node name="InterrogationUI" type="CanvasLayer" node_paths=PackedStringArray("UiRoot", "TitleLabel", "NpcNameLabel", "StatusLabel", "CooperationBar", "CooperationFill", "CooperationLabel", "ChatScroll", "ChatContent", "TokensContainer", "InputField", "SendButton", "StopButton", "StopButtonLabel", "ReplyWaiting")]
 layer = 10
 script = ExtResource("1_r")
 UiRoot = NodePath("Canvas")
@@ -99,6 +100,7 @@ InputField = NodePath("Canvas/MainPanel/InputBar/Row/InputField")
 SendButton = NodePath("Canvas/MainPanel/InputBar/Row/SendButton")
 StopButton = NodePath("Canvas/MainPanel/InputBar/Row/StopButton")
 StopButtonLabel = NodePath("Canvas/MainPanel/InputBar/Row/StopButton/Label")
+ReplyWaiting = NodePath("Canvas/MainPanel/ChatScroll/Padding/Content/ReplyWaiting")
 ChatBubbleScene = ExtResource("2_r")
 HelpTokenScene = ExtResource("3_r")
 
@@ -402,6 +404,10 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
+[node name="ReplyWaiting" parent="Canvas/MainPanel/ChatScroll/Padding/Content" instance=ExtResource("90_think")]
+layout_mode = 2
+Caption = "{NAME} sopesa qué decirte · tu cristal escucha"
+
 
 [node name="AssistArea" parent="Canvas/MainPanel" node_paths=PackedStringArray("Interrogation", "ChatArea") instance=ExtResource("20_r")]
 Interrogation = NodePath("../../..")

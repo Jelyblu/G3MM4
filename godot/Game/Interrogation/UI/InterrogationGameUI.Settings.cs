@@ -1,6 +1,7 @@
 using System;
 using G3MM4.Game.Cases;
 using G3MM4.Game.Inference;
+using G3MM4.Game.Shared.UI;
 using Godot;
 
 namespace G3MM4.Game.Interrogation.UI
@@ -50,6 +51,8 @@ namespace G3MM4.Game.Interrogation.UI
         [Export] public BaseButton SendButton { get; set; }
         [Export] public BaseButton StopButton { get; set; }
         [Export] public Label StopButtonLabel { get; set; }
+        /// <summary>Line inside the chat content shown while the NPC's answer is generated.</summary>
+        [Export] public ThinkingIndicator ReplyWaiting { get; set; }
 
         [ExportGroup("Scenes")]
         [Export] public PackedScene ChatBubbleScene { get; set; }

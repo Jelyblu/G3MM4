@@ -28,6 +28,7 @@ Es el punto donde el LLM entra al bucle de gameplay minuto-a-minuto, no solo en 
                             string detectiveComment, string status);
   ```
 - **`DetectiveNarratorRequest`** — plain class que envuelve el streaming del LLM. Cancela requests en vuelo cuando se reasigna. Sincroniza el `TypingAudioLoop` con la vida del stream (start/stop en cada evento).
+- **`DetectiveNarratorRequest`** también recibe un [[thinking-indicator]] opcional (`MariusWaiting` en la tarjeta): se ve desde que se pide el comentario, incluida la espera a que el motor quede libre, hasta el primer token, el final, un error o la cancelación.
 - **`TypingAudioLoop`** — plain class sobre un `AudioStreamPlayer`, con `Start()` y `Stop()`. Randomiza pitch dentro de un rango en cada `Start()` para que no suene repetitivo.
 
 ## Arquitectura interna
@@ -78,6 +79,7 @@ TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 - `Info` y `DetectiveComment` no recortan el texto (TMP estaba en modo Overflow).
 - La petición se cancela al liberar el nodo (el `OnDestroy` de Unity); salir del árbol solo detiene el tecleo (el `OnDisable`).
 - El loop del audio de tecleo vive en el stream importado (`loop=true`), no en el reproductor.
+- **2026-12-17, pedido por Angi:** el cuadro del comentario ya no se queda vacío mientras Gemma genera: muestra el [[thinking-indicator]] «Marius estudia la pieza por los ojos del cuervo».
 - Está en las tres escenas de caso. En Unity, Case02 y Case03 no la tenían (el builder pedía soltar el prefab a mano): se añadió para que los escaneos y el mensaje de la puerta de cada caso se vean.
 - Tras cada token y cada `await`, el narrador comprueba que el nodo siga vivo (`IsInstanceValid`).
 

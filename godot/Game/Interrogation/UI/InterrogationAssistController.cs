@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using G3MM4.Game.Prompts;
 using G3MM4.Game.Shared;
+using G3MM4.Game.Shared.UI;
 using G3MM4.Inference;
 using G3MM4.Interrogation;
 using Godot;
@@ -39,6 +40,8 @@ namespace G3MM4.Game.Interrogation.UI
 
         [ExportGroup("Shared")]
         [Export] public Label AssistStatusLabel { get; set; }
+        /// <summary>Shown in the panel, in place of the options, while the model writes them.</summary>
+        [Export] public ThinkingIndicator AssistWaiting { get; set; }
         /// <summary>Panel background; hidden in Hard so the room looks as it always did.</summary>
         [Export] public CanvasItem PanelBackground { get; set; }
         /// <summary>Chat scroll area; its bottom edge moves down in Hard to use the freed space.</summary>
@@ -58,6 +61,7 @@ namespace G3MM4.Game.Interrogation.UI
 
         public override void _EnterTree()
         {
+            RequiredWire.Check(this, AssistWaiting, nameof(AssistWaiting));
             if (RequiredWire.Check(this, Interrogation, nameof(Interrogation)))
             {
                 Interrogation.EncounterStarted += RequestAssist;
@@ -110,6 +114,7 @@ namespace G3MM4.Game.Interrogation.UI
             _enabled = false;
             _cts?.Cancel();
             _pending = false;
+            SetWaiting(false);
         }
 
         private void ApplyMode()

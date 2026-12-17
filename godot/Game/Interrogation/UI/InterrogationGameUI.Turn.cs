@@ -37,6 +37,7 @@ namespace G3MM4.Game.Interrogation.UI
             InputField.Text = "";
             _chatView.Add(ChatBubble.Role.Player, playerText);
             _conversationHistory.Add($"G3MM4: \"{playerText}\"");
+            _chatView.ShowPending(ActiveNpcName);
 
             _isGenerating = true;
             _statusPresenter.UpdateSendStopButtons(true, _canExit);
@@ -52,6 +53,7 @@ namespace G3MM4.Game.Interrogation.UI
                 var response = await _engine.GenerateStructuredAsync<InterrogationResponse>(
                     prompt, InterrogationResponse.JsonSchema, _cts.Token);
                 if (!IsInstanceValid(this)) return;
+                _chatView.HidePending();
 
                 ProcessResponse(response, ctx.IsEidolonActive, playerText);
             }
@@ -67,6 +69,7 @@ namespace G3MM4.Game.Interrogation.UI
                 _chatView.Add(ChatBubble.Role.Grammar, $"The inference channel failed: {ex.Message}");
             }
 
+            _chatView.HidePending();
             _isGenerating = false;
             _statusPresenter.UpdateSendStopButtons(false, _canExit);
             RefreshInteraction();

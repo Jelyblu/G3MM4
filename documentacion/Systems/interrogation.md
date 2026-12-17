@@ -62,7 +62,8 @@ InterrogationGameUI (242+210+84 lines)    InterrogationTurnContext (struct)
 | `InterrogationPromptBuilder` | ✅ | Core, 198 líneas. Tests dorados (`InterrogationPromptGoldenTests`) con el texto esperado derivado a mano del código de Unity. |
 | `EidolonNarrativeDirectives` | ✅ | 170 líneas. Todo el arco Room 404 aislado aquí. |
 | `InterrogationGrammarFilter` | ✅ | 58 líneas. Meta-commentary detection. |
-| `InterrogationChatView` | ✅ | 72 líneas. Instancia burbujas y baja el scroll cuando la barra ya tiene su rango. |
+| `InterrogationChatView` | ✅ | 90 líneas. Instancia burbujas, baja el scroll cuando la barra ya tiene su rango y mueve la línea de espera ([[thinking-indicator]]) bajo la última burbuja. |
+| Espera de la respuesta | ✅ | Mientras llega la respuesta estructurada del NPC, `ReplyWaiting` (un [[thinking-indicator]] dentro de `Content`) dice «{NAME} sopesa qué decirte · tu cristal escucha» bajo la última burbuja. `InterrogationChatView.ShowPending`/`HidePending`; se oculta también con STOP, al salir y en error. La ayuda (Fácil/Medio) muestra `AssistWaiting` en el sitio de las opciones: «Tu cristal de memoria rebusca en la Lengua Ancestral». |
 | `InterrogationCooperationBar` | ✅ | Tri-color ramp sobre `CooperationSlider` (sustituye al Slider de uGUI). |
 | `ChatBubble`, `HelpTokenTile` | ✅ | UI atómica reutilizable. |
 | Session reset con guardrails | ✅ | `InterrogationSessionResetter` (Core). |

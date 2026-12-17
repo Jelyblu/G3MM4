@@ -13,6 +13,7 @@
 [ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="11_r"]
 [ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="12_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="13_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ThinkingIndicator.tscn" id="14_t"]
 
 [sub_resource type="FontVariation" id="FontVariation_italic"]
 base_font = ExtResource("7_r")
@@ -58,7 +59,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="DetectiveCommunicatorUI" type="CanvasLayer" node_paths=PackedStringArray("Window", "OpenButton", "CloseButton", "QuestionLabel", "AnswerLabel", "HintsLabel", "Input", "SendButton", "AcknowledgeButton", "BriefingBlocker", "QuickButtons", "TypingAudioSource")]
+[node name="DetectiveCommunicatorUI" type="CanvasLayer" node_paths=PackedStringArray("Window", "OpenButton", "CloseButton", "QuestionLabel", "AnswerLabel", "AnswerWaiting", "HintsLabel", "Input", "SendButton", "AcknowledgeButton", "BriefingBlocker", "QuickButtons", "TypingAudioSource")]
 layer = 60
 script = ExtResource("1_r")
 Config = ExtResource("2_r")
@@ -67,6 +68,7 @@ OpenButton = NodePath("Root/OpenButton")
 CloseButton = NodePath("Root/Window/CloseButton")
 QuestionLabel = NodePath("Root/Window/QuestionLabel")
 AnswerLabel = NodePath("Root/Window/AnswerLabel")
+AnswerWaiting = NodePath("Root/Window/AnswerWaiting")
 HintsLabel = NodePath("Root/Window/HintsLabel")
 Input = NodePath("Root/Window/InputField")
 SendButton = NodePath("Root/Window/SendButton")
@@ -345,6 +347,17 @@ text_overrun_behavior = 3
 script = ExtResource("5_r")
 MinFontSize = 16
 MaxFontSize = 22
+
+[node name="AnswerWaiting" parent="Root/Window" instance=ExtResource("14_t")]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 60.0
+offset_top = 164.0
+offset_right = -60.0
+offset_bottom = 200.0
+grow_horizontal = 2
+Caption = "Enlace del cuervo abierto · Marius piensa su respuesta"
 
 [node name="AcknowledgeButton" type="Button" parent="Root/Window"]
 layout_mode = 1

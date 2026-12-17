@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="13_r"]
 [ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="14_r"]
 [ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="15_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ThinkingIndicator.tscn" id="16_r"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_iconos7"]
 atlas = ExtResource("6_r")
@@ -28,7 +29,7 @@ region = Rect2(234, 142, 777, 849)
 base_font = ExtResource("14_r")
 variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
 
-[node name="CaseInterestInspectionUI" type="CanvasLayer" node_paths=PackedStringArray("Root", "PhotoImage", "BadgeImage", "TitleLabel", "BadgeLabel", "InfoLabel", "DetectiveLabel", "StatusLabel", "CloseButton", "TypingAudioSource")]
+[node name="CaseInterestInspectionUI" type="CanvasLayer" node_paths=PackedStringArray("Root", "PhotoImage", "BadgeImage", "TitleLabel", "BadgeLabel", "InfoLabel", "DetectiveLabel", "StatusLabel", "CloseButton", "MariusWaiting", "TypingAudioSource")]
 layer = 240
 script = ExtResource("1_r")
 Root = NodePath("InspectionRoot")
@@ -40,6 +41,7 @@ InfoLabel = NodePath("InspectionRoot/Panel/Layout/Body/InfoBox/Info")
 DetectiveLabel = NodePath("InspectionRoot/Panel/Layout/DetectiveBox/DetectiveComment")
 StatusLabel = NodePath("InspectionRoot/Panel/Layout/Status")
 CloseButton = NodePath("InspectionRoot/Panel/Layout/Header/HeaderRow/Close")
+MariusWaiting = NodePath("InspectionRoot/Panel/Layout/DetectiveBox/MariusWaiting")
 TypingAudioSource = NodePath("TypingAudio")
 UsefulColor = Color(1, 1, 1, 1)
 TrashColor = Color(0.245283, 0.245283, 0.245283, 1)
@@ -289,6 +291,19 @@ clip_text = false
 script = ExtResource("4_r")
 MinFontSize = 10
 MaxFontSize = 21
+
+[node name="MariusWaiting" parent="InspectionRoot/Panel/Layout/DetectiveBox" instance=ExtResource("16_r")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = -31.0
+offset_bottom = -17.0
+grow_horizontal = 2
+grow_vertical = 2
+Caption = "Marius estudia la pieza por los ojos del cuervo"
 
 [node name="Status" type="Label" parent="InspectionRoot/Panel/Layout"]
 custom_minimum_size = Vector2(0, 50)

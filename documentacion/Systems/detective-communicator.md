@@ -36,7 +36,8 @@ DetectiveCommunicatorUI (Control, Scenes/UI/DetectiveCommunicatorUI.tscn)
   ├── DetectiveHintBudget            (consultas del caso)
   ├── DetectiveContextCollector      (Core: caso, objetivo actual, shards descifrados)
   ├── DetectivePromptBuilder         (Core: prompt en inglés, respuesta en español neutro)
-  └── DetectiveNarratorRequest       (reutilizado de [[detective-inspection]])
+  ├── DetectiveNarratorRequest       (reutilizado de [[detective-inspection]])
+  └── AnswerWaiting                  ([[thinking-indicator]] sobre la respuesta hasta la primera palabra)
 ```
 
 El prompt se escribe en inglés porque el modelo lo sigue mejor, pero pide responder en **español neutro, sin regionalismos**, máximo 3 frases, dejando las palabras del mundo en inglés. Nunca incluye el campo `Truth` del caso, para que Marius no pueda revelar la solución.
@@ -65,6 +66,7 @@ Ya está en `Case01Test.tscn`, `Case02Test.tscn`, `Case03Test.tscn` y `Scenes/Te
 | Ventana, briefing y preguntas | ✅ | Briefing sin modelo verificado en pantalla (captura); una pregunta en vivo al LLM no se ha ejercitado. |
 | Presupuesto de consultas por caso | ✅ | Tests en `godot/Tests/Detective/` |
 | Prompts `DetectiveHint` / `MissionBriefing` | ✅ | Texto libre, sin DTO estructurado |
+| Espera visible | ✅ | Mientras Marius genera, `AnswerWaiting` dice «Enlace del cuervo abierto · Marius piensa su respuesta» ([[thinking-indicator]]). Se va con el primer token, un error, al cerrar o con una línea local. |
 | Audio de tecleo | ⏳ | La escena trae su `AudioStreamPlayer` sin clip |
 | Costo en créditos o reputación | ⏳ | Hoy solo hay un límite de consultas |
 

@@ -32,6 +32,7 @@ Este directorio contiene **toda la documentación viva** del proyecto: diseño d
 | [`Systems/lobby.md`](Systems/lobby.md) | Hub de casos, guardado, dificultad, loadout y saludo de Marius | Al tocar el Lobby, el guardado o el registro de casos |
 | [`Systems/detective-communicator.md`](Systems/detective-communicator.md) | Comunicador con Marius: briefing y consultas limitadas por caso | Al cambiar el costo de las pistas o los prompts del detective |
 | [`Systems/eventos.md`](Systems/eventos.md) | Mapa generado de eventos de C# y señales conectadas desde código: quién los lanza y quién reacciona | Cuando pasa algo y no sabes quién reacciona; al tocar un `event` o un `+=`/`-=` (se regenera con `godot/Tools/event_map.py`) |
+| [`Systems/thinking-indicator.md`](Systems/thinking-indicator.md) | Línea animada «pensando» mientras un texto espera al LLM, con textos del mundo | Al añadir otra espera del LLM o cambiar esos textos |
 | [`Systems/prompts.md`](Systems/prompts.md) | Recursos `PromptAsset` + `PromptTemplateRenderer` | Al migrar un prompt hardcoded a asset editable |
 | [`_templates/`](_templates/) | Plantillas de frontmatter y estructura para nuevos documentos | Al crear un doc nuevo |
 | [`G3mm4 world/`](G3mm4%20world/) | Bóveda Obsidian de **lore**: Casos, Personajes, Corpos, Zonas, Facciones | Al escribir diálogo, diseñar un caso o un NPC |

@@ -1,4 +1,6 @@
 using G3MM4.Game.Inference;
+using G3MM4.Game.Shared;
+using G3MM4.Game.Shared.UI;
 using Godot;
 
 namespace G3MM4.Game.Cases.UI
@@ -28,6 +30,8 @@ namespace G3MM4.Game.Cases.UI
         [Export] public Label DetectiveLabel { get; set; }
         [Export] public Label StatusLabel { get; set; }
         [Export] public BaseButton CloseButton { get; set; }
+        /// <summary>Shown in the comment box until Marius's first word arrives.</summary>
+        [Export] public ThinkingIndicator MariusWaiting { get; set; }
 
         [ExportGroup("Audio")]
         [Export] public AudioStreamPlayer TypingAudioSource { get; set; }
@@ -47,6 +51,7 @@ namespace G3MM4.Game.Cases.UI
 
         public override void _Ready()
         {
+            RequiredWire.Check(this, MariusWaiting, nameof(MariusWaiting));
             EnsureHelpers();
             Hide();
         }
@@ -111,7 +116,7 @@ namespace G3MM4.Game.Cases.UI
         private void EnsureHelpers()
         {
             _typingAudio ??= new TypingAudioLoop(TypingAudioSource, TypingPitchRange);
-            _narrator ??= new DetectiveNarratorRequest(DetectiveLabel, _typingAudio);
+            _narrator ??= new DetectiveNarratorRequest(DetectiveLabel, _typingAudio, MariusWaiting);
         }
 
         private void ApplyPreviewSprite(CaseInterestObject2D interestObject)

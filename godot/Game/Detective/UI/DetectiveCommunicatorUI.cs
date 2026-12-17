@@ -6,6 +6,8 @@ using G3MM4.Detective;
 using G3MM4.Game.Cases;
 using G3MM4.Game.Cases.UI;
 using G3MM4.Game.Inference;
+using G3MM4.Game.Shared;
+using G3MM4.Game.Shared.UI;
 using G3MM4.Inference;
 using Godot;
 
@@ -32,6 +34,8 @@ namespace G3MM4.Game.Detective.UI
         [Export] public BaseButton CloseButton { get; set; }
         [Export] public Label QuestionLabel { get; set; }
         [Export] public Label AnswerLabel { get; set; }
+        /// <summary>Shown over the answer until Marius's first word arrives.</summary>
+        [Export] public ThinkingIndicator AnswerWaiting { get; set; }
         [Export] public Label HintsLabel { get; set; }
         [Export] public LineEdit Input { get; set; }
         [Export] public BaseButton SendButton { get; set; }
@@ -68,7 +72,8 @@ namespace G3MM4.Game.Detective.UI
         {
             _budget = new DetectiveHintBudget(Config != null ? Config.HintsPerCase : 3);
             _typingAudio = new TypingAudioLoop(TypingAudioSource, TypingPitchRange);
-            _narrator = new DetectiveNarratorRequest(AnswerLabel, _typingAudio);
+            RequiredWire.Check(this, AnswerWaiting, nameof(AnswerWaiting));
+            _narrator = new DetectiveNarratorRequest(AnswerLabel, _typingAudio, AnswerWaiting);
             ApplyQuickQuestionLabels();
             SetWindowVisible(false);
             RefreshHints();

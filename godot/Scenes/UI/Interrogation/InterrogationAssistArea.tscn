@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="52_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="53_r"]
 [ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="54_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ThinkingIndicator.tscn" id="90_think"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_assist_panel"]
 bg_color = Color(0.02, 0.025, 0.055, 0.7)
@@ -75,7 +76,7 @@ bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_4"]
 
-[node name="AssistArea" type="Control" node_paths=PackedStringArray("PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "PhraseButtons")]
+[node name="AssistArea" type="Control" node_paths=PackedStringArray("AssistWaiting", "PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "PhraseButtons")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -96,6 +97,7 @@ WordBankContainer = NodePath("AssistPanel/WordBankPanel/WordBankGrid")
 WordTileScene = ExtResource("46_r")
 DeleteWordButton = NodePath("AssistPanel/WordBankPanel/DeleteWordButton")
 AssistStatusLabel = NodePath("AssistLabel")
+AssistWaiting = NodePath("AssistPanel/AssistWaiting")
 PanelBackground = NodePath("AssistPanel")
 
 [node name="AssistLabel" type="Label" parent="."]
@@ -134,6 +136,18 @@ offset_bottom = -185.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_assist_panel")
+[node name="AssistWaiting" parent="AssistPanel" instance=ExtResource("90_think")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_right = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+Caption = "Tu cristal de memoria rebusca en la Lengua Ancestral"
+
 
 [node name="PhrasesPanel" type="VBoxContainer" parent="AssistPanel"]
 layout_mode = 1
