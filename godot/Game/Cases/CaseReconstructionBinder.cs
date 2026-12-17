@@ -32,7 +32,7 @@ namespace G3MM4.Game.Cases
         // Awake + OnEnable.
         public override void _EnterTree()
         {
-            CaseController ??= CaseController.Active;
+            CaseController = CaseController.Resolve(this, CaseController);
             ReconstructionUI ??= GetTree().GetFirstNodeInGroup(ReconstructionGameUI.Group) as ReconstructionGameUI;
 
             if (CaseController != null)

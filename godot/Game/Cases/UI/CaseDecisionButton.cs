@@ -22,7 +22,7 @@ namespace G3MM4.Game.Cases.UI
         public override void _EnterTree()
         {
             if (Button != null) Button.Pressed += Pick;
-            CaseController ??= CaseController.Active;
+            CaseController = CaseController.Resolve(this, CaseController);
             _bound = CaseController;
             if (_bound != null) _bound.CaseStarted += HandleCaseStarted;
         }
@@ -36,7 +36,7 @@ namespace G3MM4.Game.Cases.UI
             _bound = null;
         }
 
-        private void Pick() => CaseDecisionRunner.PickEnding(CaseController ?? CaseController.Active, EndingIndex);
+        private void Pick() => CaseDecisionRunner.PickEnding(CaseController.Resolve(this, CaseController), EndingIndex);
 
         private void HandleCaseStarted(CaseData _) => ApplyTitle();
 

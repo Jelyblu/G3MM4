@@ -63,7 +63,7 @@ namespace G3MM4.Game.Cases
 
         public override void _Ready()
         {
-            CaseController ??= CaseController.Active;
+            CaseController = CaseController.Resolve(this, CaseController);
             InspectionUi ??= SceneQuery.FindFirst<CaseInterestInspectionUI>(GetTree());
             // Unity's OnMouse* callbacks never fired (Input System only); CaseInterestInput2D drives hover and clicks.
             InputPickable = false;
@@ -130,8 +130,7 @@ namespace G3MM4.Game.Cases
 
         private bool EnsureCaseController()
         {
-            if (CaseController != null && IsInstanceValid(CaseController)) return true;
-            CaseController = CaseController.Active;
+            CaseController = CaseController.Resolve(this, CaseController);
             if (CaseController != null) return true;
             GD.PushWarning($"[CaseInterestObject2D] '{Name}' cannot find a CaseController.");
             return false;

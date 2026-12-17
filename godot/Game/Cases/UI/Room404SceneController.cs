@@ -164,7 +164,7 @@ namespace G3MM4.Game.Cases.UI
 
         private void ResolveReferences()
         {
-            if (CaseController == null || !IsInstanceValid(CaseController)) CaseController = CaseController.Active;
+            CaseController = CaseController.Resolve(this, CaseController);
             _eidolonSession.Resolve(EidolonProfile, EidolonInterrogationUI, CaseController, GetTree());
         }
     }

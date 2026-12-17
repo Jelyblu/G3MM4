@@ -23,7 +23,7 @@ namespace G3MM4.Game.Lobby.UI
         {
             if (state == null) return;
 
-            var registry = LobbyController.Active?.Registry;
+            var registry = LobbyController.Resolve(this)?.Registry;
             int totalCases = registry?.Cases?.Count ?? 0;
             LobbyStats.CountVocabulary(OfferedShardIds(registry), state, out int found, out int offered);
 

@@ -67,7 +67,7 @@ namespace G3MM4.Game.Lobby
         private bool TryBind()
         {
             if (_lobby != null) return true;
-            var lobby = LobbyController.Active;
+            var lobby = LobbyController.Resolve(this);
             if (lobby == null) return false;
             if (Catalog == null || Config == null) return true;
             // Built before subscribing, so a failing config never leaves a handler that throws on every StateChanged.
