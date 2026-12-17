@@ -52,7 +52,7 @@ namespace G3MM4.Game.Translation.UI
             {
                 if (_waitingShown) return;
                 _waitingShown = true;
-                _view.SetStatus("Esperando al motor de lenguaje...", TranslationLabels.Cyan);
+                _view.SetStatus("Señal entrante · el cuervo atiende otro enlace", TranslationLabels.Cyan);
             }
             else
             {

@@ -18,7 +18,7 @@ namespace G3MM4.Game.Translation.Diagnostics
             if (!await WaitUntil(() => TranslateButtonOf(Card.InfoLabel) != null)) return false;
             await Frames(2);
             TranslateButtonOf(Card.InfoLabel).EmitSignal(BaseButton.SignalName.Pressed);
-            if (!await WaitUntil(() => Decoder.Phase == TranslationDecoderPhase.Solving)) return false;
+            if (!await WaitForPuzzle(Decoder, "Traducir on the card")) return false;
             await Frames(10);
             return true;
         }
@@ -29,7 +29,8 @@ namespace G3MM4.Game.Translation.Diagnostics
             Decoder.BaseTimeLimit = 1.5f;
             var first = Decoder.CurrentPuzzle;
             Decoder.NewBtn.EmitSignal(BaseButton.SignalName.Pressed);
-            if (!await WaitUntil(() => Decoder.CurrentPuzzle != first && Decoder.Phase == TranslationDecoderPhase.Solving)) return false;
+            if (!await WaitForPuzzle(Decoder, "NUEVA SEÑAL")) return false;
+            Check(Decoder.CurrentPuzzle != first, "NUEVA SEÑAL brings another puzzle");
             if (!await WaitUntil(() => Decoder.Phase == TranslationDecoderPhase.TracedOut)) return false;
             await Frames(10);
             Check(Decoder.ResultPanel.Visible && Decoder.RetryBtn.IsVisibleInTree() && Decoder.ResultNewBtn.IsVisibleInTree()
@@ -41,6 +42,7 @@ namespace G3MM4.Game.Translation.Diagnostics
             var puzzle = Decoder.CurrentPuzzle;
             Decoder.RetryBtn.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(3);
+            Check(NotWaiting(Decoder), "REINTENTAR asks no model, so no waiting line");
             int tiles = puzzle.correct_words.Length + (puzzle.distractor_words?.Length ?? 0);
             Check(Decoder.Phase == TranslationDecoderPhase.Solving && Decoder.CurrentPuzzle == puzzle && !Decoder.ResultPanel.Visible
                   && Decoder.BankZone.GetTiles().Count == tiles, "retry puts the same signal back on a fresh board");
@@ -76,8 +78,12 @@ namespace G3MM4.Game.Translation.Diagnostics
             Decoder.BaseTimeLimit = 1.5f;
             Decoder.TranslateText("Nobody saw the courier leave the lobby.");
             await Frames(5);
+            Check(Decoder.Phase == TranslationDecoderPhase.Loading && Waiting(Decoder), "the waiting line shows while the request runs");
+            await Shot("thinking.png");
             Decoder.Close();
+            Check(NotWaiting(Decoder), "closing hides the waiting line");
             if (!await WaitUntil(() => !engine.IsGenerating)) return false;
+            Check(NotWaiting(Decoder), "the dropped reply does not bring the waiting line back");
             await ToSignal(GetTree().CreateTimer(3.0), SceneTreeTimer.SignalName.Timeout);
             Check(!Decoder.Visible && Decoder.Phase == TranslationDecoderPhase.Idle && Decoder.CurrentPuzzle == null
                   && _checkedEvents == events, $"a reply that arrives after closing is dropped, not played hidden ({Decoder.Phase})");
@@ -88,7 +94,7 @@ namespace G3MM4.Game.Translation.Diagnostics
             Decoder.Close();
             const string second = "The wine glass was still warm.";
             Decoder.TranslateText(second);
-            if (!await WaitUntil(() => Decoder.Phase == TranslationDecoderPhase.Solving)) return false;
+            if (!await WaitForPuzzle(Decoder, "reopened while the old request runs")) return false;
             Check(Decoder.CurrentPuzzle.source_text?.Trim() == second,
                   $"reopening while the old request runs shows the new signal (\"{Decoder.CurrentPuzzle.source_text}\")");
             Decoder.Close();
@@ -98,8 +104,10 @@ namespace G3MM4.Game.Translation.Diagnostics
         private async Task<bool> FailedRequestLeavesAWayForward()
         {
             FailingDecoder.TranslateText("The vault opens at dawn.");
+            Check(FailingDecoder.Phase != TranslationDecoderPhase.Loading || Waiting(FailingDecoder), "the failing request shows the waiting line while it runs");
             if (!await WaitUntil(() => FailingDecoder.Phase == TranslationDecoderPhase.Idle)) return false;
             await Frames(5);
+            Check(NotWaiting(FailingDecoder), "a failed request hides the waiting line and lights the board");
             Check(!FailingDecoder.NewBtn.Disabled && FailingDecoder.CheckBtn.Disabled && FailingDecoder.SourceLabel.Text == "SIN SEÑAL",
                   $"a failed request leaves NUEVA SEÑAL enabled ({FailingDecoder.StatusLabel.Text})");
             await Shot("decoder_request_failed.png");
@@ -110,7 +118,7 @@ namespace G3MM4.Game.Translation.Diagnostics
         private async Task<bool> LongSignalFits()
         {
             Decoder.TranslateText(LongSignal);
-            if (!await WaitUntil(() => Decoder.Phase == TranslationDecoderPhase.Solving)) return false;
+            if (!await WaitForPuzzle(Decoder, "the long signal")) return false;
             await Frames(20);
             var p = Decoder.CurrentPuzzle;
             int words = LongSignal.Split(' ').Length;

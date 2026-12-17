@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using G3MM4.Game.Inference;
+using G3MM4.Game.Shared;
 using G3MM4.Inference;
 using G3MM4.Translation;
 using Godot;
@@ -45,6 +46,7 @@ namespace G3MM4.Game.Translation.UI
         public override void _Ready()
         {
             _engine = InferenceEngineBase.Find(this, InferenceEngine);
+            RequiredWire.Check(this, SignalWaiting, nameof(SignalWaiting));
             _visibility = new TranslationCanvasVisibility(this);
             _visibility.RepairContentTree();
             EnsureTextBinder();

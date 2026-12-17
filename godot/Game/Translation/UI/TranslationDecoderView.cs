@@ -1,3 +1,4 @@
+using G3MM4.Game.Shared.UI;
 using G3MM4.Translation;
 using Godot;
 
@@ -21,6 +22,7 @@ namespace G3MM4.Game.Translation.UI
 
         public void Reset()
         {
+            SetWaiting(false);
             SetResultVisible(false);
             SetCheckEnabled(false);
             SetNewEnabled(true);
@@ -35,14 +37,17 @@ namespace G3MM4.Game.Translation.UI
             SetResultVisible(false);
             SetCheckEnabled(false);
             SetNewEnabled(false);
-            SetSource("...");
-            SetStatus("Descifrando la transmisión interceptada...", TranslationLabels.Cyan);
+            // The waiting line in the signal box tells the wait; the header only names the state, so the two don't say it twice.
+            SetSource(string.Empty);
+            SetStatus("Señal entrante", TranslationLabels.Cyan);
             if (_ui.TracerBar != null) _ui.TracerBar.Value = 1f;
+            SetWaiting(true);
         }
 
         /// <summary>The request ended without a puzzle: say so and leave NUEVA SEÑAL as the way forward.</summary>
         public void ShowLoadFailed(string message)
         {
+            SetWaiting(false);
             SetResultVisible(false);
             SetCheckEnabled(false);
             SetNewEnabled(true);
@@ -52,6 +57,7 @@ namespace G3MM4.Game.Translation.UI
 
         public void ShowPuzzle(TranslationPuzzle puzzle, TranslationDirection direction)
         {
+            SetWaiting(false);
             SetResultVisible(false);
             SetNewEnabled(true);
             SetSource(puzzle.source_text ?? "???");
@@ -95,6 +101,16 @@ namespace G3MM4.Game.Translation.UI
             }
             if (_ui.RetryBtn != null) _ui.RetryBtn.Visible = round.CanRetry;
             SetResultVisible(true);
+        }
+
+        /// <summary>The waiting line takes the signal box and the empty board dims behind it.</summary>
+        private void SetWaiting(bool waiting)
+        {
+            if (waiting && _ui.SignalWaiting != null && GodotObject.IsInstanceValid(_ui.SignalWaiting)) _ui.SignalWaiting.ShowWaiting();
+            else ThinkingIndicator.HideIfAlive(_ui.SignalWaiting);
+            float alpha = waiting ? _ui.WaitingDimAlpha : 1f;
+            foreach (var dimmed in _ui.WaitingDimmed)
+                if (dimmed != null && GodotObject.IsInstanceValid(dimmed)) dimmed.Modulate = new Color(1f, 1f, 1f, alpha);
         }
 
         private void SetNewEnabled(bool enabled)

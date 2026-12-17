@@ -2,7 +2,7 @@
 type: architecture
 project: G3MM4
 status: maintained
-summary: Línea animada «pensando / cargando» que se ve mientras un texto espera al LLM (comentario de Marius, comunicador, respuesta del NPC, ayuda del interrogatorio), con textos del mundo.
+summary: Línea animada «pensando / cargando» que se ve mientras un texto espera al LLM (comentario de Marius, comunicador, respuesta del NPC, ayuda del interrogatorio, decodificador), con textos del mundo.
 ---
 
 # Thinking Indicator
@@ -40,6 +40,7 @@ El lore (`documentacion/G3mm4 world/`): Marius casi no sale del laboratorio y ha
 | Respuesta y briefing del comunicador ([[detective-communicator]]) | `DetectiveCommunicatorUI.tscn` → `Window/AnswerWaiting` | «Enlace del cuervo abierto · Marius piensa su respuesta» | primer token, fin, error, cerrar, línea local |
 | Respuesta del NPC en el interrogatorio ([[interrogation]]) | `InterrogationUI.tscn` → `ChatScroll/Padding/Content/ReplyWaiting` | «{NAME} sopesa qué decirte · el cuervo escucha» | la respuesta estructurada, error, STOP, salir |
 | Frases (Fácil) o palabras (Medio) de la ayuda ([[interrogation]]) | `InterrogationAssistArea.tscn` → `AssistPanel/AssistWaiting` | «Tu cristal de memoria rebusca en la Lengua Ancestral» | las opciones, error, cancelación |
+| Puzzle del decodificador ([[translation]]) | `PrototypeUI/TranslationUI.tscn` → `MainPanel/LayoutFrame/Layout/SourceArea/SignalWaiting` | «El cuervo desarma la señal en fragmentos» | el puzzle, petición fallida, cerrar (✕, CERRAR, Escape) |
 
 - En la tarjeta y el comunicador lo enciende y apaga `DetectiveNarratorRequest`, también mientras espera a que el motor quede libre (el informe de Marius puede estar ocupándolo). Las llamadas de una petición ya cancelada no lo tocan: la petición nueva puede ser su dueña.
 - En el chat del interrogatorio es un nodo más de `Content`: `InterrogationChatView.ShowPending` lo baja debajo de la última burbuja y `Clear()` no lo libera, porque no es una burbuja.
@@ -47,12 +48,12 @@ El lore (`documentacion/G3mm4 world/`): Marius casi no sale del laboratorio y ha
 - El sonido de tecleo empieza con la primera palabra, no al pedir: mientras se ve la línea no se escribe nada.
 - El texto no se sale de su caja: el `Caption` ocupa lo que mide su texto, nunca más que el hueco de la fila (`FitCaption`), y termina en «…» si no cabe (un nombre de NPC largo, un `Caption` más largo).
 - La línea de estado de la cabecera del interrogatorio ya no dice «NPC is thinking...»: era la misma espera, en inglés y sin nombre.
-- La traducción (`TranslationUI.tscn`) no lo usa todavía: se estaba rediseñando a la vez.
+- En el decodificador ocupa el recuadro de la señal (el texto de la señal se vacía) y el tablero vacío de debajo se atenúa (export `WaitingDimmed`, `WaitingDimAlpha` = 0,3), también mientras espera a que el motor quede libre. Lo enciende `TranslationDecoderView.ShowLoading` y lo apagan `ShowPuzzle`, `ShowLoadFailed` y `Reset` (cerrar). Una respuesta de una petición cerrada o sustituida se descarta antes de tocar la vista (número de petición), así que no apaga la línea de la petición nueva; REINTENTAR no pide nada al modelo y no la enseña. El texto: el cuervo lleva la Lengua Ancestral y es quien parte la señal en las fichas que el jugador ordena; sirve igual para NUEVA SEÑAL, «Traducir» y HACKEAR (ES→EN). La cabecera solo dice «Señal entrante» (antes «Descifrando la transmisión interceptada...») y, con el motor ocupado, «Señal entrante · el cuervo atiende otro enlace» (antes «Esperando al motor de lenguaje...», fuera del mundo). `TranslationCanvasVisibility` no reactiva la línea al mostrarse.
 - `GemmaChat.tscn` (chat de desarrollo de `GemmaChatTest`) tampoco: no es parte del juego.
 
 ## Dependencias
 
-- **Hacia arriba**: [[detective-inspection]], [[detective-communicator]], [[interrogation]].
+- **Hacia arriba**: [[detective-inspection]], [[detective-communicator]], [[interrogation]], [[translation]].
 - **Hacia abajo**: nodos de Godot (`AnimationPlayer`, `Label`, `ColorRect`), las fuentes Rajdhani de `godot/Fonts/`, `RequiredWire` ([[cases]], «Dependencias explícitas»).
 - **Terceros**: ninguno.
 
@@ -63,7 +64,7 @@ El lore (`documentacion/G3mm4 world/`): Marius casi no sale del laboratorio y ha
 | Escena y script | ✅ | Comprobados con build, tests, `ValidateData`, smoke runs y los flow tests; capturas a mitad de espera. |
 | Tarjeta, comunicador, interrogatorio | ✅ | Cableados por export (`RequiredWire`). Probados en vivo contra Ollama en ventana: la línea se ve durante la espera y se va con el primer token o la respuesta. Los flow tests (Case01/02/03, `CaseSystemsTest`, `InterrogationLiveCheck`) fallan si una línea sigue visible después de la respuesta. |
 | Ayuda (Fácil / Medio) | 🟡 | Cableada y vista en captura forzando la espera; no se ha ejecutado en vivo, igual que el resto de la ayuda en Godot. |
-| Traducción | ⏳ | Pendiente de que termine el rediseño del decodificador. |
+| Decodificador | ✅ | `DecoderFromCardCheck` contra Ollama: la línea se ve y el tablero se atenúa en todos los fotogramas de la espera (también al reabrir con la petición vieja en marcha, cuya respuesta llega en medio), y se va con el puzzle, al cerrar y con una petición fallida. Captura a mitad de espera. |
 | Táctil / Android | ⏳ | Sin probar en el teléfono. |
 
 ## Decisiones vivas

@@ -1,5 +1,6 @@
 using G3MM4.Game.Inference;
 using G3MM4.Game.Prompts;
+using G3MM4.Game.Shared.UI;
 using G3MM4.Translation;
 using Godot;
 
@@ -45,6 +46,13 @@ namespace G3MM4.Game.Translation.UI
         [Export] public Button ResultNewBtn { get; set; }
         [Export] public Button ResultCloseBtn { get; set; }
         [Export] public Control ResultPanel { get; set; }
+
+        [ExportGroup("Waiting")]
+        /// <summary>The in-world line shown in the signal box while the model builds the puzzle (or waits for a busy engine).</summary>
+        [Export] public ThinkingIndicator SignalWaiting { get; set; }
+        /// <summary>The empty board, dimmed while waiting so the eye goes to the signal box.</summary>
+        [Export] public Godot.Collections.Array<Control> WaitingDimmed { get; set; } = new();
+        [Export(PropertyHint.Range, "0,1,0.05")] public float WaitingDimAlpha { get; set; } = 0.3f;
 
         [ExportGroup("Scenes")]
         [Export] public PackedScene WordTileScene { get; set; }
