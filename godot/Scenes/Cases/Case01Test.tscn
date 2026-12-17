@@ -243,7 +243,7 @@ TargetScenePath = "res://Scenes/Cases/Case01Room404.tscn"
 [node name="Case01_Runtime" type="Node" parent="."]
 script = ExtResource("6_r")
 CaseData = ExtResource("7_r")
-StartOnAwake = false
+StartOnAwake = true
 PersistAcrossScenes = true
 
 [node name="CaseDebugPanel" parent="Case01_Runtime" node_paths=PackedStringArray("Controller") instance=ExtResource("8_r")]
