@@ -43,7 +43,7 @@ Todo en el proyecto Godot (`godot/`, rama `godot`):
    ```
 
    Si de todos modos el modelo está en `res://`, la app lo copia una vez a `user://` (almacenamiento interno) al primer arranque.
-7. Abre la app de nuevo. Cuando termine, toca **Copiar resultado** y pega el texto en el chat. Si la app se cierra sola, el log sale con `adb logcat -s godot`. Si la carga falla con «speaks protocol», el AAR está viejo: vuelve a compilarlo (paso 2).
+7. Abre la app de nuevo. Cuando termine, toca **Copiar resultado** y pega el texto en el chat. Si la app se cierra sola, el log sale con `adb logcat -s godot`. Si la carga falla con «speaks protocol», el AAR está viejo: vuelve a compilarlo (paso 2). Desde el 2026-12-17 eso ya no debería llegar a un teléfono: la exportación falla antes (ver «El AAR del plugin y su protocolo»).
 
 El modelo queda en el teléfono; no hace falta copiarlo otra vez.
 
@@ -75,6 +75,14 @@ En `~/.config/godot/editor_settings-4.8.tres` van `export/android/android_sdk_pa
 - Sin icono propio: Unity no tenía iconos asignados, así que sale el de Godot.
 - Godot exige importar texturas ETC2/ASTC para Android: `rendering/textures/vram_compression/import_etc2_astc=true`.
 - Fuera del APK (`exclude_filter`): `Tests/`, `Tools/`, `Core/obj/` y las escenas de `Scenes/Test/` (también `ModelDownloadCheck.tscn`) salvo `AndroidInferenceTest.tscn`, que es la prueba en el dispositivo. Los scripts C# de diagnóstico van igual dentro de `G3MM4.dll`. Una escena de prueba nueva se añade a esa lista.
+
+**El AAR del plugin y su protocolo.** `copyAarsToAddon` lee el número de `protocolVersion()` en `LiteRtLmPlugin.kt` y lo pone en el nombre: `G3MM4LiteRtLm-p3-debug.aar`. El export plugin (`addons/g3mm4_android_llm/PluginAarCheck.cs`) pide el AAR del protocolo que espera el C# (`AndroidLlmPluginClient.ProtocolVersion`) y comprueba que sea más nuevo que todo `android/plugins/litertlm/src`. Si falta o está viejo, escribe `Export stopped: …` y la exportación falla en Gradle; **Proyecto > Herramientas > G3MM4: Check Android Setup** dice lo mismo. Al cambiar el Kotlin hay que recompilar el AAR antes de exportar; al cambiar la firma de un método o señal, subir el protocolo en los dos lados. La carpeta `bin/` no se versiona: una worktree o un clon nuevo tienen que compilarlo.
+
+> [!bug] Un APK con el plugin viejo llegó al teléfono (2026-12-17)
+> **Síntoma:** en el S24 Ultra de Angi la carga fallaba en 0,1 s, en GPU y en CPU: «The G3MM4LiteRtLm Android plugin speaks protocol 1, this build expects 3». El juego además marcó «GPU off on this phone».
+> **Causa raíz:** el AAR se recompiló en la worktree del agente que subió el protocolo, pero `bin/` no está en git, así que el árbol principal exportó el AAR de las 13:47 (protocolo 1). Nada comparaba el AAR con el protocolo esperado antes de exportar. La marca de GPU salía de tratar cualquier fallo de carga en GPU como un fallo de la GPU.
+> **Arreglo:** el protocolo va en el nombre del AAR y la exportación falla si no coincide o si el AAR es más viejo que el Kotlin (probado: con el AAR viejo, `Export stopped` y exit 1). `OnDeviceSettings.BlockGpu` no apaga la GPU por errores del build («speaks protocol», plugin ausente), y al arrancar `ForgetBuildProblemBlock` quita una marca así que dejó un APK anterior, para que el teléfono vuelva a probar la GPU solo. Tests en `OnDeviceBuildProblemTests`.
+> **Verificado:** con `dexdump`, el APK nuevo trae `LiteRtLmPlugin.protocolVersion()` → `const/4 v0, #int 3`, y `shareText`. **Sin verificar:** la carga real en el teléfono con el AAR nuevo.
 
 **Comandos**, desde la raíz del repo:
 

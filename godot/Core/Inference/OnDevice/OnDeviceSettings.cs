@@ -18,6 +18,30 @@ namespace G3MM4.Inference
         public string GpuBlockedReason { get; set; }
         public int CrashedPreloads { get; set; }
 
+        /// <summary>
+        /// Errors that come from the APK, not the phone (a stale plugin AAR, a missing plugin): they
+        /// fail on CPU just the same, so they say nothing about the GPU and never turn it off.
+        /// Seen 2026-12-17: an APK built with old AARs marked "GPU off" on an S24 Ultra.
+        /// </summary>
+        public static bool IsBuildProblem(string error) =>
+            error != null && (error.Contains("speaks protocol") || error.Contains("plugin is not in this build"));
+
+        /// <summary>Turns GPU off for this phone, unless the failure is the build's fault.</summary>
+        public bool BlockGpu(string reason)
+        {
+            if (IsBuildProblem(reason)) return false;
+            GpuBlockedReason = reason;
+            return true;
+        }
+
+        /// <summary>A block a previous, broken build left (see <see cref="IsBuildProblem"/>) is lifted on load.</summary>
+        public bool ForgetBuildProblemBlock()
+        {
+            if (!IsBuildProblem(GpuBlockedReason)) return false;
+            GpuBlockedReason = null;
+            return true;
+        }
+
         public bool UsesCpuOnly => PlayerBackend == AccelerationBackend.CPU || GpuBlockedReason != null;
 
         /// <summary>The previous launch died in the middle of the preload two times in a row: wait for the player.</summary>

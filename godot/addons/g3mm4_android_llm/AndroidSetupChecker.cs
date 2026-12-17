@@ -42,9 +42,10 @@ namespace G3MM4.Addons.AndroidLlm
                 lines.Add("OK el modelo no va en el APK: la app lo descarga sola al primer arranque (o pásalo con adb a /sdcard/Android/data/<paquete>/files/Models/; ver documentacion/Systems/model-download.md)");
             }
 
-            lines.Add(FileAccess.FileExists(AndroidLlmExportPlugin.Bin + "G3MM4LiteRtLm-release.aar")
-                ? "OK plugin G3MM4LiteRtLm compilado"
-                : "FALTA compilar el plugin: gradle -p android/plugins :litertlm:copyAarsToAddon");
+            string aarProblem = PluginAarCheck.Problem(debug: false);
+            lines.Add(aarProblem == null
+                ? $"OK plugin G3MM4LiteRtLm compilado (protocolo {G3MM4.Game.Inference.AndroidLlmPluginClient.ProtocolVersion})"
+                : $"FALTA recompilar el plugin: {aarProblem}");
 
             var preset = FindAndroidPreset();
             if (preset == null)

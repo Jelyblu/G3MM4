@@ -65,9 +65,17 @@ namespace G3MM4.Addons.AndroidLlm
         public override string[] _GetAndroidLibraries(EditorExportPlatform platform, bool debug)
         {
             string flavor = debug ? "debug" : "release";
+            string liteRt = PluginAarCheck.AarPath(debug);
+            string problem = PluginAarCheck.Problem(debug);
+            if (problem != null)
+            {
+                GD.PushError($"[G3MM4 Android LLM] Export stopped: {problem}");
+                // A path that cannot exist, so Gradle fails the export with the reason in its name.
+                liteRt = $"{Bin}STALE-LiteRtLm-AAR-rebuild-with-copyAarsToAddon-{flavor}.aar";
+            }
             return IncludeMediaPipe
-                ? new[] { $"{Bin}G3MM4LiteRtLm-{flavor}.aar", $"{Bin}G3MM4MediaPipe-{flavor}.aar" }
-                : new[] { $"{Bin}G3MM4LiteRtLm-{flavor}.aar" };
+                ? new[] { liteRt, $"{Bin}G3MM4MediaPipe-{flavor}.aar" }
+                : new[] { liteRt };
         }
 
         // A local AAR does not carry its Maven dependencies into the app, so they are listed here.

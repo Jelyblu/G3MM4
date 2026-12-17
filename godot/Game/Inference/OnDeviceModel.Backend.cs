@@ -116,8 +116,7 @@ namespace G3MM4.Game.Inference
         private void OnAttemptFailed(AccelerationBackend backend, string error)
         {
             if (backend != AccelerationBackend.GPU) return;
-            Settings.GpuBlockedReason = $"GPU load failed: {error}";
-            SaveSettings();
+            if (Settings.BlockGpu($"GPU load failed: {error}")) SaveSettings();
         }
 
         // M1: a GPU that loads but cannot answer. The request that failed already reported its error.
@@ -139,6 +138,7 @@ namespace G3MM4.Game.Inference
             _preloadMarker = NewMarker(PreloadMarker);
             _replyMarker = NewMarker(GpuReplyMarker);
             Settings = OnDeviceSettingsStore.Load(MarkerPath("settings.cfg"));
+            if (Settings.ForgetBuildProblemBlock()) LlmLog.Info("settings: GPU was off because of a broken build, not the phone: trying GPU again");
             bool preloadDied = TakeMarker(PreloadMarker) != null;
             string gpuInit = TakeMarker(GpuInitMarker), gpuReply = TakeMarker(GpuReplyMarker);
             string gpuDied = gpuInit != null ? "the app closed inside GPU init" : gpuReply != null ? "the app closed inside a GPU reply" : null;

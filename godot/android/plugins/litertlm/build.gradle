@@ -28,10 +28,24 @@ dependencies {
     implementation 'com.google.ai.edge.litertlm:litertlm-android:0.18.0'
 }
 
-// Copies the AARs to the names the export plugin lists (addons/g3mm4_android_llm).
+// The protocol the Kotlin side speaks, read from LiteRtLmPlugin.kt so it cannot drift.
+def pluginProtocol = {
+    def src = file('src/main/java/com/g3mm4/inference/litertlm/LiteRtLmPlugin.kt').text
+    def m = src =~ /fun protocolVersion\(\): Int = (\d+)/
+    if (!m.find()) throw new GradleException('protocolVersion() not found in LiteRtLmPlugin.kt')
+    m.group(1)
+}
+
+// Copies the AARs to the names the export plugin asks for (addons/g3mm4_android_llm). The
+// protocol is in the name: an APK built against AARs of another protocol fails to build instead
+// of shipping a plugin the game refuses (2026-12-17, an APK with protocol-1 AARs reached a phone).
 tasks.register('copyAarsToAddon', Copy) {
     dependsOn 'assemble'
+    def protocol = pluginProtocol()
+    doFirst {
+        project.delete(fileTree(rootProject.ext.addonBin) { include 'G3MM4LiteRtLm-*.aar' })
+    }
     from(layout.buildDirectory.dir('outputs/aar'))
     into rootProject.ext.addonBin
-    rename 'litertlm-(debug|release).aar', 'G3MM4LiteRtLm-$1.aar'
+    rename 'litertlm-(debug|release).aar', "G3MM4LiteRtLm-p${protocol}-\$1.aar"
 }
