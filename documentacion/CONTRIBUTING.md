@@ -78,6 +78,7 @@ Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`T
    - Los `CaseInterestObject2D` (uno por shard) y los `CaseGuardInterrogationTarget2D` (uno por NPC).
    - El `HeaderText` del `CaseDecisionPanel` (`Scenes/UI/CaseDecisionPanel.tscn`): sus botones leen los finales del caso.
    - Si un objetivo es `ReconstructScene`, mira `Case02Test.tscn`: necesita `ReconstructionUI` y `CaseReconstructionBinder`, o el caso se queda parado antes de la decisión.
+   - **Los cables del `CaseController`.** Unos 15 nodos llevan `CaseController = NodePath("…/Case03_Runtime/CaseController")`: si renombras `Case03_Runtime`, cambia todas esas rutas (`grep -n Case03_Runtime` en la escena nueva). Conserva las líneas `[editable path="…"]` del final: sin ellas, guardar la escena en el editor borra los cables del `DecisionPanel` y del interrogatorio. Al probarla, ninguna línea `has no CaseController wired` (ver [[cases]], «Cómo llega cada nodo a su `CaseController`»).
 8. **Registrar en el Lobby:** en `godot/Data/Lobby/LobbyCaseRegistry.tres`, añade al array `Cases` un `LobbyCaseEntryData` con tu `CaseData` y `AlwaysAvailable = false`. Añade sus shards a `RuneShardCatalog.tres`.
 9. **Probarlo:**
    - `ValidateData` y `godot --headless --path godot --quit-after 30 res://Scenes/Cases/CaseNNTest.tscn` sin líneas `ERROR`.

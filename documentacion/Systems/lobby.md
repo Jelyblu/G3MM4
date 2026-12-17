@@ -212,7 +212,7 @@ Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md), filas de 
 
 ## Dependencias
 
-**Regla (2026-12-16):** las dependencias se exportan y se cablean; la única búsqueda es `LobbyController.Resolve(Node from)` ([`LobbyController.Resolve.cs`](../../godot/Game/Lobby/LobbyController.Resolve.cs)). `LobbyController.Active` es `internal`: solo lo leen `Resolve` y los drivers de prueba de `Diagnostics/`.
+**Regla (2026-12-16):** las dependencias se exportan y se cablean; la única búsqueda es `LobbyController.Resolve(Node from)` ([`LobbyController.Resolve.cs`](../../godot/Game/Lobby/LobbyController.Resolve.cs)). `Active` es privado; los drivers de prueba de `Diagnostics/` usan `LobbyController.RunningForDiagnostics`, y solo ellos (la regla es el grep: `internal` no protege nada dentro del ensamblado).
 
 El `LobbyController` es el autoload `/root/LobbyController` y ninguna escena lo contiene, así que ninguna puede cablearlo con un `NodePath`. Por eso todos sus consumidores pasan por `Resolve`, que es su camino de diseño y no avisa: `LobbyUI`, `DifficultySelector`, `MariusGreeting`, `LobbyStatsPanel`, `LobbyLoadoutController` y `LobbyReturnBridge`. Si el autoload falta (no debería pasar al correr el proyecto), `Resolve` avisa una vez con `GD.PushWarning`.
 
