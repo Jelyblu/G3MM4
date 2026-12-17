@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/Lobby/LobbyDifficultyPanel.tscn" id="scene_difficultypanel"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Lobby/LobbyLoadoutWindow.tscn" id="scene_loadoutwindow"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Lobby/LobbyEnterTransition.tscn" id="scene_entertransition"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Lobby/ModelDownloadPanel.tscn" id="scene_modeldownload"]
 
 [node name="Lobby" type="Node"]
 
@@ -42,7 +43,7 @@ Config = ExtResource("3_ShardLoadoutConfig")
 
 [node name="UIAudioBus" parent="." instance=ExtResource("5_UIAudioBus")]
 
-[node name="LobbyCanvas" type="Control" parent="." node_paths=PackedStringArray("CaseListContainer", "CaseFile", "EnterButton", "Transition", "StatsPanel")]
+[node name="LobbyCanvas" type="Control" parent="." node_paths=PackedStringArray("CaseListContainer", "CaseFile", "EnterButton", "Transition", "StatsPanel", "ModelGate")]
 script = ExtResource("8_LobbyUI")
 layout_mode = 1
 anchor_left = 0.0
@@ -63,6 +64,7 @@ CaseFile = NodePath("BriefingPanel/LobbyCaseFileView")
 EnterButton = NodePath("BriefingPanel/EnterButton")
 Transition = NodePath("EnterTransition")
 StatsPanel = NodePath("StatsPanel/LobbyStatsPanel")
+ModelGate = NodePath("ModelDownloadPanel")
 
 [node name="CameraClear" type="ColorRect" parent="LobbyCanvas"]
 layout_mode = 1
@@ -226,6 +228,8 @@ EmptyLabel = NodePath("../LoadoutWindow/Body/EmptyLabel")
 RamLabel = NodePath("../LoadoutWindow/Body/RamLabel")
 SynergyLabel = NodePath("../LoadoutWindow/Body/SynergyLabel")
 FeedbackLabel = NodePath("../LoadoutWindow/Body/FeedbackLabel")
+
+[node name="ModelDownloadPanel" parent="LobbyCanvas" instance=ExtResource("scene_modeldownload")]
 
 [node name="CanvasFadeIn" type="Control" parent="LobbyCanvas"]
 script = ExtResource("36_CanvasFadeIn")

@@ -48,7 +48,7 @@ Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree
 - **ok ≈**: CameraFollow2D → `GetViewport().SizeChanged` en `godot/Game/Shared/CameraFollow2D.cs:40` — revisado: el `-=` usa el mismo `GetViewport()` guardado en una variable
 - **ok ≈**: InterrogationAssistController → `PhraseButtons[i].Pressed` en `godot/Game/Interrogation/UI/InterrogationAssistController.cs:81` — revisado: el manejador se guarda en `_phraseHandlers[i]` y ese es el que se quita
 - **ok ≈**: InterrogationHackButton → `Decoder.PuzzleChecked` en `godot/Game/Interrogation/UI/InterrogationHackButton.cs:55` — revisado: `_subscribedDecoder` guarda el `Decoder` suscrito
-- **ok ≈**: LobbyUI → `button.SelectionRequested` en `godot/Game/Lobby/UI/LobbyUI.cs:105` — revisado: cada botón va a `_spawned`, y el `-=` recorre esa lista
+- **ok ≈**: LobbyUI → `button.SelectionRequested` en `godot/Game/Lobby/UI/LobbyUI.cs:110` — revisado: cada botón va a `_spawned`, y el `-=` recorre esa lista
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationClosed` en `godot/Game/Cases/UI/Room404EntranceButton.cs:85` — revisado: `_subscribedUi` guarda la UI suscrita
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationSucceeded` en `godot/Game/Cases/UI/Room404EntranceButton.cs:84` — revisado: `_subscribedUi` guarda la UI suscrita
 - **sin -=**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:32` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
@@ -166,8 +166,8 @@ Se lanza en: `godot/Game/Lobby/UI/CaseSelectionButton.cs:73`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| LobbyUI | `HandleCaseSelected` | `godot/Game/Lobby/UI/LobbyUI.cs:79` | `godot/Game/Lobby/UI/LobbyUI.cs:68` | ok |
-| LobbyUI | `HandleCaseSelected` | `godot/Game/Lobby/UI/LobbyUI.cs:105` | `godot/Game/Lobby/UI/LobbyUI.cs:68` | ok ≈ |
+| LobbyUI | `HandleCaseSelected` | `godot/Game/Lobby/UI/LobbyUI.cs:84` | `godot/Game/Lobby/UI/LobbyUI.cs:73` | ok |
+| LobbyUI | `HandleCaseSelected` | `godot/Game/Lobby/UI/LobbyUI.cs:110` | `godot/Game/Lobby/UI/LobbyUI.cs:73` | ok ≈ |
 
 ### `GemmaChatUI.OnStopRequested`
 
@@ -272,7 +272,7 @@ Se lanza en: `godot/Game/Lobby/LobbyController.cs:154`, `godot/Game/Lobby/LobbyC
 |---|---|---|---|---|
 | LobbyLoadoutController | `HandleStateChanged` | `godot/Game/Lobby/LobbyLoadoutController.cs:77` | `godot/Game/Lobby/LobbyLoadoutController.cs:62` | ok |
 | DifficultySelector | `OnStateChanged` | `godot/Game/Lobby/UI/DifficultySelector.cs:64` | `godot/Game/Lobby/UI/DifficultySelector.cs:53` | ok |
-| LobbyUI | `HandleStateChanged` | `godot/Game/Lobby/UI/LobbyUI.cs:78` | `godot/Game/Lobby/UI/LobbyUI.cs:67` | ok |
+| LobbyUI | `HandleStateChanged` | `godot/Game/Lobby/UI/LobbyUI.cs:83` | `godot/Game/Lobby/UI/LobbyUI.cs:72` | ok |
 
 ### `LobbyLoadoutController.LoadoutChanged`
 
@@ -419,8 +419,10 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Pressed` | BaseButton | LobbyLoadoutPanel | `Open` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:35` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:44` | ok |
 | `Pressed` | BaseButton | LobbyLoadoutPanel | `Close` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:36` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:45` | ok |
 | `Pressed` | BaseButton | LobbyLoadoutPanel | `HandleClear` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:37` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:46` | ok |
-| `Pressed` | BaseButton | LobbyUI | `OnEnterCaseClicked` | `godot/Game/Lobby/UI/LobbyUI.cs:77` | `godot/Game/Lobby/UI/LobbyUI.cs:66` | ok |
+| `Pressed` | BaseButton | LobbyUI | `OnEnterCaseClicked` | `godot/Game/Lobby/UI/LobbyUI.cs:82` | `godot/Game/Lobby/UI/LobbyUI.cs:71` | ok |
 | `Pressed` | BaseButton | ShardLoadoutRow | `OnPressed` | `godot/Game/Lobby/UI/ShardLoadoutRow.cs:23` | `godot/Game/Lobby/UI/ShardLoadoutRow.cs:28` | ok |
+| `Pressed` | BaseButton | ModelDownloadPanel | `OnPrimary` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:41` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:47` | ok |
+| `Pressed` | BaseButton | ModelDownloadPanel | `OnSecondary` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:42` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:48` | ok |
 | `AnimationLooped` | AnimatedSprite2D | CharacterAnimator | `OnLooped` | `godot/Game/Player/CharacterAnimator.cs:32` | `godot/Game/Player/CharacterAnimator.cs:46` | ok |
 | `AnimationFinished` | AnimatedSprite2D | CharacterAnimator | `OnLooped` | `godot/Game/Player/CharacterAnimator.cs:33` | `godot/Game/Player/CharacterAnimator.cs:47` | ok |
 | `Finished` | AudioStreamPlayer | ClickToMoveCharacterController | `OnFootstepFinished` | `godot/Game/Player/ClickToMoveCharacterController.cs:49` | `godot/Game/Player/ClickToMoveCharacterController.cs:61` | ok |

@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="1_Theme"]
+[ext_resource type="Texture2D" path="res://Art/Scenarios/LobbyMariusOffice.png" id="2_Background"]
+[ext_resource type="Script" path="res://Game/ModelDownload/Diagnostics/ModelDownloadCheckDriver.cs" id="3_Driver"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Lobby/ModelDownloadPanel.tscn" id="4_Panel"]
+
+[node name="ModelDownloadCheck" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_Theme")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_Background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ModelDownloadPanel" parent="." instance=ExtResource("4_Panel")]
+layout_mode = 1
+ForceOnDesktop = true
+DesktopDir = "user://model_download_check"
+
+[node name="Driver" type="Node" parent="." node_paths=PackedStringArray("Panel")]
+script = ExtResource("3_Driver")
+Panel = NodePath("../ModelDownloadPanel")
+PanelScene = ExtResource("4_Panel")

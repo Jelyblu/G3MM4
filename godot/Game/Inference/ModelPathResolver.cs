@@ -11,7 +11,7 @@ namespace G3MM4.Game.Inference
     /// file the native runtime can open:
     /// <list type="number">
     /// <item>on Android, the app's external files folder (Unity's persistentDataPath), where the
-    /// device guide has the model pushed with <c>adb push</c>;</item>
+    /// first-launch download (ModelDownloadPanel) or <c>adb push</c> leaves it;</item>
     /// <item>user://&lt;path&gt; if present (a model already extracted);</item>
     /// <item>res://&lt;path&gt; on disk when running from the editor;</item>
     /// <item>otherwise res:// lives inside the APK/PCK, so it is copied to user:// once.</item>
@@ -64,17 +64,21 @@ namespace G3MM4.Game.Inference
             return destPath;
         }
 
-        /// <summary>
-        /// /sdcard/Android/data/&lt;package&gt;/files/&lt;path&gt; on Android, else null. Godot's
-        /// non-shared system dirs are subfolders of getExternalFilesDir, so their parent is that
-        /// folder; the app reads it without any storage permission.
-        /// </summary>
+        // Godot's non-shared system dirs are subfolders of getExternalFilesDir, so their parent is
+        // that folder; the app reads and writes it without any storage permission.
         private static string AndroidExternalPath(string relativePath)
+        {
+            string filesDir = AndroidFilesDir();
+            return filesDir == null ? null : Path.Combine(filesDir, relativePath);
+        }
+
+        /// <summary>/sdcard/Android/data/&lt;package&gt;/files on Android, else null. The model download writes here.</summary>
+        public static string AndroidFilesDir()
         {
             if (!OS.HasFeature("android")) return null;
             string documents = OS.GetSystemDir(OS.SystemDir.Documents, sharedStorage: false);
             string filesDir = string.IsNullOrEmpty(documents) ? null : Path.GetDirectoryName(documents.TrimEnd('/'));
-            return string.IsNullOrEmpty(filesDir) ? null : Path.Combine(filesDir, relativePath);
+            return string.IsNullOrEmpty(filesDir) ? null : filesDir;
         }
 
         // Off the main thread, like Unity's UnityWebRequest + DownloadHandlerFile, so a 2.6 GB

@@ -55,6 +55,7 @@ namespace G3MM4.Tests.Support
 
         public string String(string key) => Unquote(_raw[key]);
         public int Int(string key) => int.Parse(_raw[key]);
+        public long Long(string key) => long.Parse(_raw[key]);
         public bool Has(string key) => _raw.ContainsKey(key);
 
         /// <summary>res-relative path of an ExtResource property ("Data/…/x.tres").</summary>

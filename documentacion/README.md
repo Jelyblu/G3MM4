@@ -22,6 +22,7 @@ Este directorio contiene **toda la documentación viva** del proyecto: diseño d
 | [`Systems/`](Systems/) | Un documento por sistema técnico — estado actual, contratos, decisiones | Al tocar un sistema existente o crear uno nuevo |
 | [`Systems/inference.md`](Systems/inference.md) | Capa de LLM (Ollama/LiteRT-LM/MediaPipe/Stub + structured output) | Al añadir un DTO estructurado o cambiar engine |
 | [`Systems/android-device-test.md`](Systems/android-device-test.md) | Prueba de Gemma on-device en un teléfono Android y exportación del APK desde Godot | Antes de exportar a Android o al cambiar de runtime |
+| [`Systems/model-download.md`](Systems/model-download.md) | Descarga del modelo al primer arranque en Android: reanudación por Range, SHA-256, ventana del Lobby y puerta de los casos | Al cambiar de modelo, la URL o la ventana de descarga |
 | [`Systems/interrogation.md`](Systems/interrogation.md) | Duelo dialectal contra NPC vía LLM | Al añadir un arco de NPC o afinar prompts |
 | [`Systems/translation.md`](Systems/translation.md) | Minijuego de traducción con Tracer y distractores | Al modificar generación de puzzles o UI drag&drop |
 | [`Systems/reconstruction.md`](Systems/reconstruction.md) | Modo Simulación: ordenar palabras para reconstruir la escena | Al añadir puzzles o tocar la evaluación |

@@ -39,7 +39,7 @@ namespace G3MM4.Addons.AndroidLlm
             }
             else
             {
-                lines.Add("OK el modelo no va en el APK; pásalo al teléfono con adb a /sdcard/Android/data/<paquete>/files/Models/ (ver documentacion/Systems/android-device-test.md, «En el port a Godot»)");
+                lines.Add("OK el modelo no va en el APK: la app lo descarga sola al primer arranque (o pásalo con adb a /sdcard/Android/data/<paquete>/files/Models/; ver documentacion/Systems/model-download.md)");
             }
 
             lines.Add(FileAccess.FileExists(AndroidLlmExportPlugin.Bin + "G3MM4LiteRtLm-release.aar")
