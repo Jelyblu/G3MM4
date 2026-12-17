@@ -421,8 +421,8 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Pressed` | BaseButton | LobbyLoadoutPanel | `HandleClear` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:37` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:46` | ok |
 | `Pressed` | BaseButton | LobbyUI | `OnEnterCaseClicked` | `godot/Game/Lobby/UI/LobbyUI.cs:82` | `godot/Game/Lobby/UI/LobbyUI.cs:71` | ok |
 | `Pressed` | BaseButton | ShardLoadoutRow | `OnPressed` | `godot/Game/Lobby/UI/ShardLoadoutRow.cs:23` | `godot/Game/Lobby/UI/ShardLoadoutRow.cs:28` | ok |
-| `Pressed` | BaseButton | ModelDownloadPanel | `OnPrimary` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:39` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:45` | ok |
-| `Pressed` | BaseButton | ModelDownloadPanel | `OnSecondary` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:40` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:46` | ok |
+| `Pressed` | BaseButton | ModelDownloadPanel | `OnPrimary` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:41` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:47` | ok |
+| `Pressed` | BaseButton | ModelDownloadPanel | `OnSecondary` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:42` | `godot/Game/ModelDownload/UI/ModelDownloadPanel.cs:48` | ok |
 | `AnimationLooped` | AnimatedSprite2D | CharacterAnimator | `OnLooped` | `godot/Game/Player/CharacterAnimator.cs:32` | `godot/Game/Player/CharacterAnimator.cs:46` | ok |
 | `AnimationFinished` | AnimatedSprite2D | CharacterAnimator | `OnLooped` | `godot/Game/Player/CharacterAnimator.cs:33` | `godot/Game/Player/CharacterAnimator.cs:47` | ok |
 | `Finished` | AudioStreamPlayer | ClickToMoveCharacterController | `OnFootstepFinished` | `godot/Game/Player/ClickToMoveCharacterController.cs:49` | `godot/Game/Player/ClickToMoveCharacterController.cs:61` | ok |

@@ -5,7 +5,8 @@ namespace G3MM4.Game.ModelDownload.Data
     /// <summary>
     /// What the download panel says, in G3MM4's own language (Spanish) and in the world's terms:
     /// the model is the link Marius talks through. Placeholders in braces are filled by the panel:
-    /// {SIZE}, {FREE}, {NEED}, {ATTEMPT}, {SECONDS}, {ERROR}.
+    /// {SIZE}, {FREE}, {NEED}, {ATTEMPT}, {SECONDS}, {ERROR}; the time-left words use {TIME},
+    /// {M} (minutes), {H} (hours) and {MM} (two-digit minutes).
     /// </summary>
     [GlobalClass]
     public partial class ModelDownloadTexts : Resource
@@ -28,6 +29,22 @@ namespace G3MM4.Game.ModelDownload.Data
         [Export(PropertyHint.MultilineText)] public string Network { get; set; } = "";
         [Export(PropertyHint.MultilineText)] public string Server { get; set; } = "";
         [Export(PropertyHint.MultilineText)] public string Storage { get; set; } = "";
+        [Export(PropertyHint.MultilineText)] public string Unexpected { get; set; } = "";
+
+        [ExportGroup("Time left")]
+        [Export] public string TimeLeft { get; set; } = "{TIME}";
+        [Export] public string TimeUnknown { get; set; } = "";
+        [Export] public string TimeUnderMinute { get; set; } = "";
+        [Export] public string TimeMinutes { get; set; } = "{M}";
+        [Export] public string TimeHours { get; set; } = "{H}:{MM}";
+
+        public G3MM4.ModelDownload.TimeLeftWords TimeWords => new G3MM4.ModelDownload.TimeLeftWords
+        {
+            Unknown = TimeUnknown,
+            UnderMinute = TimeUnderMinute,
+            Minutes = TimeMinutes,
+            Hours = TimeHours
+        };
 
         [ExportGroup("Buttons")]
         [Export] public string Download { get; set; } = "DESCARGAR";

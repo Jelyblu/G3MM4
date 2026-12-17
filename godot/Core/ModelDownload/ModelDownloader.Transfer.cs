@@ -6,6 +6,8 @@ namespace G3MM4.ModelDownload
     /// <summary>One connection: follow redirects, decide what the answer means, append its body.</summary>
     public sealed partial class ModelDownloader
     {
+        private const long SyncEveryBytes = 64L * 1024 * 1024;
+
         private struct TransferResult
         {
             public long BytesWritten;
@@ -38,7 +40,7 @@ namespace G3MM4.ModelDownload
             long start = decision.Kind == RangeDecisionKind.Restart ? 0 : offset;
             if (start == 0) _meter.Reset();
             var mode = start == 0 ? FileMode.Create : FileMode.Append;
-            long written = 0;
+            long written = 0, sinceSync = 0;
             using (var file = new FileStream(_files.PartPath, mode, FileAccess.Write, FileShare.Read, 1 << 20))
             {
                 try
@@ -56,6 +58,8 @@ namespace G3MM4.ModelDownload
                         }
                         file.Write(chunk, 0, chunk.Length);
                         written += chunk.Length;
+                        // Regular syncs keep the final one (on pause, cancel or a drop) short.
+                        if ((sinceSync += chunk.Length) >= SyncEveryBytes) { file.Flush(flushToDisk: true); sinceSync = 0; }
                         Publish(ModelDownloadPhase.Downloading, start + written);
                     }
                 }

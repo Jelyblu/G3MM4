@@ -40,7 +40,7 @@ namespace G3MM4.Tests.ModelDownload
             if (Directory.Exists(_dir)) Directory.Delete(_dir, true);
         }
 
-        private ModelDownloader Downloader(FakeRangeSource source, Action<TimeSpan> onSleep = null)
+        private ModelDownloader Downloader(IHttpRangeSource source, Action<TimeSpan> onSleep = null)
         {
             double t = 0;
             return new ModelDownloader(_spec, _files, source)
@@ -163,7 +163,8 @@ namespace G3MM4.Tests.ModelDownload
             Assert.AreEqual(ModelDownloadPhase.Failed, d.Run(CancellationToken.None));
             Assert.AreEqual(ModelDownloadFailure.NetworkGaveUp, d.Snapshot.Failure);
             Assert.AreEqual(1000, new FileInfo(_files.PartPath).Length);
-            CollectionAssert.AreEqual(new[] { 1.0, 2.0, 4.0 }, delays.Select(x => x.TotalSeconds).ToArray());
+            // 1 + 2 + 4 s, waited in one-second steps so the screen counts down.
+            CollectionAssert.AreEqual(new[] { 1.0, 1, 1, 1, 1, 1, 1 }, delays.Select(x => x.TotalSeconds).ToArray());
         }
 
         [Test]
@@ -200,6 +201,48 @@ namespace G3MM4.Tests.ModelDownload
             Assert.AreEqual(ModelDownloadPhase.Stopped, d.Run(cts.Token));
             Assert.AreEqual(3000, new FileInfo(_files.PartPath).Length);
             Assert.IsFalse(File.Exists(_files.FinalPath));
+        }
+
+        [Test]
+        public void An_unexpected_error_is_reported_with_its_type()
+        {
+            var d = Downloader(new ThrowingSource(new InvalidOperationException("boom")));
+            Assert.AreEqual(ModelDownloadPhase.Failed, d.Run(CancellationToken.None));
+            Assert.AreEqual(ModelDownloadFailure.Unexpected, d.Snapshot.Failure);
+            Assert.AreEqual("InvalidOperationException: boom", d.Snapshot.Error);
+        }
+
+        [Test]
+        public void A_hash_that_crashes_deletes_the_partial_so_a_retry_starts_over()
+        {
+            var source = new FakeRangeSource(_content);
+            var d = Downloader(source);
+            d.Hash = (path, size, ct) => throw new CryptographicException("no provider");
+            Assert.AreEqual(ModelDownloadPhase.Failed, d.Run(CancellationToken.None));
+            Assert.AreEqual(ModelDownloadFailure.Unexpected, d.Snapshot.Failure);
+            StringAssert.Contains("CryptographicException", d.Snapshot.Error);
+            Assert.IsFalse(File.Exists(_files.PartPath));
+
+            Assert.AreEqual(ModelDownloadPhase.Completed, Downloader(source).Run(CancellationToken.None));
+            AssertInstalled();
+        }
+
+        [Test]
+        public void Retries_count_down_on_the_snapshot()
+        {
+            var source = new FakeRangeSource(_content) { FailNextOpens = 3 };
+            var seen = new System.Collections.Generic.List<double>();
+            ModelDownloader d = null;
+            d = new ModelDownloader(_spec, _files, source) { Sleep = (t, ct) => seen.Add(d.Snapshot.RetryInSeconds) };
+            Assert.AreEqual(ModelDownloadPhase.Completed, d.Run(CancellationToken.None));
+            CollectionAssert.AreEqual(new[] { 1.0, 2, 1, 4, 3, 2, 1 }, seen);
+        }
+
+        private sealed class ThrowingSource : IHttpRangeSource
+        {
+            private readonly Exception _error;
+            public ThrowingSource(Exception error) { _error = error; }
+            public IHttpRangeResponse Open(string url, long offset, CancellationToken ct) => throw _error;
         }
 
         private sealed class FailingAfterFirst : IHttpRangeSource

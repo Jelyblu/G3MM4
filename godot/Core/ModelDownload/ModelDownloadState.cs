@@ -24,7 +24,9 @@ namespace G3MM4.ModelDownload
         /// <summary>Too many network failures in a row without progress.</summary>
         NetworkGaveUp,
         /// <summary>Writing, reading or renaming on the device failed (full disk, permissions).</summary>
-        Storage
+        Storage,
+        /// <summary>Anything else (e.g. the SHA-256 provider missing on a device); Error names it.</summary>
+        Unexpected
     }
 
     /// <summary>Immutable picture of a download, published from the worker thread and read by the UI.</summary>

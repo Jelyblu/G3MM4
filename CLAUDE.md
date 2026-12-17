@@ -16,7 +16,7 @@ The world lore is an Obsidian vault at `documentacion/G3mm4 world/`. A companion
 
 Toolchain: Godot 4.8 .NET at `~/.local/bin/godot`, the .NET 10 SDK (`dotnet`) via mise. Everything runs from the shell; the editor is optional. Commands below run from the repo root.
 
-- Core tests (NUnit, no engine): `dotnet test godot/Tests` (463 on 2026-12-17). One class: add `--filter LobbyStateTests`.
+- Core tests (NUnit, no engine): `dotnet test godot/Tests` (466 on 2026-12-17). One class: add `--filter LobbyStateTests`.
 - Game build: `dotnet build godot/G3MM4.csproj`. Must give 0 errors and 0 new warnings.
 - Import after adding or moving assets: `godot --headless --path godot --import`.
 - Smoke-run a scene: `godot --headless --path godot --quit-after 30 res://Scenes/Lobby.tscn`. The process must exit 0 (`echo $?`: a crash at exit prints no `ERROR` line) and print no `ERROR`/`SCRIPT ERROR` lines, with one known exception. A scene whose music is still playing at exit may end with a fixed pair: Lobby `WARNING: 4 ObjectDB instances were leaked` + `ERROR: 2 resources still in use at exit`; Case01Test and Case01Room404 `2` + `1`. It is a race, so some runs exit clean. Rerun with `--verbose` to check it: every `Leaked instance` must be `AudioStreamMP3` or `AudioStreamPlaybackMP3` and every `Resource still in use` a `res://Audio/…mp3`. Anything else, or a higher count, is a real leak. Cause: Godot 4.8's AudioServer (godotengine/godot#76745, fixed by PR #122742, not in 4.8-stable), not a C# reference; details in `documentacion/Systems/lobby.md`, «Post-mortems».

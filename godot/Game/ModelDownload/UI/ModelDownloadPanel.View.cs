@@ -33,8 +33,9 @@ namespace G3MM4.Game.ModelDownload.UI
             ModelDownloadScreen.Paused => _flow.OpenedByGate ? Texts.Gate + "\n" + Texts.Paused : Texts.Paused,
             ModelDownloadScreen.Verifying => Texts.Verifying,
             ModelDownloadScreen.Done => Texts.Done,
-            ModelDownloadScreen.Failed => snap.Failure switch
+            ModelDownloadScreen.Failed => _crash != null ? Texts.Unexpected : snap.Failure switch
             {
+                ModelDownloadFailure.Unexpected => Texts.Unexpected,
                 ModelDownloadFailure.HashMismatch => Texts.HashMismatch,
                 ModelDownloadFailure.NetworkGaveUp => Texts.Network,
                 ModelDownloadFailure.Storage => Texts.Storage,
@@ -66,7 +67,7 @@ namespace G3MM4.Game.ModelDownload.UI
                 ["NEED"] = ModelDownloadFormat.Size(_neededBytes),
                 ["ATTEMPT"] = snap.Attempt.ToString(CultureInfo.InvariantCulture),
                 ["SECONDS"] = ((int)System.Math.Ceiling(snap.RetryInSeconds)).ToString(CultureInfo.InvariantCulture),
-                ["ERROR"] = snap.Error ?? ""
+                ["ERROR"] = _crash ?? snap.Error ?? ""
             };
         }
 
@@ -89,7 +90,8 @@ namespace G3MM4.Game.ModelDownload.UI
             if (AmountLabel != null) AmountLabel.Text = ModelDownloadFormat.Progress(verifying ? Config.SizeBytes : done, Config.SizeBytes);
             bool moving = screen == ModelDownloadScreen.Transfer && snap.Phase == ModelDownloadPhase.Downloading;
             if (SpeedLabel != null) SpeedLabel.Text = moving ? ModelDownloadFormat.Speed(snap.BytesPerSecond) : "";
-            if (TimeLeftLabel != null) TimeLeftLabel.Text = moving ? "quedan " + ModelDownloadFormat.TimeLeft(snap.EtaSeconds) : "";
+            if (TimeLeftLabel != null)
+                TimeLeftLabel.Text = moving ? Texts.TimeLeft.Replace("{TIME}", ModelDownloadFormat.TimeLeft(snap.EtaSeconds, Texts.TimeWords)) : "";
         }
 
         private void RenderButton(BaseButton button, Label label, ModelDownloadButton role)

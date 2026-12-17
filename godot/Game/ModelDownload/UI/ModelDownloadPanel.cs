@@ -25,6 +25,8 @@ namespace G3MM4.Game.ModelDownload.UI
         private ModelDownloadCommand _afterStop;
         private bool _keptScreenOn;
         private long _freeBytes = -1, _neededBytes;
+        private string _crash;
+        private double _sinceRender;
 
         /// <summary>True on the phone, or in a debug run that forces the download.</summary>
         public bool IsActive => ModelStorage.OnDevice || ForceOnDesktop;
@@ -45,7 +47,10 @@ namespace G3MM4.Game.ModelDownload.UI
             if (PrimaryButton != null) PrimaryButton.Pressed -= OnPrimary;
             if (SecondaryButton != null) SecondaryButton.Pressed -= OnSecondary;
             // Leaving the scene stops the transfer; the partial stays and the next launch resumes it.
+            // A short wait so the worker is not still writing when the game shuts down.
             _cts?.Cancel();
+            try { _task?.Wait(TimeSpan.FromSeconds(2)); }
+            catch (AggregateException) { /* cancelled or crashed: either way it has stopped */ }
             RestoreScreenKeepOn();
         }
 
@@ -94,6 +99,8 @@ namespace G3MM4.Game.ModelDownload.UI
         private void Start()
         {
             if (_task != null) return;
+            _crash = null;
+            if (IsInstalled) { _flow.DownloaderChanged(ModelDownloadPhase.Completed); return; }
             _freeBytes = ModelStorage.FreeBytes(_files.Directory);
             _neededBytes = ModelFiles.BytesNeeded(Config.SizeBytes, _files.PartBytes, Config.FreeSpaceMarginBytes);
             bool enough = _freeBytes < 0 || _freeBytes >= _neededBytes;
@@ -128,17 +135,27 @@ namespace G3MM4.Game.ModelDownload.UI
             if (!_task.IsCompleted)
             {
                 if (_afterStop == ModelDownloadCommand.None) _flow.DownloaderChanged(Snapshot.Phase);
+                // Ten times a second is enough for the labels and spares a string per frame.
+                if ((_sinceRender += delta) < 0.1) return;
+                _sinceRender = 0;
                 Render();
                 return;
             }
 
             bool faulted = _task.IsFaulted;
-            if (faulted) GD.PushError($"[ModelDownloadPanel] Download crashed: {_task.Exception?.GetBaseException()}");
+            if (faulted)
+            {
+                var error = _task.Exception?.GetBaseException();
+                _crash = $"{error?.GetType().Name}: {error?.Message}";
+                GD.PushError($"[ModelDownloadPanel] Download crashed: {error}");
+            }
             _task = null;
             _cts.Dispose();
             _cts = null;
             RestoreScreenKeepOn();
-            if (_afterStop != ModelDownloadCommand.None) Apply(_afterStop);
+            // A pause or cancel that landed just after the last byte: the model is installed anyway.
+            if (IsInstalled) _flow.DownloaderChanged(ModelDownloadPhase.Completed);
+            else if (_afterStop != ModelDownloadCommand.None) Apply(_afterStop);
             else _flow.DownloaderChanged(faulted ? ModelDownloadPhase.Failed : Snapshot.Phase);
             _afterStop = ModelDownloadCommand.None;
             Render();

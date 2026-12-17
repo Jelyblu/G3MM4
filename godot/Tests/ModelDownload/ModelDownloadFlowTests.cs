@@ -106,10 +106,11 @@ namespace G3MM4.Tests.ModelDownload
             Assert.AreEqual("3,4 MB/s", ModelDownloadFormat.Speed(3_400_000));
             Assert.AreEqual("850 KB/s", ModelDownloadFormat.Speed(850_000));
             Assert.AreEqual("—", ModelDownloadFormat.Speed(-1));
-            Assert.AreEqual("calculando…", ModelDownloadFormat.TimeLeft(-1));
-            Assert.AreEqual("menos de 1 min", ModelDownloadFormat.TimeLeft(30));
-            Assert.AreEqual("9 min", ModelDownloadFormat.TimeLeft(500));
-            Assert.AreEqual("1 h 05 min", ModelDownloadFormat.TimeLeft(3900));
+            var words = new TimeLeftWords { Unknown = "calculando…", UnderMinute = "menos de 1 min", Minutes = "{M} min", Hours = "{H} h {MM} min" };
+            Assert.AreEqual("calculando…", ModelDownloadFormat.TimeLeft(-1, words));
+            Assert.AreEqual("menos de 1 min", ModelDownloadFormat.TimeLeft(30, words));
+            Assert.AreEqual("9 min", ModelDownloadFormat.TimeLeft(500, words));
+            Assert.AreEqual("1 h 05 min", ModelDownloadFormat.TimeLeft(3900, words));
             Assert.AreEqual("32 %", ModelDownloadFormat.Percent(0.329f));
         }
 

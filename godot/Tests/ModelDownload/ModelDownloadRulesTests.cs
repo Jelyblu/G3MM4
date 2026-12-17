@@ -30,6 +30,7 @@ namespace G3MM4.Tests.ModelDownload
             Assert.AreEqual(RangeDecisionKind.Restart, RangeResponseRules.Decide(100, 200, null, Size, Size).Kind);
             Assert.AreEqual(RangeDecisionKind.Append, RangeResponseRules.Decide(0, 200, null, Size, Size).Kind);
             Assert.AreEqual(RangeDecisionKind.Append, RangeResponseRules.Decide(0, 200, null, -1, Size).Kind);
+            Assert.AreEqual(RangeDecisionKind.Retry, RangeResponseRules.Decide(100, 200, null, -1, Size).Kind, "no proof of the whole file: keep the partial");
         }
 
         [Test]
@@ -46,10 +47,10 @@ namespace G3MM4.Tests.ModelDownload
         }
 
         [Test]
-        public void A_416_is_complete_at_the_end_and_a_discard_before_it()
+        public void A_416_is_complete_at_the_end_and_a_retry_that_keeps_the_partial_before_it()
         {
             Assert.AreEqual(RangeDecisionKind.AlreadyComplete, RangeResponseRules.Decide(Size, 416, $"bytes */{Size}", -1, Size).Kind);
-            Assert.AreEqual(RangeDecisionKind.DiscardPartial, RangeResponseRules.Decide(10, 416, null, -1, Size).Kind);
+            Assert.AreEqual(RangeDecisionKind.Retry, RangeResponseRules.Decide(10, 416, null, -1, Size).Kind);
         }
 
         [TestCase(500, RangeDecisionKind.Retry)]

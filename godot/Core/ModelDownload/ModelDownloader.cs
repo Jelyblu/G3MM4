@@ -26,7 +26,11 @@ namespace G3MM4.ModelDownload
             _http = http ?? throw new ArgumentNullException(nameof(http));
             var clock = Stopwatch.StartNew();
             Now = () => clock.Elapsed.TotalSeconds;
+            Hash = HashFile;
         }
+
+        /// <summary>SHA-256 (lowercase hex) of a file of the given size; tests replace it to make it fail.</summary>
+        public Func<string, long, CancellationToken, string> Hash { get; set; }
 
         public ModelDownloadSnapshot Snapshot => _snapshot;
 
@@ -49,6 +53,8 @@ namespace G3MM4.ModelDownload
                 Directory.CreateDirectory(_files.Directory);
                 if (_files.IsInstalled(_spec.SizeBytes)) return Finish(ModelDownloadPhase.Completed, _spec.SizeBytes);
                 _files.SetPaused(false);
+                // Fail at minute 0, not after 2.5 GB, if the device cannot hash at all.
+                CheckHashing();
                 if (!DownloadAllBytes(ct)) return _snapshot.Phase;
                 return Verify(ct);
             }
@@ -59,6 +65,10 @@ namespace G3MM4.ModelDownload
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 return Fail(ModelDownloadFailure.Storage, ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return Fail(ModelDownloadFailure.Unexpected, $"{ex.GetType().Name}: {ex.Message}");
             }
         }
 
@@ -107,21 +117,27 @@ namespace G3MM4.ModelDownload
             }
         }
 
+        // Waits in one-second steps so the screen counts down.
         private void WaitBeforeRetry(int failures, string error, CancellationToken ct)
         {
-            TimeSpan delay = RetryBackoff.Delay(failures);
             _meter.Reset();
-            _snapshot = new ModelDownloadSnapshot
+            long downloaded = _files.PartBytes;
+            for (TimeSpan left = RetryBackoff.Delay(failures); left > TimeSpan.Zero; left -= RetryStep)
             {
-                Phase = ModelDownloadPhase.WaitingToRetry,
-                Downloaded = _files.PartBytes,
-                Total = _spec.SizeBytes,
-                Attempt = failures,
-                RetryInSeconds = delay.TotalSeconds,
-                Error = error
-            };
-            Sleep(delay, ct);
+                _snapshot = new ModelDownloadSnapshot
+                {
+                    Phase = ModelDownloadPhase.WaitingToRetry,
+                    Downloaded = downloaded,
+                    Total = _spec.SizeBytes,
+                    Attempt = failures,
+                    RetryInSeconds = left.TotalSeconds,
+                    Error = error
+                };
+                Sleep(left < RetryStep ? left : RetryStep, ct);
+            }
         }
+
+        private static readonly TimeSpan RetryStep = TimeSpan.FromSeconds(1);
 
         private void Publish(ModelDownloadPhase phase, long downloaded)
         {

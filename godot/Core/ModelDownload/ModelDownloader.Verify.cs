@@ -15,7 +15,14 @@ namespace G3MM4.ModelDownload
             long total = _spec.SizeBytes;
             _snapshot = new ModelDownloadSnapshot { Phase = ModelDownloadPhase.Verifying, Downloaded = total, Total = total };
 
-            string actual = HashFile(_files.PartPath, total, ct);
+            string actual;
+            try { actual = Hash(_files.PartPath, total, ct); }
+            catch (Exception ex) when (!(ex is OperationCanceledException))
+            {
+                // A hash that cannot finish would fail the same way on every REINTENTAR: start over instead.
+                File.Delete(_files.PartPath);
+                throw;
+            }
             if (!string.Equals(actual, (_spec.Sha256 ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
             {
                 File.Delete(_files.PartPath);
@@ -26,6 +33,15 @@ namespace G3MM4.ModelDownload
             File.Move(_files.PartPath, _files.FinalPath, overwrite: true);
             _files.SetPaused(false);
             return Finish(ModelDownloadPhase.Completed, total);
+        }
+
+        private const string EmptySha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
+        private static void CheckHashing()
+        {
+            using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            string empty = Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
+            if (empty != EmptySha256) throw new CryptographicException($"SHA-256 self-test gave {empty}");
         }
 
         private string HashFile(string path, long total, CancellationToken ct)

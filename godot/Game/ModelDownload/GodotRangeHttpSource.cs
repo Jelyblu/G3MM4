@@ -29,7 +29,7 @@ namespace G3MM4.Game.ModelDownload
             var client = new Godot.HttpClient { ReadChunkSize = ReadChunkBytes };
             try
             {
-                var tls = uri.Scheme == "https" ? TlsOptions.Client() : null;
+                using var tls = uri.Scheme == "https" ? TlsOptions.Client() : null;
                 Error err = client.ConnectToHost(uri.Host, uri.Port, tls);
                 if (err != Error.Ok) throw new HttpSourceException($"cannot connect to {uri.Host}: {err}");
                 WaitWhile(client, ct, ConnectTimeoutSeconds, Godot.HttpClient.Status.Resolving, Godot.HttpClient.Status.Connecting);

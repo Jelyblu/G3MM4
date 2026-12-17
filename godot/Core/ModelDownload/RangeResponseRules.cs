@@ -51,14 +51,19 @@ namespace G3MM4.ModelDownload
                 case 200:
                     if (contentLength >= 0 && contentLength != expectedSize)
                         return Changed($"the server's file is {contentLength} bytes, expected {expectedSize}");
-                    return new RangeDecision(offset > 0 ? RangeDecisionKind.Restart : RangeDecisionKind.Append);
+                    if (offset == 0) return new RangeDecision(RangeDecisionKind.Append);
+                    // Throwing away the partial needs proof the whole pinned file is coming.
+                    return contentLength == expectedSize
+                        ? new RangeDecision(RangeDecisionKind.Restart)
+                        : new RangeDecision(RangeDecisionKind.Retry, reason: "200 without Content-Length to a ranged request");
 
                 case 416:
                     if (TryParseContentRange(contentRange, out _, out long size) && size >= 0 && size != expectedSize)
                         return Changed($"the server's file is {size} bytes, expected {expectedSize}");
+                    // Before the end, a 416 is the server's confusion, not proof the partial is bad: keep it.
                     return offset >= expectedSize
                         ? new RangeDecision(RangeDecisionKind.AlreadyComplete)
-                        : new RangeDecision(RangeDecisionKind.DiscardPartial, reason: "416 before the end of the file");
+                        : new RangeDecision(RangeDecisionKind.Retry, reason: "416 before the end of the file");
             }
 
             if (status == 408 || status == 429 || status >= 500)

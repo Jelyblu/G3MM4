@@ -8,6 +8,15 @@ namespace G3MM4.ModelDownload
     /// decimal units (2 481 831 936 bytes read as «2,5 GB», as the phone's storage settings show).
     /// Formatted by hand so it does not depend on the device's culture data.
     /// </summary>
+    /// <summary>Words for the time left: {M} minutes, {H} hours, {MM} two-digit minutes.</summary>
+    public sealed class TimeLeftWords
+    {
+        public string Unknown { get; init; } = "";
+        public string UnderMinute { get; init; } = "";
+        public string Minutes { get; init; } = "{M}";
+        public string Hours { get; init; } = "{H}:{MM}";
+    }
+
     public static class ModelDownloadFormat
     {
         private const double Kb = 1000, Mb = 1000 * 1000, Gb = 1000 * 1000 * 1000;
@@ -29,13 +38,15 @@ namespace G3MM4.ModelDownload
             return bytesPerSecond >= Mb ? Decimal(bytesPerSecond / Mb) + " MB/s" : Thousands((long)Math.Round(bytesPerSecond / Kb)) + " KB/s";
         }
 
-        public static string TimeLeft(double seconds)
+        /// <summary>Time left in the words of <paramref name="words"/> (designer data, not code).</summary>
+        public static string TimeLeft(double seconds, TimeLeftWords words)
         {
-            if (seconds < 0 || double.IsNaN(seconds) || double.IsInfinity(seconds)) return "calculando…";
-            if (seconds < 60) return "menos de 1 min";
+            if (seconds < 0 || double.IsNaN(seconds) || double.IsInfinity(seconds)) return words.Unknown;
+            if (seconds < 60) return words.UnderMinute;
             long minutes = (long)Math.Ceiling(seconds / 60);
-            if (minutes < 60) return $"{minutes} min";
-            return $"{minutes / 60} h {minutes % 60:00} min";
+            if (minutes < 60) return words.Minutes.Replace("{M}", minutes.ToString(CultureInfo.InvariantCulture));
+            return words.Hours.Replace("{H}", (minutes / 60).ToString(CultureInfo.InvariantCulture))
+                .Replace("{MM}", (minutes % 60).ToString("00", CultureInfo.InvariantCulture));
         }
 
         public static string Percent(float fraction) =>
