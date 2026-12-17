@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using G3MM4.Game.Inference;
 using G3MM4.Game.Interrogation;
 using G3MM4.Inference;
 using G3MM4.Interrogation;
@@ -91,6 +92,11 @@ namespace G3MM4.Game.Interrogation.UI
             if (_isGenerating) { blockedReason = $"{ActiveNpcName} is still responding."; return false; }
             ResolveEngine();
             if (_engine == null) { blockedReason = "Inference engine is not configured."; return false; }
+            if (_engine.State != ModelLoadState.Ready && ModelWait.Caption(this) is string modelLine)
+            {
+                blockedReason = modelLine;
+                return false;
+            }
             if (_engine.State != ModelLoadState.Ready)
             {
                 blockedReason = _engine.State == ModelLoadState.Failed && !string.IsNullOrWhiteSpace(_engine.LastError)

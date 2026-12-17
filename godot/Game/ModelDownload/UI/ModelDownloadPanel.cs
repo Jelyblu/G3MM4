@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using G3MM4.Game.Inference;
 using G3MM4.Game.Shared;
 using G3MM4.ModelDownload;
 using Godot;
@@ -158,6 +159,8 @@ namespace G3MM4.Game.ModelDownload.UI
             else if (_afterStop != ModelDownloadCommand.None) Apply(_afterStop);
             else _flow.DownloaderChanged(faulted ? ModelDownloadPhase.Failed : Snapshot.Phase);
             _afterStop = ModelDownloadCommand.None;
+            // The model starts loading the moment it lands, not when the player enters a case.
+            if (IsInstalled) OnDeviceModel.Resolve(this)?.Preload();
             Render();
         }
 

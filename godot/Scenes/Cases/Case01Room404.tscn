@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/System/InferenceEngine.tscn" id="7_r"]
 [ext_resource type="Resource" path="res://Data/NPCs/Eidolon-404.tres" id="8_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/TranslationUI.tscn" id="20_r"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ModelLoadStatus.tscn" id="scene_modelloadstatus"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(1125.0, 147.75)
@@ -154,6 +155,11 @@ ReturnScenePath = "res://Scenes/Cases/Case01Test.tscn"
 
 [node name="HackButton" parent="EidolonInterrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row" node_paths=PackedStringArray("Decoder")]
 Decoder = NodePath("../../../../../../../TranslationUI")
+
+[node name="ModelLoadStatusLayer" type="CanvasLayer" parent="."]
+layer = 260
+
+[node name="ModelLoadStatus" parent="ModelLoadStatusLayer" instance=ExtResource("scene_modelloadstatus")]
 
 [editable path="EidolonInterrogation"]
 

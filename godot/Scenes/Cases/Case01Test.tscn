@@ -45,6 +45,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/System/InferenceEngine.tscn" id="44_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/DetectiveCommunicatorUI.tscn" id="56_r"]
 [ext_resource type="PackedScene" path="res://Scenes/Cases/Parts/InterestObject.tscn" id="tpl_interestobject"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ModelLoadStatus.tscn" id="scene_modelloadstatus"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(1125.0, 147.75)
@@ -566,6 +567,11 @@ InferenceEngine = NodePath("../InferenceEngine/GemmaEngine")
 
 [node name="HackButton" parent="InferenceEngine/InterrogationUI/Canvas/MainPanel/InputBar/Row" node_paths=PackedStringArray("Decoder")]
 Decoder = NodePath("../../../../../../../DecoderUI")
+
+[node name="ModelLoadStatusLayer" type="CanvasLayer" parent="."]
+layer = 260
+
+[node name="ModelLoadStatus" parent="ModelLoadStatusLayer" instance=ExtResource("scene_modelloadstatus")]
 
 [editable path="InferenceEngine"]
 

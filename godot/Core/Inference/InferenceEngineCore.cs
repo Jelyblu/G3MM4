@@ -37,6 +37,12 @@ namespace G3MM4.Inference
         /// <summary>Absolute path to the model file on disk (resolved after extraction).</summary>
         protected string ResolvedModelPath { get; private set; }
 
+        /// <summary>
+        /// A load failure is a warning without stack trace: for an owner that handles failures
+        /// itself (the on-device model falls back GPU → CPU and shows the reason on screen).
+        /// </summary>
+        public bool QuietLoadFailures { get; set; }
+
         public InferenceConfig Config
         {
             get => _config;
@@ -94,7 +100,8 @@ namespace G3MM4.Inference
             {
                 State = ModelLoadState.Failed;
                 LastError = ex.Message;
-                InferenceLog.Fail($"[InferenceEngine] Load failed: {ex}");
+                if (QuietLoadFailures) InferenceLog.Warn($"[InferenceEngine] Load failed: {ex.GetType().Name}: {ex.Message}");
+                else InferenceLog.Fail($"[InferenceEngine] Load failed: {ex}");
                 throw;
             }
         }

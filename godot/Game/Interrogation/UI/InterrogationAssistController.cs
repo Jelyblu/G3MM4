@@ -6,6 +6,7 @@ using G3MM4.Game.Shared;
 using G3MM4.Game.Shared.UI;
 using G3MM4.Inference;
 using G3MM4.Interrogation;
+using G3MM4.Game.Inference;
 using Godot;
 
 namespace G3MM4.Game.Interrogation.UI
@@ -151,7 +152,9 @@ namespace G3MM4.Game.Interrogation.UI
             if (!IsInstanceValid(this) || !_pending) return;
             var engine = Interrogation.Engine;
             ulong deadline = Time.GetTicksMsec() + 30000;
-            while (engine != null && (engine.IsGenerating || Interrogation.IsGenerating) && Time.GetTicksMsec() < deadline)
+            // The model loading (on the phone, at game start) has no deadline: the indicator says so.
+            while (engine != null && (ModelWait.ShouldWait(this, engine)
+                   || (engine.IsGenerating || Interrogation.IsGenerating) && Time.GetTicksMsec() < deadline))
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 if (!IsInstanceValid(this) || !_pending) return;

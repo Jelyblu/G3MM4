@@ -66,6 +66,7 @@ escena vuelve al Lobby automáticamente.
 
 - **`ModelDownloadPanel`** ([`godot/Game/ModelDownload/UI/`](../../godot/Game/ModelDownload/UI/))
   — ventana sobre el Lobby que descarga el modelo on-device en el teléfono. `LobbyUI` la tiene cableada en `ModelGate` y llama a `AllowsEnteringCase()` al pulsar entrar: sin modelo no carga el caso y reabre la ventana con el motivo. En el PC siempre deja pasar. Ver [[model-download]].
+- **`ModelLoadStatus`** (`LobbyCanvas/ModelLoadStatus`, instancia de `Scenes/UI/ModelLoadStatus.tscn` con la tarjeta compacta en la parte baja del panel CRISTAL DE MEMORIA, bajo las estadísticas, y `StayWhenReady`) — en el teléfono enseña la carga del modelo que empieza al abrir el juego, con REINTENTAR, USAR CPU / PROBAR GPU, COMPARTIR y COPIAR. No tapa el EXPEDIENTE: la primera versión iba abajo a la derecha y lo cubría. Va antes de `ModelDownloadPanel`, que la tapa si está abierta. Ver [[inference]].
 
 - **`LobbyReturnBridge`** ([`godot/Game/Lobby/LobbyReturnBridge.cs`](../../godot/Game/Lobby/LobbyReturnBridge.cs))
   — nodo hijo del `CaseController` en cada escena de caso (Case01Test, Case02Test, Case03Test).
@@ -180,6 +181,7 @@ Todo el Lobby sale de una misma rejilla (en Unity, `Editor/Lobby/LobbyStyle.cs`;
 | `DifficultyPanel` | `LobbyDifficultyPanel.tscn` | los tres botones y `DifficultySelector` |
 | `LoadoutWindow` | `LobbyLoadoutWindow.tscn` | ventana de módulos (la lógica es `LobbyLoadoutPanel`, en `Lobby.tscn`) |
 | `EnterTransition` | `LobbyEnterTransition.tscn` | fundido de entrada; su `Music` se cablea en `Lobby.tscn` |
+| `ModelLoadStatus` | `../ModelLoadStatus.tscn` | tarjeta de la carga del modelo en el teléfono ([[inference]]) |
 | `ModelDownloadPanel` | `ModelDownloadPanel.tscn` | descarga del modelo al primer arranque en Android; `LobbyUI.ModelGate` le pregunta antes de entrar a un caso ([[model-download]]) |
 
 Para cambiar un panel se abre su escena; para moverlo en la pantalla, su instancia en `Lobby.tscn`. Ninguna instancia lleva hijos editables: si hiciera falta, la escena del panel ya guarda `anchors_preset` en sus nodos (ver [[cases]], «Escenas instanciadas y guardado del editor»).

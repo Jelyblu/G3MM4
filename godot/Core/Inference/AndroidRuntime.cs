@@ -25,8 +25,9 @@ namespace G3MM4.Inference
         public const double LiteRtTopP = 0.95;
 
         /// <summary>
-        /// Auto runs on CPU for now: the GPU backend also needs OpenCL entries in the Android
-        /// manifest, which the project does not have yet.
+        /// The plugin's backend name. The shared model always asks for GPU or CPU explicitly
+        /// (<see cref="OnDeviceBackendPolicy"/>); Auto and NPU fall to CPU here. GPU needs the
+        /// OpenCL uses-native-library entries, which the LiteRT-LM plugin's manifest declares.
         /// </summary>
         public static string BackendName(AccelerationBackend backend) =>
             backend == AccelerationBackend.GPU ? "GPU" : "CPU";

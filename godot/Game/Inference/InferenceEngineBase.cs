@@ -62,6 +62,12 @@ namespace G3MM4.Game.Inference
         /// <summary>Builds the engine-free engine from the exported settings. Called once, on entering the tree.</summary>
         protected abstract InferenceEngineCore CreateCore();
 
+        /// <summary>
+        /// True when the core belongs to someone else (the on-device model shared by every scene):
+        /// this node then neither configures nor releases it.
+        /// </summary>
+        protected virtual bool CoreIsShared => false;
+
         public override void _EnterTree()
         {
             InferenceLog.Warning = GD.PushWarning;
@@ -70,10 +76,13 @@ namespace G3MM4.Game.Inference
             if (Core == null)
             {
                 Core = CreateCore();
-                Core.Config = ExportedConfig();
-                Core.ModelPathResolver = ModelPathResolver.ResolveAsync;
+                if (!CoreIsShared)
+                {
+                    Core.Config = ExportedConfig();
+                    Core.ModelPathResolver = ModelPathResolver.ResolveAsync;
+                }
             }
-            Core.MainThreadContext = SynchronizationContext.Current;
+            if (!CoreIsShared) Core.MainThreadContext = SynchronizationContext.Current;
             InTree.Remove(this);
             InTree.Add(this);
         }
@@ -105,7 +114,7 @@ namespace G3MM4.Game.Inference
             _exitCts?.Cancel();
             _exitCts?.Dispose();
             _exitCts = null;
-            Core?.UnloadModel();
+            if (!CoreIsShared) Core?.UnloadModel();
         }
 
         /// <summary>
@@ -122,7 +131,7 @@ namespace G3MM4.Game.Inference
         // When Godot does release the wrapper, the native model must go with it.
         protected override void Dispose(bool disposing)
         {
-            if (disposing) Core?.Dispose();
+            if (disposing && !CoreIsShared) Core?.Dispose();
             base.Dispose(disposing);
         }
 
@@ -139,11 +148,11 @@ namespace G3MM4.Game.Inference
             return Active != null && IsInstanceValid(Active) ? Active : null;
         }
 
-        public Task LoadModelAsync(string modelFileName, InferenceConfig config,
+        public virtual Task LoadModelAsync(string modelFileName, InferenceConfig config,
             IProgress<float> progress = null, CancellationToken ct = default) =>
             Core.LoadModelAsync(modelFileName, config, progress, ct);
 
-        public void UnloadModel() => Core?.UnloadModel();
+        public virtual void UnloadModel() => Core?.UnloadModel();
 
         public Task<string> GenerateResponseAsync(string prompt, CancellationToken ct = default) =>
             Core.GenerateResponseAsync(prompt, ct);

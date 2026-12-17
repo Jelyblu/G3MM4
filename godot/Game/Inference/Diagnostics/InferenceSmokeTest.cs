@@ -70,7 +70,9 @@ namespace G3MM4.Game.Inference.Diagnostics
             _runs.Clear();
 
             var clock = Stopwatch.StartNew();
-            while (InferenceEngine.State != ModelLoadState.Ready && InferenceEngine.State != ModelLoadState.Failed
+            // On the phone a GPU failure leaves the engine Failed for a moment before the CPU attempt.
+            while (InferenceEngine.State != ModelLoadState.Ready
+                   && (InferenceEngine.State != ModelLoadState.Failed || ModelWait.ShouldWait(this, InferenceEngine) && OnDeviceModel.Resolve(this)?.Loader?.IsLoading == true)
                    && clock.Elapsed.TotalSeconds < LoadTimeoutSeconds)
             {
                 SetReport($"Cargando el modelo... {clock.Elapsed.TotalSeconds:0} s");
@@ -144,6 +146,6 @@ namespace G3MM4.Game.Inference.Diagnostics
             GemmaEngine.RunsOnDevice ? "GemmaEngine (LiteRT-LM)" : "GemmaEngine (Ollama)";
 
         private string ModelLabel() =>
-            GemmaEngine.RunsOnDevice ? InferenceEngine.AndroidModelFileName : "Ollama local";
+            GemmaEngine.RunsOnDevice ? GemmaEngine.DefaultAndroidModel : "Ollama local";
     }
 }

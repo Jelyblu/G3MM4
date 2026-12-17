@@ -40,6 +40,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/DetectiveCommunicatorUI.tscn" id="comm"]
 [ext_resource type="PackedScene" path="res://Scenes/Cases/Parts/InterestObject.tscn" id="tpl_interestobject"]
 [ext_resource type="PackedScene" path="res://Scenes/Cases/Parts/GuardTarget.tscn" id="tpl_guardtarget"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ModelLoadStatus.tscn" id="scene_modelloadstatus"]
 
 [sub_resource type="FontVariation" id="Sub_17"]
 base_font = ExtResource("7_r")
@@ -533,6 +534,11 @@ InferenceEngine = NodePath("../Case03Interrogation/GemmaEngine")
 
 [node name="HackButton" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row" node_paths=PackedStringArray("Decoder")]
 Decoder = NodePath("../../../../../../../Case03_TranslationUI")
+
+[node name="ModelLoadStatusLayer" type="CanvasLayer" parent="."]
+layer = 260
+
+[node name="ModelLoadStatus" parent="ModelLoadStatusLayer" instance=ExtResource("scene_modelloadstatus")]
 
 [editable path="Case03Interrogation"]
 

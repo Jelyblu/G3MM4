@@ -20,9 +20,9 @@ namespace G3MM4.Game.Inference
     ///
     /// Each plugin holds one native model, where Unity gave every engine its own bridge: only one
     /// client per plugin may have a model loaded at a time, and a second load fails until the first
-    /// client is disposed.
+    /// client is disposed. The game keeps one client for the whole run (<see cref="OnDeviceModel"/>).
     /// </summary>
-    public sealed partial class AndroidLlmPluginClient : IOnDeviceLlm
+    public sealed partial class AndroidLlmPluginClient : IOnDeviceLlm, IReportsLoadStage
     {
         private readonly string _singletonName;
         private readonly string _cacheDir;
@@ -33,6 +33,8 @@ namespace G3MM4.Game.Inference
         private readonly Callable _onToken;
         private readonly Callable _onDone;
         private readonly Callable _onFailed;
+        private readonly Callable _onStage;
+        private readonly Callable _onNativeLog;
         private GodotObject _plugin;
 
         // Every client hears every signal of the shared singleton, so request ids must be unique
@@ -40,11 +42,37 @@ namespace G3MM4.Game.Inference
         private static int _nextRequestId;
         private static readonly Dictionary<string, AndroidLlmPluginClient> Owners = new Dictionary<string, AndroidLlmPluginClient>();
 
-        /// <summary>The Kotlin plugins return this from protocolVersion(); bump both when a signature changes.</summary>
-        public const int ProtocolVersion = 1;
+        /// <summary>LiteRtLmPlugin.kt returns this from protocolVersion(); bump both when a signature changes.</summary>
+        public const int ProtocolVersion = 3;
 
-        /// <summary>A load that never answers (a plugin call Godot could not dispatch) fails after this.</summary>
+        /// <summary>MediaPipePlugin.kt's protocol: version 1, without load_stage and native_log.</summary>
+        public const int MediaPipeProtocolVersion = 1;
+
+        /// <summary>
+        /// What the status calls a timeout (<see cref="OnDeviceModelLoader.Timeout"/>). The worker
+        /// waits longer (<see cref="LoadWaitLimit"/>), so a slow phone that answers late still loads.
+        /// </summary>
         public static readonly TimeSpan LoadTimeout = TimeSpan.FromMinutes(5);
+
+        /// <summary>A load that never answers (a plugin call Godot could not dispatch) frees its worker after this.</summary>
+        public static readonly TimeSpan LoadWaitLimit = TimeSpan.FromMinutes(30);
+
+        /// <summary>
+        /// A reply that gives no end in this time is cancelled and fails, so a hung native call
+        /// cannot hold the shared model (and every request after it) for the rest of the run.
+        /// </summary>
+        public static readonly TimeSpan GenerationTimeout = TimeSpan.FromMinutes(3);
+
+        /// <summary>File the plugin keeps only while a GPU Engine.initialize() runs (empty = none).</summary>
+        public string GpuMarkerPath { get; set; } = "";
+
+        private static int _nextLoadId;
+        private volatile int _loadId;
+
+        /// <summary>The plugin's load stage ("engine", "model"), on the main thread.</summary>
+        public Action<string> StageReported { get; set; }
+
+        private int _replies;
         private bool _loadOk;
         private string _loadError;
 
@@ -54,10 +82,15 @@ namespace G3MM4.Game.Inference
             _singletonName = singletonName;
             _cacheDir = cacheDir ?? string.Empty;
             _main = SynchronizationContext.Current;
-            _onLoadFinished = Callable.From<bool, string>(OnLoadFinished);
+            // MediaPipe's load_finished has no load id: it answers for the current load.
+            _onLoadFinished = singletonName == AndroidRuntime.LiteRtPluginSingleton
+                ? Callable.From<int, bool, string>(OnLoadFinished)
+                : Callable.From<bool, string>((ok, error) => OnLoadFinished(_loadId, ok, error));
             _onToken = Callable.From<int, string>(OnToken);
             _onDone = Callable.From<int>(OnDone);
             _onFailed = Callable.From<int, string>(OnFailed);
+            _onStage = Callable.From<string>(stage => StageReported?.Invoke(stage));
+            _onNativeLog = Callable.From<string>(line => LlmLog.Info("native: " + line));
         }
 
         private bool IsLiteRt => _singletonName == AndroidRuntime.LiteRtPluginSingleton;
@@ -65,6 +98,7 @@ namespace G3MM4.Game.Inference
         public void Load(string modelPath, InferenceConfig config)
         {
             _loaded.Reset();
+            int loadId = _loadId = Interlocked.Increment(ref _nextLoadId);
             int maxTokens = IsLiteRt ? Math.Max(AndroidRuntime.LiteRtContextTokens, config.MaxTokens) : config.MaxTokens;
             OnMain(() =>
             {
@@ -73,12 +107,16 @@ namespace G3MM4.Game.Inference
                     throw new InvalidOperationException(
                         $"{_singletonName} already has a model loaded by another engine; only one on-device engine can be loaded at a time.");
                 Owners[_singletonName] = this;
-                _plugin.Call("load", modelPath, AndroidRuntime.BackendName(config.Backend), maxTokens,
-                    config.TopK, (double)config.Temperature, config.RandomSeed, _cacheDir);
+                if (IsLiteRt)
+                    _plugin.Call("load", loadId, modelPath, AndroidRuntime.BackendName(config.Backend), maxTokens,
+                        config.TopK, (double)config.Temperature, config.RandomSeed, _cacheDir, GpuMarkerPath ?? "");
+                else
+                    _plugin.Call("load", modelPath, AndroidRuntime.BackendName(config.Backend), maxTokens,
+                        config.TopK, (double)config.Temperature, config.RandomSeed, _cacheDir);
             });
-            if (!_loaded.Wait(LoadTimeout))
+            if (!_loaded.Wait(LoadWaitLimit))
                 throw new TimeoutException(
-                    $"{_singletonName}: the model load did not answer in {LoadTimeout.TotalMinutes:0} minutes.");
+                    $"{_singletonName}: the model load did not answer in {LoadWaitLimit.TotalMinutes:0} minutes.");
             if (!_loadOk) throw new InvalidOperationException(_loadError ?? $"{_singletonName}: load failed");
         }
 
@@ -102,6 +140,11 @@ namespace G3MM4.Game.Inference
             _plugin.Disconnect("generation_token", _onToken);
             _plugin.Disconnect("generation_done", _onDone);
             _plugin.Disconnect("generation_failed", _onFailed);
+            if (IsLiteRt)
+            {
+                _plugin.Disconnect("load_stage", _onStage);
+                _plugin.Disconnect("native_log", _onNativeLog);
+            }
             _plugin = null;
             foreach (var pending in _requests.Values) Fail(pending, "The on-device model was unloaded.");
         });
@@ -109,14 +152,21 @@ namespace G3MM4.Game.Inference
         private string Run(string prompt, InferenceConfig config, Action<string> onToken, CancellationToken ct, bool stream)
         {
             int id = Interlocked.Increment(ref _nextRequestId);
-            var request = new Request(onToken, ct);
+            var request = new Request(onToken, ct, new GenerationTimer(() => Clock.Elapsed));
             _requests[id] = request;
             try
             {
                 OnMain(() => _plugin.Call("generate", id, prompt, config.TopK, AndroidRuntime.LiteRtTopP,
                     (double)config.Temperature, config.RandomSeed, stream));
+                var waited = System.Diagnostics.Stopwatch.StartNew();
                 while (!request.Done.Wait(50))
                 {
+                    if (waited.Elapsed > GenerationTimeout)
+                    {
+                        OnMain(() => _plugin?.Call("cancel"));
+                        Fail(request, $"no answer in {GenerationTimeout.TotalMinutes:0} minutes (cancelled)");
+                        break;
+                    }
                     if (!ct.IsCancellationRequested) continue;
                     OnMain(() => _plugin?.Call("cancel"));
                     throw new OperationCanceledException(ct);
@@ -128,60 +178,12 @@ namespace G3MM4.Game.Inference
                 OnMain(() => _plugin?.Call("release"));
             }
 
+            request.Timer.Finish();
+            int reply = Interlocked.Increment(ref _replies);
+            string label = $"{(reply == 1 ? "first reply" : "reply " + reply)} ({(stream ? "streamed" : "whole")}, prompt {prompt.Length} chars{(ct.IsCancellationRequested ? ", cancelled" : "")})";
+            LlmLog.Info(request.Timer.Summary(label) + (request.Error != null ? $", failed: {request.Error}" : ""));
             if (request.Error != null) throw new InvalidOperationException(request.Error);
             return request.Text.ToString();
-        }
-
-        private void EnsurePlugin()
-        {
-            if (_plugin != null) return;
-            if (!Engine.HasSingleton(_singletonName))
-                throw new InvalidOperationException(
-                    $"The {_singletonName} Android plugin is not in this build. Enable the G3MM4 Android LLM editor plugin and export with Gradle.");
-            var plugin = Engine.GetSingleton(_singletonName);
-            // Godot logs and returns nil when it cannot dispatch a plugin call, so a stale AAR
-            // would otherwise leave the load waiting for a signal that never comes.
-            int version = plugin.Call("protocolVersion").AsInt32();
-            if (version != ProtocolVersion)
-                throw new InvalidOperationException(
-                    $"The {_singletonName} Android plugin speaks protocol {version}, this build expects {ProtocolVersion}. Rebuild the AARs (godot/android/plugins).");
-            _plugin = plugin;
-            _plugin.Connect("load_finished", _onLoadFinished);
-            _plugin.Connect("generation_token", _onToken);
-            _plugin.Connect("generation_done", _onDone);
-            _plugin.Connect("generation_failed", _onFailed);
-        }
-
-        private void OnLoadFinished(bool ok, string error)
-        {
-            _loadOk = ok;
-            _loadError = string.IsNullOrEmpty(error) ? null : error;
-            _loaded.Set();
-        }
-
-        private void OnToken(int id, string token)
-        {
-            if (!_requests.TryGetValue(id, out var request)) return;
-            if (request.Ct.IsCancellationRequested || string.IsNullOrEmpty(token)) return;
-            request.Text.Append(token);
-            request.OnToken?.Invoke(token);
-        }
-
-        private void OnDone(int id)
-        {
-            if (_requests.TryGetValue(id, out var request)) request.Done.Set();
-        }
-
-        private void OnFailed(int id, string message)
-        {
-            if (_requests.TryGetValue(id, out var request))
-                Fail(request, string.IsNullOrEmpty(message) ? "On-device LLM error" : message);
-        }
-
-        private static void Fail(Request request, string message)
-        {
-            request.Error = message;
-            request.Done.Set();
         }
     }
 }

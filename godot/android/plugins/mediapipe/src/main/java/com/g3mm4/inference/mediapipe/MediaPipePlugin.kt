@@ -32,7 +32,7 @@ class MediaPipePlugin(godot: Godot) : GodotPlugin(godot) {
         SignalInfo("generation_failed", Int::class.javaObjectType, String::class.java),
     )
 
-    /** Checked by AndroidLlmPluginClient.ProtocolVersion; bump both when a method or signal signature changes. */
+    /** Checked by AndroidLlmPluginClient.MediaPipeProtocolVersion; bump both when a method or signal signature changes. */
     @UsedByGodot
     fun protocolVersion(): Int = 1
 

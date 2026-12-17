@@ -143,7 +143,9 @@ namespace G3MM4.Game.Detective.UI
             // A question asked during the briefing must not take away the only way out of it.
             SetAcknowledgeVisible(_briefingPending);
             SetQuestion(question.Trim());
-            if (!EngineReady()) { SetAnswer(OfflineLine()); return; }
+            // While the shared model loads, the question waits for it and the line says so.
+            if (!EngineReady() && !ModelWait.ShouldWait(this, engine)) { SetAnswer(OfflineLine()); return; }
+            if (ModelWait.IsDown(this, engine)) { SetAnswer(ModelWait.Caption(this) ?? OfflineLine()); return; }
             if (!_budget.TryConsume()) { SetAnswer(Config != null ? Config.OutOfHintsLine : ""); RefreshHints(); return; }
 
             RefreshHints();

@@ -5,5 +5,12 @@
         <meta-data
             android:name="org.godotengine.plugin.v2.G3MM4LiteRtLm"
             android:value="com.g3mm4.inference.litertlm.LiteRtLmPlugin" />
+        <!-- LiteRT-LM's GPU backend runs on OpenCL. Since Android 12 an app only sees the vendor's
+             OpenCL library if it asks for it; required=false keeps phones without it installable
+             (the game falls back to CPU there). -->
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL-pixel.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL-car.so" android:required="false" />
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
     </application>
 </manifest>
