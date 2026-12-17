@@ -68,6 +68,7 @@ namespace G3MM4.Game.Interrogation.UI
 
         public void Clear()
         {
+            HidePending();
             foreach (var bubble in _bubbles)
                 if (GodotObject.IsInstanceValid(bubble)) bubble.QueueFree();
             _bubbles.Clear();

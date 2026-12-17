@@ -76,7 +76,7 @@ bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_4"]
 
-[node name="AssistArea" type="Control" node_paths=PackedStringArray("AssistWaiting", "PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "PhraseButtons")]
+[node name="AssistArea" type="Control" node_paths=PackedStringArray("PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "AssistWaiting", "PanelBackground", "PhraseButtons")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -136,6 +136,7 @@ offset_bottom = -185.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_assist_panel")
+
 [node name="AssistWaiting" parent="AssistPanel" instance=ExtResource("90_think")]
 layout_mode = 1
 anchors_preset = 15
@@ -147,7 +148,6 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 Caption = "Tu cristal de memoria rebusca en la Lengua Ancestral"
-
 
 [node name="PhrasesPanel" type="VBoxContainer" parent="AssistPanel"]
 layout_mode = 1

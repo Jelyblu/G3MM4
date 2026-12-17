@@ -44,6 +44,7 @@ namespace G3MM4.Game.Interrogation.UI
 
             _cts?.Dispose();
             _cts = new CancellationTokenSource();
+            var cts = _cts;
 
             try
             {
@@ -51,20 +52,20 @@ namespace G3MM4.Game.Interrogation.UI
                 string prompt = InterrogationPromptBuilder.Build(ctx);
 
                 var response = await _engine.GenerateStructuredAsync<InterrogationResponse>(
-                    prompt, InterrogationResponse.JsonSchema, _cts.Token);
-                if (!IsInstanceValid(this)) return;
+                    prompt, InterrogationResponse.JsonSchema, cts.Token);
+                if (!IsInstanceValid(this) || _cts != cts) return;
                 _chatView.HidePending();
 
                 ProcessResponse(response, ctx.IsEidolonActive, playerText);
             }
             catch (OperationCanceledException)
             {
-                if (!IsInstanceValid(this)) return;
+                if (!IsInstanceValid(this) || _cts != cts) return;
                 _chatView.Add(ChatBubble.Role.Grammar, "Response interrupted.");
             }
             catch (Exception ex)
             {
-                if (!IsInstanceValid(this)) return;
+                if (!IsInstanceValid(this) || _cts != cts) return;
                 GD.PushError($"[InterrogationGameUI] Inference failed: {ex}");
                 _chatView.Add(ChatBubble.Role.Grammar, $"The inference channel failed: {ex.Message}");
             }

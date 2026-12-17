@@ -88,15 +88,18 @@ namespace G3MM4.Game.Cases.UI
 
         private void Start(IInferenceEngine engine, string prompt, CancellationToken ct)
         {
-            _typingAudio?.Start();
-
+            // Typing starts with the first word, not with the request: while the thinking line shows,
+            // nothing is being typed yet.
+            bool typing = false;
             try
             {
                 engine.GenerateResponseStreaming(
                     prompt,
                     onToken: token =>
                     {
+                        if (ct.IsCancellationRequested) return;
                         HideWaiting(ct);
+                        if (!typing) { typing = true; _typingAudio?.Start(); }
                         if (TargetAlive()) _target.Text += token;
                     },
                     onComplete: fullResponse =>

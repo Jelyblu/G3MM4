@@ -34,10 +34,11 @@ Es el punto donde el LLM entra al bucle de gameplay minuto-a-minuto, no solo en 
 ## Arquitectura interna
 
 ```
-CaseInterestInspectionUI (CanvasLayer, 154 lines)
+CaseInterestInspectionUI (CanvasLayer, 159 lines)
   ├── Exports: Root, PhotoImage, BadgeImage,
   │            TitleLabel/BadgeLabel/InfoLabel/DetectiveLabel/StatusLabel,
-  │            CloseButton, TypingAudioSource, TypingPitchRange,
+  │            CloseButton, MariusWaiting ([[thinking-indicator]]),
+  │            TypingAudioSource, TypingPitchRange,
   │            UsefulColor, TrashColor
   ├── Show(interestObject, shardWasNew)
   │     ├── ApplyPreviewSprite (from CaseInterestObject2D.PreviewSprite/Color)
@@ -45,9 +46,10 @@ CaseInterestInspectionUI (CanvasLayer, 154 lines)
   │     └── narrator.RequestStreaming(engine, interestObject.BuildDetectivePrompt(shardWasNew))
   └── Hide / al liberarse → narrator.Cancel() + typingAudio.Stop(); al salir del árbol solo para el tecleo
 
-DetectiveNarratorRequest (83 lines) — owns:
+DetectiveNarratorRequest (144 lines) — owns:
   ├── Label _target                (el label del detective)
-  ├── TypingAudioLoop _typingAudio
+  ├── TypingAudioLoop _typingAudio (arranca con el primer token, no con la petición)
+  ├── ThinkingIndicator _waiting   (visible hasta el primer token)
   └── CancellationTokenSource _cts
 
 TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
@@ -59,7 +61,7 @@ TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 
 | Componente | Estado | Notas |
 |---|---|---|
-| `CaseInterestInspectionUI` | ✅ | 154 líneas. Verificado en vivo: escanear → shard → comentario de Marius en streaming (captura y `CaseSystemsTest.tscn`). |
+| `CaseInterestInspectionUI` | ✅ | 159 líneas. Verificado en vivo: escanear → shard → comentario de Marius en streaming (captura y `CaseSystemsTest.tscn`). |
 | `DetectiveNarratorRequest` | ✅ | Streaming + cancellation + retry-safe. |
 | `TypingAudioLoop` | ✅ | Pitch aleatorio para textura variable. |
 | Prompt de Marius | ✅ | Template en `CaseInterestTextBuilder.DefaultDetectiveTemplate` con placeholders `{DisplayName}` `{Classification}` `{ShardLine}` `{NewShard}` `{ScanInformation}`. |

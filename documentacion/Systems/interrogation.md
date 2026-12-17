@@ -22,7 +22,7 @@ Mecánica estrella del GDD §3.1 y §5.1: G3MM4 conversa con un NPC en inglés y
 ```
 UI (godot/Game/Interrogation/UI/)        Domain (godot/Core/Interrogation/)
 ─────────────────────────────             ──────────────────────────────
-InterrogationGameUI (242+210+84 lines)    InterrogationTurnContext (struct)
+InterrogationGameUI (5 partials, ≤187 l.)  InterrogationTurnContext (struct)
   └── coordinates:                          └── snapshot for prompt building
       ├── InterrogationChatView            InterrogationPromptBuilder (static)
       │     └── bubbles + scroll             └── Build(ctx) — assembles full prompt
@@ -55,7 +55,7 @@ InterrogationGameUI (242+210+84 lines)    InterrogationTurnContext (struct)
 
 | Componente | Estado | Notas |
 |---|---|---|
-| `InterrogationGameUI` | ✅ | Partida en `InterrogationGameUI.cs` (242), `.Turn.cs` (210) y `.Wiring.cs` (84). `InterrogationSessionResetter` (Core) e `InterrogationStatusPresenter` (texto en Core `InterrogationStatusText`, con tests) ya están extraídos. Prueba en vivo: `Scenes/Test/InterrogationLiveCheck.tscn` (dos turnos por SEND, sale con 0 si ambos se parsean y mueven la barra). |
+| `InterrogationGameUI` | ✅ | Partida en `InterrogationGameUI.cs` (185), `.Turn.cs` (187), `.Wiring.cs` (90), `.Settings.cs` (74) y `.Controls.cs` (48). La línea de estado de la cabecera queda vacía mientras el NPC piensa: la espera la cuenta `ReplyWaiting` en el chat, con su nombre y en español (antes decía «NPC is thinking...»). Reiniciar el encuentro suelta la petición en curso (`_cts = null`), y `OnSend` no toca el chat nuevo si su petición ya no es la actual. `InterrogationSessionResetter` (Core) e `InterrogationStatusPresenter` (texto en Core `InterrogationStatusText`, con tests) ya están extraídos. Prueba en vivo: `Scenes/Test/InterrogationLiveCheck.tscn` (dos turnos por SEND, sale con 0 si ambos se parsean y mueven la barra). |
 | `InterrogationTurnContext` | ✅ | Struct inmutable. Constructor de 10 argumentos con `ShardLoadoutSnapshot Loadout`; el de 9 se mantiene (pasa `null`). |
 | `InterrogationLoadoutContext` | ✅ | Agrega al prompt los módulos instalados en el Lobby y las pistas de sinergias activas. Devuelve "" sin loadout, así que una escena abierta sola produce el mismo prompt que antes. Ver [[shards]]. |
 | `InterrogationLoadoutEffects` | ✅ | Números del loadout por encuentro: cooperación inicial + bono de sinergias de la facción del NPC, pérdidas suavizadas y bono por usar palabras equipadas (por rareza, una vez por shard, solo en turnos sin tensión negativa). Mensajes en español en el chat (`-- MÓDULOS ACTIVOS --`, `-- MÓDULO USADO --`). Sin loadout no cambia nada. |
@@ -63,7 +63,7 @@ InterrogationGameUI (242+210+84 lines)    InterrogationTurnContext (struct)
 | `EidolonNarrativeDirectives` | ✅ | 170 líneas. Todo el arco Room 404 aislado aquí. |
 | `InterrogationGrammarFilter` | ✅ | 58 líneas. Meta-commentary detection. |
 | `InterrogationChatView` | ✅ | 90 líneas. Instancia burbujas, baja el scroll cuando la barra ya tiene su rango y mueve la línea de espera ([[thinking-indicator]]) bajo la última burbuja. |
-| Espera de la respuesta | ✅ | Mientras llega la respuesta estructurada del NPC, `ReplyWaiting` (un [[thinking-indicator]] dentro de `Content`) dice «{NAME} sopesa qué decirte · tu cristal escucha» bajo la última burbuja. `InterrogationChatView.ShowPending`/`HidePending`; se oculta también con STOP, al salir y en error. La ayuda (Fácil/Medio) muestra `AssistWaiting` en el sitio de las opciones: «Tu cristal de memoria rebusca en la Lengua Ancestral». |
+| Espera de la respuesta | ✅ | Mientras llega la respuesta estructurada del NPC, `ReplyWaiting` (un [[thinking-indicator]] dentro de `Content`) dice «{NAME} sopesa qué decirte · el cuervo escucha» bajo la última burbuja. `InterrogationChatView.ShowPending`/`HidePending`; se oculta también con STOP, al salir y en error. La ayuda (Fácil/Medio) muestra `AssistWaiting` en el sitio de las opciones: «Tu cristal de memoria rebusca en la Lengua Ancestral», ya desde que espera a que el motor quede libre; mientras tanto la cabecera dice solo «// AYUDA». Los textos de la cabecera son exports del `InterrogationAssistController` (grupo *Texts*). Los flow tests comprueban que la línea se va tras cada turno. |
 | `InterrogationCooperationBar` | ✅ | Tri-color ramp sobre `CooperationSlider` (sustituye al Slider de uGUI). |
 | `ChatBubble`, `HelpTokenTile` | ✅ | UI atómica reutilizable. |
 | Session reset con guardrails | ✅ | `InterrogationSessionResetter` (Core). |

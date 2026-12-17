@@ -137,7 +137,10 @@ namespace G3MM4.Game.Interrogation.UI
 
         private void StartNewEncounter()
         {
+            // Dropping the source marks a request still in flight as stale: its OnSend then leaves alone
+            // the new encounter's chat, cooperation and waiting line.
             _cts?.Cancel();
+            _cts = null;
             ResolveEngine();
             _isGenerating = false;
             _canExit = false;

@@ -456,12 +456,12 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
+
 [node name="ReplyWaiting" parent="Canvas/MainPanel/ChatScroll/Padding/Content" instance=ExtResource("90_think")]
 layout_mode = 2
-Caption = "{NAME} sopesa qué decirte · tu cristal escucha"
+Caption = "{NAME} sopesa qué decirte · el cuervo escucha"
 
-
-[node name="AssistArea" type="Control" parent="Canvas/MainPanel" node_paths=PackedStringArray("AssistWaiting", "Interrogation", "PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "ChatArea", "PhraseButtons")]
+[node name="AssistArea" type="Control" parent="Canvas/MainPanel" node_paths=PackedStringArray("Interrogation", "PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "AssistWaiting", "PanelBackground", "ChatArea", "PhraseButtons")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -524,6 +524,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_3")
 mouse_filter = 0
+
 [node name="AssistWaiting" parent="Canvas/MainPanel/AssistArea/AssistPanel" instance=ExtResource("90_think")]
 layout_mode = 1
 anchors_preset = 15
@@ -535,7 +536,6 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 Caption = "Tu cristal de memoria rebusca en la Lengua Ancestral"
-
 
 [node name="PhrasesPanel" type="VBoxContainer" parent="Canvas/MainPanel/AssistArea/AssistPanel"]
 layout_mode = 1

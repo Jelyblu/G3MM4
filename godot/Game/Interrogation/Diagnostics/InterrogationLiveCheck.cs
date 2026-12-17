@@ -77,6 +77,7 @@ namespace G3MM4.Game.Interrogation.Diagnostics
                      $"  cooperation {before:0.000} -> {after:0.000} (bar {Interrogation.CooperationBar.Value:0.000}, label {Interrogation.CooperationLabel.Text})");
 
             if (!done) { GD.PrintErr("[InterrogationLiveCheck] timed out"); return 1; }
+            if (Interrogation.ReplyWaiting.Visible) { GD.PrintErr("[InterrogationLiveCheck] the reply's waiting line stayed on"); return 1; }
             if (history.Count != historyBefore + 2) { GD.PrintErr("[InterrogationLiveCheck] no parsed NPC answer"); return 1; }
             if (Math.Abs(after - before) < 1e-6f) { GD.PrintErr("[InterrogationLiveCheck] cooperation did not move"); return 1; }
             if (Math.Abs((float)Interrogation.CooperationBar.Value - after) > 1e-4f) { GD.PrintErr("[InterrogationLiveCheck] bar out of sync"); return 1; }
