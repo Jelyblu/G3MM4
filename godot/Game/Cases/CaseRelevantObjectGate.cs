@@ -56,7 +56,7 @@ namespace G3MM4.Game.Cases
 
         private void ResolveReferences()
         {
-            CaseController ??= CaseController.Active;
+            CaseController = CaseController.Resolve(this, CaseController);
             InspectionUi ??= SceneQuery.FindFirst<CaseInterestInspectionUI>(GetTree());
         }
 

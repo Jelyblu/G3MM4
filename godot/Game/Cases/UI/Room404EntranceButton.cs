@@ -68,7 +68,7 @@ namespace G3MM4.Game.Cases.UI
         private void ResolveReferences()
         {
             ButtonRoot ??= Button ?? (CanvasItem)GetChildOrNull<CanvasItem>(0);
-            if (CaseController == null || !IsInstanceValid(CaseController)) CaseController = CaseController.Active;
+            CaseController = CaseController.Resolve(this, CaseController);
             if (InterrogationUI == null || !IsInstanceValid(InterrogationUI))
                 InterrogationUI = SceneQuery.FindFirst<InterrogationGameUI>(GetTree());
             SubscribeToInterrogation();

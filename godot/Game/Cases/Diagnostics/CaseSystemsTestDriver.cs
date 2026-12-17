@@ -48,6 +48,11 @@ namespace G3MM4.Game.Cases.Diagnostics
             try { ok = await Run(); }
             catch (Exception ex) { GD.PrintErr($"[CaseSystemsTest] {ex}"); }
             if (!IsInstanceValid(this)) return;
+            if (CaseController.UnwiredWarnings != 0)
+            {
+                GD.PrintErr($"[CaseSystemsTest] {CaseController.UnwiredWarnings} node(s) fell back for a missing CaseController wire");
+                ok = false;
+            }
             GD.Print(ok ? "[CaseSystemsTest] OK" : "[CaseSystemsTest] FAILED");
 
             var args = OS.GetCmdlineUserArgs();

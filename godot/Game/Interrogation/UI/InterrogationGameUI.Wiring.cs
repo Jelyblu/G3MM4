@@ -74,8 +74,7 @@ namespace G3MM4.Game.Interrogation.UI
 
         private void ResolveCaseController()
         {
-            if (CaseController != null && IsInstanceValid(CaseController)) return;
-            CaseController = CaseController.Active;
+            CaseController = CaseController.Resolve(this, CaseController);
         }
 
         private void LogMissingSetupReferences()

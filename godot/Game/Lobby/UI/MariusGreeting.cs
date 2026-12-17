@@ -34,7 +34,7 @@ namespace G3MM4.Game.Lobby.UI
         {
             if (Lines == null) return;
             LobbyController controller;
-            while ((controller = LobbyController.Active) == null)
+            while ((controller = LobbyController.Resolve(this)) == null)
                 if (!await NextFrame()) return;
 
             string line = PickLine(controller);

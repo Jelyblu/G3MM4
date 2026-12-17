@@ -175,8 +175,9 @@ CaseData = ExtResource("case02")
 StartOnAwake = true
 PersistAcrossScenes = false
 
-[node name="LobbyReturnBridge" type="Node" parent="Case02_Runtime"]
+[node name="LobbyReturnBridge" type="Node" parent="Case02_Runtime" node_paths=PackedStringArray("CaseController")]
 script = ExtResource("s_bridge")
+CaseController = NodePath("..")
 LobbyScenePath = "res://Scenes/Lobby.tscn"
 ReturnDelaySeconds = 5.0
 
@@ -774,6 +775,12 @@ HeaderText = "Decide the Loom's fate"
 [node name="Visibility" parent="Case02_Canvas/Canvas/DecisionPanel" node_paths=PackedStringArray("CaseController")]
 CaseController = NodePath("../../../../Case02_Runtime")
 
+[node name="PickEnding" parent="Case02_Canvas/Canvas/DecisionPanel/DecisionRow/End_0" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../../../../../Case02_Runtime")
+
+[node name="PickEnding" parent="Case02_Canvas/Canvas/DecisionPanel/DecisionRow/End_1" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../../../../../Case02_Runtime")
+
 [node name="ReopenReconstructionButton" type="Button" parent="Case02_Canvas/Canvas"]
 layout_mode = 1
 anchor_left = 0.5
@@ -1047,3 +1054,7 @@ CaseController = NodePath("../Case02_Runtime")
 InferenceEngine = NodePath("../Case02Interrogation/GemmaEngine")
 
 [connection signal="pressed" from="Case02_Canvas/Canvas/ReopenReconstructionButton" to="Case02_ReconstructionBinder" method="OpenCurrentPuzzle"]
+
+[editable path="Case02Interrogation"]
+
+[editable path="Case02_Canvas/Canvas/DecisionPanel"]

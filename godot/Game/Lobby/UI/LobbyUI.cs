@@ -70,7 +70,7 @@ namespace G3MM4.Game.Lobby.UI
         private void Subscribe()
         {
             if (_bound) return;
-            _controller = LobbyController.Active;
+            _controller = LobbyController.Resolve(this);
             if (_controller == null) return;
             _bound = true;
             if (EnterButton != null) EnterButton.Pressed += OnEnterCaseClicked;

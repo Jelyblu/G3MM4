@@ -41,7 +41,7 @@ namespace G3MM4.Game.Lobby.Diagnostics
             if (s_instance != this) return;
             CallDeferred(Node.MethodName.Reparent, GetTree().Root);
             bool ok = false;
-            var lobby = LobbyController.Active;
+            var lobby = LobbyController.RunningForDiagnostics;
             int previousSlot = lobby?.SaveSlot ?? 0;
             try { ok = await Run(lobby); }
             catch (Exception ex) { GD.PrintErr($"{Tag} {ex}"); }
@@ -98,8 +98,8 @@ namespace G3MM4.Game.Lobby.Diagnostics
             if (!Check(ShardLoadoutSession.Current != null, "entering a case hands the loadout to ShardLoadoutSession")) return false;
             if (!Check(LobbySaveService.Load(TestSaveSlot).lastActiveCaseId == CaseData.CaseId, "the save records the active case")) return false;
 
-            if (!await WaitUntil(() => FindInScene<LobbyReturnBridge>() != null && CaseController.Active?.State.IsStarted == true)) return false;
-            var controller = CaseController.Active;
+            if (!await WaitUntil(() => FindInScene<LobbyReturnBridge>() != null && CaseController.RunningForDiagnostics?.State.IsStarted == true)) return false;
+            var controller = CaseController.RunningForDiagnostics;
             var shard = (Shards.RuneShard)CaseData.AvailableShards[0];
             controller.DiscoverShard(shard);
             controller.MarkNpcInterrogated(0);

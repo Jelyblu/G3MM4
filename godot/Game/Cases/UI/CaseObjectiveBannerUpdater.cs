@@ -30,7 +30,7 @@ namespace G3MM4.Game.Cases.UI
 
         public override void _EnterTree()
         {
-            CaseController ??= CaseController.Active;
+            CaseController = CaseController.Resolve(this, CaseController);
             if (CaseController == null) return;
             _bound = CaseController;
             _bound.CaseStarted += HandleCaseStarted;

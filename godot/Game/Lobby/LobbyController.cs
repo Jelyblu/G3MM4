@@ -10,7 +10,7 @@ namespace G3MM4.Game.Lobby
     /// <summary>
     /// Hub of the game between cases: loads and saves player progress, exposes the case registry
     /// and enters a chosen case. An autoload (res://Scenes/System/LobbyController.tscn), Godot's
-    /// DontDestroyOnLoad singleton, so a running case can report back through <see cref="Active"/>.
+    /// DontDestroyOnLoad singleton, so a running case can report back through <see cref="Resolve"/>.
     /// Not a [GlobalClass]: a global class may not share the autoload's name.
     /// </summary>
     public partial class LobbyController : Node
@@ -34,9 +34,6 @@ namespace G3MM4.Game.Lobby
         public event Action<CaseData> CaseEntered;
 
         public LobbyState State { get; private set; }
-
-        public static LobbyController Active =>
-            s_active != null && IsInstanceValid(s_active) ? s_active : null;
 
         // ── Lifecycle ────────────────────────────────────────────────────
 

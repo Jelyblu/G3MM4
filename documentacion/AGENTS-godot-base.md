@@ -51,7 +51,12 @@ Hay diseñadoras y artistas que **no programan y no usan IA** — solo abren el 
 ### 2.4 Comunicación desacoplada
 
 - Entre sistemas, **eventos de C#** (`event Action<T>`), con los mismos nombres que en Unity. `[Signal]` solo donde una diseñadora lo conectaría en el editor.
-- Singletons mínimos: `LobbyController` es el único autoload; `CaseController.Active` e `InferenceEngineBase.Active` son estáticos de conveniencia, no un `GameManager`.
+- Singletons mínimos: `LobbyController` es el único autoload; no hay `GameManager`.
+- **Las dependencias se exportan y se cablean** (2026-12-16). Un nodo que usa el caso tiene `[Export] public CaseController CaseController` apuntado en la escena; nunca lee un estático global. La única búsqueda es una función por singleton: `CaseController.Resolve(this, CaseController)`, `LobbyController.Resolve(this)` e `InferenceEngineBase.Find(this, InferenceEngine)`. `Active` es privado; los drivers de `Diagnostics/` usan `RunningForDiagnostics`, y como `internal` no protege nada dentro del ensamblado, la regla es que `grep -rn RunningForDiagnostics godot/Game` solo salga en `Diagnostics/`.
+  - El fallback de `CaseController.Resolve` solo es de diseño en la Habitación 404 y en `Case01Test` recargado desde ella (su controlador es una copia descartada), que comparten el controlador persistido del Caso 01. En la escena del propio caso, un nodo sin cablear emite `GD.PushWarning` una vez: cabléalo en el `.tscn`, no silencies el aviso.
+  - Un cable a un nodo de una escena instanciada es un override en la escena del caso, y esa instancia necesita `[editable path="…"]`: sin la marca, el editor borra el override al guardar.
+  - El `LobbyController` es un autoload que ninguna escena contiene, así que se llega a él siempre con `Resolve`.
+  - Detalle en [[cases]] («Cómo llega cada nodo a su `CaseController`») y [[lobby]] («Dependencias»).
 
 ### 2.5 Pooling para objetos de vida corta
 

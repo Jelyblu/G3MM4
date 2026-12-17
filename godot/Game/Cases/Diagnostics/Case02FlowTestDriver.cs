@@ -49,10 +49,11 @@ namespace G3MM4.Game.Cases.Diagnostics
             // The Lobby and the case replace the current scene; the driver lives under the root.
             CallDeferred(Node.MethodName.Reparent, GetTree().Root);
             bool ok = false;
-            var lobby = LobbyController.Active;
+            var lobby = LobbyController.RunningForDiagnostics;
             int previousSlot = lobby?.SaveSlot ?? 0;
             try { ok = await Run(lobby); }
             catch (Exception ex) { GD.PrintErr($"{Tag} {ex}"); }
+            ok &= Check(CaseController.UnwiredWarnings == 0, $"no node fell back for a missing CaseController wire ({CaseController.UnwiredWarnings})");
             if (lobby != null && IsInstanceValid(lobby))
             {
                 lobby.ResetProgress();
@@ -88,8 +89,8 @@ namespace G3MM4.Game.Cases.Diagnostics
             if (!Check(!file.EnterButton.Disabled, "Case02 is unlocked by Case01")) return false;
             file.EnterButton.EmitSignal(BaseButton.SignalName.Pressed);
 
-            if (!await WaitUntil(() => GetTree().CurrentScene?.Name == "Case02Test" && CaseController.Active?.State.IsStarted == true)) return false;
-            var controller = CaseController.Active;
+            if (!await WaitUntil(() => GetTree().CurrentScene?.Name == "Case02Test" && CaseController.RunningForDiagnostics?.State.IsStarted == true)) return false;
+            var controller = CaseController.RunningForDiagnostics;
             Check(true, "the Lobby entered Case02Test");
             if (!Check(InterrogationDifficultySession.Current == Difficulty, $"EnterCase handed the difficulty over ({InterrogationDifficultySession.Current})")) return false;
             if (!Check(LobbySaveService.Load(TestSaveSlot).lastActiveCaseId == Case02.CaseId, "the save records Case02 as active")) return false;

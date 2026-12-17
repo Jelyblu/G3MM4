@@ -78,6 +78,7 @@ Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`T
    - Los `CaseInterestObject2D` (uno por shard) y los `CaseGuardInterrogationTarget2D` (uno por NPC).
    - El `HeaderText` del `CaseDecisionPanel` (`Scenes/UI/CaseDecisionPanel.tscn`): sus botones leen los finales del caso.
    - Si un objetivo es `ReconstructScene`, mira `Case02Test.tscn`: necesita `ReconstructionUI` y `CaseReconstructionBinder`, o el caso se queda parado antes de la decisión.
+   - **Los cables del `CaseController`.** Unos 15 nodos llevan `CaseController = NodePath("…/Case03_Runtime/CaseController")`: si renombras `Case03_Runtime`, cambia todas esas rutas (`grep -n Case03_Runtime` en la escena nueva). Conserva las líneas `[editable path="…"]` del final: sin ellas, guardar la escena en el editor borra los cables del `DecisionPanel` y del interrogatorio. Al probarla, ninguna línea `has no CaseController wired` (ver [[cases]], «Cómo llega cada nodo a su `CaseController`»).
 8. **Registrar en el Lobby:** en `godot/Data/Lobby/LobbyCaseRegistry.tres`, añade al array `Cases` un `LobbyCaseEntryData` con tu `CaseData` y `AlwaysAvailable = false`. Añade sus shards a `RuneShardCatalog.tres`.
 9. **Probarlo:**
    - `ValidateData` y `godot --headless --path godot --quit-after 30 res://Scenes/Cases/CaseNNTest.tscn` sin líneas `ERROR`.
@@ -224,7 +225,7 @@ Una petición al LLM tarda segundos; mientras tanto la escena puede cambiar y el
 
 Si un script que referencia hijos de un canvas de escena (labels, botones) vive en el autoload `LobbyController` o en un `CaseController` persistido, al cambiar de escena el canvas se libera y el script se queda con referencias a nodos muertos. **Regla:** separar estado persistente de UI local de escena. En el Lobby:
 - `LobbyController` es el autoload (`Scenes/System/LobbyController.tscn`): solo estado.
-- `LobbyUI` vive en el `LobbyCanvas` de `Scenes/Lobby.tscn` y busca `LobbyController.Active` en `_EnterTree`.
+- `LobbyUI` vive en el `LobbyCanvas` de `Scenes/Lobby.tscn` y llega al autoload con `LobbyController.Resolve(this)`.
 
 Descubierto en Unity por review adversarial (2026-07-13), con `DontDestroyOnLoad`; en Godot el autoload tiene el mismo riesgo.
 

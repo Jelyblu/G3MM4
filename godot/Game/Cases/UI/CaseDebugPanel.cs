@@ -46,7 +46,7 @@ namespace G3MM4.Game.Cases.UI
 
         public override void _EnterTree()
         {
-            Controller ??= CaseController.Active;
+            Controller = CaseController.Resolve(this, Controller);
             if (StartCaseButton != null) StartCaseButton.Pressed += StartCase;
             if (CompleteObjectiveButton != null) CompleteObjectiveButton.Pressed += CompleteObjective;
             Bind();

@@ -19,7 +19,7 @@ namespace G3MM4.Game.Cases
 
         public override void _EnterTree()
         {
-            CaseController ??= SceneQuery.FindFirst<CaseController>(GetTree());
+            CaseController = CaseController.Resolve(this, CaseController);
             InterrogationUI ??= SceneQuery.FindFirst<InterrogationGameUI>(GetTree());
             if (InterrogationUI == null) return;
             InterrogationUI.InterrogationSucceeded += HandleSuccess;
@@ -36,8 +36,7 @@ namespace G3MM4.Game.Cases
         private void HandleSuccess(NPCProfile npc)
         {
             // The interrogation UI can outlive the case scene, so the controller may be gone.
-            if (CaseController == null || !IsInstanceValid(CaseController))
-                CaseController = CaseController.Active;
+            CaseController = CaseController.Resolve(this, CaseController);
             if (CaseController == null) return;
 
             if (npc != null)

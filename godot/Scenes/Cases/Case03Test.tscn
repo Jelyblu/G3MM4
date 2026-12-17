@@ -141,8 +141,9 @@ CaseData = ExtResource("10_r")
 StartOnAwake = true
 PersistAcrossScenes = false
 
-[node name="LobbyReturnBridge" type="Node" parent="Case03_Runtime"]
+[node name="LobbyReturnBridge" type="Node" parent="Case03_Runtime" node_paths=PackedStringArray("CaseController")]
 script = ExtResource("14_r")
+CaseController = NodePath("../CaseController")
 ReturnDelaySeconds = 5.0
 
 [node name="Case03_HollowayGate" type="Node" parent="." node_paths=PackedStringArray("CaseController")]
@@ -155,7 +156,11 @@ Status = "Talk to Foreman Holloway"
 [node name="Case03Interrogation" parent="." instance=ExtResource("17_r")]
 
 
-[node name="InterrogationUI" parent="Case03Interrogation"]
+[node name="CaseInterrogationBinder" parent="Case03Interrogation" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../Case03_Runtime/CaseController")
+
+[node name="InterrogationUI" parent="Case03Interrogation" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../Case03_Runtime/CaseController")
 NpcProfile = ExtResource("16_r")
 AllowExitAfterFirstResponse = true
 
@@ -684,6 +689,15 @@ Label = NodePath("../Objective")
 [node name="DecisionPanel" parent="Case03_Canvas/Canvas" instance=ExtResource("28_r")]
 HeaderText = "Decide what happens to the furnace"
 
+[node name="Visibility" parent="Case03_Canvas/Canvas/DecisionPanel" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../../../Case03_Runtime/CaseController")
+
+[node name="PickEnding" parent="Case03_Canvas/Canvas/DecisionPanel/DecisionRow/End_0" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../../../../../Case03_Runtime/CaseController")
+
+[node name="PickEnding" parent="Case03_Canvas/Canvas/DecisionPanel/DecisionRow/End_1" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../../../../../Case03_Runtime/CaseController")
+
 [node name="World" type="Node2D" parent="."]
 
 
@@ -906,3 +920,5 @@ CaseController = NodePath("../Case03_Runtime/CaseController")
 InferenceEngine = NodePath("../Case03Interrogation/GemmaEngine")
 
 [editable path="Case03Interrogation"]
+
+[editable path="Case03_Canvas/Canvas/DecisionPanel"]

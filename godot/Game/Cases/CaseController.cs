@@ -2,7 +2,6 @@ using System;
 using G3MM4.Cases;
 using G3MM4.Game.Interrogation;
 using G3MM4.Game.Shards;
-using G3MM4.Game.Shared;
 using Godot;
 
 namespace G3MM4.Game.Cases
@@ -11,8 +10,8 @@ namespace G3MM4.Game.Cases
     /// Runs one case: its progress (<see cref="State"/>), the shards found so far
     /// (<see cref="Inventory"/>) and the events every case system listens to.
     /// With <see cref="PersistAcrossScenes"/> it moves itself under the tree root,
-    /// Godot's DontDestroyOnLoad, so the Room 404 scene finds the same case through
-    /// <see cref="Active"/>; a second persistent controller frees itself.
+    /// Godot's DontDestroyOnLoad, so the Room 404 scene reaches the same case through
+    /// <see cref="Resolve"/>; a second persistent controller frees itself.
     /// </summary>
     [GlobalClass]
     public partial class CaseController : Node
@@ -39,23 +38,16 @@ namespace G3MM4.Game.Cases
 
         private bool _discarded;
 
-        public static CaseController Active
-        {
-            get
-            {
-                if (s_activeController != null && IsInstanceValid(s_activeController))
-                    return s_activeController;
-
-                s_activeController = SceneQuery.FindFirst<CaseController>(Engine.GetMainLoop() as SceneTree);
-                return s_activeController;
-            }
-        }
+        // A second persistent copy (the case scene reloaded while its controller lives on under the
+        // root). Checked from the static, not _discarded, because wired nodes may resolve before
+        // this copy's _EnterTree runs.
+        private bool IsSuperseded => _discarded || (PersistAcrossScenes && s_activeController != null
+            && IsInstanceValid(s_activeController) && s_activeController != this);
 
         // Awake. _EnterTree runs again after the move to the root, so every step is idempotent.
         public override void _EnterTree()
         {
-            if (PersistAcrossScenes && s_activeController != null && IsInstanceValid(s_activeController)
-                && s_activeController != this)
+            if (IsSuperseded)
             {
                 _discarded = true;
                 QueueFree();
@@ -64,6 +56,7 @@ namespace G3MM4.Game.Cases
 
             if (PersistAcrossScenes)
                 s_activeController = this;
+            CaptureHomeScene();
 
             if (StartOnAwake && CaseData != null && !State.IsStarted)
                 StartCase(CaseData);

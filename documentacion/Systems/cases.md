@@ -13,7 +13,7 @@ Orquesta el ciclo de vida de un caso de detective: desde el briefing inicial has
 
 ## Contrato público
 
-- **`CaseController`** ([`godot/Game/Cases/CaseController.cs`](../../godot/Game/Cases/CaseController.cs)) — nodo singleton por escena. Con `PersistAcrossScenes` se mueve bajo la raíz del árbol (`GetTree().Root`) para sobrevivir al cambio de escena; un segundo controlador persistente se libera solo. Exports: `CaseData`, `StartOnAwake`, `PersistAcrossScenes`. Estado propio en `State` (`CaseRuntimeState`), inventario en `Inventory` (`RuneShardInventory`). Acceso global: `CaseController.Active`.
+- **`CaseController`** ([`godot/Game/Cases/CaseController.cs`](../../godot/Game/Cases/CaseController.cs)) — nodo singleton por escena. Con `PersistAcrossScenes` se mueve bajo la raíz del árbol (`GetTree().Root`) para sobrevivir al cambio de escena; un segundo controlador persistente se libera solo. Exports: `CaseData`, `StartOnAwake`, `PersistAcrossScenes`. Estado propio en `State` (`CaseRuntimeState`), inventario en `Inventory` (`RuneShardInventory`). Ningún nodo lo busca por su cuenta: lo recibe por un export cableado en la escena o por `CaseController.Resolve` (ver [Cómo llega cada nodo a su `CaseController`](#cómo-llega-cada-nodo-a-su-casecontroller)).
 
   API principal:
   ```csharp
@@ -48,7 +48,7 @@ Orquesta el ciclo de vida de un caso de detective: desde el briefing inicial has
 World scene (Case01Test.tscn)               Room 404 scene (Case01Room404.tscn)
 ──────────────────────────────              ─────────────────────────────
 CaseController (persistido en la raíz)      Room404SceneController
-  ├── CaseRuntimeState                        └── uses CaseController.Active
+  ├── CaseRuntimeState                        └── CaseController.Resolve (fallback de diseño)
   ├── RuneShardInventory                          + Room404EidolonSession
   ├── CaseData (ref)                              + Room404DecisionFlow
   └── events → subscribers:                       + Room404TextBuilder
@@ -132,6 +132,30 @@ El orden lo define `CaseData.Objectives`. `CompleteCurrentObjective()` avanza al
 - **Hacia abajo**: [[shards]] (RuneShard, RuneShardInventory), [[interrogation]] Data (NPCProfile), Cases/Data (CaseData).
 - **Terceros**: solo Godot.
 
+### Cómo llega cada nodo a su `CaseController`
+
+**Regla (2026-12-16):** las dependencias se exportan y se cablean. Cada nodo que usa un caso tiene `[Export] public CaseController CaseController` (en `CaseDebugPanel` se llama `Controller`), y la escena lo apunta al controlador con un `NodePath`. Para nodos de una escena instanciada (`CaseHUD`, `CaseDecisionPanel`, `InferenceEngine`) el cable va en la escena del caso, como override del nodo interno (`[node name="PickEnding" parent="…/DecisionRow/End_0" node_paths=…]`), **y esa instancia lleva `[editable path="…"]` al final del `.tscn`** (hijos editables). Sin la marca, el override carga bien pero el editor no lo vuelve a escribir al guardar, y el cable se pierde en silencio. Hoy la llevan `CaseHUD`, los `DecisionPanel` y las instancias de `InferenceEngine.tscn` de cada caso.
+
+`CaseController.Resolve(this, CaseController)` ([`CaseController.Resolve.cs`](../../godot/Game/Cases/CaseController.Resolve.cs)) es la **única** búsqueda: devuelve el export si es válido y no es una copia descartada, y si no, el caso en curso. `Active` es privado. Los drivers de prueba de `Diagnostics/`, que observan el caso que esté corriendo, usan `CaseController.RunningForDiagnostics`; es `internal`, pero eso no protege nada (todo `godot/Game` es un solo ensamblado), así que **la regla es el grep**: `grep -rn 'RunningForDiagnostics' godot/Game` solo debe encontrar archivos de `Diagnostics/`.
+
+**El fallback solo vale para una escena cargada después de la del caso** que comparte su controlador persistido. Hay dos casos, los dos del Caso 01:
+
+1. La Habitación 404 (`Case01Room404.tscn`) no contiene el controlador del Caso 01 y por tanto no puede cablearlo:
+
+| Nodo en `Case01Room404.tscn` | Script |
+|---|---|
+| `Room404_Canvas/Room404_Runtime` | `Room404SceneController` |
+| `EidolonInterrogation/InterrogationUI` | `InterrogationGameUI` |
+| `EidolonInterrogation/CaseInterrogationBinder` | `CaseInterrogationBinder` |
+
+2. «Volver» desde la Habitación 404 recarga `Case01Test.tscn` con el controlador original aún vivo bajo la raíz. El `Case01_Runtime` recién cargado es una copia que se descarta a sí misma, y todos los cables de la escena apuntan a ella. `Resolve` rechaza esa copia (aunque siga siendo válida hasta el final del frame, e incluso si el nodo pregunta antes de que la copia entre al árbol) y devuelve el caso en curso. Aquí el aviso de cable ausente no puede saltar: la escena de origen del controlador ya no existe. Lo cubre `Case01FlowTest` («the reloaded banner shows the live objective»).
+
+`Resolve` lo distingue solo: el controlador recuerda la escena donde se creó (su `Owner` de más arriba, que existe desde que se instancia la escena, antes de cualquier `_EnterTree`; así no depende del orden de los nodos), y si el nodo que pide está dentro de esa escena (todavía viva) es que faltó el cable. Entonces avisa **una vez por nodo** con `GD.PushWarning("[CaseController] '<ruta>' (<tipo>) has no CaseController wired…")` y devuelve igualmente el caso en curso, para no romper la partida. Si ese aviso sale en una ejecución, hay que cablear el nodo, no silenciar el aviso. Los avisos se cuentan en `CaseController.UnwiredWarnings`, y `Case01FlowTest`, `Case02FlowTest`, `Case03FlowTest` y `CaseSystemsTest` fallan si no es 0.
+
+Fuera de un caso (`InterrogationLiveCheck`, una escena de UI suelta) `Resolve` devuelve `null` sin avisar: no hay nada que cablear.
+
+Relacionado: [[lobby]] (`LobbyController.Resolve`, la misma regla para el autoload), [[inference]] (`InferenceEngineBase.Find`, el modelo de esta función), [[interrogation]], [[detective-communicator]].
+
 ## Estado de implementación
 
 | Componente | Estado | Notas |
@@ -151,7 +175,7 @@ El orden lo define `CaseData.Objectives`. `CompleteCurrentObjective()` avanza al
 | Escenas | ✅ | `godot/Scenes/Cases/Case01Test.tscn`, `Case01Room404.tscn`, `Case02Test.tscn`, `Case03Test.tscn`. |
 | Pruebas de recorrido | ✅ | `Scenes/Test/Case01FlowTest.tscn`, `Case02FlowTest.tscn`, `Case03FlowTest.tscn` (`-- --quit-when-done`, Ollama en vivo, ranura 91): Lobby → caso → final → Lobby. Los interrogatorios que no llegan a cooperación total se fuerzan por el camino del binder y lo imprimen (`FORCED`). `CaseSystemsTest.tscn` prueba briefing, escaneo y comentario de Marius. |
 | Persistencia entre partidas (save) | 🟡 | El progreso del caso en curso no se guarda; al terminarlo, el Lobby guarda finales y shards (ver [[lobby]]). |
-| Múltiples casos activos | 🔴 | Un `CaseController.Active` global. Cambiar requiere refactor. |
+| Múltiples casos activos | 🔴 | Solo puede haber un controlador persistido a la vez, y la Habitación 404 lo comparte por `Resolve`. Los nodos de las escenas de caso ya no dependen de eso: llevan su controlador cableado. |
 
 ## Diferencias con Unity
 
@@ -168,6 +192,7 @@ Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md) (filas de 
   - **Case03 registrado y jugable.** En Unity solo existían el seeder y los builders, sin correr. En Godot tiene datos, escena, entrada en el registro del Lobby y en el catálogo de shards, y un `CaseInterestInput2D` (sin él no se podían escanear los shards).
   - **Escenas jugables.** Case02 y Case03 recibieron `CaseInterestInspectionUI`, `DetectiveCommunicatorUI` y `CaseInterestInput2D`, que en Unity dependían de menús o pasos manuales (en Case03 el escaneo no mostraba tarjeta, el mensaje de la puerta de Holloway no llegaba a ningún sitio y el briefing no tenía ENTENDIDO); Case01 recibió `DetectiveCommunicatorUI` y un `LobbyReturnBridge`.
   - **El guardia gana el clic.** En Unity `CaseInterestInput2D` y `CaseGuardInterrogationTarget2D` leían la misma pulsación cada uno por su lado, en orden indefinido. El colisionador de Aegis-7 se solapa con las copas de la barra: un clic abría el interrogatorio y volvía a escanear la copa, y su tarjeta tapaba el interrogatorio. En Godot, si un guardia que puede empezar su interrogatorio está bajo la pulsación, el objeto no se escanea. Lo cubre `Case01FlowTest`.
+  - **Dependencias cableadas.** En Unity cualquier script podía leer `CaseController.Active`, y varias escenas dependían de eso sin que se viera (el `LobbyReturnBridge` de cada caso, los botones de final, el banner del `CaseHUD`, el interrogatorio de Case01 y Case03). En Godot todos llevan el export cableado y la búsqueda global queda en `Resolve`, que avisa si un nodo de la escena del caso no está cableado (ver arriba).
   - **Controlador persistente.** `LobbyReturnBridge` libera el `CaseController` persistido al volver al Lobby; en Unity seguía vivo y `Active`, y al volver a entrar el caso nuevo se destruía a sí mismo.
 - La cámara traduce el tamaño ortográfico de Unity a zoom con `CameraFollow2D.OrthographicSize`; el posprocesado de Case01 está activo (en Unity la cámara quizá no lo mostraba).
 - El bloom del hotel es el glow de Godot sobre el búfer 2D sin HDR (`hdr_2d` apagado), aunque URP tenía HDR. Con `hdr_2d = true` (probado el 16-dic-2026) el vestíbulo queda a un 40 % de su brillo medio, porque luces y ajustes se igualaron en LDR; se queda apagado.

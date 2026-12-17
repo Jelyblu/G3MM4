@@ -60,7 +60,7 @@ namespace G3MM4.Game.Lobby.UI
         {
             if (_controller == null)
             {
-                _controller = LobbyController.Active;
+                _controller = LobbyController.Resolve(this);
                 if (_controller != null) _controller.StateChanged += OnStateChanged;
             }
             Refresh();
