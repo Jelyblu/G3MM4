@@ -32,6 +32,8 @@ ReconstructionGameUI                     ReconstructionTokenizer   (palabras, no
   └── TranslationTracerTimer             ReconstructionFeedbackText (línea de simulación y veredicto)
 ```
 
+Las fichas (`WordTile.tscn`) son las del decodificador ([[translation]]): desde el 2026-12-17 llevan su estilo (borde cian, fondo oscuro, raya dorada, Rajdhani Bold) y el veredicto tiñe también el fondo, no solo el borde de 2 px.
+
 El evaluador compara contra la frase objetivo y cada variante, elige la coincidencia exacta o la más cercana y marca en verde/rojo cada posición. Las palabras trampa usadas se listan en el veredicto. Tras un fallo las fichas quedan donde estaban para corregir; al agotar intentos o tiempo, `Retry` vuelve a barajar.
 
 ## Dependencias

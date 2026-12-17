@@ -115,7 +115,6 @@ AllowExitAfterFirstResponse = true
 visible = false
 
 [node name="Case03_TranslationUI" parent="." instance=ExtResource("23_r")]
-layer = 60
 HideCanvasOnReady = true
 
 [node name="Case03_Canvas" type="CanvasLayer" parent="."]

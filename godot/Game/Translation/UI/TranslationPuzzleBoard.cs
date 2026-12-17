@@ -35,6 +35,7 @@ namespace G3MM4.Game.Translation.UI
         {
             _answerZone?.Clear();
             _bankZone?.Clear();
+            ClearSlots();
         }
 
         public void Show(TranslationPuzzle puzzle)
@@ -48,14 +49,19 @@ namespace G3MM4.Game.Translation.UI
             if (_answerSlotsZone == null || _wordSlotScene == null || puzzle.correct_words == null)
                 return;
 
+            ClearSlots();
+            for (int i = 0; i < puzzle.correct_words.Length; i++)
+                _answerSlotsZone.AddChild(_wordSlotScene.Instantiate());
+        }
+
+        private void ClearSlots()
+        {
+            if (_answerSlotsZone == null) return;
             foreach (Node child in NodeChildren.Of(_answerSlotsZone))
             {
                 _answerSlotsZone.RemoveChild(child);
                 child.QueueFree();
             }
-
-            for (int i = 0; i < puzzle.correct_words.Length; i++)
-                _answerSlotsZone.AddChild(_wordSlotScene.Instantiate());
         }
 
         private void PopulateWordBank(TranslationPuzzle puzzle)

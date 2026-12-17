@@ -124,7 +124,6 @@ CaseController = NodePath("../../Case02_Runtime")
 visible = false
 
 [node name="Case02_TranslationUI" parent="." instance=ExtResource("translation")]
-layer = 60
 HideCanvasOnReady = true
 
 [node name="Case02_ReconstructionUI" parent="." instance=ExtResource("recon")]

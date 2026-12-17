@@ -42,14 +42,26 @@ namespace G3MM4.Game.Translation.UI
             else if (what == NotificationDraw && _background != null) DrawStyleBox(_background, new Rect2(Vector2.Zero, Size));
         }
 
-        public override Vector2 _GetMinimumSize()
+        public override Vector2 _GetMinimumSize() => new(0, HeightFor(Size.X, CountCells()));
+
+        /// <summary>
+        /// The height this zone needs at <paramref name="width"/>, counting hidden children too
+        /// (a tile hides while dragged), so a layout fitted with it does not jump mid-drag.
+        /// </summary>
+        public float HeightForWidth(float width)
         {
-            if (!_fitHeight) return new Vector2(0, _minHeight);
-            int count = CountCells();
-            int columns = ColumnsFor(Size.X);
-            int rows = Mathf.CeilToInt(count / (float)columns - 0.001f);
+            int count = 0;
+            foreach (Node child in NodeChildren.Of(this))
+                if (child is Control c && !c.TopLevel) count++;
+            return HeightFor(width, count);
+        }
+
+        private float HeightFor(float width, int count)
+        {
+            if (!_fitHeight) return _minHeight;
+            int rows = Mathf.CeilToInt(count / (float)ColumnsFor(width) - 0.001f);
             float preferred = _padding.Z + _padding.W + _cellSize.Y * rows + _spacing.Y * (rows - 1);
-            return new Vector2(0, Mathf.Max(_minHeight, preferred));
+            return Mathf.Max(_minHeight, preferred);
         }
 
         private void Relayout()

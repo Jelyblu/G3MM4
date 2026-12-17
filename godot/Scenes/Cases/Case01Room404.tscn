@@ -146,7 +146,6 @@ visible = false
 offset_bottom = -340.0
 
 [node name="TranslationUI" parent="." instance=ExtResource("20_r")]
-layer = 60
 HideCanvasOnReady = true
 
 [node name="Room404_Runtime" parent="Room404_Canvas" node_paths=PackedStringArray("EidolonInterrogationUI")]
