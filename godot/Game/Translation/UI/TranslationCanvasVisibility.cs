@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using G3MM4.Game.Shared;
+using G3MM4.Game.Shared.UI;
 
 namespace G3MM4.Game.Translation.UI
 {
@@ -9,7 +10,7 @@ namespace G3MM4.Game.Translation.UI
     /// unblocks everything at once (Unity used a CanvasGroup for that). Showing
     /// it also re-shows the content tree, because in Unity someone had turned
     /// MainPanel off by hand and the decoder opened empty; children whose
-    /// visibility is driven by code (ResultPanel, *_Template) are left alone.
+    /// visibility is driven by code (ResultPanel, *_Template, the waiting line) are left alone.
     /// </summary>
     public sealed class TranslationCanvasVisibility
     {
@@ -50,8 +51,9 @@ namespace G3MM4.Game.Translation.UI
             string name = node.Name;
             if (Array.IndexOf(SelfManagedChildren, name) >= 0) return;
             if (name.EndsWith("_Template", StringComparison.Ordinal)) return;
-            // Tiles hide themselves while dragged and translate buttons while not hovered.
-            if (node is WordTile || node is TranslatableTextButton) return;
+            // Tiles hide themselves while dragged, translate buttons while not hovered, and the
+            // waiting line shows only while a request runs.
+            if (node is WordTile || node is TranslatableTextButton || node is ThinkingIndicator) return;
             if (node is CanvasItem item && !item.Visible) item.Visible = true;
             foreach (Node child in NodeChildren.Of(node))
                 ActivateBranch(child);

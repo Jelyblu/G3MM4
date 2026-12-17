@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="18_ColorTint"]
 [ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="19_HoverScale"]
 [ext_resource type="Script" path="res://Game/Translation/UI/DecoderLayoutFrame.cs" id="20_LayoutFrame"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ThinkingIndicator.tscn" id="21_Thinking"]
 
 [sub_resource type="FontVariation" id="FontVariation_display_sp1"]
 base_font = ExtResource("8_Cinzel-Bold")
@@ -80,7 +81,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="TranslationUI" type="CanvasLayer" node_paths=PackedStringArray("InferenceEngine", "TitleLabel", "SourceLabel", "SourceCaption", "LayoutFrame", "StatusLabel", "ResultLabel", "SolutionLabel", "AnswerZone", "BankZone", "AnswerSlotsZone", "CheckBtn", "NewBtn", "CloseBtn", "RetryBtn", "ResultNewBtn", "ResultCloseBtn", "ResultPanel", "TracerBar")]
+[node name="TranslationUI" type="CanvasLayer" node_paths=PackedStringArray("InferenceEngine", "TitleLabel", "SourceLabel", "SourceCaption", "LayoutFrame", "StatusLabel", "ResultLabel", "SolutionLabel", "AnswerZone", "BankZone", "AnswerSlotsZone", "CheckBtn", "NewBtn", "CloseBtn", "RetryBtn", "ResultNewBtn", "ResultCloseBtn", "ResultPanel", "SignalWaiting", "WaitingDimmed", "TracerBar")]
 layer = 250
 script = ExtResource("1_TranslationG")
 Topic = 4
@@ -102,6 +103,8 @@ RetryBtn = NodePath("MainPanel/ResultPanel/ResultCard/ResultButtons/RetryButton"
 ResultNewBtn = NodePath("MainPanel/ResultPanel/ResultCard/ResultButtons/ResultNewButton")
 ResultCloseBtn = NodePath("MainPanel/ResultPanel/ResultCard/ResultButtons/ResultCloseButton")
 ResultPanel = NodePath("MainPanel/ResultPanel")
+SignalWaiting = NodePath("MainPanel/LayoutFrame/Layout/SourceArea/SignalWaiting")
+WaitingDimmed = [NodePath("MainPanel/LayoutFrame/Layout/AssembleLabel"), NodePath("MainPanel/LayoutFrame/Layout/AnswerArea"), NodePath("MainPanel/LayoutFrame/Layout/BankLabel"), NodePath("MainPanel/LayoutFrame/Layout/WordBank")]
 WordTileScene = ExtResource("2_WordTile")
 WordSlotScene = ExtResource("3_WordSlot")
 TracerBar = NodePath("MainPanel/TracerBar")
@@ -280,6 +283,20 @@ text_overrun_behavior = 3
 script = ExtResource("15_AutoSize")
 MinFontSize = 16
 MaxFontSize = 28
+
+[node name="SignalWaiting" parent="MainPanel/LayoutFrame/Layout/SourceArea" instance=ExtResource("21_Thinking")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 22.0
+offset_right = -48.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+Caption = "El cuervo desarma la señal en fragmentos"
 
 [node name="AssembleLabel" type="Label" parent="MainPanel/LayoutFrame/Layout"]
 layout_mode = 2

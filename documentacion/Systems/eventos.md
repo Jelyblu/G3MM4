@@ -332,9 +332,9 @@ Se lanza en: `godot/Game/Lobby/UI/ShardLoadoutRow.cs:31`
 
 ### `TranslationGameUI.PuzzleChecked`
 
-Declarado en `godot/Game/Translation/UI/TranslationGameUI.cs:29` · sistema [[translation]]
+Declarado en `godot/Game/Translation/UI/TranslationGameUI.cs:30` · sistema [[translation]]
 
-Se lanza en: `godot/Game/Translation/UI/TranslationGameUI.cs:110`, `godot/Game/Translation/UI/TranslationGameUI.cs:117`
+Se lanza en: `godot/Game/Translation/UI/TranslationGameUI.cs:112`, `godot/Game/Translation/UI/TranslationGameUI.cs:119`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -349,7 +349,7 @@ Se lanza en: `godot/Game/Translation/UI/TranslationTracerTimer.cs:64`
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
 | ReconstructionGameUI | `HandleTimeExpired` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:33` | `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:65` | ok |
-| TranslationGameUI | `OnTimeUp` | `godot/Game/Translation/UI/TranslationGameUI.cs:41` | `godot/Game/Translation/UI/TranslationGameUI.cs:67` | ok |
+| TranslationGameUI | `OnTimeUp` | `godot/Game/Translation/UI/TranslationGameUI.cs:42` | `godot/Game/Translation/UI/TranslationGameUI.cs:69` | ok |
 
 ## Señales del motor conectadas desde código
 
