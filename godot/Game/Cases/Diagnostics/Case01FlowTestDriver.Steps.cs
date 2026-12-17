@@ -17,8 +17,8 @@ namespace G3MM4.Game.Cases.Diagnostics
 
         private async Task<bool> PlayCase01()
         {
-            if (!await WaitUntil(() => CaseController.Active != null)) return false;
-            _controller = CaseController.Active;
+            if (!await WaitUntil(() => CaseController.RunningForDiagnostics != null)) return false;
+            _controller = CaseController.RunningForDiagnostics;
             var inspection = FindInScene<CaseInterestInspectionUI>();
             var engine = InferenceEngineBase.Find(inspection, inspection.InferenceEngine);
             if (!await WaitUntil(() => engine.State is ModelLoadState.Ready or ModelLoadState.Failed)) return false;
@@ -122,10 +122,12 @@ namespace G3MM4.Game.Cases.Diagnostics
 
         private async Task<bool> PlayRoom404()
         {
-            Check(CaseController.Active == _controller, "the same CaseController reaches Room 404");
+            Check(CaseController.RunningForDiagnostics == _controller, "the same CaseController reaches Room 404");
             Check(_controller.Inventory.DiscoveredShards.Count == 8, "its shards survive the scene change");
             var room = FindInScene<Room404SceneController>();
             if (!Check(room != null, "Room 404 has its controller")) return false;
+            if (!await ReturnFromRoom404AndReenter(room)) return false;
+            room = FindInScene<Room404SceneController>();
             await Frames(60);
             await Shot("room404.png");
 
