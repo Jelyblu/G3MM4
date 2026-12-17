@@ -32,6 +32,7 @@ namespace G3MM4.Game.Translation.UI
             _cts?.Cancel();
             _tracer.Stop();
             _board.Clear();
+            _board.Interactive = false;
             _round.BeginLoading();
             _view.ShowLoading();
             _waitingShown = false;
@@ -109,19 +110,15 @@ namespace G3MM4.Game.Translation.UI
         private void ShowPuzzle(TranslationPuzzle puzzle)
         {
             _board.Clear();
+            _round.MaxWrongAttempts = MaxWrongAttempts;
+            _round.RevealFromWrongAttempt = RevealFromWrongAttempt;
             _view.ShowPuzzle(puzzle, _direction);
-            _tracer.StartCountdown(GetTimeLimit());
+            TimeLimit = TimeBudget().SecondsFor(puzzle, Difficulty);
+            _tracer.StartCountdown(TimeLimit);
             _board.Show(puzzle);
+            _board.Interactive = true;
             LayoutFrame?.Refit();
             _view.SetCheckEnabled(true);
         }
-
-        private float GetTimeLimit() => Difficulty switch
-        {
-            TranslationDifficulty.Easy => BaseTimeLimit * 1.5f,
-            TranslationDifficulty.Medium => BaseTimeLimit,
-            TranslationDifficulty.Hard => BaseTimeLimit * 0.7f,
-            _ => BaseTimeLimit
-        };
     }
 }

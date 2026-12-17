@@ -90,7 +90,7 @@ namespace G3MM4.Game.Translation.Diagnostics
             var p = TranslationUi.CurrentPuzzle;
             GD.Print($"[TranslationLiveCheck] {label} in {clock.Elapsed.TotalSeconds:0.0} s\n  source: {p.source_text}\n" +
                      $"  answer: {string.Join(" ", p.correct_words)}\n  distractors: {string.Join(", ", p.distractor_words)}\n" +
-                     $"  bank tiles: {TranslationUi.BankZone.GetTiles().Count}, slots: {TranslationUi.AnswerSlotsZone?.GetChildCount()}");
+                     $"  bank tiles: {TranslationUi.BankZone.GetTiles().Count}, slots: {TranslationUi.AnswerSlots.Count}, time: {TranslationUi.TimeLimit:0} s");
             if (expectedSource != null && p.source_text != expectedSource)
             {
                 GD.PrintErr($"[TranslationLiveCheck] {label}: source changed to \"{p.source_text}\"");
@@ -104,10 +104,11 @@ namespace G3MM4.Game.Translation.Diagnostics
                 var tile = TranslationUi.BankZone.GetTiles().Find(t => string.Equals(t.Word, word, StringComparison.OrdinalIgnoreCase));
                 if (tile == null) { GD.PrintErr($"[TranslationLiveCheck] {label}: no tile for \"{word}\""); return 1; }
                 // The first word goes through a real mouse drag so _GetDragData/_DropData are exercised.
-                if (i > 0) { tile.AcceptDrop(TranslationUi.AnswerZone); continue; }
-                await MouseDrag(tile, TranslationUi.AnswerZone);
+                var slot = TranslationUi.AnswerSlots[i];
+                if (i > 0) { tile.AcceptDrop(slot); continue; }
+                await MouseDrag(tile, slot);
                 if (!IsInstanceValid(this)) return 1;
-                if (tile.GetParent() != TranslationUi.AnswerZone || !tile.Visible)
+                if (tile.GetParent() != slot || !tile.Visible)
                 {
                     GD.PrintErr($"[TranslationLiveCheck] {label}: mouse drag of \"{word}\" did not land in the answer zone");
                     return 1;

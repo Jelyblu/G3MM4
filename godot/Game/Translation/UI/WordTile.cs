@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace G3MM4.Game.Translation.UI
@@ -7,6 +8,8 @@ namespace G3MM4.Game.Translation.UI
     /// Uses Godot's built-in drag and drop: the tile hides from its zone while
     /// dragged (Unity lifted it to the canvas root) and comes back if the drop
     /// misses, like Unity's ReturnToSaved. The root ColorRect is the border.
+    /// A press and release without a drag is a tap (<see cref="Tapped"/>): the board that
+    /// spawned the tile decides where it goes, so touch players never need a precise drag.
     /// </summary>
     [GlobalClass]
     public partial class WordTile : ColorRect
@@ -17,6 +20,11 @@ namespace G3MM4.Game.Translation.UI
 
         /// <summary>Group of the drag preview holder, so world-text scans skip the floating copy.</summary>
         public const string DragPreviewGroup = "word_tile_drag_preview";
+
+        /// <summary>Raised (deferred, so it may move the tile) when the tile is pressed and released without a drag.</summary>
+        public event Action<WordTile> Tapped;
+
+        [Export] public StringName TapAction { get; set; } = "pointer_press";
 
         [ExportGroup("UI References")]
         [Export] public ColorRect Bg { get; set; }
@@ -31,8 +39,13 @@ namespace G3MM4.Game.Translation.UI
 
         public string Word => WordLabel != null ? WordLabel.Text : "";
 
+        /// <summary>Fixed in place after a check: no drag, no tap, no hover.</summary>
+        public bool IsLocked => _locked;
+
         private bool _locked;
         private bool _dragging;
+        private bool _pressed;
+        private bool _flagged;
 
         public override void _EnterTree()
         {
@@ -76,8 +89,19 @@ namespace G3MM4.Game.Translation.UI
             SetDragPreview(holder);
 
             _dragging = true;
+            _pressed = false;
             Visible = false;
             return this;
+        }
+
+        public override void _GuiInput(InputEvent e)
+        {
+            if (_locked || !e.IsAction(TapAction)) return;
+            if (e.IsPressed()) { _pressed = true; return; }
+            if (!_pressed || _dragging) return;
+            _pressed = false;
+            AcceptEvent();
+            Callable.From(() => { if (IsInstanceValid(this) && !_locked) Tapped?.Invoke(this); }).CallDeferred();
         }
 
         public override void _Notification(int what)
@@ -90,12 +114,13 @@ namespace G3MM4.Game.Translation.UI
 
         private void OnPointerEnter()
         {
-            if (Bg != null && !_locked) Bg.Color = HoverBg;
+            if (Bg != null && !_locked && !_flagged) Bg.Color = HoverBg;
         }
 
         private void OnPointerExit()
         {
-            if (Bg != null && !_locked) Bg.Color = NormalBg;
+            _pressed = false;
+            if (Bg != null && !_locked && !_flagged) Bg.Color = NormalBg;
         }
 
         // ── Public helpers ─────────────────────────────────────────────
@@ -113,6 +138,9 @@ namespace G3MM4.Game.Translation.UI
             if (siblingIndex >= 0) newParent.MoveChild(this, Mathf.Min(siblingIndex, newParent.GetChildCount() - 1));
             Visible = true;
             Modulate = Colors.White;
+            // A moved tile is a new guess: drop the red flag of the last check, and the hover fill
+            // (a tap moves it away from under the pointer without a MouseExited).
+            if (!_locked) ResetVisual();
         }
 
         public void ReturnToSaved()
@@ -121,14 +149,22 @@ namespace G3MM4.Game.Translation.UI
             Modulate = Colors.White;
         }
 
-        public void ShowResult(bool correct)
+        /// <summary>Paints the verdict and locks the tile (no drags, no hover, drops fall through to the zone).</summary>
+        public void ShowResult(bool correct) => ShowVerdict(correct, true);
+
+        /// <summary>
+        /// Paints the verdict; a tile left unlocked keeps its red flag until it is moved, so the
+        /// player can fix it in place.
+        /// </summary>
+        public void ShowVerdict(bool correct, bool lockTile)
         {
             Color = correct ? CorrectColor : WrongColor;
             // A 2 px border alone is easy to miss on a full board; the fill carries the verdict too.
             if (Bg != null) Bg.Color = NormalBg.Lerp(Color, 0.3f);
-            // Lock after check: no drags, no hover, drops fall through to the zone.
-            _locked = true;
-            MouseFilter = MouseFilterEnum.Ignore;
+            _flagged = !lockTile;
+            _locked = lockTile;
+            _pressed = false;
+            MouseFilter = lockTile ? MouseFilterEnum.Ignore : MouseFilterEnum.Pass;
         }
 
         public void ResetVisual()
@@ -136,6 +172,7 @@ namespace G3MM4.Game.Translation.UI
             Color = BorderCyan;
             if (Bg != null) Bg.Color = NormalBg;
             _locked = false;
+            _flagged = false;
             MouseFilter = MouseFilterEnum.Pass;
         }
 

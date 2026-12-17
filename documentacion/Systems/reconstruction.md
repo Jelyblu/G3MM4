@@ -32,7 +32,7 @@ ReconstructionGameUI                     ReconstructionTokenizer   (palabras, no
   └── TranslationTracerTimer             ReconstructionFeedbackText (línea de simulación y veredicto)
 ```
 
-Las fichas (`WordTile.tscn`) son las del decodificador ([[translation]]): desde el 2026-12-17 llevan su estilo (borde cian, fondo oscuro, raya dorada, Rajdhani Bold) y el veredicto tiñe también el fondo, no solo el borde de 2 px.
+Las fichas (`WordTile.tscn`) son las del decodificador ([[translation]]): desde el 2026-12-17 llevan su estilo (borde cian, fondo oscuro, raya dorada, Rajdhani Bold) y el veredicto tiñe también el fondo, no solo el borde de 2 px. Desde el mismo día, un toque (clic sin arrastre) en una ficha la pasa al final de la otra zona (banco ↔ respuesta; `ReconstructionTileBoard.OnTileTapped`), para jugar sin arrastres precisos en táctil, y soltar en la segunda fila de la respuesta inserta en esa fila (antes `WordDropZone` solo comparaba la X y la metía en la primera; ver el post-mortem de [[translation]]). El decodificador ya no usa `WordDropZone` para su respuesta sino casillas (`WordSlot`); la reconstrucción sigue con la línea que se ordena.
 
 El evaluador compara contra la frase objetivo y cada variante, elige la coincidencia exacta o la más cercana y marca en verde/rojo cada posición. Las palabras trampa usadas se listan en el veredicto. Tras un fallo las fichas quedan donde estaban para corregir; al agotar intentos o tiempo, `Retry` vuelve a barajar.
 

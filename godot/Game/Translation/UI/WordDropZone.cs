@@ -5,9 +5,10 @@ using G3MM4.Game.Shared;
 namespace G3MM4.Game.Translation.UI
 {
     /// <summary>
-    /// Generic drop zone used for both the answer strip and the word bank.
+    /// Generic drop zone used for the word bank (and Reconstruction's answer line).
     /// Accepts <see cref="WordTile"/> nodes dragged onto it, including drops on
     /// its tiles, which pass the drop up because their mouse filter is Pass.
+    /// Taps (<see cref="WordTile.Tapped"/>) are handled by the board that spawned the tiles.
     /// </summary>
     [GlobalClass]
     public partial class WordDropZone : WordGridContainer
@@ -47,15 +48,18 @@ namespace G3MM4.Game.Translation.UI
             }
         }
 
-        // Unity compared against each child's pivot, the centre of the tile.
+        // The tile before which the pointer falls, reading the grid row by row: a drop on the second
+        // row used to compare only X against every tile and landed in the first row.
         private int GetInsertIndex(Vector2 globalPos)
         {
             int count = GetChildCount();
             for (int i = 0; i < count; i++)
             {
                 // The global rect carries the decoder's fit scale; Size alone does not.
-                if (GetChild(i) is Control c && globalPos.X < c.GetGlobalRect().GetCenter().X)
-                    return i;
+                if (GetChild(i) is not Control c || !c.Visible) continue;
+                Rect2 rect = c.GetGlobalRect();
+                if (globalPos.Y < rect.Position.Y) return i;
+                if (globalPos.Y <= rect.End.Y && globalPos.X < rect.GetCenter().X) return i;
             }
             return count;
         }

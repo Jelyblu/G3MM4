@@ -15,6 +15,14 @@ namespace G3MM4.Tests
             distractor_words = new[] { "temprano" },
         };
 
+        private static readonly string[] Right = { "el", "MENSAJERO", "llega", "tarde." };
+        private static readonly string[] Wrong = { "El", "temprano", "llega", "tarde." };
+
+        private static void FailOut(TranslationDecoderRound round)
+        {
+            for (int i = 0; i < 20 && round.IsSolving; i++) round.Check(Wrong);
+        }
+
         private static TranslationDecoderRound Solving(TranslationPuzzle puzzle = null)
         {
             var round = new TranslationDecoderRound();
@@ -85,15 +93,17 @@ namespace G3MM4.Tests
         }
 
         [Test]
-        public void WrongAnswer_CanBeRetried_RightAnswerCannot()
+        public void LastWrongAnswer_CanBeRetried_RightAnswerCannot()
         {
             var wrong = Solving();
-            Assert.IsTrue(wrong.Check(false));
+            FailOut(wrong);
             Assert.AreEqual(TranslationDecoderPhase.WrongAnswer, wrong.Phase);
             Assert.IsTrue(wrong.CanRetry);
+            Assert.IsTrue(wrong.Retry());
+            Assert.AreEqual(0, wrong.WrongAttempts, "a retry gives every attempt back");
 
             var right = Solving();
-            Assert.IsTrue(right.Check(true));
+            Assert.AreEqual(TranslationCheckOutcome.Decoded, right.Check(Right).Outcome);
             Assert.AreEqual(TranslationDecoderPhase.Decoded, right.Phase);
             Assert.IsFalse(right.CanRetry);
             Assert.IsFalse(right.Retry());
@@ -103,9 +113,9 @@ namespace G3MM4.Tests
         public void CheckAndTimeUp_OnlyCountOnce()
         {
             var round = Solving();
-            Assert.IsTrue(round.Check(true));
+            Assert.AreEqual(TranslationCheckOutcome.Decoded, round.Check(Right).Outcome);
             Assert.IsFalse(round.TimeUp());
-            Assert.IsFalse(round.Check(false));
+            Assert.AreEqual(TranslationCheckOutcome.Ignored, round.Check(Wrong).Outcome);
             Assert.AreEqual(TranslationDecoderPhase.Decoded, round.Phase);
         }
 
@@ -147,8 +157,8 @@ namespace G3MM4.Tests
                 case TranslationDecoderPhase.Idle: round.BeginLoading(); round.LoadFailed(); break;
                 case TranslationDecoderPhase.Loading: round.BeginLoading(); break;
                 case TranslationDecoderPhase.Solving: round.BeginLoading(); round.Start(Puzzle()); break;
-                case TranslationDecoderPhase.Decoded: Reach(round, TranslationDecoderPhase.Solving); round.Check(true); break;
-                case TranslationDecoderPhase.WrongAnswer: Reach(round, TranslationDecoderPhase.Solving); round.Check(false); break;
+                case TranslationDecoderPhase.Decoded: Reach(round, TranslationDecoderPhase.Solving); round.Check(Right); break;
+                case TranslationDecoderPhase.WrongAnswer: Reach(round, TranslationDecoderPhase.Solving); FailOut(round); break;
                 case TranslationDecoderPhase.TracedOut: Reach(round, TranslationDecoderPhase.Solving); round.TimeUp(); break;
             }
         }

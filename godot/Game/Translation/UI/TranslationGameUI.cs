@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using G3MM4.Game.Inference;
 using G3MM4.Game.Shared;
@@ -26,13 +27,22 @@ namespace G3MM4.Game.Translation.UI
         private readonly TranslationDecoderRound _round = new();
         private TranslationDirection _direction = TranslationDirection.EnglishToSpanish;
 
-        /// <summary>Raised after DECODE or time-out: the puzzle, its direction and whether the player got it right.</summary>
+        /// <summary>
+        /// Raised when a round ends (right DECODE, the last wrong one, or time-out): the puzzle, its
+        /// direction and whether the player got it right. A wrong DECODE that gives a hint raises nothing.
+        /// </summary>
         public event Action<TranslationPuzzle, TranslationDirection, bool> PuzzleChecked;
 
         /// <summary>The puzzle of the current round; null once the decoder is closed or a request failed.</summary>
         public TranslationPuzzle CurrentPuzzle => _round.Puzzle;
 
         public TranslationDecoderPhase Phase => _round.Phase;
+
+        /// <summary>Seconds the tracer gave the puzzle on the board (<see cref="TranslationTimeBudget"/>).</summary>
+        public float TimeLimit { get; private set; }
+
+        /// <summary>The answer slots of the puzzle on the board, in order.</summary>
+        public IReadOnlyList<WordSlot> AnswerSlots => _board?.Slots ?? Array.Empty<WordSlot>();
 
         // ── Lifecycle ────────────────────────────────────────────────────
 
@@ -51,7 +61,7 @@ namespace G3MM4.Game.Translation.UI
             _visibility.RepairContentTree();
             EnsureTextBinder();
 
-            _board = new TranslationPuzzleBoard(AnswerZone, BankZone, AnswerSlotsZone, WordTileScene, WordSlotScene);
+            _board = new TranslationPuzzleBoard(BankZone, AnswerSlotsZone, WordTileScene, WordSlotScene);
             _view = new TranslationDecoderView(this);
 
             _view.Reset();
@@ -102,20 +112,38 @@ namespace G3MM4.Game.Translation.UI
 
         // ── Result flow ─────────────────────────────────────────────────
 
+        // A wrong answer with attempts left is a hint and the tracer keeps running: the tension stays,
+        // but one misplaced word no longer costs the whole signal.
         private void OnCheck()
         {
             if (!_round.CanCheck) return;
-            _tracer.Stop();
-            bool allCorrect = TranslationAnswerEvaluator.Evaluate(_round.Puzzle, AnswerZone, BankZone);
-            _round.Check(allCorrect);
-            _view.ShowResult(_round);
-            PuzzleChecked?.Invoke(_round.Puzzle, _direction, allCorrect);
+            var puzzle = _round.Puzzle;
+            var check = _round.Check(_board.AnswerWords());
+            switch (check.Outcome)
+            {
+                case TranslationCheckOutcome.Incomplete:
+                    _view.ShowIncomplete(check.MissingSlots);
+                    return;
+                case TranslationCheckOutcome.Hint:
+                    _board.ApplyHint(check, puzzle.correct_words);
+                    _view.ShowHint(check);
+                    return;
+                case TranslationCheckOutcome.Decoded:
+                case TranslationCheckOutcome.Failed:
+                    _tracer.Stop();
+                    _board.Interactive = false;
+                    _board.PaintFinal(check.Matches, puzzle.correct_words);
+                    _view.ShowResult(_round, check.RightWordsWrongOrder);
+                    PuzzleChecked?.Invoke(puzzle, _direction, check.Outcome == TranslationCheckOutcome.Decoded);
+                    return;
+            }
         }
 
         private void OnTimeUp()
         {
             if (!_round.TimeUp()) return;
-            _view.ShowResult(_round);
+            _board.Interactive = false;
+            _view.ShowResult(_round, false);
             PuzzleChecked?.Invoke(_round.Puzzle, _direction, false);
         }
 

@@ -35,8 +35,10 @@ namespace G3MM4.Game.Translation.UI
         [Export] public Label StatusLabel { get; set; }
         [Export] public Label ResultLabel { get; set; }
         [Export] public Label SolutionLabel { get; set; }
-        [Export] public WordDropZone AnswerZone { get; set; }
+        /// <summary>Under the answer: how to move tiles at the start, then the hint after a wrong DESCIFRAR.</summary>
+        [Export] public Label HintLabel { get; set; }
         [Export] public WordDropZone BankZone { get; set; }
+        /// <summary>Holds one <see cref="WordSlot"/> per answer word, instanced from <see cref="WordSlotScene"/>.</summary>
         [Export] public Control AnswerSlotsZone { get; set; }
         [Export] public Button CheckBtn { get; set; }
         [Export] public Button NewBtn { get; set; }
@@ -58,10 +60,43 @@ namespace G3MM4.Game.Translation.UI
         [Export] public PackedScene WordTileScene { get; set; }
         [Export] public PackedScene WordSlotScene { get; set; }
 
+        [ExportGroup("Attempts")]
+        /// <summary>Wrong DESCIFRAR presses per round; each but the last gives a hint, the last ends the round.</summary>
+        [Export(PropertyHint.Range, "1,10,1")] public int MaxWrongAttempts { get; set; } = 4;
+        /// <summary>From this wrong attempt on, the hint also puts one right word in place.</summary>
+        [Export(PropertyHint.Range, "1,10,1")] public int RevealFromWrongAttempt { get; set; } = 2;
+
         [ExportGroup("Tracer Mechanic")]
         [Export] public ProgressBar TracerBar { get; set; }
-        [Export] public float BaseTimeLimit { get; set; } = 30f;
         [Export] public Color TimerSafeColor { get; set; } = new(0f, 1f, 1f);
         [Export] public Color TimerDangerColor { get; set; } = new(1f, 0f, 0f);
+
+        [ExportSubgroup("Time per signal (see TranslationTimeBudget)")]
+        [Export] public float TimeBaseSeconds { get; set; } = 15f;
+        [Export] public float TimePerWord { get; set; } = 6f;
+        [Export] public float TimePerLongWord { get; set; } = 2f;
+        [Export] public int LongWordLetters { get; set; } = 8;
+        [Export] public float TimePerDistractor { get; set; } = 2f;
+        [Export] public float ReadingTimePerChar { get; set; } = 0.1f;
+        [Export] public float EasyTimeMultiplier { get; set; } = 1.3f;
+        [Export] public float MediumTimeMultiplier { get; set; } = 1f;
+        [Export] public float HardTimeMultiplier { get; set; } = 0.8f;
+        [Export] public float MinTimeSeconds { get; set; } = 45f;
+        [Export] public float MaxTimeSeconds { get; set; } = 240f;
+
+        private TranslationTimeBudget TimeBudget() => new()
+        {
+            BaseSeconds = TimeBaseSeconds,
+            SecondsPerWord = TimePerWord,
+            SecondsPerLongWord = TimePerLongWord,
+            LongWordLetters = LongWordLetters,
+            SecondsPerDistractor = TimePerDistractor,
+            ReadingSecondsPerChar = ReadingTimePerChar,
+            EasyMultiplier = EasyTimeMultiplier,
+            MediumMultiplier = MediumTimeMultiplier,
+            HardMultiplier = HardTimeMultiplier,
+            MinSeconds = MinTimeSeconds,
+            MaxSeconds = MaxTimeSeconds,
+        };
     }
 }

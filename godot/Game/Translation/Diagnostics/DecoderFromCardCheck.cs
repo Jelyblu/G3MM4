@@ -13,7 +13,8 @@ namespace G3MM4.Game.Translation.Diagnostics
     /// <summary>
     /// Headless check (Scenes/Test/DecoderFromCardCheck.tscn) of the decoder opened from an
     /// inspection card, against live Ollama: «Traducir» on the card opens it on top; a traced-out
-    /// and a wrong round can be retried; every result can be closed (header ✕ included); closing
+    /// and a failed round can be retried; tiles move between slots and the bank by drag and tap, and
+    /// a wrong answer gives a hint (DecoderFromCardCheck.Board.cs); every result can be closed (header ✕ included); closing
     /// returns to the card and drops a request still running; a failed request leaves NUEVA SEÑAL
     /// usable (<see cref="FailingDecoder"/> runs on a StubEngine that never gives a puzzle); a
     /// 40-word signal fits and can be solved; Escape closes the decoder before a reconstruction
@@ -55,6 +56,8 @@ namespace G3MM4.Game.Translation.Diagnostics
 
         private async Task Run()
         {
+            _minTime = Decoder.MinTimeSeconds;
+            _maxTime = Decoder.MaxTimeSeconds;
             var engine = Decoder.InferenceEngine;
             if (!await WaitUntil(() => engine.State is ModelLoadState.Ready or ModelLoadState.Failed)) return;
             if (!Check(engine.State == ModelLoadState.Ready, $"Ollama is ready ({engine.LastError})")) return;
