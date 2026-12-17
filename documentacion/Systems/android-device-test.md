@@ -123,7 +123,7 @@ El APK pesa unos 166 MB (70 MB son `libgodot_android.so` y 22 MB `liblitertlm_jn
 - Por ahora corre en CPU. GPU necesita declarar `libOpenCL.so` y `libvndksupport.so` como librerías nativas opcionales en el manifest; se agrega si la CPU resulta lenta.
 - MediaPipe (`MediaPipeEngine`) queda en el repo como alternativa, sin uso en las escenas.
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 - El puente Java `Assets/Plugins/Android/LiteRtLmBridge.java` y `mainTemplate.gradle` → plugin de Godot v2 en Kotlin (`godot/android/plugins/`), con sus dependencias declaradas por el export plugin del addon. Hace falta Gradle build.
 - Los menús de Unity *G3MM4 > Test > Build Android Inference Test Scene* y *G3MM4 > Android > Check Android Setup* → la escena `AndroidInferenceTest.tscn` ya hecha y el menú *Proyecto > Herramientas > G3MM4: Check Android Setup*. IL2CPP no tiene equivalente.

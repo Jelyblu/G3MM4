@@ -9,7 +9,7 @@ summary: Punto de entrada a toda la documentación del proyecto — diseño, arq
 
 Este directorio contiene **toda la documentación viva** del proyecto: diseño de juego, arquitectura técnica, lore de mundo y estado de cada sistema. Está organizada para que cualquier colaborador (humano o agente) pueda orientarse sin releer todo el código.
 
-**El juego está en Godot 4.8 .NET (C#)**, en la carpeta `godot/` de la rama `godot`. Es un port 1:1 del proyecto Unity, que sigue en `main` como referencia. Las fichas de `Systems/` describen el código de Godot y terminan con una lista «Diferencias con Unity»; el detalle de cada pieza portada está en [`godot/PORTING-STATUS.md`](../godot/PORTING-STATUS.md) y las convenciones del port en [`godot/PORTING.md`](../godot/PORTING.md). Cómo compilar y probar: `CLAUDE.md` en la raíz.
+**El juego está en Godot 4.8 .NET (C#)**, en la carpeta `godot/` de la rama `godot`. Es un port 1:1 del proyecto Unity, que se quitó del repositorio el 16-dic-2026 (commit `b339a14`) y queda solo en el historial de git; ya no es la referencia. Las fichas de `Systems/` describen el código de Godot; sus listas de diferencias con Unity son historia del port. El detalle de cada pieza portada está en [`godot/PORTING-STATUS.md`](../godot/PORTING-STATUS.md) y las convenciones del port en [`godot/PORTING.md`](../godot/PORTING.md). Cómo compilar y probar: `CLAUDE.md` en la raíz.
 
 ## Mapa
 
@@ -18,8 +18,6 @@ Este directorio contiene **toda la documentación viva** del proyecto: diseño d
 | [`GDD.md`](GDD.md) | Game Design Document — visión de juego, mecánicas, principios de diseño | Antes de proponer una feature nueva o cambiar el bucle principal |
 | [`TDD.md`](TDD.md) | Technical Design Document — arquitectura general, módulos, roadmap técnico | Antes de tocar la arquitectura, mover carpetas, o cambiar la capa de inferencia |
 | [`AGENTS-godot-base.md`](AGENTS-godot-base.md) | Reglas de comportamiento para agentes de IA en el proyecto Godot | Todo agente lo lee **antes** de escribir código |
-| [`AGENTS-unity-base.md`](AGENTS-unity-base.md) | Las mismas reglas para Unity (plantilla general y proyecto de `main`) | Solo si trabajas en la rama `main` |
-| [`flujo-unity-cli.md`](flujo-unity-cli.md) | Unity CLI y MCP oficiales (proyecto Unity de `main`) | Solo para el proyecto Unity; en Godot, `CLAUDE.md` |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Cómo añadir NPCs / shards / casos / prompts / scripts / tests (`.tres`, `.tscn`, Core + tests) | Al empezar a añadir contenido nuevo |
 | [`Systems/`](Systems/) | Un documento por sistema técnico — estado actual, contratos, decisiones | Al tocar un sistema existente o crear uno nuevo |
 | [`Systems/inference.md`](Systems/inference.md) | Capa de LLM (Ollama/LiteRT-LM/MediaPipe/Stub + structured output) | Al añadir un DTO estructurado o cambiar engine |

@@ -72,7 +72,7 @@ TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 - **Hacia abajo**: [[inference]] `IInferenceEngine.GenerateResponseStreaming`; nodos `Label`, `TextureRect`/`SlicedImage`, `Button` y `AudioStreamPlayer` de Godot.
 - **Terceros**: ninguno.
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 - Prefab uGUI → escena `CaseInterestInspectionUI.tscn`: los layout groups son `VBoxContainer`/`HBoxContainer` con los mismos márgenes; los sprites 9-slice, `SlicedImage`; el auto-size de TMP, `AutoSizeLabel`; la cursiva, una `FontVariation` inclinada 0,35. El botón de cerrar tiñe con `ButtonColorTint`.
 - `Info` y `DetectiveComment` no recortan el texto (TMP estaba en modo Overflow).
@@ -91,6 +91,6 @@ TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 
 - Código: [`godot/Game/Cases/UI/CaseInterestInspectionUI.cs`](../../godot/Game/Cases/UI/CaseInterestInspectionUI.cs), escena `godot/Scenes/UI/CaseInterestInspectionUI.tscn`
 - Prompt builder: [`CaseInterestTextBuilder.BuildDetectivePrompt`](../../godot/Core/Cases/CaseInterestTextBuilder.cs) (tests en `godot/Tests/Cases/`)
-- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseInterestInspectionUI.cs`
+- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseInterestInspectionUI.cs`
 - Diseño: [[GDD]] §5.2 (Recolección de pistas) — el detective compañero como sistema de pistas integrado.
 - Sistemas: [[inference]], [[cases]], [[detective-communicator]] (reutiliza `DetectiveNarratorRequest`)

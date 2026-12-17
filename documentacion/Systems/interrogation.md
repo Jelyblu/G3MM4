@@ -83,7 +83,7 @@ InterrogationGameUI (242+210+84 lines)    InterrogationTurnContext (struct)
 
 - **2026-12-11** — Dificultad global elegida en el Lobby (Angi). Fácil = elegir entre 3 frases generadas por Gemma, Medio = banco de palabras, Difícil = chat libre. La ayuda comparte el motor del interrogatorio y espera a que esté libre: así no hace falta una segunda conexión a Ollama. En Unity se montaba con **G3MM4/UI/Add Interrogation Assist + Hack (safe)**; en Godot ya viene en las escenas de caso.
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 - La UI es una escena (`InterrogationUI.tscn`, raíz `CanvasLayer`) reproducida del prefab generado; no hay `InterrogationUISetup` ni menús de montaje.
 - `TMP_InputField` → `LineEdit`: Enter envía por `text_submitted`; el modo solo lectura de la dificultad Medio es `Editable = false`.
@@ -106,7 +106,7 @@ InterrogationGameUI (242+210+84 lines)    InterrogationTurnContext (struct)
 ## Referencias
 
 - Código: [`godot/Game/Interrogation/`](../../godot/Game/Interrogation/), [`godot/Core/Interrogation/`](../../godot/Core/Interrogation/); tests en `godot/Tests/Interrogation/`
-- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Interrogation/`
+- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Interrogation/`
 - Diseño: [[GDD]] §3.1 (Interrogatorios), §5.1 (duelo dialectal)
 - Contrato LLM: [[inference]]
 - Progresión de caso: [[cases]]

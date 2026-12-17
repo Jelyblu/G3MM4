@@ -62,7 +62,7 @@ El evaluador compara contra la frase objetivo y cada variante, elige la coincide
 - **2026-12-10** — Puzzles de autoría en vez de LLM. La gramática tiene una respuesta correcta y `gemma4:e2b` agrupa palabras de forma inconsistente (ver post-mortem de [[translation]]); el LLM queda para generar variantes más adelante.
 - **2026-12-10** — En Case02 la reconstrucción va después de los interrogatorios y antes de la decisión. Antes de ellos, `CaseRelevantObjectGate` la saltaría al avanzar hasta `InterrogateNpc`.
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 - Los menús de siembra, prefab y escena de prueba no existen: los puzzles se convirtieron desde el seeder y la UI y la escena de prueba son `.tscn`.
 - Una zona de respuesta vacía conserva su altura de diseño como mínimo. En Unity el ContentSizeFitter la colapsaba a 0 px y no se podía soltar la primera ficha. Efecto secundario: el banco es una caja fija con las fichas centradas en vertical.
@@ -79,6 +79,6 @@ El evaluador compara contra la frase objetivo y cada variante, elige la coincide
 ## Referencias
 
 - Código: `godot/Game/Reconstruction/`, `godot/Core/Reconstruction/`; tests en `godot/Tests/Reconstruction/`
-- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Reconstruction/`
+- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Reconstruction/`
 - Diseño (GDD): [[GDD]]#5.3
 - Caso: [[Case02/design]]

@@ -1,6 +1,8 @@
 # Porting G3MM4 from Unity to Godot: conventions
 
-Every agent porting a system follows this file. The Unity source stays in `Assets/` on this branch and is the reference: **port behavior 1:1**, including the quirks the Unity docs explain (`documentacion/Systems/*.md`, `CLAUDE.md` at the repo root). Do not redesign gameplay, prompts or texts while porting. Prompt text and world text are copied byte for byte.
+> **Port finished (2026-12-16).** The Unity project was removed from this branch in commit `b339a14`, together with the converters (`godot/Tools/convert_unity_data.py`, `convert_unity_anims.py`, `unity_data/`, `unity_anims/`). Every Unity path in this file, and every mention of those converters, refers to git history (`git show b339a14^:<path>`). Unity is no longer the reference for how the game should behave (see `CLAUDE.md`). The `.tres` in `godot/Data/` and `godot/Art/` are now the source and are edited in Godot.
+
+Every agent porting a system followed this file. The Unity source was in `Assets/` on this branch and was the reference: **port behavior 1:1**, including the quirks the Unity docs explain (`documentacion/Systems/*.md`, `CLAUDE.md` at the repo root). Do not redesign gameplay, prompts or texts while porting. Prompt text and world text are copied byte for byte.
 
 ## Toolchain
 
@@ -72,7 +74,7 @@ Unity-only code with no Godot counterpart is not ported, but every case must be 
   - A node moved every rendered frame in `_Process` (camera, parallax, UI motion) sets `PhysicsInterpolationMode = Off`, or it renders held to tick steps. A `Camera2D` must do it before entering the tree (constructor): an interpolated camera switches itself to physics-tick updates.
   - Code that teleports an interpolated node (writes its position outside the physics step, or reparents it to a new place) calls `ResetPhysicsInterpolation()` right after, or it is drawn sliding from the old place for one tick. Move bodies with velocities, not by writing their transform.
 - **Scaled physics bodies.** Godot bodies must not be scaled. A prefab root scale (G3MM4's 2.397) goes on a child `Rig` that holds the visuals, and collision shapes are sized with the scale baked in.
-- **Animations.** `godot/Tools/convert_unity_anims.py` writes the SpriteFrames (one animation per controller state, state speed baked into fps, `metadata/default_animation` and `metadata/cycle_offsets`) and the transform clips as `Animation`/`AnimationLibrary` in pixels. Re-run it after changing a clip; do not edit its output by hand.
+- **Animations.** `godot/Tools/convert_unity_anims.py` writes the SpriteFrames (one animation per controller state, state speed baked into fps, `metadata/default_animation` and `metadata/cycle_offsets`) and the transform clips as `Animation`/`AnimationLibrary` in pixels. Removed with Unity: edit the SpriteFrames in Godot, except the painted animations, which `Tools/WanAnimate` (`instalar-hoja`) rewrites from their `anim.toml`.
 
 ## Inference access
 

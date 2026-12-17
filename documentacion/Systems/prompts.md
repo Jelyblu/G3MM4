@@ -82,7 +82,7 @@ Los prompts de traducción siguen como constantes en `TranslationPromptBuilder` 
 - **2026-07-13** — Placeholders con `{NAME}` (llaves) en vez de `$NAME` o `%NAME%`. Razón: llaves son visibles y no se confunden con sintaxis de C# ni de Bash. Ya lo usa el interrogatorio con `{NPC}`.
 - **2026-07-13** — `PromptAsset.FewShots` como `string[]` (uno por elemento) en vez de un único bloque. Razón: en el Inspector cada bloque tiene su TextArea separado, más editable.
 
-## Diferencias con Unity
+## Historia del port (diferencias con Unity)
 
 - ScriptableObject → Resource `[GlobalClass]`; los consumidores de Core reciben `IPromptAsset`, así que se prueban con `FakePromptAsset`.
 - `BuildRaw` usa `\n` en todas las plataformas (Unity usaba el salto de línea del sistema, que en Linux y Android ya era `\n`).
@@ -92,7 +92,7 @@ Los prompts de traducción siguen como constantes en `TranslationPromptBuilder` 
 ## Referencias
 
 - Código: [`godot/Game/Prompts/`](../../godot/Game/Prompts/), [`godot/Core/Prompts/`](../../godot/Core/Prompts/)
-- Unity (referencia, rama `main`): `Assets/G3MM4/Gameplay/Prompts/`
+- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Prompts/`
 - Consumidores actuales: [[interrogation]] vía `NPCProfile.SystemPrompt`
 - También: [[translation]], [[detective-inspection]], [[cases]]
 - Roadmap: [[TDD]] §Hito 3 (Prompts versionados)
