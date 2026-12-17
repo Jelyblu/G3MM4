@@ -134,7 +134,7 @@ El orden lo define `CaseData.Objectives`. `CompleteCurrentObjective()` avanza al
 
 ### Cómo llega cada nodo a su `CaseController`
 
-**Regla (2026-12-16):** las dependencias se exportan y se cablean. Cada nodo que usa un caso tiene `[Export] public CaseController CaseController` (en `CaseDebugPanel` se llama `Controller`), y la escena lo apunta al controlador con un `NodePath`. Para nodos de una escena instanciada (`CaseHUD`, `CaseDecisionPanel`, `InferenceEngine`) el cable va en la escena del caso, como override del nodo interno (`[node name="PickEnding" parent="…/DecisionRow/End_0" node_paths=…]`), **y esa instancia lleva `[editable path="…"]` al final del `.tscn`** (hijos editables). Sin la marca, el override carga bien pero el editor no lo vuelve a escribir al guardar, y el cable se pierde en silencio. Hoy la llevan `CaseHUD`, los `DecisionPanel` y las instancias de `InferenceEngine.tscn` de cada caso.
+**Regla (2026-12-16):** las dependencias se exportan y se cablean. Cada nodo que usa un caso tiene `[Export] public CaseController CaseController` (en `CaseDebugPanel` se llama `Controller`), y la escena lo apunta al controlador con un `NodePath`. Para nodos de una escena instanciada (`CaseHUD`, `CaseDecisionPanel`, `InferenceEngine`) el cable va en la escena del caso, como override del nodo interno (`[node name="PickEnding" parent="…/DecisionRow/End_0" node_paths=…]`), **y esa instancia lleva `[editable path="…"]` al final del `.tscn`** (hijos editables). Sin la marca, el override carga bien pero el editor no lo vuelve a escribir al guardar, y el cable se pierde en silencio. Hoy la llevan `CaseHUD`, los `DecisionPanel`, las instancias de `InferenceEngine.tscn` y su `InterrogationUI` anidada, y cada objeto de interés y guardia instanciado (ver [Escenas instanciadas y guardado del editor](#escenas-instanciadas-y-guardado-del-editor)).
 
 `CaseController.Resolve(this, CaseController)` ([`CaseController.Resolve.cs`](../../godot/Game/Cases/CaseController.Resolve.cs)) es la **única** búsqueda: devuelve el export si es válido y no es una copia descartada, y si no, el caso en curso. `Active` es privado. Los drivers de prueba de `Diagnostics/`, que observan el caso que esté corriendo, usan `CaseController.RunningForDiagnostics`; es `internal`, pero eso no protege nada (todo `godot/Game` es un solo ensamblado), así que **la regla es el grep**: `grep -rn 'RunningForDiagnostics' godot/Game` solo debe encontrar archivos de `Diagnostics/`.
 
@@ -154,6 +154,47 @@ El orden lo define `CaseData.Objectives`. `CompleteCurrentObjective()` avanza al
 
 Fuera de un caso (`InterrogationLiveCheck`, una escena de UI suelta) `Resolve` devuelve `null` sin avisar: no hay nada que cablear.
 
+### Las demás dependencias: cables obligatorios y grupos (2026-12-17)
+
+La misma regla vale para todo lo que no es el `CaseController`: **ningún nodo busca a sus colaboradores recorriendo el árbol**. Cada uno es un `[Export]` cableado en la escena, y si falta, el nodo avisa **una vez** con `GD.PushWarning("[<Tipo>] '<ruta>' has no <Export> wired. Wire its <Export> export in the scene.")` en vez de no hacer nada en silencio. El aviso sale de `RequiredWire.Check` ([`RequiredWire.cs`](../../godot/Game/Shared/RequiredWire.cs)), que los cuenta en `RequiredWire.Warnings`; los cuatro flow tests de casos fallan si no es 0.
+
+| Nodo | Export obligatorio | Dónde se cablea |
+|---|---|---|
+| `CaseInterestObject2D` | `InspectionUi` | cada objeto de interés → `CaseInterestInspectionUI` de la escena |
+| `CaseRelevantObjectGate` | `InspectionUi` | `Case01_Runtime/CaseRelevantObjectGate`, `Case02_SolaceGate`, `Case03_HollowayGate` |
+| `CaseGuardInterrogationTarget2D` | `InterrogationUI`, `InspectionUiToClose` si `CloseInspectionUiOnStart`, `RelevantObjectGate` si `RequireGateUnlock` | cada guardia |
+| `CaseInterrogationBinder` | `InterrogationUI` | dentro de `Scenes/System/InferenceEngine.tscn` |
+| `Room404EntranceButton` | `InterrogationUI` | la instancia `Room404EntranceCanvas` de `Case01Test.tscn` |
+| `Room404SceneController` | `EidolonInterrogationUI` | override de `Room404_Canvas/Room404_Runtime` en `Case01Room404.tscn` |
+| `InterrogationAssistController`, `InterrogationHackButton` | `Interrogation` | dentro de `Scenes/UI/InterrogationUI.tscn` |
+| `InterrogationHackButton` | `Decoder` | override en cada escena de caso (y en `InterrogationTest.tscn`) |
+| `CaseReconstructionBinder` | `ReconstructionUI` | `Case02_ReconstructionBinder` |
+| `TranslatableTextBinder` | `TranslationUi` | dentro de `TranslationUI.tscn` (y `TranslationGameUI` lo vuelve a configurar) |
+
+**Búsquedas que quedan, por diseño:**
+
+- `CaseInterestInput2D` y `CaseRelevantObjectGate` necesitan **todos** los objetos de interés de la escena, y el router también todos los guardias. No hay lista que mantener: cada `CaseInterestObject2D` entra en el grupo `case_interest_objects` y cada guardia en `case_guard_targets` en su `_EnterTree`, y se leen con `SceneGroup.Members<T>` ([`SceneGroup.cs`](../../godot/Game/Shared/SceneGroup.cs), que libera el `Array` nativo). Un objeto nuevo funciona sin cablear nada más.
+- `TranslatableTextBinder` recorre el árbol entero buscando textos visibles a los que poner el botón «Traducir»: es su función.
+- `ButtonClickAudioBus` (grupo `button_click_audio_bus`): cada botón con sonido llega al reproductor compartido sin cable, porque cablear cada botón del juego a un único nodo no aportaría nada.
+- `CaseController.Resolve`, `LobbyController.Resolve` e `InferenceEngineBase.Find`, descritos arriba. `SceneQuery.FindFirst` solo lo usa ya `CaseController.Resolve`.
+
+Los grupos viejos `translation_game_ui` y `reconstruction_game_ui` desaparecieron: solo servían de respaldo a cables que ahora son obligatorios.
+
+### Escenas instanciadas y guardado del editor
+
+Las piezas que se repiten entre casos son escenas propias:
+
+- `Scenes/Cases/Parts/InterestObject.tscn` — `Area2D` con `CaseInterestObject2D`, un `Sprite` y un `Collider`. Cada objeto de los tres casos (y de `CaseSystemsTest`) es una instancia con **hijos editables**: en la instancia van los datos (`Kind`, `RewardShard`, textos, cables) y en sus hijos la textura, la escala y la forma.
+- `Scenes/Cases/Parts/GuardTarget.tscn` — lo mismo con `CaseGuardInterrogationTarget2D`, para los guardias de los casos 02 y 03. Aegis-7 (`Characters/A7` del Caso 01) no lo usa: en vez de `Sprite` lleva dos instancias animadas de `Aegis.tscn`.
+- `Scenes/UI/Interrogation/InterrogationAssistArea.tscn` y `InterrogationHackButton.tscn`, dentro de `InterrogationUI.tscn` (ver [[interrogation]]).
+
+No se sacaron a escena el lienzo de cabecera de los casos 02 y 03 (`Case0N_Canvas`) ni los nodos de `Case0N_Runtime`: sus tamaños de letra, nombres y rutas difieren entre casos, y una plantilla los habría convertido en overrides anidados dentro de hijos editables; el panel de decisión que comparten ya es `CaseDecisionPanel.tscn`.
+
+**Dos reglas para que un guardado del editor no pierda nada** (comprobadas guardando cada escena con `PackedScene.Pack` + `ResourceSaver.Save` y comparando todos los nodos y propiedades antes y después):
+
+1. Un override sobre un nodo **interno** de una instancia necesita `[editable path="…"]` en la escena que lo hace, también para instancias anidadas (`Case02Interrogation` **y** `Case02Interrogation/InterrogationUI`). Hasta el 2026-12-17 los casos 02 y 03 no lo tenían para su `InterrogationUI`, y un guardado borraba el área de ayuda y el botón HACKEAR enteros; `InferenceEngine.tscn` perdía igual el ajuste de `Portrail`.
+2. Una escena que se instancia **guarda `anchors_preset`** en sus `Control` anclados (`layout_mode = 1`), justo después de `layout_mode` y con `grow_horizontal`/`grow_vertical` explícitos. Si no lo guarda, Godot calcula el preset al empaquetar la escena que la instancia, lo escribe como override, y al recargar ese preset reinicia los offsets: el panel salta de sitio. Las escenas escritas a mano solían omitirlo; ya lo llevan `InterrogationUI.tscn`, `InterrogationAssistArea.tscn`, `Room404UI.tscn`, `CaseHUD.tscn`, `CaseDecisionPanel.tscn`, `PrototypeUI/InterrogationUI.tscn` y los paneles de `Scenes/UI/Lobby/`.
+
 Relacionado: [[lobby]] (`LobbyController.Resolve`, la misma regla para el autoload), [[inference]] (`InferenceEngineBase.Find`, el modelo de esta función), [[interrogation]], [[detective-communicator]].
 
 ## Estado de implementación
@@ -164,9 +205,9 @@ Relacionado: [[lobby]] (`LobbyController.Resolve`, la misma regla para el autolo
 | `CaseData` | ✅ | Resource `[GlobalClass]` con Objectives/Endings como sub-recursos (`CaseObjectiveData`, `CaseEndingData`). |
 | `CaseRuntimeState` | ✅ | Core, 100 líneas, con tests (`CaseRuntimeStateTests`). |
 | `RuneShardInventory` | ✅ | Core. `HashSet<IRuneShard>`. |
-| `CaseInterestObject2D` | ✅ | 183 líneas. Area2D con Highlighter (`SpriteTintCache`) y `CaseInterestTextBuilder` (Core) extraídos. |
+| `CaseInterestObject2D` | ✅ | 194 líneas. Area2D con Highlighter (`SpriteTintCache`) y `CaseInterestTextBuilder` (Core) extraídos. |
 | `CaseInterestInput2D` | ✅ | 128 líneas. Hover por la posición del ratón, clic por `_UnhandledInput` (`pointer_press`). |
-| `CaseGuardInterrogationTarget2D` | ✅ | 149 líneas. Area2D; trigger de interrogatorio gateado por `CaseRelevantObjectGate`. |
+| `CaseGuardInterrogationTarget2D` | ✅ | 164 líneas. Area2D; trigger de interrogatorio gateado por `CaseRelevantObjectGate`. |
 | `CaseRelevantObjectGate` | ✅ | 151 líneas. Bloqueador contextual. |
 | `CaseInterrogationBinder` | ✅ | Puente eventos → CaseController, en `Scenes/System/InferenceEngine.tscn`. |
 | `CaseDecisionPanel` + `CaseDecisionRunner` | ✅ | Panel de decisión jugable (arreglo deliberado, ver abajo). |
@@ -183,6 +224,7 @@ Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md) (filas de 
 
 - `DontDestroyOnLoad` → el `CaseController` se reparenta bajo `GetTree().Root` (diferido, desde `_Ready`). Sus oyentes se suscriben en `_EnterTree` para no perderse con el reparent.
 - `RuneShardInventory` es un objeto de Core que posee el controlador, no un componente hermano. `CaseRuntimeState`, `Room404TextBuilder` y `Room404UnlockGate` reciben estado de Core en vez del controlador, así que tienen tests.
+- Unity buscaba la UI de inspección, el interrogatorio y la puerta con `FindFirstObjectByType` cuando no estaban asignados. En Godot son exports obligatorios cableados en la escena (`RequiredWire` avisa si faltan) y los objetos y guardias se ven por grupo; los objetos y guardias son instancias de `Scenes/Cases/Parts/`.
 - `CaseInterestObject2D` y `CaseGuardInterrogationTarget2D` son `Area2D`; el clic llega por `_UnhandledInput`, así que un clic que tomó un `Control` no escanea. `OnMouseEnter/Down` de Unity no se portaron: con el Input System nunca se disparaban.
 - Los scene builders y seeders del editor de Unity no existen: las escenas son `.tscn` hechas a mano con sus valores, y los datos `.tres` convertidos.
 - **Arreglos deliberados de bugs de Unity** (pendientes de que Angi confirme que se quedan):

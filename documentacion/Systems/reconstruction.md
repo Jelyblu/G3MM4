@@ -16,7 +16,7 @@ A diferencia de Translation, el contenido es **autoría, no LLM**: cada puzzle e
 ## Contrato público
 
 - **`ReconstructionPuzzle`** (Resource `[GlobalClass]`, `.tres` en `godot/Data/Reconstruction/`; Core lee `IReconstructionPuzzle`) — frase objetivo, variantes aceptadas, palabras trampa, límite de tiempo, intentos (0 = ilimitados), texto de éxito, etiqueta gramatical y shards relacionados. Ver [`ReconstructionPuzzle.cs`](../../godot/Game/Reconstruction/Data/ReconstructionPuzzle.cs).
-- **`ReconstructionGameUI`** (`CanvasLayer`, capa 70, grupo `reconstruction_game_ui`; escena `godot/Scenes/UI/ReconstructionUI.tscn`) — `Open(IReconstructionPuzzle)` (y `OpenPuzzle(ReconstructionPuzzle)` para conectar señales), `Close()`, `Check()`, `Retry()`; eventos `ReconstructionSucceeded` y `ReconstructionFailed`. `PanelRoot` es un hijo que se oculta al arrancar; cierra con la acción `ui_cancel`.
+- **`ReconstructionGameUI`** (`CanvasLayer`, capa 70; escena `godot/Scenes/UI/ReconstructionUI.tscn`) — `Open(IReconstructionPuzzle)` (y `OpenPuzzle(ReconstructionPuzzle)` para conectar señales), `Close()`, `Check()`, `Retry()`; eventos `ReconstructionSucceeded` y `ReconstructionFailed`. `PanelRoot` es un hijo que se oculta al arrancar; cierra con la acción `ui_cancel`.
 - **`CaseObjective.ReconstructionPuzzle`** — un objetivo `ReconstructScene` de `CaseData` apunta a su puzzle.
 - **`CaseReconstructionBinder`** (en Cases) — abre el puzzle cuando el objetivo actual es `ReconstructScene` (espera a que se oculten los nodos de `WaitWhileVisible`, p. ej. el interrogatorio), completa el objetivo al acertar y muestra `ReopenButton` mientras el panel esté cerrado. Sus decisiones están en Core (`CaseReconstructionRules`, con tests).
 

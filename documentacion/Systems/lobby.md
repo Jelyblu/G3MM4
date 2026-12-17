@@ -128,7 +128,7 @@ Una entrada `null` en `Prerequisites` bloquea el caso (y `ValidateData` la repor
 
 ## Herramientas y pruebas
 
-En Godot no hay menús de editor para el Lobby: la escena `Scenes/Lobby.tscn`, las tarjetas (`Scenes/UI/Lobby/CaseSelectionButton.tscn`) y las filas del loadout (`ShardLoadoutRow.tscn`) son escenas hechas a mano con los valores de los builders de Unity, y los datos (`LobbyCaseRegistry.tres`, `MariusLobbyLines.tres`, `RuneShardCatalog.tres`, `ShardLoadoutConfig.tres`) ya están convertidos. Se editan en el editor de Godot.
+En Godot no hay menús de editor para el Lobby: la escena `Scenes/Lobby.tscn` con sus paneles, las tarjetas (`Scenes/UI/Lobby/CaseSelectionButton.tscn`) y las filas del loadout (`ShardLoadoutRow.tscn`) son escenas hechas a mano con los valores de los builders de Unity, y los datos (`LobbyCaseRegistry.tres`, `MariusLobbyLines.tres`, `RuneShardCatalog.tres`, `ShardLoadoutConfig.tres`) ya están convertidos. Se editan en el editor de Godot.
 
 - **Registrar un caso:** añadir una entrada al array `Cases` de `LobbyCaseRegistry.tres` (ver [CONTRIBUTING](../CONTRIBUTING.md), «Añadir un caso nuevo»).
 - **Comprobar datos:** `godot --headless --path godot res://Tools/ValidateData.tscn`, que también verifica las reglas del registro y que el catálogo cubra los shards de los casos registrados.
@@ -137,7 +137,7 @@ En Godot no hay menús de editor para el Lobby: la escena `Scenes/Lobby.tscn`, l
 
 ## Estilo visual (2026-12-11)
 
-Todo el Lobby sale de una misma rejilla (en Unity, `Editor/Lobby/LobbyStyle.cs`; en Godot, ya horneada en `Scenes/Lobby.tscn`). En Unity el lienzo escalaba **por el alto** (`matchWidthOrHeight = 1`). En Godot el proyecto usa `canvas_items`/`expand` desde 1920×1080: igual en 16:9 y más panorámico, pero en 4:3 el lienzo mide 1920×1440 y la UI se ve un 25 % más pequeña (`keep_height` lo igualaría; es una decisión del proyecto entero, pendiente).
+Todo el Lobby sale de una misma rejilla (en Unity, `Editor/Lobby/LobbyStyle.cs`; en Godot, ya horneada en `Scenes/Lobby.tscn` y sus paneles de `Scenes/UI/Lobby/`). En Unity el lienzo escalaba **por el alto** (`matchWidthOrHeight = 1`). En Godot el proyecto usa `canvas_items`/`expand` desde 1920×1080: igual en 16:9 y más panorámico, pero en 4:3 el lienzo mide 1920×1440 y la UI se ve un 25 % más pequeña (`keep_height` lo igualaría; es una decisión del proyecto entero, pendiente).
 
 - **Rejilla:** borde de 40, separación de 20 y dos bandas de 110 y 120 con el marco `ContenedorLargo1`. Arriba van el título, la frase de Marius y MÓDULOS; abajo, la dificultad.
 - **Columnas:** casos (28 % del ancho, marco cian), expediente (el resto, dorado) y Cristal de Memoria (24 %, morado). Cada marco lleva una placa oscura interior (`Shade`) para que el texto se lea sobre su relleno de color.
@@ -164,7 +164,23 @@ Todo el Lobby sale de una misma rejilla (en Unity, `Editor/Lobby/LobbyStyle.cs`;
   - `godot/Art/Scenarios/Covers/Case0NCover.png`: las portadas, a 1536×448.
   - Portadas y textos de intriga se asignan a mano en el `CaseData`.
 
-Para cambiar medidas o colores, edita los nodos de `Scenes/Lobby.tscn` (o `CaseSelectionButton.tscn`) en el editor de Godot. Los botones tiñen con `ButtonColorTint`: un script que cambie el color de una placa lo hace con `ButtonColorTint.SetImageColor`.
+### Escenas del Lobby (2026-12-17)
+
+`Scenes/Lobby.tscn` solo monta la pantalla: música, `LobbyLoadoutController`, `UIAudioBus`, `LobbyCanvas` (con el fondo, las motas, el botón MÓDULOS, `LobbyLoadoutPanel` y `CanvasFadeIn`) y una instancia por panel. Cada panel es su propia escena en `Scenes/UI/Lobby/`, instanciada con el mismo nombre de nodo que tenía, así que las rutas de `LobbyUI` y `LobbyLoadoutPanel` (`BriefingPanel/EnterButton`, `LoadoutWindow/Body/ShardList/Content`…) no cambiaron:
+
+| Nodo en `LobbyCanvas` | Escena | Qué contiene |
+|---|---|---|
+| `Header` | `LobbyHeader.tscn` | título, frase de Marius (`MariusGreeting`) y su `TypingAudio` |
+| `CaseListPanel` | `LobbyCaseListPanel.tscn` | marco y `CaseList`, donde `LobbyUI` instancia `CaseSelectionButton.tscn` |
+| `BriefingPanel` | `LobbyBriefingPanel.tscn` | portada, textos, botón de entrada y `LobbyCaseFileView` |
+| `StatsPanel` | `LobbyStatsPanel.tscn` | cinco filas `LobbyStatRow.tscn` (cada instancia solo cambia su altura), barra de vocabulario y `LobbyStatsPanel` |
+| `DifficultyPanel` | `LobbyDifficultyPanel.tscn` | los tres botones y `DifficultySelector` |
+| `LoadoutWindow` | `LobbyLoadoutWindow.tscn` | ventana de módulos (la lógica es `LobbyLoadoutPanel`, en `Lobby.tscn`) |
+| `EnterTransition` | `LobbyEnterTransition.tscn` | fundido de entrada; su `Music` se cablea en `Lobby.tscn` |
+
+Para cambiar un panel se abre su escena; para moverlo en la pantalla, su instancia en `Lobby.tscn`. Ninguna instancia lleva hijos editables: si hiciera falta, la escena del panel ya guarda `anchors_preset` en sus nodos (ver [[cases]], «Escenas instanciadas y guardado del editor»).
+
+Para cambiar medidas o colores, edita esas escenas (o `CaseSelectionButton.tscn`) en el editor de Godot. Los botones tiñen con `ButtonColorTint`: un script que cambie el color de una placa lo hace con `ButtonColorTint.SetImageColor`.
 
 **Verificado en Play Mode (Unity):** a 2496×1011 y a 16:9 (1920×1080), con capturas. **En Godot:** `LobbyRoundTripTest` y capturas a 1920×1080 con `Tools/Screenshot.tscn`. Comprobados la selección del caso bloqueado, la transición, la música, la frase de Marius y el paso al Caso 01. **Sin verificar:** el rebote de los botones y el sonido de clic, que en las capturas no se ven ni se oyen, y el juego en un teléfono real.
 
