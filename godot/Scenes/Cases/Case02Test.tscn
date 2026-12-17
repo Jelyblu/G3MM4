@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/CaseInterestInspectionUI.tscn" id="inspect"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/DetectiveCommunicatorUI.tscn" id="comm"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/CaseDecisionPanel.tscn" id="decision"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="click"]
 [ext_resource type="Resource" path="res://Data/Cases/Case02_EcosEnLaCarne.tres" id="case02"]
 [ext_resource type="Resource" path="res://Data/NPCs/Case02/Dr_Solace_Verrin.tres" id="npc_solace"]
 [ext_resource type="Resource" path="res://Data/NPCs/Case02/Ori-8.tres" id="npc_ori"]
@@ -24,14 +23,10 @@
 [ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="s_tint"]
 [ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeLabel.cs" id="s_autolabel"]
 [ext_resource type="Script" path="res://Game/Shared/UI/AutoSizeRichText.cs" id="s_autorich"]
-[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationAssistController.cs" id="s_assist"]
-[ext_resource type="Script" path="res://Game/Interrogation/UI/InterrogationHackButton.cs" id="s_hack"]
-[ext_resource type="Script" path="res://Game/Translation/UI/WordGridContainer.cs" id="s_grid"]
 [ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="theme"]
 [ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="f_cinzel"]
 [ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="f_rajbold"]
 [ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="f_rajmed"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/HelpTokenTile.tscn" id="tile"]
 [ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="t_botones"]
 [ext_resource type="Texture2D" path="res://Art/UI/ContenedorLargo1.png" id="t_largo1"]
 [ext_resource type="Texture2D" path="res://Art/UI/ContenedorLargo0.png" id="t_largo0"]
@@ -50,26 +45,6 @@
 [sub_resource type="FontVariation" id="FontVariation_italic"]
 base_font = ExtResource("f_rajmed")
 variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_9"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_10"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_11"]
 
@@ -90,60 +65,6 @@ variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_19"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_20"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_assist"]
-bg_color = Color(0.02, 0.025, 0.055, 0.7)
-border_width_left = 1
-expand_margin_left = 1.0
-border_width_top = 1
-expand_margin_top = 1.0
-border_width_right = 1
-expand_margin_right = 1.0
-border_width_bottom = 1
-expand_margin_bottom = 1.0
-border_color = Color(0.5, 0.3, 1.0, 0.0137)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase0_n"]
-bg_color = Color(0.05, 0.06, 0.12, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase0_h"]
-bg_color = Color(0.005, 0.0072, 0.03, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase0_p"]
-bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase0_d"]
-bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase0_f"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_n"]
-bg_color = Color(0.05, 0.06, 0.12, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_h"]
-bg_color = Color(0.005, 0.0072, 0.03, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_p"]
-bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase1_d"]
-bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase1_f"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_n"]
-bg_color = Color(0.05, 0.06, 0.12, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_h"]
-bg_color = Color(0.005, 0.0072, 0.03, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_p"]
-bg_color = Color(0.0075, 0.0108, 0.042, 0.85)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phrase2_d"]
-bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_phrase2_f"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interest"]
 size = Vector2(85, 85)
@@ -201,353 +122,6 @@ CaseController = NodePath("../../Case02_Runtime")
 
 [node name="Canvas" parent="Case02Interrogation/InterrogationUI"]
 visible = false
-
-[node name="AssistArea" type="Control" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel" index="3" node_paths=PackedStringArray("Interrogation", "PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "ChatArea", "PhraseButtons")]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("s_assist")
-Interrogation = NodePath("../../..")
-PhrasesPanel = NodePath("AssistPanel/PhrasesPanel")
-PhraseButtons = [NodePath("AssistPanel/PhrasesPanel/PhraseOption1"), NodePath("AssistPanel/PhrasesPanel/PhraseOption2"), NodePath("AssistPanel/PhrasesPanel/PhraseOption3")]
-WordBankPanel = NodePath("AssistPanel/WordBankPanel")
-WordBankContainer = NodePath("AssistPanel/WordBankPanel/WordBankGrid")
-WordTileScene = ExtResource("tile")
-DeleteWordButton = NodePath("AssistPanel/WordBankPanel/DeleteWordButton")
-AssistStatusLabel = NodePath("AssistLabel")
-PanelBackground = NodePath("AssistPanel")
-ChatArea = NodePath("../ChatScroll")
-
-[node name="AssistLabel" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 30.0
-offset_top = -333.0
-offset_right = -30.0
-offset_bottom = -315.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0, 0.9, 1, 0.7)
-theme_override_fonts/font = ExtResource("f_rajbold")
-theme_override_font_sizes/font_size = 14
-text = "// AYUDA"
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="AssistPanel" type="Panel" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 15.0
-offset_top = -310.0
-offset_right = -15.0
-offset_bottom = -185.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_assist")
-
-[node name="PhrasesPanel" type="VBoxContainer" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = -10.0
-offset_bottom = -8.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/separation = 5
-
-[node name="PhraseOption1" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_styles/normal = SubResource("StyleBoxFlat_phrase0_n")
-theme_override_styles/hover = SubResource("StyleBoxFlat_phrase0_h")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase0_p")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase0_d")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase0_f")
-
-[node name="Accent" type="ColorRect" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption1"]
-layout_mode = 1
-anchor_bottom = 1.0
-offset_top = 4.0
-offset_right = 4.0
-offset_bottom = -4.0
-mouse_filter = 2
-color = Color(0, 0.9, 1, 0.9)
-
-[node name="Label" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption1"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = 0.0
-offset_right = -10.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
-theme_override_fonts/font = ExtResource("f_rajmed")
-theme_override_font_sizes/font_size = 18
-text = "..."
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="PhraseOption2" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_styles/normal = SubResource("StyleBoxFlat_phrase1_n")
-theme_override_styles/hover = SubResource("StyleBoxFlat_phrase1_h")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase1_p")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase1_d")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase1_f")
-
-[node name="Accent" type="ColorRect" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption2"]
-layout_mode = 1
-anchor_bottom = 1.0
-offset_top = 4.0
-offset_right = 4.0
-offset_bottom = -4.0
-mouse_filter = 2
-color = Color(0, 0.9, 1, 0.9)
-
-[node name="Label" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption2"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = 0.0
-offset_right = -10.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
-theme_override_fonts/font = ExtResource("f_rajmed")
-theme_override_font_sizes/font_size = 18
-text = "..."
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="PhraseOption3" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_styles/normal = SubResource("StyleBoxFlat_phrase2_n")
-theme_override_styles/hover = SubResource("StyleBoxFlat_phrase2_h")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_phrase2_p")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_phrase2_d")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_phrase2_f")
-
-[node name="Accent" type="ColorRect" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption3"]
-layout_mode = 1
-anchor_bottom = 1.0
-offset_top = 4.0
-offset_right = 4.0
-offset_bottom = -4.0
-mouse_filter = 2
-color = Color(0, 0.9, 1, 0.9)
-
-[node name="Label" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption3"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = 0.0
-offset_right = -10.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
-theme_override_fonts/font = ExtResource("f_rajmed")
-theme_override_font_sizes/font_size = 18
-text = "..."
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="WordBankPanel" type="Control" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = -10.0
-offset_bottom = -8.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="WordBankGrid" type="Container" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = -165.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("s_grid")
-CellSize = Vector2(120, 46)
-Spacing = Vector2(8, 8)
-ChildAlignment = 0
-FitHeight = false
-
-[node name="DeleteWordButton" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel"]
-layout_mode = 1
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = -23.0
-offset_right = 0.0
-offset_bottom = 23.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/normal = SubResource("StyleBoxEmpty_1")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_2")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_3")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_4")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_5")
-
-[node name="Image" type="Control" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("s_sliced")
-Texture = ExtResource("t_botones")
-Region = Rect2(31, 1056, 1024, 271)
-Border = Vector4i(135, 92, 130, 87)
-PixelsPerUnitMultiplier = 7.21
-self_modulate = Color(1, 1, 1, 1)
-
-[node name="ColorTint" type="Node" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton" node_paths=PackedStringArray("Button", "Target")]
-script = ExtResource("s_tint")
-Button = NodePath("..")
-Target = NodePath("../Image")
-
-[node name="ButtonClickAudio" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton" instance=ExtResource("click")]
-
-[node name="Label" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea/AssistPanel/WordBankPanel/DeleteWordButton"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("f_cinzel")
-theme_override_font_sizes/font_size = 15
-text = "< BORRAR"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="HackButton" type="Button" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row" index="1" node_paths=PackedStringArray("Interrogation", "Decoder")]
-layout_mode = 2
-custom_minimum_size = Vector2(150, 0)
-theme_override_styles/normal = SubResource("StyleBoxEmpty_6")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_7")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_8")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_9")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_10")
-script = ExtResource("s_hack")
-Interrogation = NodePath("../../../../..")
-Decoder = NodePath("../../../../../../../Case02_TranslationUI")
-
-[node name="Image" type="Control" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("s_sliced")
-Texture = ExtResource("t_botones")
-Region = Rect2(31, 736, 1024, 270)
-Border = Vector4i(133, 88, 134, 93)
-PixelsPerUnitMultiplier = 7.21
-self_modulate = Color(1, 1, 1, 1)
-
-[node name="ColorTint" type="Node" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton" node_paths=PackedStringArray("Button", "Target")]
-script = ExtResource("s_tint")
-Button = NodePath("..")
-Target = NodePath("../Image")
-
-[node name="ButtonClickAudio" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton" instance=ExtResource("click")]
-
-[node name="Label" type="Label" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row/HackButton"]
-layout_mode = 1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("f_cinzel")
-theme_override_font_sizes/font_size = 15
-text = "> HACKEAR"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
 
 [node name="Case02_TranslationUI" parent="." instance=ExtResource("translation")]
 layer = 60
@@ -1056,6 +630,11 @@ InferenceEngine = NodePath("../Case02Interrogation/GemmaEngine")
 
 [connection signal="pressed" from="Case02_Canvas/Canvas/ReopenReconstructionButton" to="Case02_ReconstructionBinder" method="OpenCurrentPuzzle"]
 
+[node name="HackButton" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row" node_paths=PackedStringArray("Decoder")]
+Decoder = NodePath("../../../../../../../Case02_TranslationUI")
+
 [editable path="Case02Interrogation"]
+
+[editable path="Case02Interrogation/InterrogationUI"]
 
 [editable path="Case02_Canvas/Canvas/DecisionPanel"]

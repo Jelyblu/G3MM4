@@ -87,6 +87,7 @@ color = Color(0.005, 0.008, 0.012, 0.82)
 
 [node name="MainFrame" type="Control" parent="Canvas/Backdrop"]
 layout_mode = 1
+anchors_preset = 15
 anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 1.0
@@ -107,6 +108,7 @@ self_modulate = Color(1, 1, 1, 0.96)
 
 [node name="RoomPreview" type="Control" parent="Canvas/Backdrop/MainFrame"]
 layout_mode = 1
+anchors_preset = 15
 anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 1.0
@@ -127,6 +129,7 @@ self_modulate = Color(1, 1, 1, 0.34)
 
 [node name="ScanVeil" type="ColorRect" parent="Canvas/Backdrop/MainFrame"]
 layout_mode = 1
+anchors_preset = 15
 anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 1.0
@@ -142,6 +145,7 @@ color = Color(0.0, 0.64, 0.62, 0.085)
 
 [node name="HeaderFrame" type="Control" parent="Canvas/Backdrop/MainFrame"]
 layout_mode = 1
+anchors_preset = 5
 anchor_left = 0.5
 anchor_top = 0.0
 anchor_right = 0.5
@@ -162,6 +166,7 @@ self_modulate = Color(0.95, 0.98, 1.0, 0.98)
 
 [node name="HeaderEmblem" type="Control" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -183,6 +188,7 @@ PreserveAspect = true
 
 [node name="HeaderMarker" type="Control" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -204,6 +210,7 @@ PreserveAspect = true
 
 [node name="Title" type="Label" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -230,6 +237,7 @@ text_overrun_behavior = 3
 
 [node name="Subtitle" type="Label" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -256,6 +264,7 @@ text_overrun_behavior = 3
 
 [node name="ReturnButton" type="Button" parent="Canvas/Backdrop/MainFrame/HeaderFrame"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -327,6 +336,7 @@ clip_text = true
 
 [node name="CasePanel" type="Control" parent="Canvas/Backdrop/MainFrame"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -347,6 +357,7 @@ self_modulate = Color(0.92, 0.96, 1.0, 0.94)
 
 [node name="CaseStatusIcon" type="Control" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -368,6 +379,7 @@ PreserveAspect = true
 
 [node name="CaseHeader" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -394,6 +406,7 @@ text_overrun_behavior = 3
 
 [node name="Objective" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -420,6 +433,7 @@ text_overrun_behavior = 3
 
 [node name="Truth" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -446,6 +460,7 @@ text_overrun_behavior = 3
 
 [node name="Context" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -474,6 +489,7 @@ text_overrun_behavior = 3
 
 [node name="RoomChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -489,6 +505,7 @@ color = Color(0.012, 0.018, 0.024, 0.78)
 
 [node name="Icon" type="Control" parent="Canvas/Backdrop/MainFrame/CasePanel/RoomChip"]
 layout_mode = 1
+anchors_preset = 4
 anchor_left = 0.0
 anchor_top = 0.5
 anchor_right = 0.0
@@ -510,6 +527,7 @@ PreserveAspect = true
 
 [node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel/RoomChip"]
 layout_mode = 1
+anchors_preset = 14
 anchor_left = 0.0
 anchor_top = 0.5
 anchor_right = 1.0
@@ -536,6 +554,7 @@ clip_text = true
 
 [node name="SignalChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -551,6 +570,7 @@ color = Color(0.012, 0.018, 0.024, 0.78)
 
 [node name="Icon" type="Control" parent="Canvas/Backdrop/MainFrame/CasePanel/SignalChip"]
 layout_mode = 1
+anchors_preset = 4
 anchor_left = 0.0
 anchor_top = 0.5
 anchor_right = 0.0
@@ -572,6 +592,7 @@ PreserveAspect = true
 
 [node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel/SignalChip"]
 layout_mode = 1
+anchors_preset = 14
 anchor_left = 0.0
 anchor_top = 0.5
 anchor_right = 1.0
@@ -598,6 +619,7 @@ clip_text = true
 
 [node name="LockChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/CasePanel"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -613,6 +635,7 @@ color = Color(0.012, 0.018, 0.024, 0.78)
 
 [node name="Icon" type="Control" parent="Canvas/Backdrop/MainFrame/CasePanel/LockChip"]
 layout_mode = 1
+anchors_preset = 4
 anchor_left = 0.0
 anchor_top = 0.5
 anchor_right = 0.0
@@ -634,6 +657,7 @@ PreserveAspect = true
 
 [node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/CasePanel/LockChip"]
 layout_mode = 1
+anchors_preset = 14
 anchor_left = 0.0
 anchor_top = 0.5
 anchor_right = 1.0
@@ -660,6 +684,7 @@ clip_text = true
 
 [node name="VesperPresence" type="Control" parent="Canvas/Backdrop/MainFrame"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -680,6 +705,7 @@ self_modulate = Color(1.0, 0.94, 1.0, 0.98)
 
 [node name="VesperBody" type="ColorRect" parent="Canvas/Backdrop/MainFrame/VesperPresence"]
 layout_mode = 1
+anchors_preset = 15
 anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 1.0
@@ -695,6 +721,7 @@ color = Color(0.018, 0.014, 0.026, 0.78)
 
 [node name="SignalEmblem" type="Control" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -716,6 +743,7 @@ PreserveAspect = true
 
 [node name="Name" type="Label" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -742,6 +770,7 @@ text_overrun_behavior = 3
 
 [node name="Vitals" type="Label" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -769,6 +798,7 @@ text_overrun_behavior = 3
 
 [node name="VesperSignalChip" type="ColorRect" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -784,6 +814,7 @@ color = Color(0.012, 0.018, 0.024, 0.78)
 
 [node name="Icon" type="Control" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody/VesperSignalChip"]
 layout_mode = 1
+anchors_preset = 4
 anchor_left = 0.0
 anchor_top = 0.5
 anchor_right = 0.0
@@ -805,6 +836,7 @@ PreserveAspect = true
 
 [node name="Label" type="Label" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody/VesperSignalChip"]
 layout_mode = 1
+anchors_preset = 14
 anchor_left = 0.0
 anchor_top = 0.5
 anchor_right = 1.0
@@ -831,6 +863,7 @@ clip_text = true
 
 [node name="PulseTrace" type="ColorRect" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -846,6 +879,7 @@ color = Color(0.25, 0.9, 1.0, 0.78)
 
 [node name="Note" type="Label" parent="Canvas/Backdrop/MainFrame/VesperPresence/VesperBody"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -872,6 +906,7 @@ text_overrun_behavior = 3
 
 [node name="DecisionFooter" type="Control" parent="Canvas/Backdrop/MainFrame"]
 layout_mode = 1
+anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
@@ -892,6 +927,7 @@ self_modulate = Color(0.98, 0.98, 1.0, 0.96)
 
 [node name="DecisionStatus" type="Label" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -918,6 +954,7 @@ text_overrun_behavior = 3
 
 [node name="FooterEmblem" type="Control" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -939,6 +976,7 @@ PreserveAspect = true
 
 [node name="TalkToEidolonButton" type="Button" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -1010,6 +1048,7 @@ clip_text = true
 
 [node name="DecisionPanel" type="Control" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -1025,6 +1064,7 @@ mouse_filter = 2
 
 [node name="ProtectVesperButton" type="Button" parent="Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -1096,6 +1136,7 @@ clip_text = true
 
 [node name="ExposeVesperButton" type="Button" parent="Canvas/Backdrop/MainFrame/DecisionFooter/DecisionPanel"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -1167,6 +1208,7 @@ clip_text = true
 
 [node name="Ending" type="Label" parent="Canvas/Backdrop/MainFrame/DecisionFooter"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
