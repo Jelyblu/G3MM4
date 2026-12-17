@@ -25,8 +25,7 @@ namespace G3MM4.Game.Translation.Diagnostics
 
         private async Task<bool> RetryAndResults()
         {
-            float limit = Decoder.BaseTimeLimit;
-            Decoder.BaseTimeLimit = 1.5f;
+            ForceTime(1.5f);
             var first = Decoder.CurrentPuzzle;
             Decoder.NewBtn.EmitSignal(BaseButton.SignalName.Pressed);
             if (!await WaitForPuzzle(Decoder, "NUEVA SEÑAL")) return false;
@@ -38,28 +37,30 @@ namespace G3MM4.Game.Translation.Diagnostics
             Check(Decoder.ResultLabel.GetLineCount() == 1, $"the result title fits one line ({Decoder.ResultLabel.Text})");
             await Shot("decoder_failure.png");
 
-            Decoder.BaseTimeLimit = limit;
+            RestoreTime();
             var puzzle = Decoder.CurrentPuzzle;
+            int attempts = Decoder.MaxWrongAttempts;
+            Decoder.MaxWrongAttempts = 1;
             Decoder.RetryBtn.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(3);
             Check(NotWaiting(Decoder), "REINTENTAR asks no model, so no waiting line");
             int tiles = puzzle.correct_words.Length + (puzzle.distractor_words?.Length ?? 0);
             Check(Decoder.Phase == TranslationDecoderPhase.Solving && Decoder.CurrentPuzzle == puzzle && !Decoder.ResultPanel.Visible
-                  && Decoder.BankZone.GetTiles().Count == tiles, "retry puts the same signal back on a fresh board");
+                  && Decoder.BankZone.GetTiles().Count == tiles && Decoder.AnswerSlots.All(s => s.Tile == null),
+                  "retry puts the same signal back on a fresh board");
 
-            Place(puzzle.correct_words.Reverse().ToArray());
+            Place(puzzle.correct_words.Skip(1).Append(puzzle.correct_words[0]).ToArray());
             Decoder.CheckBtn.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(10);
-            if (Decoder.Phase == TranslationDecoderPhase.WrongAnswer)
-            {
-                Check(Decoder.RetryBtn.IsVisibleInTree(), "a wrong answer offers retry");
-                await Shot("decoder_wrong.png");
-                Decoder.RetryBtn.EmitSignal(BaseButton.SignalName.Pressed);
-                await Frames(3);
-                Place(puzzle.correct_words);
-                Decoder.CheckBtn.EmitSignal(BaseButton.SignalName.Pressed);
-                await Frames(10);
-            }
+            Check(Decoder.Phase == TranslationDecoderPhase.WrongAnswer && Decoder.RetryBtn.IsVisibleInTree()
+                  && Decoder.SolutionLabel.Text.Contains(string.Join(" ", puzzle.correct_words)),
+                  $"the last wrong attempt ends the round with the solution and retry ({Decoder.Phase})");
+            await Shot("decoder_wrong.png");
+
+            Decoder.MaxWrongAttempts = attempts;
+            Decoder.RetryBtn.EmitSignal(BaseButton.SignalName.Pressed);
+            await Frames(3);
+            if (!await PlayTheBoard(puzzle)) return false;
             Check(Decoder.Phase == TranslationDecoderPhase.Decoded && !Decoder.RetryBtn.IsVisibleInTree()
                   && Decoder.ResultCloseBtn.IsVisibleInTree(), "a decoded signal offers new signal and close, not retry");
             await Shot("decoder_success.png");
@@ -75,7 +76,7 @@ namespace G3MM4.Game.Translation.Diagnostics
         {
             var engine = Decoder.InferenceEngine;
             int events = _checkedEvents;
-            Decoder.BaseTimeLimit = 1.5f;
+            ForceTime(1.5f);
             Decoder.TranslateText("Nobody saw the courier leave the lobby.");
             await Frames(5);
             Check(Decoder.Phase == TranslationDecoderPhase.Loading && Waiting(Decoder), "the waiting line shows while the request runs");
@@ -87,7 +88,7 @@ namespace G3MM4.Game.Translation.Diagnostics
             await ToSignal(GetTree().CreateTimer(3.0), SceneTreeTimer.SignalName.Timeout);
             Check(!Decoder.Visible && Decoder.Phase == TranslationDecoderPhase.Idle && Decoder.CurrentPuzzle == null
                   && _checkedEvents == events, $"a reply that arrives after closing is dropped, not played hidden ({Decoder.Phase})");
-            Decoder.BaseTimeLimit = 60f;
+            RestoreTime();
 
             Decoder.TranslateText("Nobody saw the courier leave the lobby.");
             await Frames(5);
@@ -129,9 +130,9 @@ namespace G3MM4.Game.Translation.Diagnostics
             await Shot("decoder_long_40.png");
 
             var firstTile = Decoder.BankZone.GetTiles().Find(t => string.Equals(t.Word, p.correct_words[0], StringComparison.OrdinalIgnoreCase));
-            await MouseDrag(firstTile, Decoder.AnswerZone);
-            Check(firstTile.GetParent() == Decoder.AnswerZone, "a real mouse drag lands on the shrunk board");
-            Place(p.correct_words.Skip(1).ToArray());
+            await MouseDrag(firstTile, Decoder.AnswerSlots[0]);
+            Check(firstTile.GetParent() == Decoder.AnswerSlots[0], "a real mouse drag lands on the shrunk board");
+            Place(p.correct_words.Skip(1).ToArray(), from: 1);
             await Frames(5);
             Check(Decoder.BankZone.GetGlobalRect().End.Y <= Decoder.NewBtn.GetGlobalRect().Position.Y, "the board still fits with the answer filled");
             Decoder.CheckBtn.EmitSignal(BaseButton.SignalName.Pressed);
@@ -145,6 +146,7 @@ namespace G3MM4.Game.Translation.Diagnostics
         private async Task EscapeOrder()
         {
             Reconstruction.Open(GD.Load<ReconstructionPuzzle>("res://Data/Reconstruction/Tutorial_BrokenWindow.tres"));
+            await ReconstructionTilesMove();
             if (!await OpenFromCard()) return;
             var escape = new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = true };
             GetViewport().PushInput(escape, true);
@@ -155,13 +157,10 @@ namespace G3MM4.Game.Translation.Diagnostics
             Check(!Reconstruction.IsOpen, "a second Escape closes the reconstruction");
         }
 
-        private void Place(string[] words)
+        private void Place(string[] words, int from = 0)
         {
-            foreach (var word in words)
-            {
-                var tile = Decoder.BankZone.GetTiles().Find(t => string.Equals(t.Word, word, StringComparison.OrdinalIgnoreCase));
-                tile?.AcceptDrop(Decoder.AnswerZone);
-            }
+            for (int i = 0; i < words.Length; i++)
+                BankTile(words[i])?.AcceptDrop(Decoder.AnswerSlots[from + i]);
         }
     }
 }

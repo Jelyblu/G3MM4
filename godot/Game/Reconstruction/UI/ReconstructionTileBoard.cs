@@ -15,6 +15,7 @@ namespace G3MM4.Game.Reconstruction.UI
         private readonly WordDropZone _answerZone;
         private readonly WordDropZone _bankZone;
         private readonly PackedScene _tileScene;
+        private readonly List<WordTile> _tiles = new();
 
         public ReconstructionTileBoard(WordDropZone answerZone, WordDropZone bankZone, PackedScene tileScene)
         {
@@ -22,6 +23,9 @@ namespace G3MM4.Game.Reconstruction.UI
             _bankZone = bankZone;
             _tileScene = tileScene;
         }
+
+        /// <summary>Off while a verdict shows or the round is over: a tap then moves nothing.</summary>
+        public bool Interactive { get; set; }
 
         public bool IsReady => _answerZone != null && _bankZone != null && _tileScene != null;
 
@@ -35,6 +39,8 @@ namespace G3MM4.Game.Reconstruction.UI
                 var tile = _tileScene.Instantiate<WordTile>();
                 _bankZone.AddChild(tile);
                 tile.Setup(word);
+                tile.Tapped += OnTileTapped;
+                _tiles.Add(tile);
             }
         }
 
@@ -61,8 +67,18 @@ namespace G3MM4.Game.Reconstruction.UI
 
         public void Clear()
         {
+            foreach (WordTile tile in _tiles)
+                if (GodotObject.IsInstanceValid(tile)) tile.Tapped -= OnTileTapped;
+            _tiles.Clear();
             _answerZone?.Clear();
             _bankZone?.Clear();
+        }
+
+        // A tap moves the tile to the end of the other zone, for players without a precise drag (touch).
+        private void OnTileTapped(WordTile tile)
+        {
+            if (!Interactive || !GodotObject.IsInstanceValid(tile)) return;
+            tile.AcceptDrop(tile.GetParent() == _answerZone ? _bankZone : _answerZone);
         }
 
         private IEnumerable<WordTile> AllTiles()

@@ -20,6 +20,7 @@ namespace G3MM4.Game.Translation.UI
             _tracer.Stop();
             _round.Abandon();
             _board?.Clear();
+            if (_board != null) _board.Interactive = false;
             _view?.Reset();
             SetVisible(false);
         }

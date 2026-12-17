@@ -13,7 +13,8 @@ namespace G3MM4.Game.Translation.Diagnostics
     /// <summary>
     /// Headless check (Scenes/Test/DecoderFromCardCheck.tscn) of the decoder opened from an
     /// inspection card, against live Ollama: «Traducir» on the card opens it on top; a traced-out
-    /// and a wrong round can be retried; every result can be closed (header ✕ included); closing
+    /// and a failed round can be retried; tiles move between slots and the bank by drag and tap, and
+    /// a wrong answer gives a hint (DecoderFromCardCheck.Board.cs); every result can be closed (header ✕ included); closing
     /// returns to the card and drops a request still running; a failed request leaves NUEVA SEÑAL
     /// usable (<see cref="FailingDecoder"/> runs on a StubEngine that never gives a puzzle); a
     /// 40-word signal fits and can be solved; Escape closes the decoder before a reconstruction
@@ -55,6 +56,8 @@ namespace G3MM4.Game.Translation.Diagnostics
 
         private async Task Run()
         {
+            _minTime = Decoder.MinTimeSeconds;
+            _maxTime = Decoder.MaxTimeSeconds;
             var engine = Decoder.InferenceEngine;
             if (!await WaitUntil(() => engine.State is ModelLoadState.Ready or ModelLoadState.Failed)) return;
             if (!Check(engine.State == ModelLoadState.Ready, $"Ollama is ready ({engine.LastError})")) return;
@@ -94,10 +97,11 @@ namespace G3MM4.Game.Translation.Diagnostics
             await Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = at, GlobalPosition = at });
         }
 
-        private async Task MouseDrag(Control tile, Control target)
+        private Task MouseDrag(Control tile, Control target) => MouseDrag(tile, target.GetGlobalRect().GetCenter());
+
+        private async Task MouseDrag(Control tile, Vector2 to)
         {
             Vector2 from = tile.GetGlobalRect().GetCenter();
-            Vector2 to = target.GetGlobalRect().GetCenter();
             await Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = from, GlobalPosition = from });
             const int steps = 12;
             for (int i = 1; i <= steps && IsInstanceValid(this); i++)
@@ -106,6 +110,22 @@ namespace G3MM4.Game.Translation.Diagnostics
                 await Push(new InputEventMouseMotion { ButtonMask = MouseButtonMask.Left, Position = at, GlobalPosition = at, Relative = (to - from) / steps });
             }
             await Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = to, GlobalPosition = to });
+        }
+
+        /// <summary>A finger tap: press, wander through <paramref name="path"/> (offsets from the centre), release at the last one.</summary>
+        private async Task FingerTap(Control target, params Vector2[] path)
+        {
+            Vector2 at = target.GetGlobalRect().GetCenter();
+            await Push(new InputEventMouseMotion { Position = at, GlobalPosition = at });
+            await Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = at, GlobalPosition = at });
+            Vector2 last = at;
+            foreach (var offset in path)
+            {
+                Vector2 p = at + offset;
+                await Push(new InputEventMouseMotion { ButtonMask = MouseButtonMask.Left, Position = p, GlobalPosition = p, Relative = p - last });
+                last = p;
+            }
+            await Push(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = last, GlobalPosition = last });
         }
 
         private async Task Push(InputEvent e)

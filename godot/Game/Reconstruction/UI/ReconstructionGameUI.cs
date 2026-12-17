@@ -121,6 +121,7 @@ namespace G3MM4.Game.Reconstruction.UI
             }
 
             _awaitingRetry = true;
+            _board.Interactive = false;
         }
 
         /// <summary>After a miss: unlock the tiles where they are. After the end: reshuffle and restart.</summary>
@@ -136,6 +137,7 @@ namespace G3MM4.Game.Reconstruction.UI
 
             _awaitingRetry = false;
             _board.Unlock();
+            _board.Interactive = true;
         }
 
         private void LoadPuzzle()
@@ -153,6 +155,7 @@ namespace G3MM4.Game.Reconstruction.UI
             int seed = ShuffleSeed != 0 ? ShuffleSeed : System.Environment.TickCount;
             _board.Fill(ReconstructionBankBuilder.Build(
                 CurrentPuzzle.TargetSentence, CurrentPuzzle.TrapWords, CurrentPuzzle.KeepFirstWordCase, seed));
+            _board.Interactive = true;
 
             SetText(TitleLabel, CurrentPuzzle.Title);
             SetText(InstructionLabel, CurrentPuzzle.Instruction);
@@ -175,6 +178,7 @@ namespace G3MM4.Game.Reconstruction.UI
         {
             _finished = true;
             _awaitingRetry = false;
+            _board.Interactive = false;
             _tracer.Stop();
         }
 

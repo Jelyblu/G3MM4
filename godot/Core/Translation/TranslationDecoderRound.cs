@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace G3MM4.Translation
 {
     /// <summary>Where one decoder round stands. The last three are end states.</summary>
@@ -9,16 +12,18 @@ namespace G3MM4.Translation
         /// <summary>A puzzle is on the board and the tracer runs.</summary>
         Solving,
         Decoded,
-        /// <summary>DECODE with a wrong answer.</summary>
+        /// <summary>DECODE with a wrong answer on the last attempt.</summary>
         WrongAnswer,
         /// <summary>The tracer reached zero before DECODE.</summary>
         TracedOut,
     }
 
     /// <summary>
-    /// The decoder's round rules, free of the engine. A failed round (or a failed request) can
-    /// be retried or swapped for a new signal, so the player is never left on a screen with
-    /// nothing to press; closing abandons the round, and a puzzle that arrives afterwards is refused.
+    /// The decoder's round rules, free of the engine. A wrong DECODE does not end the round: it
+    /// spends one of <see cref="MaxWrongAttempts"/> and gives a hint (see <see cref="Check"/>); the
+    /// round fails on the last wrong attempt or when the tracer runs out. A failed round (or a failed
+    /// request) can be retried or swapped for a new signal, so the player is never left on a screen
+    /// with nothing to press; closing abandons the round, and a puzzle that arrives afterwards is refused.
     /// </summary>
     public sealed class TranslationDecoderRound
     {
@@ -26,6 +31,18 @@ namespace G3MM4.Translation
 
         /// <summary>The puzzle on the board, kept through its result so it can be retried.</summary>
         public TranslationPuzzle Puzzle { get; private set; }
+
+        /// <summary>Wrong DECODEs allowed per round; the last one ends it. At least 1.</summary>
+        public int MaxWrongAttempts { get; set; } = 4;
+
+        /// <summary>From this wrong attempt on, each hint also puts one right word in place.</summary>
+        public int RevealFromWrongAttempt { get; set; } = 2;
+
+        public int WrongAttempts { get; private set; }
+
+        private string[] _lastWrong;
+
+        public int AttemptsLeft => Math.Max(0, Math.Max(1, MaxWrongAttempts) - WrongAttempts);
 
         public bool IsSolving => Phase == TranslationDecoderPhase.Solving;
 
@@ -66,16 +83,43 @@ namespace G3MM4.Translation
                 return false;
             }
             Puzzle = puzzle;
+            WrongAttempts = 0;
+            _lastWrong = null;
             Phase = TranslationDecoderPhase.Solving;
             return true;
         }
 
-        /// <summary>Ends the round on DECODE. False (and no change) when nothing is being solved.</summary>
-        public bool Check(bool correct)
+        /// <summary>
+        /// DECODE with the words of the answer slots, in order (empty slots null or blank). With empty
+        /// slots nothing is spent; right ends the round; wrong spends an attempt and returns the hint,
+        /// or ends the round on the last one. Ignored when nothing is being solved.
+        /// </summary>
+        public TranslationDecoderCheck Check(IReadOnlyList<string> answer)
         {
-            if (!IsSolving) return false;
-            Phase = correct ? TranslationDecoderPhase.Decoded : TranslationDecoderPhase.WrongAnswer;
-            return true;
+            if (!IsSolving) return TranslationDecoderCheck.Ignored;
+            string[] correct = Puzzle.correct_words;
+            int missing = TranslationDecoderCheck.CountMissing(answer, correct.Length);
+            if (missing > 0) return TranslationDecoderCheck.Incomplete(missing);
+
+            bool[] matches = TranslationAnswerCheck.AnswerMatches(answer, correct);
+            if (TranslationAnswerCheck.IsAnswerCorrect(answer, correct))
+            {
+                Phase = TranslationDecoderPhase.Decoded;
+                return TranslationDecoderCheck.Decoded(matches);
+            }
+
+            if (SameAnswer(answer, _lastWrong)) return TranslationDecoderCheck.Unchanged(AttemptsLeft);
+            _lastWrong = new string[answer.Count];
+            for (int i = 0; i < answer.Count; i++) _lastWrong[i] = answer[i];
+            WrongAttempts++;
+            bool reordered = TranslationAnswerCheck.SameWords(answer, correct);
+            if (AttemptsLeft == 0)
+            {
+                Phase = TranslationDecoderPhase.WrongAnswer;
+                return TranslationDecoderCheck.Failed(matches, reordered);
+            }
+            int reveal = WrongAttempts >= RevealFromWrongAttempt ? TranslationDecoderCheck.FirstMismatch(matches) : -1;
+            return TranslationDecoderCheck.Hint(matches, reveal, reordered, AttemptsLeft);
         }
 
         /// <summary>Ends the round when the tracer runs out. False when nothing is being solved.</summary>
@@ -90,6 +134,8 @@ namespace G3MM4.Translation
         public void Abandon()
         {
             Puzzle = null;
+            WrongAttempts = 0;
+            _lastWrong = null;
             Phase = TranslationDecoderPhase.Idle;
         }
 
@@ -97,7 +143,17 @@ namespace G3MM4.Translation
         public bool Retry()
         {
             if (!CanRetry) return false;
+            WrongAttempts = 0;
+            _lastWrong = null;
             Phase = TranslationDecoderPhase.Solving;
+            return true;
+        }
+
+        private static bool SameAnswer(IReadOnlyList<string> a, string[] b)
+        {
+            if (b == null || a.Count != b.Length) return false;
+            for (int i = 0; i < b.Length; i++)
+                if (!string.Equals(a[i] ?? "", b[i] ?? "", StringComparison.OrdinalIgnoreCase)) return false;
             return true;
         }
 

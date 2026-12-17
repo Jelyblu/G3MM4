@@ -81,7 +81,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="TranslationUI" type="CanvasLayer" node_paths=PackedStringArray("InferenceEngine", "TitleLabel", "SourceLabel", "SourceCaption", "LayoutFrame", "StatusLabel", "ResultLabel", "SolutionLabel", "AnswerZone", "BankZone", "AnswerSlotsZone", "CheckBtn", "NewBtn", "CloseBtn", "RetryBtn", "ResultNewBtn", "ResultCloseBtn", "ResultPanel", "SignalWaiting", "WaitingDimmed", "TracerBar")]
+[node name="TranslationUI" type="CanvasLayer" node_paths=PackedStringArray("InferenceEngine", "TitleLabel", "SourceLabel", "SourceCaption", "LayoutFrame", "StatusLabel", "ResultLabel", "SolutionLabel", "HintLabel", "BankZone", "AnswerSlotsZone", "CheckBtn", "NewBtn", "CloseBtn", "RetryBtn", "ResultNewBtn", "ResultCloseBtn", "ResultPanel", "SignalWaiting", "WaitingDimmed", "TracerBar")]
 layer = 250
 script = ExtResource("1_TranslationG")
 Topic = 4
@@ -93,7 +93,7 @@ LayoutFrame = NodePath("MainPanel/LayoutFrame")
 StatusLabel = NodePath("MainPanel/Status")
 ResultLabel = NodePath("MainPanel/ResultPanel/ResultCard/ResultLabel")
 SolutionLabel = NodePath("MainPanel/ResultPanel/ResultCard/SolutionLabel")
-AnswerZone = NodePath("MainPanel/LayoutFrame/Layout/AnswerArea/AnswerZone")
+HintLabel = NodePath("MainPanel/LayoutFrame/Layout/HintLabel")
 BankZone = NodePath("MainPanel/LayoutFrame/Layout/WordBank")
 AnswerSlotsZone = NodePath("MainPanel/LayoutFrame/Layout/AnswerArea/AnswerSlotsZone")
 CheckBtn = NodePath("MainPanel/CheckButton")
@@ -108,7 +108,6 @@ WaitingDimmed = [NodePath("MainPanel/LayoutFrame/Layout/AssembleLabel"), NodePat
 WordTileScene = ExtResource("2_WordTile")
 WordSlotScene = ExtResource("3_WordSlot")
 TracerBar = NodePath("MainPanel/TracerBar")
-BaseTimeLimit = 60.0
 TimerSafeColor = Color(0.45, 0.9, 1, 1)
 TimerDangerColor = Color(1, 0.3, 0.36, 1)
 
@@ -320,15 +319,14 @@ ChildAlignment = 0
 MinHeight = 70.0
 Background = SubResource("StyleBoxFlat_answer")
 
-[node name="AnswerZone" type="Container" parent="MainPanel/LayoutFrame/Layout/AnswerArea"]
+[node name="HintLabel" type="Label" parent="MainPanel/LayoutFrame/Layout"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-mouse_filter = 0
-script = ExtResource("11_WordDropZone")
-CellSize = Vector2(150, 46)
-Spacing = Vector2(8, 8)
-Padding = Vector4i(16, 16, 12, 12)
-ChildAlignment = 0
-MinHeight = 70.0
+theme_override_fonts/font = ExtResource("9_Rajdhani-Med")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.45, 0.9, 1, 0.8)
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="BankLabel" type="Label" parent="MainPanel/LayoutFrame/Layout"]
 layout_mode = 2
