@@ -30,6 +30,7 @@ namespace G3MM4.Game.Interrogation.UI
         {
             _cts?.Cancel();
             _isGenerating = false;
+            _chatView?.HidePending();
             _statusPresenter.UpdateSendStopButtons(false, _canExit);
         }
 
@@ -39,6 +40,7 @@ namespace G3MM4.Game.Interrogation.UI
             NPCProfile profile = NpcProfile;
             _cts?.Cancel();
             _isGenerating = false;
+            _chatView?.HidePending();
             SetUiVisible(false);
             InterrogationClosed?.Invoke(profile, succeeded);
         }

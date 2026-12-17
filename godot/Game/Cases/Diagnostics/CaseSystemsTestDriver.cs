@@ -96,7 +96,9 @@ namespace G3MM4.Game.Cases.Diagnostics
             if (!await WaitUntil(() => !engine.IsGenerating)) return false;
             string comment = InspectionUi.DetectiveLabel.Text.Trim();
             GD.Print($"[CaseSystemsTest] Marius: {comment}");
-            return discovered && _shardEventSeen && comment.Length > 0
+            bool waitingGone = !InspectionUi.MariusWaiting.Visible && !Communicator.AnswerWaiting.Visible;
+            if (!waitingGone) GD.PrintErr("[CaseSystemsTest] a waiting line stayed on after Marius answered");
+            return discovered && _shardEventSeen && comment.Length > 0 && waitingGone
                    && Communicator.AnswerLabel.Text.Trim().Length > 0;
         }
 

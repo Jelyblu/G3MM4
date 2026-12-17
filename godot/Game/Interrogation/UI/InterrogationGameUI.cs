@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using G3MM4.Game.Cases;
 using G3MM4.Game.Inference;
+using G3MM4.Game.Shared;
 using G3MM4.Game.Interrogation;
 using G3MM4.Inference;
 using G3MM4.Interrogation;
@@ -76,7 +77,8 @@ namespace G3MM4.Game.Interrogation.UI
             ResolveEngine();
             ResolveCaseController();
 
-            _chatView = new InterrogationChatView(ChatBubbleScene, ChatContent, ChatScroll);
+            RequiredWire.Check(this, ReplyWaiting, nameof(ReplyWaiting));
+            _chatView = new InterrogationChatView(ChatBubbleScene, ChatContent, ChatScroll, ReplyWaiting);
             _coopBar = new InterrogationCooperationBar(
                 CooperationBar, CooperationFill, CooperationLabel, CoopLowColor, CoopMidColor, CoopHighColor);
             _sessionResetter = new InterrogationSessionResetter(ResetModelSessionOnNewEncounter);
@@ -135,7 +137,10 @@ namespace G3MM4.Game.Interrogation.UI
 
         private void StartNewEncounter()
         {
+            // Dropping the source marks a request still in flight as stale: its OnSend then leaves alone
+            // the new encounter's chat, cooperation and waiting line.
             _cts?.Cancel();
+            _cts = null;
             ResolveEngine();
             _isGenerating = false;
             _canExit = false;

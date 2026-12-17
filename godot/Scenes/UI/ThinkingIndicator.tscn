@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Shared/UI/ThinkingIndicator.cs" id="1_t"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="2_t"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="3_t"]
+
+[sub_resource type="FontVariation" id="FontVariation_italic"]
+base_font = ExtResource("2_t")
+variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
+
+[sub_resource type="Animation" id="Animation_receiving"]
+resource_name = "receiving"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SignalBars/Bar1:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.85, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.25), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0.25)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("SignalBars/Bar2:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.35, 0.95, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.25), Color(1, 1, 1, 0.25), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0.25)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("SignalBars/Bar3:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.55, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.25), Color(1, 1, 1, 0.25), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0.25)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Dots:visible_characters")
+tracks/3/interp = 0
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_pulse"]
+_data = {
+&"receiving": SubResource("Animation_receiving")
+}
+
+[node name="ThinkingIndicator" type="HBoxContainer" node_paths=PackedStringArray("CaptionLabel", "Pulse") groups=["player_language"]]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 10
+script = ExtResource("1_t")
+CaptionLabel = NodePath("Caption")
+Pulse = NodePath("Pulse")
+
+[node name="SignalBars" type="Control" parent="."]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Bar1" type="ColorRect" parent="SignalBars"]
+layout_mode = 0
+offset_top = 12.0
+offset_right = 4.0
+offset_bottom = 18.0
+mouse_filter = 2
+color = Color(1, 0.78, 0.36, 1)
+
+[node name="Bar2" type="ColorRect" parent="SignalBars"]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 6.0
+offset_right = 11.0
+offset_bottom = 18.0
+mouse_filter = 2
+color = Color(1, 0.78, 0.36, 1)
+
+[node name="Bar3" type="ColorRect" parent="SignalBars"]
+layout_mode = 0
+offset_left = 14.0
+offset_right = 18.0
+offset_bottom = 18.0
+mouse_filter = 2
+color = Color(1, 0.78, 0.36, 1)
+
+[node name="Caption" type="Label" parent="."]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.45, 0.9, 1, 0.95)
+theme_override_fonts/font = SubResource("FontVariation_italic")
+theme_override_font_sizes/font_size = 20
+text = "Procesando"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Dots" type="Label" parent="."]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.36, 1)
+theme_override_fonts/font = ExtResource("3_t")
+theme_override_font_sizes/font_size = 22
+text = "..."
+vertical_alignment = 1
+visible_characters = 0
+visible_characters_behavior = 1
+
+[node name="Pulse" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_pulse")
+}

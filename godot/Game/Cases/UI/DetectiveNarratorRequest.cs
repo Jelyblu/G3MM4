@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using G3MM4.Game.Shared.UI;
 using G3MM4.Inference;
 using Godot;
 
@@ -17,6 +18,9 @@ namespace G3MM4.Game.Cases.UI
     /// The request also starts one main-thread turn later: the last scan of a case shows the
     /// card and then, in the same call, the gate's message, which cancels it. Unity sent that
     /// request and cancelled it about 1 ms in; deferring it sends nothing to Ollama at all.
+    /// While nothing has arrived yet (waiting for the engine, then for the first token) the optional
+    /// <see cref="ThinkingIndicator"/> shows Marius's link working; any token, the end, an error or
+    /// a cancel hides it. Callbacks of a cancelled request leave it alone, since a newer one may own it.
     /// Plain class — owned by <see cref="CaseInterestInspectionUI"/> and the
     /// detective communicator.
     /// </summary>
@@ -24,13 +28,15 @@ namespace G3MM4.Game.Cases.UI
     {
         private readonly Label _target;
         private readonly TypingAudioLoop _typingAudio;
+        private readonly ThinkingIndicator _waiting;
         private const int IdlePollMilliseconds = 100;
         private CancellationTokenSource _cts;
 
-        public DetectiveNarratorRequest(Label target, TypingAudioLoop typingAudio)
+        public DetectiveNarratorRequest(Label target, TypingAudioLoop typingAudio, ThinkingIndicator waiting = null)
         {
             _target = target;
             _typingAudio = typingAudio;
+            _waiting = waiting;
         }
 
         public void Cancel()
@@ -39,6 +45,7 @@ namespace G3MM4.Game.Cases.UI
             _cts?.Dispose();
             _cts = null;
             _typingAudio?.Stop();
+            ThinkingIndicator.HideIfAlive(_waiting);
         }
 
         public void RequestStreaming(IInferenceEngine engine, string prompt)
@@ -54,6 +61,7 @@ namespace G3MM4.Game.Cases.UI
             }
 
             SetText(string.Empty);
+            if (_waiting != null && GodotObject.IsInstanceValid(_waiting)) _waiting.ShowWaiting();
             _ = StartWhenIdle(engine, prompt, _cts.Token);
         }
 
@@ -69,27 +77,40 @@ namespace G3MM4.Game.Cases.UI
             {
                 return;
             }
-            if (ct.IsCancellationRequested || !TargetAlive() || !EngineAlive(engine)) return;
-            if (engine.State != ModelLoadState.Ready) return;
+            if (ct.IsCancellationRequested) return;
+            if (!TargetAlive() || !EngineAlive(engine) || engine.State != ModelLoadState.Ready)
+            {
+                ThinkingIndicator.HideIfAlive(_waiting);
+                return;
+            }
             Start(engine, prompt, ct);
         }
 
         private void Start(IInferenceEngine engine, string prompt, CancellationToken ct)
         {
-            _typingAudio?.Start();
-
+            // Typing starts with the first word, not with the request: while the thinking line shows,
+            // nothing is being typed yet.
+            bool typing = false;
             try
             {
                 engine.GenerateResponseStreaming(
                     prompt,
-                    onToken: token => { if (TargetAlive()) _target.Text += token; },
+                    onToken: token =>
+                    {
+                        if (ct.IsCancellationRequested) return;
+                        HideWaiting(ct);
+                        if (!typing) { typing = true; _typingAudio?.Start(); }
+                        if (TargetAlive()) _target.Text += token;
+                    },
                     onComplete: fullResponse =>
                     {
+                        HideWaiting(ct);
                         _typingAudio?.Stop();
                         if (string.IsNullOrWhiteSpace(fullResponse)) SetText(string.Empty);
                     },
                     onError: ex =>
                     {
+                        HideWaiting(ct);
                         _typingAudio?.Stop();
                         GD.PushWarning($"[DetectiveNarratorRequest] Generation failed: {ex.Message}");
                         SetText(string.Empty);
@@ -98,10 +119,16 @@ namespace G3MM4.Game.Cases.UI
             }
             catch (Exception ex)
             {
+                ThinkingIndicator.HideIfAlive(_waiting);
                 _typingAudio?.Stop();
                 GD.PushWarning($"[DetectiveNarratorRequest] Could not start generation: {ex.Message}");
                 SetText(string.Empty);
             }
+        }
+
+        private void HideWaiting(CancellationToken ct)
+        {
+            if (!ct.IsCancellationRequested) ThinkingIndicator.HideIfAlive(_waiting);
         }
 
         private static bool EngineAlive(IInferenceEngine engine) =>

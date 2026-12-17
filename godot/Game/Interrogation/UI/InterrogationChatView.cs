@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using G3MM4.Game.Shared.UI;
 using Godot;
 
 namespace G3MM4.Game.Interrogation.UI
@@ -9,20 +10,25 @@ namespace G3MM4.Game.Interrogation.UI
     /// <see cref="InterrogationGameUI"/>, which supplies the references.
     /// Unity rebuilt the layout and scrolled now and again next frame; here the
     /// scroll waits for the scroll bar to learn the new content height.
+    /// The pending-reply indicator is a node of the content wired in the scene; it is moved below
+    /// the last bubble while the NPC's answer is generated and is never freed by <see cref="Clear"/>.
     /// </summary>
     public sealed class InterrogationChatView
     {
         private readonly PackedScene _bubbleScene;
         private readonly Container _content;
         private readonly ScrollContainer _scroll;
+        private readonly ThinkingIndicator _pending;
         private readonly List<ChatBubble> _bubbles = new List<ChatBubble>();
         private bool _scrollPending;
 
-        public InterrogationChatView(PackedScene bubbleScene, Container content, ScrollContainer scroll)
+        public InterrogationChatView(PackedScene bubbleScene, Container content, ScrollContainer scroll,
+            ThinkingIndicator pending)
         {
             _bubbleScene = bubbleScene;
             _content = content;
             _scroll = scroll;
+            _pending = pending;
             if (_scroll != null) _scroll.GetVScrollBar().Changed += OnScrollRangeChanged;
         }
 
@@ -48,8 +54,21 @@ namespace G3MM4.Game.Interrogation.UI
             return bubble;
         }
 
+        /// <summary>Shows the pending-reply line under the last bubble, naming who is about to answer.</summary>
+        public void ShowPending(string speaker)
+        {
+            if (_pending == null || !GodotObject.IsInstanceValid(_pending)) return;
+            if (_pending.GetParent() == _content) _content.MoveChild(_pending, -1);
+            _pending.ShowWaiting(speaker);
+            _scrollPending = true;
+            ScrollToBottom();
+        }
+
+        public void HidePending() => ThinkingIndicator.HideIfAlive(_pending);
+
         public void Clear()
         {
+            HidePending();
             foreach (var bubble in _bubbles)
                 if (GodotObject.IsInstanceValid(bubble)) bubble.QueueFree();
             _bubbles.Clear();

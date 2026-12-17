@@ -106,6 +106,7 @@ namespace G3MM4.Game.Cases.Diagnostics
             await Frames(2);
             if (!await WaitIdle(engine)) return false;
             GD.Print($"{Tag} Marius briefing: {communicator.AnswerLabel.Text.Trim()}");
+            if (!Check(!communicator.AnswerWaiting.Visible, "the communicator's waiting line is gone after the briefing")) return false;
             await Shot("case02_start.png");
             communicator.AcknowledgeButton.EmitSignal(BaseButton.SignalName.Pressed);
             if (!ExpectObjective(controller, "obj_scan_contract")) return false;

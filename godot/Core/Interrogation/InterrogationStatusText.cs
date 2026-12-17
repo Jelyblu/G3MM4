@@ -15,7 +15,9 @@ namespace G3MM4.Interrogation
             if (engine.State == ModelLoadState.Failed && !string.IsNullOrWhiteSpace(engine.LastError))
                 return $"Engine failed: {engine.LastError}";
             if (engine.State != ModelLoadState.Ready) return $"Engine: {engine.State}";
-            if (isGenerating) return "NPC is thinking...";
+            // The wait is told in the chat by the reply indicator, with the NPC's name; saying it here too
+            // would repeat it, in English, as a generic "NPC".
+            if (isGenerating) return string.Empty;
             if (succeeded) return "Cooperation maxed: ask anything or exit";
             if (failed) return "Interrogation failed";
             return "Type your message in English";

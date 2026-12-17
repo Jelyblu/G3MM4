@@ -91,7 +91,7 @@ namespace G3MM4.Tests
                 InterrogationStatusText.Compose(new FakeEngine { State = ModelLoadState.Loading }, false, false, false));
             Assert.AreEqual("Engine failed: boom", InterrogationStatusText.Compose(
                 new FakeEngine { State = ModelLoadState.Failed, LastError = "boom" }, false, false, false));
-            Assert.AreEqual("NPC is thinking...", InterrogationStatusText.Compose(new FakeEngine(), true, false, false));
+            Assert.AreEqual("", InterrogationStatusText.Compose(new FakeEngine(), true, false, false));
             Assert.AreEqual("Cooperation maxed: ask anything or exit",
                 InterrogationStatusText.Compose(new FakeEngine(), false, true, false));
             Assert.AreEqual("Interrogation failed", InterrogationStatusText.Compose(new FakeEngine(), false, false, true));

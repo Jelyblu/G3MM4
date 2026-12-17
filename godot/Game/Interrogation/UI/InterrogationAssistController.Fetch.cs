@@ -5,6 +5,7 @@ using G3MM4.Inference;
 using G3MM4.Interrogation;
 using Godot;
 using G3MM4.Game.Shared;
+using G3MM4.Game.Shared.UI;
 
 namespace G3MM4.Game.Interrogation.UI
 {
@@ -14,36 +15,43 @@ namespace G3MM4.Game.Interrogation.UI
         private async void Fetch(IInferenceEngine engine)
         {
             _cts?.Cancel();
-            _cts = new CancellationTokenSource();
-            var ct = _cts.Token;
+            var cts = _cts = new CancellationTokenSource();
+            var ct = cts.Token;
             var requester = new InterrogationAssistRequester(engine, 2, PhrasesPromptOverride, WordBankPromptOverride);
             string bio = Interrogation.NpcProfile != null ? Interrogation.NpcProfile.ShortBio : "";
             var history = new List<string>(Interrogation.ConversationHistory);
             SetPhrasesInteractable(false);
-            SetStatus(_difficulty == InterrogationDifficulty.Easy ? "// Gemma está redactando opciones..." : "// Gemma está preparando palabras...");
+            ShowWaitingForHelp();
             try
             {
                 if (_difficulty == InterrogationDifficulty.Easy)
                 {
                     var phrases = await requester.RequestPhrasesAsync(Interrogation.NpcDisplayName, bio, history, ct);
-                    if (!IsInstanceValid(this)) return;
+                    if (!IsInstanceValid(this) || _cts != cts) return;
+                    SetWaiting(false);
                     ShowPhrases(phrases);
                 }
                 else
                 {
                     var words = await requester.RequestWordsAsync(Interrogation.NpcDisplayName, bio, history, ModelWordCount, ct);
-                    if (!IsInstanceValid(this)) return;
+                    if (!IsInstanceValid(this) || _cts != cts) return;
+                    SetWaiting(false);
                     ShowWords(words);
                 }
                 if (!ct.IsCancellationRequested)
-                    SetStatus(_difficulty == InterrogationDifficulty.Easy ? "// Elige qué decir. Solo una opción es buena." : "// Toca palabras para armar tu frase.");
+                    SetStatus(_difficulty == InterrogationDifficulty.Easy ? EasyReadyStatus : MediumReadyStatus);
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException)
+            {
+                // Only this request's own cancel hides the line: a newer request may already own it.
+                if (IsInstanceValid(this) && _cts == cts) SetWaiting(false);
+            }
             catch (Exception ex)
             {
                 if (!IsInstanceValid(this)) return;
+                SetWaiting(false);
                 GD.PushWarning($"[InterrogationAssistController] Assist request failed: {ex.Message}");
-                SetStatus("// No pude generar ayuda. Escribe tu frase o vuelve a intentarlo.");
+                SetStatus(FailedStatus);
                 if (Interrogation != null && IsInstanceValid(Interrogation)) Interrogation.InputReadOnly = false;
             }
         }
@@ -113,6 +121,25 @@ namespace G3MM4.Game.Interrogation.UI
         private void SetPhrasesInteractable(bool on)
         {
             foreach (var b in PhraseButtons) if (b != null) b.Disabled = !on;
+        }
+
+        /// <summary>
+        /// The header turns neutral while the indicator below tells the wait, so the two don't say it twice.
+        /// Also used while the assist waits for the engine to go free, before its request starts.
+        /// </summary>
+        private void ShowWaitingForHelp()
+        {
+            SetStatus(WaitingStatus);
+            SetWaiting(true);
+        }
+
+        /// <summary>While waiting, the indicator takes the place of the options of the current mode.</summary>
+        private void SetWaiting(bool waiting)
+        {
+            if (waiting && AssistWaiting != null && IsInstanceValid(AssistWaiting)) AssistWaiting.ShowWaiting();
+            else ThinkingIndicator.HideIfAlive(AssistWaiting);
+            if (PhrasesPanel != null) PhrasesPanel.Visible = !waiting && _difficulty == InterrogationDifficulty.Easy;
+            if (WordBankPanel != null) WordBankPanel.Visible = !waiting && _difficulty == InterrogationDifficulty.Medium;
         }
 
         private void SetStatus(string text)

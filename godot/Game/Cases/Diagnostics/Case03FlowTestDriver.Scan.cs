@@ -22,6 +22,7 @@ namespace G3MM4.Game.Cases.Diagnostics
             if (!await WaitUntil(() => !engine.IsGenerating, TurnTimeoutSeconds)) return false;
             if (!Check(communicator.Window.Visible && communicator.AnswerLabel.Text.Trim().Length > 0, "the communicator opens on Marius's briefing")) return false;
             GD.Print($"{Tag} Marius briefing: {communicator.AnswerLabel.Text.Trim()}");
+            if (!Check(!communicator.AnswerWaiting.Visible, "the communicator's waiting line is gone after the briefing")) return false;
             await Shot("case03_briefing.png");
             await ClickScreen(communicator.AcknowledgeButton.GetGlobalRect().GetCenter());
             return Check(!communicator.Window.Visible && controller.State.CurrentObjective.ObjectiveId == "obj_scan_ledger",
@@ -45,6 +46,7 @@ namespace G3MM4.Game.Cases.Diagnostics
                 // requests once hung Ollama's runner (an Ollama bug the engine now avoids by never
                 // dropping a cancelled request), and a test should not lean on that guard.
                 if (!await WaitUntil(() => card.DetectiveLabel.Text.Trim().Length > 0 && !engine.IsGenerating, TurnTimeoutSeconds)) return false;
+                if (!Check(!card.MariusWaiting.Visible, $"the waiting line is gone from '{card.TitleLabel.Text}'")) return false;
                 if (shard == shards.First()) await Shot("case03_inspection.png");
                 await CloseCard(card);
             }

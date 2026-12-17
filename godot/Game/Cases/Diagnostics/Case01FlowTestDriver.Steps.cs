@@ -34,6 +34,7 @@ namespace G3MM4.Game.Cases.Diagnostics
             if (!Check(communicator.AcknowledgeButton.Visible && communicator.BriefingBlocker.Visible,
                        "loading the case opens Marius' briefing and blocks the scene")) return false;
             Check(communicator.AnswerLabel.Text.Trim().Length > 0, $"briefing: {communicator.AnswerLabel.Text.Trim()}");
+            Check(!communicator.AnswerWaiting.Visible, "the communicator's waiting line is gone once Marius answered");
             if (!Check(!await ClickToScan(objects[0]), $"a click on '{objects[0].DisplayName}' before ENTENDIDO does nothing"))
                 return false;
             communicator.AcknowledgeButton.EmitSignal(BaseButton.SignalName.Pressed);
@@ -57,6 +58,7 @@ namespace G3MM4.Game.Cases.Diagnostics
                     return false;
                 Check(inspection.Root.Visible && inspection.DetectiveLabel.Text.Trim().Length > 0,
                       $"the first inspection card shows Marius' comment: {inspection.DetectiveLabel.Text.Trim()}");
+                Check(!inspection.MariusWaiting.Visible, "the card's waiting line is gone once Marius commented");
                 await Shot("case01_inspection_card.png");
             }
             Check(_controller.Inventory.DiscoveredShards.Count == 8, "all 8 Case 01 shards are in the inventory");

@@ -46,12 +46,12 @@ Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree
 - **lambda**: ButtonClickAudioBus → `(expr).Timeout` en `godot/Game/Shared/UI/ButtonClickAudioBus.cs:68` — revisado: `SceneTreeTimer` de un solo uso: el motor lo libera después de emitir
 - **lambda**: CaseDebugPanel → `button.Pressed` en `godot/Game/Cases/UI/CaseDebugPanel.Rows.cs:31` — revisado: botón de una fila que el panel instancia y libera al redibujar
 - **ok ≈**: CameraFollow2D → `GetViewport().SizeChanged` en `godot/Game/Shared/CameraFollow2D.cs:40` — revisado: el `-=` usa el mismo `GetViewport()` guardado en una variable
-- **ok ≈**: InterrogationAssistController → `PhraseButtons[i].Pressed` en `godot/Game/Interrogation/UI/InterrogationAssistController.cs:72` — revisado: el manejador se guarda en `_phraseHandlers[i]` y ese es el que se quita
+- **ok ≈**: InterrogationAssistController → `PhraseButtons[i].Pressed` en `godot/Game/Interrogation/UI/InterrogationAssistController.cs:81` — revisado: el manejador se guarda en `_phraseHandlers[i]` y ese es el que se quita
 - **ok ≈**: InterrogationHackButton → `Decoder.PuzzleChecked` en `godot/Game/Interrogation/UI/InterrogationHackButton.cs:55` — revisado: `_subscribedDecoder` guarda el `Decoder` suscrito
 - **ok ≈**: LobbyUI → `button.SelectionRequested` en `godot/Game/Lobby/UI/LobbyUI.cs:105` — revisado: cada botón va a `_spawned`, y el `-=` recorre esa lista
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationClosed` en `godot/Game/Cases/UI/Room404EntranceButton.cs:85` — revisado: `_subscribedUi` guarda la UI suscrita
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationSucceeded` en `godot/Game/Cases/UI/Room404EntranceButton.cs:84` — revisado: `_subscribedUi` guarda la UI suscrita
-- **sin -=**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:26` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
+- **sin -=**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:32` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
 
 ## Eventos del proyecto
 
@@ -197,24 +197,24 @@ Se lanza en: `godot/Game/Interrogation/UI/HelpTokenTile.cs:87`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| InterrogationAssistController | `AppendWord` | `godot/Game/Interrogation/UI/InterrogationAssistController.Fetch.cs:88` | — | propio |
+| InterrogationAssistController | `AppendWord` | `godot/Game/Interrogation/UI/InterrogationAssistController.Fetch.cs:96` | — | propio |
 | InterrogationGameUI | `OnTokenInsert` | `godot/Game/Interrogation/UI/InterrogationGameUI.Wiring.cs:41` | — | propio |
 
 ### `InterrogationGameUI.EncounterStarted`
 
-Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:67` · sistema [[interrogation]]
+Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:70` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.cs:154`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.cs:159`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| InterrogationAssistController | `RequestAssist` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:63` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:85` | ok |
+| InterrogationAssistController | `RequestAssist` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:72` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:94` | ok |
 
 ### `InterrogationGameUI.InterrogationClosed`
 
-Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:65` · sistema [[interrogation]]
+Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:68` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Controls.cs:43`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Controls.cs:45`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -223,9 +223,9 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Controls.cs:43`
 
 ### `InterrogationGameUI.InterrogationFailed`
 
-Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:64` · sistema [[interrogation]]
+Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:67` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:179`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:183`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -233,9 +233,9 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:179`
 
 ### `InterrogationGameUI.InterrogationSucceeded`
 
-Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:63` · sistema [[interrogation]]
+Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:66` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:178`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:182`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -244,13 +244,13 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:178`
 
 ### `InterrogationGameUI.TurnFinished`
 
-Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:69` · sistema [[interrogation]]
+Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:72` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:73`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:77`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| InterrogationAssistController | `RequestAssist` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:64` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:86` | ok |
+| InterrogationAssistController | `RequestAssist` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:73` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:95` | ok |
 
 ### `LobbyController.CaseEntered`
 
@@ -361,7 +361,7 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Pressed` | Button | CaseDebugPanel | `StartCase` | `godot/Game/Cases/UI/CaseDebugPanel.cs:50` | `godot/Game/Cases/UI/CaseDebugPanel.cs:63` | ok |
 | `Pressed` | Button | CaseDebugPanel | `CompleteObjective` | `godot/Game/Cases/UI/CaseDebugPanel.cs:51` | `godot/Game/Cases/UI/CaseDebugPanel.cs:65` | ok |
 | `Pressed` | BaseButton | CaseDecisionButton | `Pick` | `godot/Game/Cases/UI/CaseDecisionButton.cs:24` | `godot/Game/Cases/UI/CaseDecisionButton.cs:34` | ok |
-| `Pressed` | BaseButton | CaseInterestInspectionUI | `Hide` | `godot/Game/Cases/UI/CaseInterestInspectionUI.cs:45` | `godot/Game/Cases/UI/CaseInterestInspectionUI.cs:59` | ok |
+| `Pressed` | BaseButton | CaseInterestInspectionUI | `Hide` | `godot/Game/Cases/UI/CaseInterestInspectionUI.cs:49` | `godot/Game/Cases/UI/CaseInterestInspectionUI.cs:64` | ok |
 | `Pressed` | BaseButton | CaseReturnToLobbyButton | `ReturnToLobby` | `godot/Game/Cases/UI/CaseReturnToLobbyButton.cs:19` | `godot/Game/Cases/UI/CaseReturnToLobbyButton.cs:24` | ok |
 | `Pressed` | BaseButton | Room404EntranceButton | `LoadRoom404` | `godot/Game/Cases/UI/Room404EntranceButton.cs:43` | `godot/Game/Cases/UI/Room404EntranceButton.cs:55` | ok |
 | `Pressed` | BaseButton | Room404SceneController | `ReturnToInvestigation` | `godot/Game/Cases/UI/Room404SceneController.cs:53` | `godot/Game/Cases/UI/Room404SceneController.cs:71` | ok |
@@ -383,12 +383,12 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `generation_failed` | GodotObject | AndroidLlmPluginClient | `_onFailed` | `godot/Game/Inference/AndroidLlmPluginClient.cs:152` | `godot/Game/Inference/AndroidLlmPluginClient.cs:104` | ok |
 | `ValueChanged` | Range | CooperationSlider | `OnValueChanged` | `godot/Game/Interrogation/UI/CooperationSlider.cs:16` | `godot/Game/Interrogation/UI/CooperationSlider.cs:18` | ok |
 | `Pressed` | Button | HelpTokenTile | `HandleClick` | `godot/Game/Interrogation/UI/HelpTokenTile.cs:34` | `godot/Game/Interrogation/UI/HelpTokenTile.cs:36` | ok |
-| `Pressed` | BaseButton | InterrogationAssistController | `DeleteLastWord` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:66` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:88` | ok |
-| `Pressed` | BaseButton | InterrogationAssistController | `handler` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:72` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:90` | ok ≈ |
-| `VisibilityChanged` | Control | InterrogationAssistController | `SyncEnabled` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:74` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:82` | ok |
-| `Changed` | — | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:26` | — | sin -= |
-| `Pressed` | BaseButton | InterrogationGameUI | `OnSend` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:64` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:70` | ok |
-| `Pressed` | BaseButton | InterrogationGameUI | `OnStopOrExit` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:65` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:71` | ok |
+| `Pressed` | BaseButton | InterrogationAssistController | `DeleteLastWord` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:75` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:97` | ok |
+| `Pressed` | BaseButton | InterrogationAssistController | `handler` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:81` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:99` | ok ≈ |
+| `VisibilityChanged` | Control | InterrogationAssistController | `SyncEnabled` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:83` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:91` | ok |
+| `Changed` | — | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:32` | — | sin -= |
+| `Pressed` | BaseButton | InterrogationGameUI | `OnSend` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:65` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:71` | ok |
+| `Pressed` | BaseButton | InterrogationGameUI | `OnStopOrExit` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:66` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:72` | ok |
 | `Pressed` | Button | InterrogationHackButton | `OnHack` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:29` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:38` | ok |
 | `VisibilityChanged` | Button | InterrogationHackButton | `OnVisibilityChanged` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:30` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:39` | ok |
 | `Pressed` | Button | CaseSelectionButton | `OnClick` | `godot/Game/Lobby/UI/CaseSelectionButton.cs:43` | `godot/Game/Lobby/UI/CaseSelectionButton.cs:44` | ok |
@@ -414,6 +414,7 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Draw` | BaseButton | ButtonColorTint | `OnButtonDraw` | `godot/Game/Shared/UI/ButtonColorTint.cs:77` | `godot/Game/Shared/UI/ButtonColorTint.cs:87` | ok |
 | `VisibilityChanged` | BaseButton | ButtonColorTint | `OnButtonVisibilityChanged` | `godot/Game/Shared/UI/ButtonColorTint.cs:80` | `godot/Game/Shared/UI/ButtonColorTint.cs:88` | ok |
 | `SizeChanged` | Viewport | ReferenceCanvasScaler | `Fit` | `godot/Game/Shared/UI/ReferenceCanvasScaler.cs:18` | `godot/Game/Shared/UI/ReferenceCanvasScaler.cs:20` | ok |
+| `Resized` | HBoxContainer | ThinkingIndicator | `FitCaption` | `godot/Game/Shared/UI/ThinkingIndicator.cs:20` | `godot/Game/Shared/UI/ThinkingIndicator.cs:22` | ok |
 | `MouseEntered` | Control | UIHoverScale | `OnEnter` | `godot/Game/Shared/UI/UIHoverScale.cs:30` | `godot/Game/Shared/UI/UIHoverScale.cs:52` | ok |
 | `MouseExited` | Control | UIHoverScale | `OnExit` | `godot/Game/Shared/UI/UIHoverScale.cs:31` | `godot/Game/Shared/UI/UIHoverScale.cs:53` | ok |
 | `GuiInput` | Control | UIHoverScale | `OnGuiInput` | `godot/Game/Shared/UI/UIHoverScale.cs:32` | `godot/Game/Shared/UI/UIHoverScale.cs:54` | ok |

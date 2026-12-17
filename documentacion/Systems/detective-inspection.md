@@ -28,15 +28,17 @@ Es el punto donde el LLM entra al bucle de gameplay minuto-a-minuto, no solo en 
                             string detectiveComment, string status);
   ```
 - **`DetectiveNarratorRequest`** — plain class que envuelve el streaming del LLM. Cancela requests en vuelo cuando se reasigna. Sincroniza el `TypingAudioLoop` con la vida del stream (start/stop en cada evento).
+- **`DetectiveNarratorRequest`** también recibe un [[thinking-indicator]] opcional (`MariusWaiting` en la tarjeta): se ve desde que se pide el comentario, incluida la espera a que el motor quede libre, hasta el primer token, el final, un error o la cancelación.
 - **`TypingAudioLoop`** — plain class sobre un `AudioStreamPlayer`, con `Start()` y `Stop()`. Randomiza pitch dentro de un rango en cada `Start()` para que no suene repetitivo.
 
 ## Arquitectura interna
 
 ```
-CaseInterestInspectionUI (CanvasLayer, 154 lines)
+CaseInterestInspectionUI (CanvasLayer, 159 lines)
   ├── Exports: Root, PhotoImage, BadgeImage,
   │            TitleLabel/BadgeLabel/InfoLabel/DetectiveLabel/StatusLabel,
-  │            CloseButton, TypingAudioSource, TypingPitchRange,
+  │            CloseButton, MariusWaiting ([[thinking-indicator]]),
+  │            TypingAudioSource, TypingPitchRange,
   │            UsefulColor, TrashColor
   ├── Show(interestObject, shardWasNew)
   │     ├── ApplyPreviewSprite (from CaseInterestObject2D.PreviewSprite/Color)
@@ -44,9 +46,10 @@ CaseInterestInspectionUI (CanvasLayer, 154 lines)
   │     └── narrator.RequestStreaming(engine, interestObject.BuildDetectivePrompt(shardWasNew))
   └── Hide / al liberarse → narrator.Cancel() + typingAudio.Stop(); al salir del árbol solo para el tecleo
 
-DetectiveNarratorRequest (83 lines) — owns:
+DetectiveNarratorRequest (144 lines) — owns:
   ├── Label _target                (el label del detective)
-  ├── TypingAudioLoop _typingAudio
+  ├── TypingAudioLoop _typingAudio (arranca con el primer token, no con la petición)
+  ├── ThinkingIndicator _waiting   (visible hasta el primer token)
   └── CancellationTokenSource _cts
 
 TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
@@ -58,7 +61,7 @@ TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 
 | Componente | Estado | Notas |
 |---|---|---|
-| `CaseInterestInspectionUI` | ✅ | 154 líneas. Verificado en vivo: escanear → shard → comentario de Marius en streaming (captura y `CaseSystemsTest.tscn`). |
+| `CaseInterestInspectionUI` | ✅ | 159 líneas. Verificado en vivo: escanear → shard → comentario de Marius en streaming (captura y `CaseSystemsTest.tscn`). |
 | `DetectiveNarratorRequest` | ✅ | Streaming + cancellation + retry-safe. |
 | `TypingAudioLoop` | ✅ | Pitch aleatorio para textura variable. |
 | Prompt de Marius | ✅ | Template en `CaseInterestTextBuilder.DefaultDetectiveTemplate` con placeholders `{DisplayName}` `{Classification}` `{ShardLine}` `{NewShard}` `{ScanInformation}`. |
@@ -78,6 +81,7 @@ TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 - `Info` y `DetectiveComment` no recortan el texto (TMP estaba en modo Overflow).
 - La petición se cancela al liberar el nodo (el `OnDestroy` de Unity); salir del árbol solo detiene el tecleo (el `OnDisable`).
 - El loop del audio de tecleo vive en el stream importado (`loop=true`), no en el reproductor.
+- **2026-12-17, pedido por Angi:** el cuadro del comentario ya no se queda vacío mientras Gemma genera: muestra el [[thinking-indicator]] «Marius estudia la pieza por los ojos del cuervo».
 - Está en las tres escenas de caso. En Unity, Case02 y Case03 no la tenían (el builder pedía soltar el prefab a mano): se añadió para que los escaneos y el mensaje de la puerta de cada caso se vean.
 - Tras cada token y cada `await`, el narrador comprueba que el nodo siga vivo (`IsInstanceValid`).
 
