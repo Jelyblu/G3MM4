@@ -47,7 +47,7 @@ Sprite = ExtResource("5_r")
 Count = 22
 MaxAlpha = 0.3
 
-[node name="LocationBanner" type="Control" parent="Root"]
+[node name="LocationBanner" type="Control" parent="Root" groups=["player_language"]]
 layout_mode = 1
 anchors_preset = 0
 anchor_left = 0.0

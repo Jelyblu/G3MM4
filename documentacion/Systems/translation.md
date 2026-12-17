@@ -15,7 +15,7 @@ Mecánica de "comunicaciones interceptadas" del GDD §5.4: G3MM4 recibe texto en
 
 - **`TranslationGameUI`** — `CanvasLayer` raíz de `godot/Scenes/UI/TranslationUI.tscn` (y de `Scenes/UI/PrototypeUI/TranslationUI.tscn`). Coordina el ciclo completo. Punto de entrada externo: `TranslateText(string sourceText)` — invocado por `TranslatableTextButton` cuando el jugador pincha "Traducir" sobre un texto del mundo.
 - **`TranslationPuzzle`** — DTO plano (`source_text`, `correct_words[]`, `distractor_words[]`, `difficulty`, `topic_tag`). Ver [`TranslationPuzzle.cs`](../../godot/Core/Translation/TranslationPuzzle.cs).
-- **`TranslatableTextBinder`** — nodo hijo de la UI de traducción; escanea los `Label`/`RichTextLabel` visibles cada 0.5 s y les instancia un botón "Traducir" (`Scenes/UI/TranslateButton.tscn`) al hacer hover. Frontera del sistema con el resto del UI del juego.
+- **`TranslatableTextBinder`** — nodo hijo de la UI de traducción; escanea los `Label`/`RichTextLabel` visibles cada 0.5 s y les instancia un botón "Traducir" (`Scenes/UI/TranslateButton.tscn`) al hacer hover. Frontera del sistema con el resto del UI del juego. Se salta todo lo que cuelga de un nodo del grupo `player_language` (la UI en español de G3MM4: no tiene sentido traducir el idioma que el jugador ya habla).
 
 ## Arquitectura interna
 
@@ -42,7 +42,7 @@ TranslationGameUI (186 + Exports + Wiring)    TranslationPromptBuilder (static)
 
 ## Dependencias
 
-- **Hacia arriba** (quién lo usa): sistema de UI de mundo — cualquier `Label`/`RichTextLabel` visible ≥ 8 caracteres recibe el botón "Traducir" automáticamente vía `TranslatableTextBinder`.
+- **Hacia arriba** (quién lo usa): sistema de UI de mundo — cualquier `Label`/`RichTextLabel` visible ≥ 8 caracteres recibe el botón "Traducir" automáticamente vía `TranslatableTextBinder`, salvo la UI en el idioma del jugador (grupo `player_language`).
 - **Hacia abajo**: [[inference]] vía `IInferenceEngine.GenerateResponseAsync` (respuesta plaintext, no estructurada).
 - **Terceros**: solo Godot (`ProgressBar` del Tracer, `Button` de Check/New, arrastrar y soltar con `_GetDragData`/`_DropData`).
 
@@ -67,6 +67,8 @@ TranslationGameUI (186 + Exports + Wiring)    TranslationPromptBuilder (static)
 | Cleanup de suscripciones | ✅ | Señales de los botones y `TimeExpired` del tracer se desconectan en `_ExitTree`. |
 
 ## Decisiones vivas
+
+- **2026-12-17** — «Traducir» solo en el texto del mundo (inglés). La UI propia de G3MM4 (español, GDD §3) entra en el grupo `player_language` y el binder se salta su subárbol. Marcados: la raíz del [[detective-communicator]], el `LocationBanner` de `CaseHUD`, `HeaderFrame` y `ObjectiveBanner` de Case02/03 y la instrucción de [[reconstruction]]. Una UI nueva en español debe entrar en el grupo (receta en `CONTRIBUTING.md`).
 
 - **2026-07-12** — Migrado de `GenerateStructuredAsync<TranslationPuzzle>` (Ollama `format:schema`) a **plaintext protocol** (`SOURCE=`/`TRANSLATION=`/`DISTRACTORS=` líneas + parser). El structured output nativo agrupó los tokens de forma inconsistente con `gemma4:e2b` (arrays con oraciones enteras en un elemento). El plaintext protocol es más robusto con modelos pequeños.
 - **2026-07-12** — `Difficulty` y `TopicTag` vivían como enums anidados en `TranslationGameUI`. En Godot son enums de Core (`TranslationDifficulty`, `TranslationTopicTag`), porque el prompt builder de Core los necesita sin depender de la UI.

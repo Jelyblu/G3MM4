@@ -6,7 +6,8 @@ namespace G3MM4.Game.Translation.UI
     /// <summary>
     /// Every <see cref="ScanInterval"/> seconds, finds visible world labels and
     /// gives each one a "Traducir" hover button (<see cref="TranslateButtonScene"/>)
-    /// that sends its text to the decoder.
+    /// that sends its text to the decoder. Text in the player's language (G3MM4's own Spanish
+    /// UI, GDD §3) is skipped: any node in <see cref="PlayerLanguageGroup"/> hides its subtree.
     /// </summary>
     [GlobalClass]
     public partial class TranslatableTextBinder : Node
@@ -15,6 +16,9 @@ namespace G3MM4.Game.Translation.UI
         [Export] public float ScanInterval { get; set; } = 0.5f;
         [Export] public int MinimumCharacters { get; set; } = 8;
         [Export] public PackedScene TranslateButtonScene { get; set; }
+
+        /// <summary>Group for UI already in the player's language; nothing under it gets a button.</summary>
+        public const string PlayerLanguageGroup = "player_language";
 
         private double _nextScanTime;
 
@@ -63,8 +67,10 @@ namespace G3MM4.Game.Translation.UI
             if (TranslationUi != null && TranslationUi.IsAncestorOf(label))
                 return false;
 
+            if (label.IsInGroup(PlayerLanguageGroup)) return false;
             for (Node n = label.GetParent(); n != null; n = n.GetParent())
             {
+                if (n.IsInGroup(PlayerLanguageGroup)) return false;
                 if (n is BaseButton || n is LineEdit || n is TextEdit || n is WordTile || n is WordDropZone
                     || n.IsInGroup(WordTile.DragPreviewGroup))
                     return false;

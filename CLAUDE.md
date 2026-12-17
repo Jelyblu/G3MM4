@@ -101,6 +101,7 @@ godot/
 - **Update docs in the same turn.** Changing a documented system means updating its `documentacion/Systems/<system>.md`; new systems start from `documentacion/_templates/system.md`. Link related docs with `[[doc-name]]` wikilinks so the folder reads as a graph in Obsidian, not a flat list. Non-trivial bugs get a `> [!bug]` post-mortem covering root cause, fix, and what was and wasn't verified.
 - **Say what was verified.** Tests, build, headless runs, flow tests, screenshots; and what was not (Android, touch).
 - **Language split (GDD §3).**
+  - UI in the player's language (Spanish) joins the Godot group `player_language` on its root, so `TranslatableTextBinder` puts no «Traducir» button on it.
   - G3MM4's internal UI is Spanish: menus, inventory, system logs, thoughts, detective comms.
   - World text is English: NPC dialogue, signage, terminals.
   - Docs are Spanish. Code, identifiers, comments and commit messages are English. Commits use conventional style, e.g. `feat(lobby): …`, `fix(cases): …`.

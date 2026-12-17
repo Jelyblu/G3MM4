@@ -75,7 +75,7 @@ BriefingBlocker = NodePath("Root/BriefingBlocker")
 QuickButtons = [NodePath("Root/Window/QuickButton1"), NodePath("Root/Window/QuickButton2"), NodePath("Root/Window/QuickButton3")]
 TypingAudioSource = NodePath("TypingAudio")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." groups=["player_language"]]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

@@ -264,6 +264,10 @@ Cuando un nodo recibe eventos de un singleton persistente (`LobbyController`, un
 
 Un override sobre un nodo interno de una instancia sin `[editable path="…"]` se pierde al guardar en el editor, también en instancias anidadas (hace falta la marca en cada nivel). Y una escena que se instancia debe guardar `anchors_preset` en sus `Control` anclados (también `0`, porque el valor por defecto de la clase es `-1`): si no, el guardado de la escena que la instancia lo escribe como override y al recargar reinicia los offsets. El preset también fija `grow_*`; un `grow_* = 1` escrito a mano tras un preset que implica otro valor no sobrevive al guardado (el editor no escribe valores por defecto). Ver [[cases]], «Escenas instanciadas y guardado del editor».
 
+### UI en español sin el grupo `player_language` — «Traducir» sobre el idioma del jugador
+
+`TranslatableTextBinder` pone un botón «Traducir» en todo texto visible de 8 caracteres o más. La UI propia de G3MM4 está en español (GDD §3), el idioma que el jugador ya habla, así que su nodo raíz entra en el grupo `player_language` (en el `.tscn`: `groups=["player_language"]` en la cabecera del nodo, o en el Inspector, pestaña Node → Groups). Pasó el 2026-12-17 con el comunicador de Marius. Ver [[translation]].
+
 ### `File.Delete` + `File.Move` no es atómico
 
 Para persistir estado (JSON de partida), `Delete(path); Move(tmp, path);` deja una ventana en la que un cierre pierde el save. `LobbySaveStore` escribe a un temporal y lo reemplaza (`File.Replace`, que en Unix es un rename atómico), guardando la versión anterior como `.bak` y un archivo ilegible como `.corrupted`.

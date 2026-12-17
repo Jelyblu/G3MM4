@@ -145,7 +145,7 @@ mouse_filter = 2
 theme = ExtResource("theme")
 script = ExtResource("s_scaler")
 
-[node name="HeaderFrame" type="Control" parent="Case02_Canvas/Canvas"]
+[node name="HeaderFrame" type="Control" parent="Case02_Canvas/Canvas" groups=["player_language"]]
 layout_mode = 1
 anchor_left = 0.5
 anchor_top = 0
@@ -293,7 +293,7 @@ MaxFontSize = 17
 script = ExtResource("s_return")
 Button = NodePath("..")
 
-[node name="ObjectiveBanner" type="Control" parent="Case02_Canvas/Canvas"]
+[node name="ObjectiveBanner" type="Control" parent="Case02_Canvas/Canvas" groups=["player_language"]]
 layout_mode = 1
 anchor_left = 0.5
 anchor_top = 0
