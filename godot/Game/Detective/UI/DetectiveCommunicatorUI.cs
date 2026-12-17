@@ -91,7 +91,7 @@ namespace G3MM4.Game.Detective.UI
         private async void BindWhenCaseExists()
         {
             if (!IsInsideTree() || _budget == null) return;
-            while (CaseController == null || !IsInstanceValid(CaseController))
+            while (true)
             {
                 CaseController = CaseController.Resolve(this, CaseController);
                 if (CaseController != null) break;

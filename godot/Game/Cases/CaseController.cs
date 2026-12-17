@@ -37,14 +37,17 @@ namespace G3MM4.Game.Cases
         public bool PersistsAcrossScenes => PersistAcrossScenes;
 
         private bool _discarded;
-        // The scene the controller was authored in; nodes outside it may share it only once it persisted out.
-        private Node _homeScene;
+
+        // A second persistent copy (the case scene reloaded while its controller lives on under the
+        // root). Checked from the static, not _discarded, because wired nodes may resolve before
+        // this copy's _EnterTree runs.
+        private bool IsSuperseded => _discarded || (PersistAcrossScenes && s_activeController != null
+            && IsInstanceValid(s_activeController) && s_activeController != this);
 
         // Awake. _EnterTree runs again after the move to the root, so every step is idempotent.
         public override void _EnterTree()
         {
-            if (PersistAcrossScenes && s_activeController != null && IsInstanceValid(s_activeController)
-                && s_activeController != this)
+            if (IsSuperseded)
             {
                 _discarded = true;
                 QueueFree();
@@ -53,7 +56,7 @@ namespace G3MM4.Game.Cases
 
             if (PersistAcrossScenes)
                 s_activeController = this;
-            _homeScene ??= Owner ?? GetParent();
+            CaptureHomeScene();
 
             if (StartOnAwake && CaseData != null && !State.IsStarted)
                 StartCase(CaseData);

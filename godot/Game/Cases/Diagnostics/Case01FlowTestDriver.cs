@@ -45,13 +45,14 @@ namespace G3MM4.Game.Cases.Diagnostics
         public override async void _Ready()
         {
             CallDeferred(Node.MethodName.Reparent, GetTree().Root);
-            var lobby = LobbyController.Active;
+            var lobby = LobbyController.RunningForDiagnostics;
             int previousSlot = lobby?.SaveSlot ?? PlayerSaveSlot;
             string playerSave = ProjectSettings.GlobalizePath(LobbySaveService.PathForSlot(PlayerSaveSlot));
             string playerBefore = Fingerprint(playerSave);
             bool ok = false;
             try { ok = await Run(lobby) && _ok; }
             catch (Exception ex) { GD.PrintErr($"{Tag} {ex}"); }
+            ok &= Check(CaseController.UnwiredWarnings == 0, $"no node fell back for a missing CaseController wire ({CaseController.UnwiredWarnings})");
 
             ok &= Check(Fingerprint(playerSave) == playerBefore, $"the player's save (slot {PlayerSaveSlot}) is untouched");
             if (lobby != null && IsInstanceValid(lobby))
@@ -99,7 +100,7 @@ namespace G3MM4.Game.Cases.Diagnostics
             Check(saved.EndingFor(CaseData.CaseId) == _endingId, $"the test slot keeps the ending '{_endingId}'");
             Check(saved.discoveredShardIds.Count == 8, $"the test slot keeps the 8 shards ({saved.discoveredShardIds.Count})");
             Check(saved.npcsInterrogated == 2, $"the test slot counts Aegis-7 and Eidolon-404 ({saved.npcsInterrogated})");
-            Check(CaseController.Active == null, "the finished case's controller does not outlive the case");
+            Check(CaseController.RunningForDiagnostics == null, "the finished case's controller does not outlive the case");
             return _ok;
         }
 

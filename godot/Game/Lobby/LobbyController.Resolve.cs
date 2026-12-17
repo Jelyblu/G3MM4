@@ -7,8 +7,10 @@ namespace G3MM4.Game.Lobby
     {
         private static bool s_warnedMissing;
 
-        /// <summary>The live autoload. Only <see cref="Resolve"/> and the headless test drivers read it.</summary>
-        internal static LobbyController Active =>
+        /// <summary>The autoload, for the headless test drivers in <c>Diagnostics/</c> only.</summary>
+        internal static LobbyController RunningForDiagnostics => Active;
+
+        private static LobbyController Active =>
             s_active != null && IsInstanceValid(s_active) ? s_active : null;
 
         /// <summary>

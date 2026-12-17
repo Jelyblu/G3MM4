@@ -39,10 +39,11 @@ namespace G3MM4.Game.Cases.Diagnostics
             // The run outlives the scene changes it makes.
             CallDeferred(Node.MethodName.Reparent, GetTree().Root);
             bool ok = false;
-            var lobby = LobbyController.Active;
+            var lobby = LobbyController.RunningForDiagnostics;
             int previousSlot = lobby?.SaveSlot ?? 0;
             try { ok = await Run(lobby); }
             catch (Exception ex) { GD.PrintErr($"{Tag} {ex}"); }
+            ok &= Check(CaseController.UnwiredWarnings == 0, $"no node fell back for a missing CaseController wire ({CaseController.UnwiredWarnings})");
             if (lobby != null && IsInstanceValid(lobby))
             {
                 lobby.ResetProgress();
@@ -77,10 +78,10 @@ namespace G3MM4.Game.Cases.Diagnostics
             if (!Check(file.Title.Text != LobbyCaseFileText.LockedTitle && !file.EnterButton.Disabled, "Case03's file is open and enterable")) return false;
             file.EnterButton.EmitSignal(BaseButton.SignalName.Pressed);
 
-            if (!await WaitUntil(() => CaseController.Active?.CaseData?.CaseId == Case03.CaseId
-                                       && CaseController.Active.State.IsStarted, 15f)) return false;
+            if (!await WaitUntil(() => CaseController.RunningForDiagnostics?.CaseData?.CaseId == Case03.CaseId
+                                       && CaseController.RunningForDiagnostics.State.IsStarted, 15f)) return false;
             Check(GetTree().CurrentScene?.SceneFilePath == "res://Scenes/Cases/Case03Test.tscn", "the Lobby loaded Scenes/Cases/Case03Test.tscn");
-            var controller = CaseController.Active;
+            var controller = CaseController.RunningForDiagnostics;
             await Frames(30);
             await Shot("case03_start.png");
             if (!CheckScene(controller)) return false;
