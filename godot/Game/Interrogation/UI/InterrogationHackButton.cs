@@ -16,7 +16,7 @@ namespace G3MM4.Game.Interrogation.UI
     public partial class InterrogationHackButton : Button
     {
         [Export] public InterrogationGameUI Interrogation { get; set; }
-        /// <summary>Decoder to open. Found in the scene (group <c>translation_game_ui</c>) when left empty.</summary>
+        /// <summary>Decoder to open; required, wired in each case scene.</summary>
         [Export] public TranslationGameUI Decoder { get; set; }
         /// <summary>Seconds the decoder stays open to show the result before closing on success.</summary>
         [Export] public float CloseDelay { get; set; } = 1.2f;
