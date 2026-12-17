@@ -535,16 +535,11 @@ InferenceEngine = NodePath("../Case03Interrogation/GemmaEngine")
 [node name="HackButton" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row" node_paths=PackedStringArray("Decoder")]
 Decoder = NodePath("../../../../../../../Case03_TranslationUI")
 
-[node name="AssistLabel" parent="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea"]
-theme_override_fonts/font = ExtResource("7_r")
-
 [editable path="Case03Interrogation"]
 
 [editable path="Case03Interrogation/InterrogationUI"]
 
 [editable path="Case03_Canvas/Canvas/DecisionPanel"]
-
-[editable path="Case03Interrogation/InterrogationUI/Canvas/MainPanel/AssistArea"]
 
 [editable path="World/Interest_Objects/Interest_case03_ledger"]
 
