@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using G3MM4.Game.Inference;
 using G3MM4.Game.Shared.UI;
 using G3MM4.Inference;
 using Godot;
@@ -21,6 +22,8 @@ namespace G3MM4.Game.Cases.UI
     /// While nothing has arrived yet (waiting for the engine, then for the first token) the optional
     /// <see cref="ThinkingIndicator"/> shows Marius's link working; any token, the end, an error or
     /// a cancel hides it. Callbacks of a cancelled request leave it alone, since a newer one may own it.
+    /// A request made while the model is still loading (on the phone, at game start) waits for it
+    /// too, with the indicator saying so (<see cref="ModelWait"/>); it used to be dropped in silence.
     /// Plain class — owned by <see cref="CaseInterestInspectionUI"/> and the
     /// detective communicator.
     /// </summary>
@@ -53,7 +56,7 @@ namespace G3MM4.Game.Cases.UI
             Cancel();
             _cts = new CancellationTokenSource();
 
-            if (engine == null || engine.State != ModelLoadState.Ready)
+            if (engine == null || (engine.State != ModelLoadState.Ready && !ModelWait.ShouldWait(_target, engine)))
             {
                 _typingAudio?.Stop();
                 SetText(string.Empty);
@@ -70,7 +73,7 @@ namespace G3MM4.Game.Cases.UI
             try
             {
                 await Task.Yield();
-                while (engine.IsGenerating && EngineAlive(engine))
+                while (EngineAlive(engine) && (engine.IsGenerating || ModelWait.ShouldWait(_target, engine)))
                     await Task.Delay(IdlePollMilliseconds, ct);
             }
             catch (OperationCanceledException)

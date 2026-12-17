@@ -49,6 +49,7 @@ El lore (`documentacion/G3mm4 world/`): Marius casi no sale del laboratorio y ha
 - El texto no se sale de su caja: el `Caption` ocupa lo que mide su texto, nunca más que el hueco de la fila (`FitCaption`), y termina en «…» si no cabe (un nombre de NPC largo, un `Caption` más largo).
 - La línea de estado de la cabecera del interrogatorio ya no dice «NPC is thinking...»: era la misma espera, en inglés y sin nombre.
 - En el decodificador ocupa el recuadro de la señal (el texto de la señal se vacía) y el tablero vacío de debajo se atenúa (export `WaitingDimmed`, `WaitingDimAlpha` = 0,3), también mientras espera a que el motor quede libre. Lo enciende `TranslationDecoderView.ShowLoading` y lo apagan `ShowPuzzle`, `ShowLoadFailed` y `Reset` (cerrar). Una respuesta de una petición cerrada o sustituida se descarta antes de tocar la vista (número de petición), así que no apaga la línea de la petición nueva; REINTENTAR no pide nada al modelo y no la enseña. El texto: el cuervo lleva la Lengua Ancestral y es quien parte la señal en las fichas que el jugador ordena; sirve igual para NUEVA SEÑAL, «Traducir» y HACKEAR (ES→EN). La cabecera solo dice «Señal entrante» (antes «Descifrando la transmisión interceptada...») y, con el motor ocupado, «Señal entrante · el cuervo atiende otro enlace» (antes «Esperando al motor de lenguaje...», fuera del mundo). `TranslationCanvasVisibility` no reactiva la línea al mostrarse.
+- **Mientras el modelo del teléfono carga, o si su carga falló**, la línea no dice que Gemma piensa: cambia su texto por el de `OnDeviceModel.WaitingCaption()` («El enlace del cuervo aún se está estableciendo · 0:42» o «El enlace del cuervo está caído · reinténtalo en el aviso del enlace»), y vuelve al suyo en cuanto el modelo está listo. Lo revisa cuatro veces por segundo mientras se ve. En el PC no cambia nunca. Los textos están en `godot/Data/Inference/ModelLoadTexts.tres` ([[inference]]).
 - `GemmaChat.tscn` (chat de desarrollo de `GemmaChatTest`) tampoco: no es parte del juego.
 
 ## Dependencias
@@ -72,6 +73,7 @@ El lore (`documentacion/G3mm4 world/`): Marius casi no sale del laboratorio y ha
 - **2026-12-17** — Un solo componente con el texto como `[Export]`, en vez de un texto por código en cada sitio: así el diseño cambia las frases sin tocar C#.
 - **2026-12-17** — Tras la revisión: el NPC lo «escucha el cuervo», no «tu cristal», porque en el lore el cristal dañado no procesa la Lengua Ancestral y es el cuervo el que la lleva. Los textos siguen siendo propuesta para que Angi los cambie.
 - **2026-12-17** — Los textos son de G3MM4 (español) aunque esperen texto del mundo en inglés: lo que habla es su sistema, no el NPC.
+- **2026-12-17** — En el teléfono, la espera de la carga del modelo se dice aparte («el enlace aún se está estableciendo»): antes esas peticiones se tiraban en silencio ([[inference]], post-mortem del 17-dic).
 
 ## Referencias
 

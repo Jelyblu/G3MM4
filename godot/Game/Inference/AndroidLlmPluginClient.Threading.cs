@@ -1,12 +1,16 @@
 using System;
 using System.Text;
+using System.Diagnostics;
 using System.Threading;
+using G3MM4.Inference;
 
 namespace G3MM4.Game.Inference
 {
     /// <summary>Worker/main-thread plumbing of <see cref="AndroidLlmPluginClient"/>.</summary>
     public sealed partial class AndroidLlmPluginClient
     {
+        private static readonly Stopwatch Clock = Stopwatch.StartNew();
+
         /// <summary>Runs inline on the main thread, or posts there and blocks the calling worker until done.</summary>
         private void OnMain(Action action)
         {
@@ -30,11 +34,14 @@ namespace G3MM4.Game.Inference
 
         private sealed class Request
         {
-            public Request(Action<string> onToken, CancellationToken ct)
+            public Request(Action<string> onToken, CancellationToken ct, GenerationTimer timer)
             {
                 OnToken = onToken;
                 Ct = ct;
+                Timer = timer;
             }
+
+            public readonly GenerationTimer Timer;
 
             public readonly StringBuilder Text = new StringBuilder();
             public readonly ManualResetEventSlim Done = new ManualResetEventSlim(false);

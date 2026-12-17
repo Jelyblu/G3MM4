@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ModelLoadTexts" format=3]
+
+[ext_resource type="Script" path="res://Game/Inference/Data/ModelLoadTexts.cs" id="1_texts"]
+
+[resource]
+script = ExtResource("1_texts")
+Title = "ENLACE DE MARIUS"
+Searching = "Buscando el enlace en tu memoria"
+StartingEngine = "Despertando el núcleo del enlace ({BACKEND})"
+LoadingModel = "El cuervo sintoniza el enlace ({BACKEND})"
+Ready = "Enlace listo: Marius ya puede hablarte ({BACKEND}, {TIME})"
+Failed = "El enlace no se pudo establecer"
+TimedOut = "El enlace no respondió en {MINUTES} min"
+LoadingHint = "La primera vez puede tardar unos minutos. Puedes seguir mientras tanto."
+FallbackNote = "La GPU no pudo con el enlace; sigue por la CPU. ({ERROR})"
+FailedHint = "Motivo: {ERROR}"
+WaitingWhileLoading = "El enlace del cuervo aún se está estableciendo · {TIME}"
+WaitingAfterFailure = "El enlace del cuervo está caído · reinténtalo en el aviso del enlace"
+Retry = "REINTENTAR"
+Share = "COMPARTIR"
+Copy = "COPIAR"
+Copied = "Registro copiado"
+Shared = "Registro listo para enviar"
+ShareTitle = "Registro del enlace de G3MM4"

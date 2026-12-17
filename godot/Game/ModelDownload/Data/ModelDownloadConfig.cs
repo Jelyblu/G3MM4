@@ -6,7 +6,7 @@ namespace G3MM4.Game.ModelDownload.Data
     /// <summary>
     /// The on-device model the phone downloads on first launch. The URL is pinned to a commit of
     /// the Hugging Face repo, so size and SHA-256 describe exactly one file; change the three together.
-    /// RelativePath must match GemmaEngine.AndroidModelFileName, which is where the engine looks.
+    /// RelativePath must match OnDeviceModel.ModelFile (Scenes/System/OnDeviceModel.tscn), which is where the engine looks.
     /// </summary>
     [GlobalClass]
     public partial class ModelDownloadConfig : Resource, IModelDownloadSpec

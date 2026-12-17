@@ -1,3 +1,4 @@
+using G3MM4.Game.Inference;
 using Godot;
 
 namespace G3MM4.Game.Shared.UI
@@ -7,6 +8,8 @@ namespace G3MM4.Game.Shared.UI
     /// ellipsis (res://Scenes/UI/ThinkingIndicator.tscn). Shown while a text waits on the LLM and
     /// hidden on the first token or the result, so a slow Gemma never leaves an empty box.
     /// The caption is G3MM4's own Spanish UI, so the scene root is in <c>player_language</c>.
+    /// On the phone, while the shared model is still loading or its load failed, the caption says
+    /// so instead (<see cref="OnDeviceModel.WaitingCaption"/>): the wait is the load, not Gemma thinking.
     /// </summary>
     [GlobalClass]
     public partial class ThinkingIndicator : HBoxContainer
@@ -17,6 +20,10 @@ namespace G3MM4.Game.Shared.UI
         [Export] public AnimationPlayer Pulse { get; set; }
         [Export] public StringName PulseAnimation { get; set; } = "receiving";
 
+        private const double ModelCheckSeconds = 0.25;
+        private string _subject;
+        private double _sinceModelCheck;
+
         public override void _EnterTree() => Resized += FitCaption;
 
         public override void _ExitTree() => Resized -= FitCaption;
@@ -25,21 +32,43 @@ namespace G3MM4.Game.Shared.UI
         {
             RequiredWire.Check(this, CaptionLabel, nameof(CaptionLabel));
             RequiredWire.Check(this, Pulse, nameof(Pulse));
+            SetProcess(Visible);
         }
 
         public void ShowWaiting(string subject = null)
         {
-            if (CaptionLabel != null && IsInstanceValid(CaptionLabel))
-                CaptionLabel.Text = (Caption ?? string.Empty).Replace("{NAME}", subject ?? string.Empty);
+            _subject = subject;
             Visible = true;
-            FitCaption();
+            UpdateCaption();
             if (Pulse != null && IsInstanceValid(Pulse)) Pulse.Play(PulseAnimation);
+            SetProcess(true);
         }
 
         public void HideWaiting()
         {
             Visible = false;
+            SetProcess(false);
             if (Pulse != null && IsInstanceValid(Pulse)) Pulse.Stop();
+        }
+
+        /// <summary>The caption on screen now (the check scene reads it).</summary>
+        public string ShownCaption => CaptionLabel != null && IsInstanceValid(CaptionLabel) ? CaptionLabel.Text : "";
+
+        public override void _Process(double delta)
+        {
+            if ((_sinceModelCheck += delta) < ModelCheckSeconds) return;
+            _sinceModelCheck = 0;
+            UpdateCaption();
+        }
+
+        private void UpdateCaption()
+        {
+            if (CaptionLabel == null || !IsInstanceValid(CaptionLabel)) return;
+            string text = OnDeviceModel.Resolve(this)?.WaitingCaption()
+                ?? (Caption ?? string.Empty).Replace("{NAME}", _subject ?? string.Empty);
+            if (CaptionLabel.Text == text) return;
+            CaptionLabel.Text = text;
+            FitCaption();
         }
 
         /// <summary>

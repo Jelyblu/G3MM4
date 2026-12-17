@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using G3MM4.Inference;
+using G3MM4.Game.Inference;
 using G3MM4.Translation;
 using Godot;
 
@@ -48,6 +49,12 @@ namespace G3MM4.Game.Translation.UI
             {
                 _pending = null;
                 _ = Generate(next);
+            }
+            else if (ModelWait.ShouldWait(this, _engine) && ModelWait.Caption(this) is string modelLine)
+            {
+                // The shared model is still loading (or failed and can be retried): say so, and keep waiting.
+                _waitingShown = false;
+                _view.SetStatus(modelLine, TranslationLabels.Cyan);
             }
             else if (state == ModelLoadState.Ready || state == ModelLoadState.Loading)
             {

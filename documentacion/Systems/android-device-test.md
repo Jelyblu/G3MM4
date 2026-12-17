@@ -47,7 +47,7 @@ Todo en el proyecto Godot (`godot/`, rama `godot`):
 
 El modelo queda en el teléfono; no hace falta copiarlo otra vez.
 
-Solo puede haber **un motor on-device cargado a la vez** por plugin: el plugin guarda un único modelo nativo, y un segundo `GemmaEngine` que intente cargar falla con un error claro hasta que el primero se libere.
+El modelo lo carga **una vez** el autoload `OnDeviceModel` al arrancar la app, y todos los `GemmaEngine` lo comparten ([[inference]], «Modelo compartido en el teléfono»). En esta escena de prueba la carga también empieza sola; el reporte espera a que termine (también si la GPU falla y pasa a CPU).
 
 ## Exportar a Android
 
@@ -101,12 +101,34 @@ El APK pesa unos 166 MB (70 MB son `libgodot_android.so` y 22 MB `liblitertlm_jn
 - Que arranque en un dispositivo. No hay teléfono, y el emulador no se pudo usar: el PC no tiene `/dev/kvm` cargado (la CPU sí soporta virtualización, pero cargar el módulo pide sudo), y sin aceleración el emulador x86_64 no arranca, menos aún traduciendo un APK arm64.
 - Que la exportación de C#/.NET a Android funcione en tiempo de ejecución: Godot la marca como experimental.
 - Cómo queda la UI bajo la muesca con `edge_to_edge` (ningún canvas respeta el área segura, igual que en Unity).
-- La carga del modelo con LiteRT-LM, la orientación en vertical (la UI está pensada para 1920x1080 apaisado) y la exportación release (necesita un keystore propio).
+- La carga del modelo con LiteRT-LM (en GPU y en CPU), el menú de compartir y el archivo `user://logs/godot.log` en el teléfono, la orientación en vertical (la UI está pensada para 1920x1080 apaisado) y la exportación release (necesita un keystore propio).
 
 ## Si el build de Gradle falla
 
 - **El plugin no compila:** comprueba `JAVA_HOME` (JDK 17; el java del sistema, 27, no lo acepta Gradle 8) y `ANDROID_HOME`. Las dependencias del plugin están en `godot/android/plugins/litertlm/build.gradle`.
 - **La exportación falla:** borra `godot/android/build/` (no se versiona) y exporta otra vez con `--install-android-build-template`. Revisa que el preset siga con **Use Gradle Build** activado: sin él el plugin no entra.
+
+## Leer el registro del enlace
+
+Todo lo que pasa con el modelo en el teléfono deja líneas con la etiqueta `[G3MM4 LLM]`:
+
+| Línea | Qué dice |
+|---|---|
+| `device …, Android …, N cores, app 1.0` | el teléfono |
+| `load requested: …, backends GPU → CPU, timeout 300 s` | empieza la carga y qué backends va a probar |
+| `attempt 1/2: backend GPU` | backend que se está probando |
+| `model path …/files/Models/gemma-4-E2B-it.litertlm, 2,481,831,936 bytes (2367 MB)` | ruta y tamaño del modelo |
+| `native: load: …`, `native: load: initialized on GPU in 41234 ms` | lo mismo visto desde Kotlin (`Log.i` con la etiqueta `G3MM4LiteRtLm`) |
+| `GPU load failed after 3.1 s: …` | la GPU no arrancó; sigue con CPU |
+| `ready on GPU: this backend took 41.5 s, the whole load 42.0 s` | tiempo de carga |
+| `timeout: the CPU load gave no answer in 300 s` | la carga pasó de 5 minutos (sigue corriendo) |
+| `first reply (streamed, prompt 1834 chars): first token 0.84 s, 57 tokens, 18.2 tokens/s, …` | primer token y velocidad de la primera respuesta (y de cada una después: `reply N`) |
+| `native: generate #N (stream, …): first token … ms, … tokens/s` | lo mismo medido en Kotlin |
+| `the last GPU load never finished …: GPU is off on this phone from now on` | la app murió cargando en GPU: desde ahí, CPU |
+
+**Con cable:** `adb logcat -s godot G3MM4LiteRtLm` (o solo `-s godot`, donde salen también las líneas `native:`).
+
+**Sin cable (lo normal para Angi):** las mismas líneas van al archivo de log de Godot, que está activado también en el teléfono (`debug/file_logging/enable_file_logging=true` y `application/run/flush_stdout_on_print=true` en `project.godot`; Godot guarda `user://logs/godot.log` y rota los 5 últimos). Para mandarlas: la tarjeta «ENLACE DE MARIUS» (Lobby, o un caso mientras carga) tiene **COMPARTIR**, que abre el menú de compartir de Android (WhatsApp, correo…) con un informe de texto, y **COPIAR**, que lo deja en el portapapeles (también en el PC). El informe (`LlmReport`, máximo 48 000 caracteres, bajo el límite de un mensaje de WhatsApp) lleva una cabecera (versión, teléfono, Android, procesador, modelo y su tamaño, backend, etapa, error), las últimas 240 líneas `[G3MM4 LLM]` y el final de `godot.log`. En el Lobby la tarjeta se queda tras cargar («Enlace listo … (GPU, 0:42)»), así que también se puede compartir después de la primera respuesta.
 
 ## Cómo leer el reporte
 
@@ -120,7 +142,7 @@ El APK pesa unos 166 MB (70 MB son `libgodot_android.so` y 22 MB `liblitertlm_jn
 
 ## Pendiente después de la prueba
 
-- Por ahora corre en CPU. GPU necesita declarar `libOpenCL.so` y `libvndksupport.so` como librerías nativas opcionales en el manifest; se agrega si la CPU resulta lenta.
+- Medir en el teléfono GPU frente a CPU (las líneas `ready on …` y `first reply …`). Por defecto prueba GPU y cae a CPU; el manifest del plugin ya declara las librerías de OpenCL ([[inference]], «Decisiones vivas»).
 - MediaPipe (`MediaPipeEngine`) queda en el repo como alternativa, sin uso en las escenas.
 
 ## Historia del port (diferencias con Unity)

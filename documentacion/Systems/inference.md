@@ -34,7 +34,10 @@ Ejecutar prompts contra un LLM y devolver texto o DTOs tipados al gameplay. Enca
   _engine = InferenceEngineBase.Find(this, InferenceEngine);           // el exportado, si no el ancestro más cercano, si no Active
   ```
 
-  `InferenceEngineBase.Active` es el último motor que entró al árbol entre los que siguen en él. No hay autoload: cada escena instancia `res://Scenes/System/GemmaEngine.tscn`.
+  `InferenceEngineBase.Active` es el último motor que entró al árbol entre los que siguen en él. Cada escena instancia `res://Scenes/System/GemmaEngine.tscn`.
+- **`OnDeviceModel`** — [`godot/Game/Inference/OnDeviceModel.cs`](../../godot/Game/Inference/OnDeviceModel.cs), autoload `res://Scenes/System/OnDeviceModel.tscn`. Dueño del único modelo on-device de toda la partida (ver «Modelo compartido en el teléfono»). Se alcanza solo con `OnDeviceModel.Resolve(this)`. API: `Preload()`, `Retry()`, `Loader` (etapa, backend, tiempo, error), `WaitingCaption()`, `Hosts(engine)`; exports `ModelFile`, `Backend` (Auto = GPU y luego CPU), `TimeoutSeconds` (300), `PreloadOnStart`, `MarkerDir`, `Texts` ([`ModelLoadTexts.tres`](../../godot/Data/Inference/ModelLoadTexts.tres)). Fuera del teléfono no hace nada.
+- **`ModelLoadStatus`** — [`godot/Scenes/UI/ModelLoadStatus.tscn`](../../godot/Scenes/UI/ModelLoadStatus.tscn): la tarjeta «ENLACE DE MARIUS» que dice qué hace la carga. Una en el Lobby (abajo a la derecha, se queda al terminar) y una por escena de caso (capa 230, arriba a la derecha, se va 4 s después de «listo»).
+- **`ModelWait.ShouldWait(node, engine)`** — si una petición debe esperar al modelo en vez de rendirse: durante cualquier carga y, en el teléfono, también tras una carga fallida (REINTENTAR puede arreglarla).
 
 ## Arquitectura interna
 
@@ -57,7 +60,29 @@ IInferenceEngine (interfaz de Core — la ven los sistemas de gameplay)
 Android: AndroidLlmPluginClient (C#) → plugins Godot v2 en godot/android/plugins/ (LiteRtLmPlugin.kt, MediaPipePlugin.kt)
 Carga de modelo: ModelPathResolver — carpeta externa de la app, luego user://, luego res:// (copiándolo a user:// en un hilo aparte)
 En Android el modelo llega a esa carpeta externa con la descarga del primer arranque ([[model-download]])
+
+En el teléfono (un solo modelo para todas las escenas):
+OnDeviceModel (autoload) ── OnDeviceModelLoader (Core: etapas, tiempo, timeout, GPU → CPU)
+    └── OnDeviceEngineCore ── AndroidLlmPluginClient ── LiteRtLmPlugin.kt
+GemmaEngine de cada escena ──comparte──▶ ese OnDeviceEngineCore (no carga ni descarga nada)
+ModelLoadStatus (Lobby y casos) y ThinkingIndicator ──leen──▶ OnDeviceModel
 ```
+
+### Modelo compartido en el teléfono
+
+Antes, cada escena de caso tenía su `GemmaEngine`, que cargaba el modelo al entrar y lo descargaba al salir. Ahora el autoload `OnDeviceModel` lo empieza a cargar en cuanto arranca el juego (si ya está descargado) o en cuanto termina la descarga (`ModelDownloadPanel` llama a `Preload()`), y lo conserva hasta cerrar la app. Cada `GemmaEngine` toma el `OnDeviceEngineCore` del autoload como suyo: su `State`, `IsGenerating` y las peticiones son las del modelo compartido, y los consumidores de `IInferenceEngine` no cambian. El nodo no lo configura, no lo descarga al liberarse (`InferenceEngineBase.CoreIsShared`) y su `LoadModelAsync` solo pide `Preload()`, que no hace nada si ya carga o está listo.
+
+**Por qué un autoload y no una clase estática:** la carga necesita un nodo que viva entre escenas y haga `Tick` cada frame (etapas, timeout) en el hilo principal, que es donde el plugin emite sus señales. Es solo datos: la UI vive en cada escena (regla «nada de UI en nodos persistentes»).
+
+**Etapas** (`OnDeviceLoadStage`): `Searching` (resolver el archivo) → `StartingEngine` (el plugin recibió la carga: señal `load_stage("engine")`) → `LoadingModel` (`Engine.initialize()`, señal `load_stage("model")`) → `Ready` o `Failed`. `NotInstalled` si el archivo no está (la ventana de descarga se ocupa). LiteRT-LM no da porcentaje, así que no hay barra: la tarjeta enseña la etapa y el tiempo (`m:ss`).
+
+**Timeout:** si un backend no contesta en `TimeoutSeconds` (5 min, `AndroidLlmPluginClient.LoadTimeout`), la tarjeta pasa a «El enlace no respondió en 5 min» con REINTENTAR. La carga nativa sigue: si contesta tarde, cuenta. REINTENTAR con la carga aún en marcha vuelve a esperarla (no apila otra en el único hilo del plugin); el hilo de C# se rinde a los 30 min (`LoadWaitLimit`).
+
+**CPU o GPU:** ver «Decisiones vivas», 2026-12-17. `Auto` (por defecto) prueba GPU y, si su carga lanza un error, CPU. Si la app muere durante una carga en GPU (un fallo nativo no lanza excepción), queda `user://llm/gpu_pending`; al arrancar de nuevo se convierte en `user://llm/gpu_blocked` y ese teléfono carga en CPU desde entonces (borrar el archivo, o los datos de la app, para volver a probar GPU).
+
+**Lo que dicen las esperas:** mientras el modelo no está listo, el `ThinkingIndicator` cambia su texto por `WaitingCaption()` («El enlace del cuervo aún se está estableciendo · 0:42», o «…está caído · reinténtalo en el aviso del enlace»). El comentario de Marius y las preguntas del comunicador esperan al modelo (`DetectiveNarratorRequest`), la ayuda del interrogatorio también, el decodificador pone ese texto en su cabecera y espera, y el interrogatorio dice esa frase en vez de enviar. El informe del caso sigue usando el texto escrito del caso si el modelo no está listo.
+
+**Diagnóstico:** ver [[android-device-test]], «Leer el registro del enlace».
 
 **Decisión clave: structured output diverge por engine.** Ollama tiene grammar-constrained decoding nativo (100% JSON válido). MediaPipe no lo expone en su API pública, así que `InferenceEngineBase.GenerateStructuredAsync` cae a *prompt engineering + parser + retry*. La interfaz es la misma; el gameplay no lo nota.
 
@@ -88,7 +113,8 @@ En Android el modelo llega a esa carpeta externa con la descarga del primer arra
 | `IInferenceEngine` | ✅ | Mismos miembros y firmas que en Unity. |
 | `InferenceEngineCore` + `InferenceEngineBase` | ✅ | La lógica, en el core sin motor (con tests `InferenceEngineCoreTests`); el nodo guarda los exports, `Active`/`Find` y descarga el modelo al liberarse (no al salir del árbol, así un reparent lo conserva). |
 | `OllamaEngine` / `OllamaEngineCore` | ✅ | HTTP, streaming NDJSON, `format` y su fallback portados tal cual; `OllamaJson`, `OllamaRequestBuilder` (cuerpo fijado por tests), `OllamaErrors`. Verificado en vivo con `InferenceSmoke`. |
-| `GemmaEngine` | 🟡 | Motor de todas las escenas (`Scenes/System/GemmaEngine.tscn`). En Android usa LiteRT-LM en CPU, una conversación nueva por petición, contexto de 4096 tokens y salida estructurada por prompt + retry. El camino Android compila pero **no está validado en dispositivo.** Un solo modelo on-device cargado a la vez (el plugin guarda uno). |
+| `GemmaEngine` | 🟡 | Motor de todas las escenas (`Scenes/System/GemmaEngine.tscn`). En Android comparte el modelo de `OnDeviceModel` (LiteRT-LM, GPU con respaldo en CPU), una conversación nueva por petición, contexto de 4096 tokens y salida estructurada por prompt + retry. El camino Android compila pero **no está validado en dispositivo.** |
+| `OnDeviceModel` + `ModelLoadStatus` | 🟡 | Precarga al arrancar, etapas, timeout, GPU → CPU, REINTENTAR, COMPARTIR/COPIAR. Tests de Core (`OnDeviceModelLoaderTests`, `ModelLoadStatusTextTests`, `GenerationTimerTests`) y `res://Scenes/Test/ModelPreloadCheck.tscn` con un runtime falso. **Sin probar en un teléfono.** |
 | `MediaPipeEngine` | ⚪ | Alternativa sin uso en escenas; plugin opcional. **No validado en dispositivo.** |
 | Prueba en dispositivo | 🟡 | Escena `Scenes/Test/AndroidInferenceTest.tscn` (`InferenceSmokeTest`, `AndroidApiProbe`), menú *Proyecto > Herramientas > G3MM4: Check Android Setup*. Guía: [[android-device-test]]. |
 | Prueba en PC | ✅ | `godot --headless --path godot res://Scenes/Test/InferenceSmoke.tscn`: petición simple, en streaming y estructurada contra Ollama; sale con 0 si las tres funcionan. |
@@ -103,6 +129,8 @@ En Android el modelo llega a esa carpeta externa con la descarga del primer arra
 - **2026-12-10** — Antes de conectar MediaPipe a las escenas del juego, se mide en dispositivo con [[android-device-test]]. Queda abierta la elección entre MediaPipe + Gemma 3 1B y LiteRT-LM + Gemma 4 E2B.
 - **2026-12-11** — Runtime Android: LiteRT-LM con Gemma 4 E2B (elegido por Angi). `GemmaEngine` hereda de `OllamaEngine` para que escenas y prefabs conserven su configuración de Ollama; solo cambió el script. El modelo (2,6 GB) se copia al teléfono con `adb push` en vez de ir en el APK. CPU hasta declarar las librerías de OpenCL para GPU.
 - **2026-12-17** — El teléfono descarga el modelo solo al primer arranque, a la carpeta externa que `ModelPathResolver` mira primero; `adb push` queda como atajo. Ver [[model-download]].
+- **2026-12-17** — Un solo modelo on-device para toda la partida, cargado al arrancar por el autoload `OnDeviceModel` (Angi: «¿que se empiece a cargar desde que inicia la partida?»), y una tarjeta que enseña la carga.
+- **2026-12-17** — Backend por defecto: GPU con respaldo en CPU. La ficha del modelo (`litert-community/gemma-4-E2B-it-litert-lm`) mide el **mismo** `gemma-4-E2B-it.litertlm` en los dos backends en un S26 Ultra: prefill 3808 frente a 557 tokens/s, primer token 0,3 frente a 1,8 s, decode 52 frente a 47 tokens/s y 676 frente a 1733 MB de memoria de CPU. Los prompts del juego son largos (interrogatorio, decodificador), así que manda el prefill, y menos memoria de CPU es menos riesgo de que Android cierre la app. `gemma-4-E2B-it-gpu.litertlm` es el modelo para Web (LiteRT-LM.js), no para Android: la descarga fijada no cambia. GPU necesita OpenCL: el manifest del plugin declara `libOpenCL.so`, `libOpenCL-pixel.so`, `libOpenCL-car.so` y `libvndksupport.so` como `uses-native-library` opcionales. Si en un teléfono concreto la CPU va mejor, `Backend = CPU` en `OnDeviceModel.tscn`.
 - **2026-04-22** — `format: schema` en Ollama con `pattern`, `enum`, `minItems/maxItems` para constraints hard. Combinado con few-shot examples en el prompt, elimina errores de tokenización con modelos pequeños.
 
 ## Historia del port (diferencias con Unity)
@@ -115,7 +143,7 @@ Del port a Godot (detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STA
 - `JsonUtility` → `LenientJson` (`System.Text.Json` imitando a JsonUtility). Diferencias: un string con `null` o de tipo equivocado queda `null`, no vacío; los enums aceptan su nombre como texto; un JSON mal formado lanza `JsonException` (el mensaje `Error:` del reintento es el de System.Text.Json). Capturar `Exception`.
 - Android: el puente Java/JNI (`LiteRtLmBridge.java`, `MediaPipeJni`) → plugins Kotlin de Godot v2 llamados desde `AndroidLlmPluginClient`. MediaPipe se fija a `tasks-genai` 0.10.24 al compilar en vez de resolver métodos por nombre.
 - `StreamingAssetsResolver` → `ModelPathResolver` (`res://`, `user://` y la carpeta externa de la app).
-- Un solo motor on-device cargado a la vez (Unity: un puente por motor).
+- Un solo modelo on-device para toda la partida, en el autoload `OnDeviceModel` (Unity: un puente por motor, que cargaba y descargaba con cada escena).
 - El menú *Gemma > Setup Guide* no existe: sus pasos están en PORTING.md, «Setup guide».
 - **Cancelar una petición a Ollama no corta la conexión** (Unity sí la cortaba). Cortarla mientras Ollama responde puede dejar colgado su runner (ver el post-mortem de abajo). En Godot la cancelación libera el motor en el acto (`IsGenerating` pasa a `false`, no llegan más tokens ni `onComplete`) y la respuesta se sigue leyendo hasta el final y se descarta (`OllamaStreamReader`, `OllamaHttp.AwaitOrAbandon`). Coste: Ollama termina de generar lo cancelado (un comentario de Marius, 1–3 s; el tope es `num_predict` = `MaxTokens`), y la petición siguiente espera en la cola de Ollama ese tiempo. El on-device (Android) no cambia: allí el motor sigue ocupado hasta que el runtime para.
 - Todos los `OllamaEngineCore` comparten un `HttpClient` que no se libera nunca (descargar o liberar el motor no corta lo abandonado). El timeout es por petición (`TimeoutSeconds`, aplica desde la siguiente) y, si salta, avisa con un `TimeoutException` que dice cómo recuperar Ollama. El vaciado silencioso de 2 s que hace .NET al soltar una respuesta a medias está apagado: si una conexión se cierra (solo por timeout), se cierra al momento.
@@ -124,6 +152,21 @@ Del port a Godot (detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STA
 - `DetectiveNarratorRequest` arranca la petición un turno del hilo principal más tarde. El último escaneo de cada caso enseña la tarjeta y, en la misma llamada, el mensaje del gate, que la cancela: Unity la mandaba y la cancelaba ~1 ms después; aquí no llega a salir.
 
 ## Post-mortems
+
+> [!bug] En el teléfono los mensajes de Gemma no salían nunca y no se veía nada mientras esperaba (2026-12-17, Godot; reporte de Angi desde su teléfono)
+> **Síntoma:** el modelo se descargó bien, pero en el juego no aparecía ningún texto del LLM ni ninguna señal de espera. Sin cable ni logcat: las causas salen de leer el código.
+> **Causas encontradas:**
+> 1. La carga empezaba al entrar a un caso: cada escena tenía su `GemmaEngine`, que cargaba los 2,5 GB al estar lista. En CPU eso son decenas de segundos o minutos, justo cuando el jugador ya está pidiendo cosas.
+> 2. Una petición hecha mientras cargaba se tiraba en silencio: `DetectiveNarratorRequest` (comentario de Marius en la tarjeta y respuestas del comunicador) veía `State != Ready`, vaciaba el texto y volvía sin enseñar nada. La ayuda del interrogatorio fallaba tras su espera de 30 s, el interrogatorio contestaba en inglés «Inference engine is Loading» y el decodificador decía que el cuervo «atiende otro enlace».
+> 3. Cada cambio de escena descargaba el modelo (`NotificationPredelete` → `UnloadModel` → `close`) y la siguiente lo volvía a cargar: Case01 → Room 404 → Lobby → caso empezaba de cero cada vez.
+> 4. Memoria: el plugin creaba e inicializaba el `Engine` nuevo antes de cerrar el viejo (dos modelos a la vez en RAM, riesgo de que Android mate la app) y no cerraba un `Engine` cuyo `initialize()` fallaba.
+> 5. Una escena liberada a mitad de carga desconectaba `load_finished`: el hilo esperaba los 5 minutos enteros y el plugin terminaba cargando un modelo sin dueño, con la carga de la escena siguiente en cola detrás en su único hilo.
+> 6. Solo CPU (`Auto` iba a CPU y faltaban las entradas de OpenCL): prefill lento con los prompts largos del juego.
+> 7. Un timeout o un fallo de carga solo iba al log (`GD.PushError`): en pantalla, nada.
+>
+> **Descartado (comprobado):** la ruta (la descarga y `ModelPathResolver` usan la misma `AndroidFilesDir()`), `Message.toString()` de LiteRT-LM 0.18.0 (devuelve el texto de sus contenidos; visto con `javap -c`) y el orden de los argumentos de `EngineConfig` (firma comprobada en el AAR).
+> **Fix:** modelo compartido en el autoload `OnDeviceModel`, cargado al arrancar o al terminar la descarga y nunca descargado al cambiar de escena; las peticiones esperan al modelo y dicen por qué (`ModelWait`, `ThinkingIndicator`); tarjeta de carga con etapas, tiempo, motivo y REINTENTAR; GPU con respaldo en CPU y manifest de OpenCL; el plugin cierra el modelo viejo antes de cargar y el fallido al fallar; líneas `[G3MM4 LLM]` en logcat y en el archivo de log, que el jugador puede compartir.
+> **Verificado:** tests de Core, `ModelPreloadCheck` (headless y en ventana, con capturas) con un runtime falso que carga lento, falla, agota el tiempo y responde; los flow tests de escritorio con Ollama siguen pasando; el AAR compila y el APK exporta. **No verificado:** nada de esto en un teléfono (tiempos reales, GPU en su modelo de teléfono, el menú de compartir, el log en `user://logs`).
 
 > [!bug] `CancelJustAfterStart_NeverDropsAConnection` fallaba a veces con la máquina cargada (2026-12-17, Godot)
 > **Síntoma:** `Assert.IsFalse(engine.IsGenerating)` justo después de `cts.Cancel()` daba `true` en ~1 de cada 3 ejecuciones con compilaciones en paralelo, y nunca con la máquina quieta.

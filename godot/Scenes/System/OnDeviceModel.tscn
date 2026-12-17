@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Inference/OnDeviceModel.cs" id="1_script"]
+[ext_resource type="Resource" path="res://Data/Inference/ModelLoadTexts.tres" id="2_texts"]
+
+[node name="OnDeviceModel" type="Node"]
+script = ExtResource("1_script")
+ModelFile = "Models/gemma-4-E2B-it.litertlm"
+Backend = 0
+TimeoutSeconds = 300.0
+PreloadOnStart = true
+MarkerDir = "user://llm"
+Texts = ExtResource("2_texts")

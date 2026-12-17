@@ -14,4 +14,3 @@ LoadOnStart = true
 OllamaUrl = "http://localhost:11434"
 OllamaModel = "gemma4:e2b"
 TimeoutSeconds = 120
-AndroidModelFileName = "Models/gemma-4-E2B-it.litertlm"

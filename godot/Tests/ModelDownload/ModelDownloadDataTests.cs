@@ -8,11 +8,11 @@ namespace G3MM4.Tests.ModelDownload
     public class ModelDownloadDataTests
     {
         [Test]
-        public void The_download_lands_where_GemmaEngine_loads_from()
+        public void The_download_lands_where_the_on_device_model_loads_from()
         {
             var config = TresFile.Load("ModelDownload/GemmaModelDownload.tres");
-            string engineScene = File.ReadAllText(Path.Combine(TresFile.DataRoot(), "..", "Scenes", "System", "GemmaEngine.tscn"));
-            StringAssert.Contains($"AndroidModelFileName = \"{config.String("RelativePath")}\"", engineScene);
+            string engineScene = File.ReadAllText(Path.Combine(TresFile.DataRoot(), "..", "Scenes", "System", "OnDeviceModel.tscn"));
+            StringAssert.Contains($"ModelFile = \"{config.String("RelativePath")}\"", engineScene);
         }
 
         [Test]

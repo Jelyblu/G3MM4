@@ -27,7 +27,7 @@ Una ventana sobre el Lobby (`Scenes/UI/Lobby/ModelDownloadPanel.tscn`, instancia
 
 Todos los textos que ve el jugador, también las palabras del tiempo restante («quedan {TIME}», «calculando…», «{M} min»…), están en `godot/Data/ModelDownload/ModelDownloadTexts.tres` (con `{SIZE}`, `{FREE}`, `{NEED}`, `{ATTEMPT}`, `{SECONDS}`, `{ERROR}`), editables sin tocar código. En código solo quedan las unidades (MB, GB, MB/s).
 
-**Dónde vive el flujo y por qué.** En el Lobby, no en una escena previa: en el primer arranque la ventana sale sola, pero el jugador puede decir «más tarde» y mirar el Lobby. Si intenta entrar a un caso sin modelo, `LobbyUI` pregunta a `ModelGate` (`AllowsEnteringCase`), que reabre la ventana con «Sin el enlace no puedes entrar en un caso: nadie te contestaría.» delante. Los motores viven en las escenas de caso, así que al terminar la descarga el siguiente caso carga el modelo sin reiniciar la app.
+**Dónde vive el flujo y por qué.** En el Lobby, no en una escena previa: en el primer arranque la ventana sale sola, pero el jugador puede decir «más tarde» y mirar el Lobby. Si intenta entrar a un caso sin modelo, `LobbyUI` pregunta a `ModelGate` (`AllowsEnteringCase`), que reabre la ventana con «Sin el enlace no puedes entrar en un caso: nadie te contestaría.» delante. Al terminar la descarga, el panel le pide al autoload `OnDeviceModel` que empiece a cargar el modelo en ese momento (`Preload()`), sin reiniciar la app y sin esperar a que el jugador entre a un caso; la tarjeta «ENLACE DE MARIUS» del Lobby enseña esa carga ([[inference]], «Modelo compartido en el teléfono»).
 
 ## Contrato público
 

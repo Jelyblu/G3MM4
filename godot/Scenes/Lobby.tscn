@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/Lobby/LobbyLoadoutWindow.tscn" id="scene_loadoutwindow"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Lobby/LobbyEnterTransition.tscn" id="scene_entertransition"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Lobby/ModelDownloadPanel.tscn" id="scene_modeldownload"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ModelLoadStatus.tscn" id="scene_modelloadstatus"]
 
 [node name="Lobby" type="Node"]
 
@@ -229,6 +230,22 @@ RamLabel = NodePath("../LoadoutWindow/Body/RamLabel")
 SynergyLabel = NodePath("../LoadoutWindow/Body/SynergyLabel")
 FeedbackLabel = NodePath("../LoadoutWindow/Body/FeedbackLabel")
 
+[node name="ModelLoadStatus" parent="LobbyCanvas" instance=ExtResource("scene_modelloadstatus")]
+StayWhenReady = true
+
+[node name="Card" parent="LobbyCanvas/ModelLoadStatus"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -646.0
+offset_top = -425.0
+offset_right = -46.0
+offset_bottom = -180.0
+grow_horizontal = 0
+grow_vertical = 0
+
 [node name="ModelDownloadPanel" parent="LobbyCanvas" instance=ExtResource("scene_modeldownload")]
 
 [node name="CanvasFadeIn" type="Control" parent="LobbyCanvas"]
@@ -245,3 +262,5 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 Duration = 0.6
+
+[editable path="LobbyCanvas/ModelLoadStatus"]
