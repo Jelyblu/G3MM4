@@ -69,7 +69,7 @@ En `~/.config/godot/editor_settings-4.8.tres` van `export/android/android_sdk_pa
 
 - Gradle build activado: así entra el plugin `G3MM4LiteRtLm` (lo añade el export plugin del addon `g3mm4_android_llm`, que ya está activado en `project.godot`). MediaPipe queda fuera (`g3mm4/include_mediapipe=false`).
 - Solo `arm64-v8a`, SDK mínimo 26, SDK objetivo por defecto de Godot (36; Unity tenía «el más alto instalado»), versión 1 / `1.0`, permiso `INTERNET`.
-- Orientación libre (`display/window/handheld/orientation=6` en `project.godot`, `fullSensor` en el manifest), como el «Auto Rotation» con las cuatro orientaciones de Unity.
+- Solo horizontal (`display/window/handheld/orientation=4`, «Sensor Landscape», `userLandscape` en el manifest, comprobado con `aapt`): gira entre los dos horizontales, nunca a vertical. La UI está pensada para 1920x1080 apaisado (decisión de Angi, 2026-12-17; antes era orientación libre, heredada de Unity).
 - Pantalla completa inmersiva y de borde a borde (`screen/immersive_mode` y `screen/edge_to_edge`), como `androidStartInFullscreen` y `androidRenderOutsideSafeArea` de Unity: el juego dibuja también bajo el recorte de la cámara. Sin probar en un teléfono con muesca.
 - Paquete `com.g3mm4.game`. **Es una decisión nuestra:** Unity no tenía id de Android, solo el de escritorio `com.DefaultCompany.2D-URP`, que no es válido en Android por el guion.
 - Sin icono propio: Unity no tenía iconos asignados, así que sale el de Godot.
