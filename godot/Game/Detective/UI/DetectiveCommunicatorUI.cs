@@ -36,6 +36,12 @@ namespace G3MM4.Game.Detective.UI
         [Export] public LineEdit Input { get; set; }
         [Export] public BaseButton SendButton { get; set; }
         [Export] public BaseButton AcknowledgeButton { get; set; }
+        /// <summary>
+        /// Full-screen catcher behind the window, shown while the briefing waits for ENTENDIDO,
+        /// so the scene cannot be clicked before the player has heard the case (a deliberate change
+        /// from Unity, where an inspection card could open over the unread briefing).
+        /// </summary>
+        [Export] public Control BriefingBlocker { get; set; }
         [Export] public Godot.Collections.Array<BaseButton> QuickButtons { get; set; } = new();
 
         [ExportGroup("Briefing")]
@@ -52,6 +58,7 @@ namespace G3MM4.Game.Detective.UI
         private CaseController _bound;
         private CaseController _initialized;
         private readonly List<(BaseButton, Action)> _quickHandlers = new();
+        private bool _briefingPending;
 
         public int HintsRemaining => _budget != null ? _budget.Remaining : 0;
 
@@ -102,7 +109,7 @@ namespace G3MM4.Game.Detective.UI
         public void OpenBriefing()
         {
             SetWindowVisible(true);
-            SetAcknowledgeVisible(true);
+            SetBriefingPending(true);
             SetQuestion("Informe del caso");
 
             var ctx = Collect(DetectiveQuestionKind.Free, "", HintsRemaining);
@@ -128,7 +135,8 @@ namespace G3MM4.Game.Detective.UI
                 return;
             }
 
-            SetAcknowledgeVisible(false);
+            // A question asked during the briefing must not take away the only way out of it.
+            SetAcknowledgeVisible(_briefingPending);
             SetQuestion(question.Trim());
             if (!EngineReady()) { SetAnswer(OfflineLine()); return; }
             if (!_budget.TryConsume()) { SetAnswer(Config != null ? Config.OutOfHintsLine : ""); RefreshHints(); return; }
@@ -173,6 +181,15 @@ namespace G3MM4.Game.Detective.UI
         private void SetAcknowledgeVisible(bool visible)
         {
             if (AcknowledgeButton != null) AcknowledgeButton.Visible = visible;
+        }
+
+        private void SetBriefingPending(bool pending)
+        {
+            _briefingPending = pending;
+            SetAcknowledgeVisible(pending);
+            if (BriefingBlocker != null) BriefingBlocker.Visible = pending;
+            // While the briefing blocks the scene, ENTENDIDO is the only way to close the window.
+            if (CloseButton != null) CloseButton.Visible = !pending;
         }
 
         private void SetQuestion(string text) { if (QuestionLabel != null) QuestionLabel.Text = text; }

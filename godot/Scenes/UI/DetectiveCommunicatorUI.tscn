@@ -18,7 +18,7 @@ content_margin_left = 12.0
 content_margin_right = 12.0
 bg_color = Color(0.08, 0.1, 0.15, 1)
 
-[node name="DetectiveCommunicatorUI" type="CanvasLayer" node_paths=PackedStringArray("Window", "OpenButton", "CloseButton", "QuestionLabel", "AnswerLabel", "HintsLabel", "Input", "SendButton", "AcknowledgeButton", "QuickButtons", "TypingAudioSource")]
+[node name="DetectiveCommunicatorUI" type="CanvasLayer" node_paths=PackedStringArray("Window", "OpenButton", "CloseButton", "QuestionLabel", "AnswerLabel", "HintsLabel", "Input", "SendButton", "AcknowledgeButton", "BriefingBlocker", "QuickButtons", "TypingAudioSource")]
 layer = 60
 script = ExtResource("1_r")
 Config = ExtResource("2_r")
@@ -31,6 +31,7 @@ HintsLabel = NodePath("Root/Window/HintsLabel")
 Input = NodePath("Root/Window/InputField")
 SendButton = NodePath("Root/Window/SendButton")
 AcknowledgeButton = NodePath("Root/Window/AcknowledgeButton")
+BriefingBlocker = NodePath("Root/BriefingBlocker")
 QuickButtons = [NodePath("Root/Window/QuickButton1"), NodePath("Root/Window/QuickButton2"), NodePath("Root/Window/QuickButton3")]
 TypingAudioSource = NodePath("TypingAudio")
 
@@ -47,6 +48,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("3_r")
+
+[node name="BriefingBlocker" type="ColorRect" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.35)
 
 [node name="OpenButton" type="Button" parent="Root"]
 layout_mode = 1

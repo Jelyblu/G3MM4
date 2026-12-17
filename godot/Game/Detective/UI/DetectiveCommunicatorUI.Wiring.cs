@@ -42,6 +42,8 @@ namespace G3MM4.Game.Detective.UI
         {
             if (AutoOpenOnBriefing && objective.Type == CaseObjectiveType.Briefing)
                 OpenBriefing();
+            else if (_briefingPending)
+                SetBriefingPending(false); // the briefing was completed elsewhere (e.g. the debug panel)
         }
 
         private void ResetBudget()
@@ -52,7 +54,7 @@ namespace G3MM4.Game.Detective.UI
 
         private void Acknowledge()
         {
-            SetAcknowledgeVisible(false);
+            SetBriefingPending(false);
             bool onBriefing = _bound != null && IsInstanceValid(_bound) && _bound.State.IsStarted
                               && !_bound.State.IsCompleted
                               && _bound.State.CurrentObjective.Type == CaseObjectiveType.Briefing;
