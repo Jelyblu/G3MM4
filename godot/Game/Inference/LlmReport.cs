@@ -18,6 +18,7 @@ namespace G3MM4.Game.Inference
         /// <summary>Under WhatsApp's 65 536-character message limit, with room to spare.</summary>
         public const int MaxChars = 48_000;
         private const int TailBytes = 96 * 1024;
+        private const int PreviousTailBytes = 24 * 1024;
 
         public static string Build(OnDeviceModel host)
         {
@@ -35,7 +36,13 @@ namespace G3MM4.Game.Inference
                 if (!string.IsNullOrEmpty(loader.FallbackReason)) header.Add($"Fallback: {loader.FallbackReason}");
             }
             else header.Add("Model: not on-device (Ollama)");
-            return LlmLogBook.BuildReport(header, LlmLog.Book.Lines(), LogTail(), MaxChars);
+            if (host?.Settings is OnDeviceSettings settings)
+                header.Add($"Settings: backend {settings.PlayerBackend}{(settings.GpuBlockedReason != null ? $" · GPU off ({settings.GpuBlockedReason})" : "")} · crashed preloads {settings.CrashedPreloads}");
+            // The previous run's log only when it died: that is where its crash is.
+            string tail = WithoutLlmLines(LogTail(CurrentLogPath(), TailBytes));
+            if (host?.PreviousRunDied == true && PreviousLogPath() is string previous)
+                tail = $"== previous run ({Path.GetFileName(previous)}), which closed while loading ==\n{LogTail(previous, PreviousTailBytes)}\n== this run ==\n{tail}";
+            return LlmLogBook.BuildReport(header, LlmLog.Book.Lines(), tail, MaxChars);
         }
 
         /// <summary>Opens Android's share sheet with the text. False when the plugin is missing (desktop, old APK).</summary>
@@ -56,15 +63,47 @@ namespace G3MM4.Game.Inference
             return path != null && File.Exists(path) ? $"{new FileInfo(path).Length / 1048576.0:0} MB" : "size unknown";
         }
 
-        /// <summary>The end of user://logs/godot.log (file logging is on for every platform in project.godot).</summary>
-        private static string LogTail()
+        private static string CurrentLogPath() =>
+            ProjectSettings.GlobalizePath(ProjectSettings.GetSetting("debug/file_logging/log_path").AsString());
+
+        // Godot renames the last run's log with a timestamp when it starts: the newest of those.
+        private static string PreviousLogPath()
         {
             try
             {
-                string path = ProjectSettings.GlobalizePath(ProjectSettings.GetSetting("debug/file_logging/log_path").AsString());
+                string current = CurrentLogPath();
+                string dir = Path.GetDirectoryName(current);
+                if (dir == null || !Directory.Exists(dir)) return null;
+                string newest = null;
+                DateTime newestTime = DateTime.MinValue;
+                foreach (string file in Directory.GetFiles(dir, "*.log"))
+                {
+                    if (file == current) continue;
+                    DateTime written = File.GetLastWriteTimeUtc(file);
+                    if (written > newestTime) { newest = file; newestTime = written; }
+                }
+                return newest;
+            }
+            catch (Exception) { return null; }
+        }
+
+        // The [G3MM4 LLM] lines of this run are already in the report, in full, from the log book.
+        private static string WithoutLlmLines(string tail)
+        {
+            var kept = new StringBuilder(tail.Length);
+            foreach (string line in tail.Split('\n'))
+                if (!line.Contains(LlmLog.Tag)) kept.Append(line).Append('\n');
+            return kept.ToString();
+        }
+
+        /// <summary>The end of a log file (file logging is on for every platform in project.godot).</summary>
+        private static string LogTail(string path, int bytes)
+        {
+            try
+            {
                 if (!File.Exists(path)) return "(no log file at " + path + ")";
                 using var stream = new FileStream(path, FileMode.Open, System.IO.FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                long start = Math.Max(0, stream.Length - TailBytes);
+                long start = Math.Max(0, stream.Length - bytes);
                 stream.Seek(start, SeekOrigin.Begin);
                 using var reader = new StreamReader(stream, Encoding.UTF8);
                 return reader.ReadToEnd();

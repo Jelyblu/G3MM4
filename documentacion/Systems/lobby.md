@@ -66,7 +66,7 @@ escena vuelve al Lobby automáticamente.
 
 - **`ModelDownloadPanel`** ([`godot/Game/ModelDownload/UI/`](../../godot/Game/ModelDownload/UI/))
   — ventana sobre el Lobby que descarga el modelo on-device en el teléfono. `LobbyUI` la tiene cableada en `ModelGate` y llama a `AllowsEnteringCase()` al pulsar entrar: sin modelo no carga el caso y reabre la ventana con el motivo. En el PC siempre deja pasar. Ver [[model-download]].
-- **`ModelLoadStatus`** (`LobbyCanvas/ModelLoadStatus`, instancia de `Scenes/UI/ModelLoadStatus.tscn` con la tarjeta movida abajo a la derecha y `StayWhenReady`) — en el teléfono enseña la carga del modelo que empieza al abrir el juego, con REINTENTAR, COMPARTIR y COPIAR. Va antes de `ModelDownloadPanel`, que la tapa si está abierta. Ver [[inference]].
+- **`ModelLoadStatus`** (`LobbyCanvas/ModelLoadStatus`, instancia de `Scenes/UI/ModelLoadStatus.tscn` con la tarjeta compacta en la parte baja del panel CRISTAL DE MEMORIA, bajo las estadísticas, y `StayWhenReady`) — en el teléfono enseña la carga del modelo que empieza al abrir el juego, con REINTENTAR, USAR CPU / PROBAR GPU, COMPARTIR y COPIAR. No tapa el EXPEDIENTE: la primera versión iba abajo a la derecha y lo cubría. Va antes de `ModelDownloadPanel`, que la tapa si está abierta. Ver [[inference]].
 
 - **`LobbyReturnBridge`** ([`godot/Game/Lobby/LobbyReturnBridge.cs`](../../godot/Game/Lobby/LobbyReturnBridge.cs))
   — nodo hijo del `CaseController` en cada escena de caso (Case01Test, Case02Test, Case03Test).

@@ -43,7 +43,7 @@ namespace G3MM4.Game.Inference
         private static readonly Dictionary<string, AndroidLlmPluginClient> Owners = new Dictionary<string, AndroidLlmPluginClient>();
 
         /// <summary>LiteRtLmPlugin.kt returns this from protocolVersion(); bump both when a signature changes.</summary>
-        public const int ProtocolVersion = 2;
+        public const int ProtocolVersion = 3;
 
         /// <summary>MediaPipePlugin.kt's protocol: version 1, without load_stage and native_log.</summary>
         public const int MediaPipeProtocolVersion = 1;
@@ -56,6 +56,18 @@ namespace G3MM4.Game.Inference
 
         /// <summary>A load that never answers (a plugin call Godot could not dispatch) frees its worker after this.</summary>
         public static readonly TimeSpan LoadWaitLimit = TimeSpan.FromMinutes(30);
+
+        /// <summary>
+        /// A reply that gives no end in this time is cancelled and fails, so a hung native call
+        /// cannot hold the shared model (and every request after it) for the rest of the run.
+        /// </summary>
+        public static readonly TimeSpan GenerationTimeout = TimeSpan.FromMinutes(3);
+
+        /// <summary>File the plugin keeps only while a GPU Engine.initialize() runs (empty = none).</summary>
+        public string GpuMarkerPath { get; set; } = "";
+
+        private static int _nextLoadId;
+        private volatile int _loadId;
 
         /// <summary>The plugin's load stage ("engine", "model"), on the main thread.</summary>
         public Action<string> StageReported { get; set; }
@@ -70,7 +82,10 @@ namespace G3MM4.Game.Inference
             _singletonName = singletonName;
             _cacheDir = cacheDir ?? string.Empty;
             _main = SynchronizationContext.Current;
-            _onLoadFinished = Callable.From<bool, string>(OnLoadFinished);
+            // MediaPipe's load_finished has no load id: it answers for the current load.
+            _onLoadFinished = singletonName == AndroidRuntime.LiteRtPluginSingleton
+                ? Callable.From<int, bool, string>(OnLoadFinished)
+                : Callable.From<bool, string>((ok, error) => OnLoadFinished(_loadId, ok, error));
             _onToken = Callable.From<int, string>(OnToken);
             _onDone = Callable.From<int>(OnDone);
             _onFailed = Callable.From<int, string>(OnFailed);
@@ -83,6 +98,7 @@ namespace G3MM4.Game.Inference
         public void Load(string modelPath, InferenceConfig config)
         {
             _loaded.Reset();
+            int loadId = _loadId = Interlocked.Increment(ref _nextLoadId);
             int maxTokens = IsLiteRt ? Math.Max(AndroidRuntime.LiteRtContextTokens, config.MaxTokens) : config.MaxTokens;
             OnMain(() =>
             {
@@ -91,8 +107,12 @@ namespace G3MM4.Game.Inference
                     throw new InvalidOperationException(
                         $"{_singletonName} already has a model loaded by another engine; only one on-device engine can be loaded at a time.");
                 Owners[_singletonName] = this;
-                _plugin.Call("load", modelPath, AndroidRuntime.BackendName(config.Backend), maxTokens,
-                    config.TopK, (double)config.Temperature, config.RandomSeed, _cacheDir);
+                if (IsLiteRt)
+                    _plugin.Call("load", loadId, modelPath, AndroidRuntime.BackendName(config.Backend), maxTokens,
+                        config.TopK, (double)config.Temperature, config.RandomSeed, _cacheDir, GpuMarkerPath ?? "");
+                else
+                    _plugin.Call("load", modelPath, AndroidRuntime.BackendName(config.Backend), maxTokens,
+                        config.TopK, (double)config.Temperature, config.RandomSeed, _cacheDir);
             });
             if (!_loaded.Wait(LoadWaitLimit))
                 throw new TimeoutException(
@@ -138,8 +158,15 @@ namespace G3MM4.Game.Inference
             {
                 OnMain(() => _plugin.Call("generate", id, prompt, config.TopK, AndroidRuntime.LiteRtTopP,
                     (double)config.Temperature, config.RandomSeed, stream));
+                var waited = System.Diagnostics.Stopwatch.StartNew();
                 while (!request.Done.Wait(50))
                 {
+                    if (waited.Elapsed > GenerationTimeout)
+                    {
+                        OnMain(() => _plugin?.Call("cancel"));
+                        Fail(request, $"no answer in {GenerationTimeout.TotalMinutes:0} minutes (cancelled)");
+                        break;
+                    }
                     if (!ct.IsCancellationRequested) continue;
                     OnMain(() => _plugin?.Call("cancel"));
                     throw new OperationCanceledException(ct);

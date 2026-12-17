@@ -27,10 +27,16 @@ namespace G3MM4.Tests.Support
             if (outcome is not NoError) throw outcome;
         }
 
-        public string Generate(string prompt, InferenceConfig config) => "ok";
+        /// <summary>Overrides the reply ("" = empty); null gives "ok".</summary>
+        public string NextReply;
+        public bool FailReplies;
+
+        public string Generate(string prompt, InferenceConfig config) =>
+            FailReplies ? throw new InvalidOperationException("native error") : NextReply ?? "ok";
 
         public string GenerateStreaming(string prompt, InferenceConfig config, Action<string> onToken, CancellationToken ct)
         {
+            if (NextReply != null) return NextReply;
             onToken("o");
             onToken("k");
             return "ok";

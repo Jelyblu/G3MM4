@@ -12,7 +12,9 @@ import android.content.Intent
 import android.os.SystemClock
 import android.util.Log
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin
 import org.godotengine.godot.plugin.SignalInfo
@@ -41,7 +43,7 @@ class LiteRtLmPlugin(godot: Godot) : GodotPlugin(godot) {
     override fun getPluginName() = "G3MM4LiteRtLm"
 
     override fun getPluginSignals(): Set<SignalInfo> = setOf(
-        SignalInfo("load_finished", Boolean::class.javaObjectType, String::class.java),
+        SignalInfo("load_finished", Int::class.javaObjectType, Boolean::class.javaObjectType, String::class.java),
         SignalInfo("generation_token", Int::class.javaObjectType, String::class.java),
         SignalInfo("generation_done", Int::class.javaObjectType),
         SignalInfo("generation_failed", Int::class.javaObjectType, String::class.java),
@@ -51,15 +53,52 @@ class LiteRtLmPlugin(godot: Godot) : GodotPlugin(godot) {
 
     /** Checked by AndroidLlmPluginClient.ProtocolVersion; bump both when a method or signal signature changes. */
     @UsedByGodot
-    fun protocolVersion(): Int = 2
+    fun protocolVersion(): Int = 3
+
+    // The GPU crash marker: a file that exists only while Engine.initialize() runs on GPU, so the
+    // next launch knows if the app died inside it. Taken away while the app is in the background
+    // (Android killing a paused app is not a GPU crash) and put back on return.
+    private val markerLock = Any()
+    private var markerPath: String? = null
+    private var markerPaused = false
+
+    override fun onMainPause() {
+        synchronized(markerLock) {
+            markerPaused = true
+            markerPath?.let { File(it).delete() }
+        }
+    }
+
+    override fun onMainResume() {
+        synchronized(markerLock) {
+            markerPaused = false
+            markerPath?.let { writeMarker(it) }
+        }
+    }
+
+    private fun armMarker(path: String) = synchronized(markerLock) {
+        markerPath = path
+        if (!markerPaused) writeMarker(path)
+    }
+
+    private fun disarmMarker() = synchronized(markerLock) {
+        markerPath?.let { File(it).delete() }
+        markerPath = null
+    }
+
+    private fun writeMarker(path: String) {
+        try { File(path).apply { parentFile?.mkdirs() }.writeText("GPU init") } catch (error: Throwable) { log("marker: ${error.message}") }
+    }
 
     /**
-     * initialize() takes from seconds to minutes; answers with load_finished. Reports load_stage
-     * "engine" (runtime starting on the backend) and "model" (reading the weights) on the way.
+     * initialize() takes from seconds to minutes; answers with load_finished(loadId, …), so an
+     * answer to an older load (a GPU load that hung and finished late) is not taken for this one.
+     * Reports load_stage "engine" (runtime starting on the backend) and "model" (reading the
+     * weights) on the way. On GPU, gpuMarkerPath exists exactly while initialize() runs.
      * Sampling is per request here.
      */
     @UsedByGodot
-    fun load(modelPath: String, backend: String, maxNumTokens: Int, topK: Int, temperature: Double, seed: Int, cacheDir: String) {
+    fun load(loadId: Int, modelPath: String, backend: String, maxNumTokens: Int, topK: Int, temperature: Double, seed: Int, cacheDir: String, gpuMarkerPath: String) {
         worker.execute {
             var created: Engine? = null
             val start = SystemClock.elapsedRealtime()
@@ -67,8 +106,7 @@ class LiteRtLmPlugin(godot: Godot) : GodotPlugin(godot) {
                 // A phone cannot hold two copies of a 2.5 GB model: drop the old one first.
                 synchronized(lock) {
                     release()
-                    engine?.close()
-                    engine = null
+                    try { engine?.close() } finally { engine = null }
                 }
                 val file = File(modelPath)
                 log("load: backend=$backend path=$modelPath size=${if (file.exists()) file.length() else -1} bytes maxTokens=$maxNumTokens")
@@ -81,16 +119,18 @@ class LiteRtLmPlugin(godot: Godot) : GodotPlugin(godot) {
                 val constructed = SystemClock.elapsedRealtime()
                 log("load: engine object on $backend in ${constructed - start} ms; initializing")
                 emit("load_stage", "model")
-                created.initialize()
+                val onGpu = backend == "GPU" && gpuMarkerPath.isNotEmpty()
+                if (onGpu) armMarker(gpuMarkerPath)
+                try { created.initialize() } finally { if (onGpu) disarmMarker() }
                 val done = SystemClock.elapsedRealtime()
                 log("load: initialized on $backend in ${done - constructed} ms (total ${done - start} ms)")
                 synchronized(lock) { engine = created }
-                emit("load_finished", true, "")
+                emit("load_finished", loadId, true, "")
             } catch (error: Throwable) {
                 try { created?.close() } catch (ignored: Throwable) { }
                 val reason = error.message ?: error.toString()
                 log("load: FAILED on $backend after ${SystemClock.elapsedRealtime() - start} ms: ${error.javaClass.simpleName}: $reason")
-                emit("load_finished", false, reason)
+                emit("load_finished", loadId, false, reason)
             }
         }
     }
@@ -168,6 +208,8 @@ class LiteRtLmPlugin(godot: Godot) : GodotPlugin(godot) {
     @UsedByGodot
     fun shareText(title: String, text: String): Boolean {
         val current = activity ?: return false
+        val done = CountDownLatch(1)
+        var opened = false
         current.runOnUiThread {
             try {
                 val send = Intent(Intent.ACTION_SEND).apply {
@@ -176,11 +218,15 @@ class LiteRtLmPlugin(godot: Godot) : GodotPlugin(godot) {
                     putExtra(Intent.EXTRA_TEXT, text)
                 }
                 current.startActivity(Intent.createChooser(send, title))
+                opened = true
             } catch (error: Throwable) {
                 log("shareText failed: ${error.message}")
+            } finally {
+                done.countDown()
             }
         }
-        return true
+        // Answer with what really happened, so the game falls back to the clipboard if it failed.
+        return done.await(3, TimeUnit.SECONDS) && opened
     }
 
     // ── Probes for the device test (Unity's AndroidApiProbe used JNI reflection) ──

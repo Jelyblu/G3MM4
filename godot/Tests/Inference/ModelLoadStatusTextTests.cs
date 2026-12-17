@@ -23,6 +23,10 @@ namespace G3MM4.Tests.Inference
             public string FailedHint => "motivo: {ERROR}";
             public string WaitingWhileLoading => "aún carga {TIME}";
             public string WaitingAfterFailure => "caído";
+            public string TimedOutGpu => "gpu colgada";
+            public string Held => "en espera";
+            public string NotInstalled => "no instalado";
+            public string WaitingNotInstalled => "falta el modelo";
         }
 
         [TestCase(0, "0:00")]
@@ -54,7 +58,7 @@ namespace G3MM4.Tests.Inference
 
             clock.Advance(240);
             loader.Tick();
-            Assert.AreEqual("sin respuesta en 5 min", ModelLoadStatusText.StageLine(texts, loader));
+            Assert.AreEqual("gpu colgada", ModelLoadStatusText.StageLine(texts, loader), "a GPU load that hangs: only a restart frees the plugin");
             StringAssert.StartsWith("motivo: ", ModelLoadStatusText.Detail(texts, loader));
             Assert.AreEqual("caído", ModelLoadStatusText.WaitingCaption(texts, loader));
 
@@ -65,6 +69,37 @@ namespace G3MM4.Tests.Inference
             Assert.AreEqual("listo GPU 5:05", ModelLoadStatusText.StageLine(texts, loader));
             Assert.IsNull(ModelLoadStatusText.WaitingCaption(texts, loader));
             Assert.AreEqual("", ModelLoadStatusText.Detail(texts, loader));
+            loader.Notice = "aviso";
+            Assert.AreEqual("aviso", ModelLoadStatusText.Detail(texts, loader), "a notice shows even when ready");
+        }
+
+        [Test]
+        public void Held_and_not_installed_have_their_own_lines()
+        {
+            var llm = new ScriptedOnDeviceLlm();
+            bool missing = true;
+            var core = new OnDeviceEngineCore(llm)
+            {
+                MainThreadContext = null,
+                ModelPathResolver = (p, pr, ct) => missing ? throw new System.IO.FileNotFoundException("no", p) : Task.FromResult(p)
+            };
+            var loader = new OnDeviceModelLoader(core, new FakeClock().Read, TimeSpan.FromMinutes(5));
+            var texts = new Texts();
+
+            loader.Start("m", InferenceConfig.Default, new[] { AccelerationBackend.CPU });
+            var deadline = DateTime.UtcNow.AddSeconds(5);
+            while (loader.IsBusy && DateTime.UtcNow < deadline) { loader.Tick(); Thread.Sleep(2); }
+            Assert.AreEqual(OnDeviceLoadStage.NotInstalled, loader.Stage);
+            Assert.AreEqual("no instalado", ModelLoadStatusText.StageLine(texts, loader));
+            Assert.AreEqual("falta el modelo", ModelLoadStatusText.WaitingCaption(texts, loader), "a request says the model is missing, not that it is loading");
+
+            loader.Hold("2 launches died");
+            Assert.AreEqual(OnDeviceLoadFailure.Held, loader.Failure);
+            Assert.AreEqual("en espera", ModelLoadStatusText.StageLine(texts, loader));
+            Assert.AreEqual("", ModelLoadStatusText.Detail(texts, loader));
+            Assert.AreEqual("caído", ModelLoadStatusText.WaitingCaption(texts, loader));
+            Assert.IsTrue(loader.WouldStart, "REINTENTAR can still load");
+            missing = false;
         }
     }
 }

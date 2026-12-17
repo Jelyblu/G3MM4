@@ -12,6 +12,11 @@ namespace G3MM4.Inference
         string Ready { get; }
         string Failed { get; }
         string TimedOut { get; }
+        /// <summary>Timed out on GPU with the native call still running: only a restart frees the plugin for CPU.</summary>
+        string TimedOutGpu { get; }
+        /// <summary>Not started because the last launches died while it loaded ({ERROR} is the reason).</summary>
+        string Held { get; }
+        string NotInstalled { get; }
         string LoadingHint { get; }
         string FallbackNote { get; }
         string FailedHint { get; }
@@ -19,5 +24,6 @@ namespace G3MM4.Inference
         string WaitingWhileLoading { get; }
         /// <summary>The same, when the load failed.</summary>
         string WaitingAfterFailure { get; }
+        string WaitingNotInstalled { get; }
     }
 }

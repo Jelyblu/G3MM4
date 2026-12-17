@@ -569,7 +569,7 @@ InferenceEngine = NodePath("../InferenceEngine/GemmaEngine")
 Decoder = NodePath("../../../../../../../DecoderUI")
 
 [node name="ModelLoadStatusLayer" type="CanvasLayer" parent="."]
-layer = 230
+layer = 260
 
 [node name="ModelLoadStatus" parent="ModelLoadStatusLayer" instance=ExtResource("scene_modelloadstatus")]
 

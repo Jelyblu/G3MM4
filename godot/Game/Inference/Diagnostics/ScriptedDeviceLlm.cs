@@ -8,7 +8,7 @@ namespace G3MM4.Game.Inference.Diagnostics
     /// <summary>
     /// Fake on-device runtime for ModelPreloadCheck: each load reports the plugin's stages and then
     /// blocks until the check lets it finish or fail, so a "slow" load can be watched on screen.
-    /// Replies stream a fixed line.
+    /// Replies stream a fixed line, or come back empty on GPU when <see cref="EmptyGpuReplies"/> is set.
     /// </summary>
     public sealed class ScriptedDeviceLlm : IOnDeviceLlm, IReportsLoadStage
     {
@@ -17,6 +17,10 @@ namespace G3MM4.Game.Inference.Diagnostics
         private readonly SynchronizationContext _main = SynchronizationContext.Current;
         private readonly BlockingCollection<string> _outcomes = new BlockingCollection<string>();
         private int _loads, _disposals;
+        private volatile bool _onGpu;
+
+        /// <summary>A GPU that loads but cannot answer: replies on GPU are empty.</summary>
+        public volatile bool EmptyGpuReplies;
 
         public Action<string> StageReported { get; set; }
         public readonly ConcurrentQueue<AccelerationBackend> Backends = new ConcurrentQueue<AccelerationBackend>();
@@ -29,18 +33,21 @@ namespace G3MM4.Game.Inference.Diagnostics
         public void Load(string modelPath, InferenceConfig config)
         {
             Interlocked.Increment(ref _loads);
+            _onGpu = false;
             Backends.Enqueue(config.Backend);
             Post("engine");
             Thread.Sleep(50);
             Post("model");
             string outcome = _outcomes.Take();
             if (outcome.Length > 0) throw new InvalidOperationException(outcome);
+            _onGpu = config.Backend == AccelerationBackend.GPU;
         }
 
-        public string Generate(string prompt, InferenceConfig config) => Reply;
+        public string Generate(string prompt, InferenceConfig config) => _onGpu && EmptyGpuReplies ? "" : Reply;
 
         public string GenerateStreaming(string prompt, InferenceConfig config, Action<string> onToken, CancellationToken ct)
         {
+            if (_onGpu && EmptyGpuReplies) return "";
             foreach (string word in Reply.Split(' '))
             {
                 ct.ThrowIfCancellationRequested();

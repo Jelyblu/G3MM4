@@ -624,7 +624,7 @@ InferenceEngine = NodePath("../Case02Interrogation/GemmaEngine")
 Decoder = NodePath("../../../../../../../Case02_TranslationUI")
 
 [node name="ModelLoadStatusLayer" type="CanvasLayer" parent="."]
-layer = 230
+layer = 260
 
 [node name="ModelLoadStatus" parent="ModelLoadStatusLayer" instance=ExtResource("scene_modelloadstatus")]
 

@@ -16,7 +16,7 @@
 base_font = ExtResource("5_cinzel")
 spacing_glyph = 2
 
-[node name="ModelLoadStatus" type="Control" groups=["player_language"] node_paths=PackedStringArray("Card", "TitleLabel", "ElapsedLabel", "StageLabel", "DetailLabel", "FeedbackLabel", "RetryButton", "RetryLabel", "ShareButton", "ShareLabel", "CopyButton", "CopyLabel")]
+[node name="ModelLoadStatus" type="Control" groups=["player_language"] node_paths=PackedStringArray("Card", "TitleLabel", "ElapsedLabel", "StageLabel", "DetailLabel", "FeedbackLabel", "RetryButton", "RetryLabel", "BackendButton", "BackendLabel", "ShareButton", "ShareLabel", "CopyButton", "CopyLabel")]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -38,9 +38,11 @@ TitleLabel = NodePath("Card/Content/Header/Title")
 ElapsedLabel = NodePath("Card/Content/Header/Elapsed")
 StageLabel = NodePath("Card/Content/Stage")
 DetailLabel = NodePath("Card/Content/Detail")
-FeedbackLabel = NodePath("Card/Content/Buttons/Feedback")
+FeedbackLabel = NodePath("Card/Content/Feedback")
 RetryButton = NodePath("Card/Content/Buttons/RetryButton")
 RetryLabel = NodePath("Card/Content/Buttons/RetryButton/Label")
+BackendButton = NodePath("Card/Content/Buttons/BackendButton")
+BackendLabel = NodePath("Card/Content/Buttons/BackendButton/Label")
 ShareButton = NodePath("Card/Content/Buttons/ShareButton")
 ShareLabel = NodePath("Card/Content/Buttons/ShareButton/Label")
 CopyButton = NodePath("Card/Content/Buttons/CopyButton")
@@ -56,7 +58,7 @@ anchor_bottom = 0.0
 offset_left = -700.0
 offset_top = 24.0
 offset_right = -24.0
-offset_bottom = 284.0
+offset_bottom = 318.0
 grow_horizontal = 0
 script = ExtResource("2_sliced")
 Texture = ExtResource("3_frame")
@@ -136,24 +138,24 @@ text = ""
 autowrap_mode = 3
 text_overrun_behavior = 3
 
-[node name="Buttons" type="HBoxContainer" parent="Card/Content"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-alignment = 2
-
-[node name="Feedback" type="Label" parent="Card/Content/Buttons"]
+[node name="Feedback" type="Label" parent="Card/Content"]
 visible = false
 layout_mode = 2
-size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("7_rajdhani_bold")
 theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.45, 0.9, 1, 1)
 text = ""
 vertical_alignment = 1
 
+[node name="Buttons" type="HFlowContainer" parent="Card/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+alignment = 2
+
 [node name="RetryButton" type="Button" parent="Card/Content/Buttons"]
-custom_minimum_size = Vector2(168, 50)
+custom_minimum_size = Vector2(150, 44)
 layout_mode = 2
 focus_mode = 0
 mouse_filter = 0
@@ -193,7 +195,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("5_cinzel")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "REINTENTAR"
 horizontal_alignment = 1
@@ -213,8 +215,69 @@ script = ExtResource("9_hover")
 
 [node name="ButtonClickAudio" parent="Card/Content/Buttons/RetryButton" instance=ExtResource("10_click")]
 
+[node name="BackendButton" type="Button" parent="Card/Content/Buttons"]
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+flat = true
+
+[node name="Image" type="Control" parent="Card/Content/Buttons/BackendButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_sliced")
+Texture = ExtResource("4_botones")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 5.5
+
+[node name="Label" type="Label" parent="Card/Content/Buttons/BackendButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("5_cinzel")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "USAR CPU"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="ColorTint" type="Node" parent="Card/Content/Buttons/BackendButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("8_tint")
+Target = NodePath("../Image")
+NormalColor = Color(1, 1, 1, 1)
+HighlightedColor = Color(1, 1, 1, 1)
+PressedColor = Color(0.82, 0.82, 0.82, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="Card/Content/Buttons/BackendButton"]
+script = ExtResource("9_hover")
+
+[node name="ButtonClickAudio" parent="Card/Content/Buttons/BackendButton" instance=ExtResource("10_click")]
+
 [node name="ShareButton" type="Button" parent="Card/Content/Buttons"]
-custom_minimum_size = Vector2(168, 50)
+custom_minimum_size = Vector2(150, 44)
 layout_mode = 2
 focus_mode = 0
 mouse_filter = 0
@@ -254,7 +317,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("5_cinzel")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "COMPARTIR"
 horizontal_alignment = 1
@@ -275,7 +338,7 @@ script = ExtResource("9_hover")
 [node name="ButtonClickAudio" parent="Card/Content/Buttons/ShareButton" instance=ExtResource("10_click")]
 
 [node name="CopyButton" type="Button" parent="Card/Content/Buttons"]
-custom_minimum_size = Vector2(168, 50)
+custom_minimum_size = Vector2(150, 44)
 layout_mode = 2
 focus_mode = 0
 mouse_filter = 0
@@ -315,7 +378,7 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("5_cinzel")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "COPIAR"
 horizontal_alignment = 1

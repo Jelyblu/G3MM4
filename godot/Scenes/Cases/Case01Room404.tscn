@@ -157,7 +157,7 @@ ReturnScenePath = "res://Scenes/Cases/Case01Test.tscn"
 Decoder = NodePath("../../../../../../../TranslationUI")
 
 [node name="ModelLoadStatusLayer" type="CanvasLayer" parent="."]
-layer = 230
+layer = 260
 
 [node name="ModelLoadStatus" parent="ModelLoadStatusLayer" instance=ExtResource("scene_modelloadstatus")]
 

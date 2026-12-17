@@ -54,5 +54,16 @@ namespace G3MM4.Tests.Inference
             StringAssert.DoesNotContain("log 000", report);
             StringAssert.DoesNotContain("\nog ", report);
         }
+
+        [Test]
+        public void Too_many_llm_lines_lose_the_oldest_never_the_header()
+        {
+            var lines = Enumerable.Range(0, 50).Select(i => $"llm {i:00} " + new string('x', 40)).ToArray();
+            string report = LlmLogBook.BuildReport(new[] { "Device: X", "Model: Y" }, lines, "tail", 800);
+            Assert.LessOrEqual(report.Length, 800);
+            StringAssert.StartsWith("Device: X\nModel: Y\n", report);
+            StringAssert.Contains("llm 49", report);
+            StringAssert.DoesNotContain("llm 00", report);
+        }
     }
 }

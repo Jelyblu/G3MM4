@@ -19,6 +19,17 @@ namespace G3MM4.Game.Inference
             return host != null && host.IsActive && host.Hosts(engine) && engine.State != ModelLoadState.Ready;
         }
 
+        /// <summary>
+        /// The shared model failed or is not on the phone: a wait lasts until the player acts on
+        /// the load status, so something that costs the player (a hint) should not be spent on it.
+        /// </summary>
+        public static bool IsDown(Node from, IInferenceEngine engine)
+        {
+            var host = OnDeviceModel.Resolve(from);
+            if (host == null || !host.IsActive || !host.Hosts(engine) || host.Loader == null) return false;
+            return host.Loader.Stage is OnDeviceLoadStage.Failed or OnDeviceLoadStage.NotInstalled;
+        }
+
         /// <summary>What to tell the player while waiting on the shared model, or null if it is ready (or off the phone).</summary>
         public static string Caption(Node from) => OnDeviceModel.Resolve(from)?.WaitingCaption();
     }

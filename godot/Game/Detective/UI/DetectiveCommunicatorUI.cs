@@ -145,6 +145,7 @@ namespace G3MM4.Game.Detective.UI
             SetQuestion(question.Trim());
             // While the shared model loads, the question waits for it and the line says so.
             if (!EngineReady() && !ModelWait.ShouldWait(this, engine)) { SetAnswer(OfflineLine()); return; }
+            if (ModelWait.IsDown(this, engine)) { SetAnswer(ModelWait.Caption(this) ?? OfflineLine()); return; }
             if (!_budget.TryConsume()) { SetAnswer(Config != null ? Config.OutOfHintsLine : ""); RefreshHints(); return; }
 
             RefreshHints();

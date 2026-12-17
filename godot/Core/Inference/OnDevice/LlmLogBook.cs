@@ -40,15 +40,20 @@ namespace G3MM4.Inference
         {
             var head = new StringBuilder();
             foreach (var h in header) head.Append(h).Append('\n');
-            head.Append("\n-- [G3MM4 LLM] --\n");
-            foreach (var l in llmLines) head.Append(l).Append('\n');
+            string llmTitle = "\n-- [G3MM4 LLM] --\n";
+            // The header always fits; the LLM lines lose their oldest first, then the log tail.
+            var lines = new List<string>(llmLines);
+            int llmChars = 0;
+            foreach (var l in lines) llmChars += l.Length + 1;
+            int first = 0;
+            while (first < lines.Count && head.Length + llmTitle.Length + llmChars > maxChars)
+                llmChars -= lines[first++].Length + 1;
+            head.Append(llmTitle);
+            for (int i = first; i < lines.Count; i++) head.Append(lines[i]).Append('\n');
+
             string tailTitle = "\n-- godot.log (tail) --\n";
             int room = maxChars - head.Length - tailTitle.Length;
-            if (room <= 0 || string.IsNullOrEmpty(logTail))
-            {
-                string text = head.ToString();
-                return text.Length <= maxChars ? text : text.Substring(text.Length - maxChars);
-            }
+            if (room <= 0 || string.IsNullOrEmpty(logTail)) return head.ToString();
             string tail = logTail.Length <= room ? logTail : logTail.Substring(logTail.Length - room);
             int newline = tail.Length < logTail.Length ? tail.IndexOf('\n') : -1;
             if (newline >= 0) tail = tail.Substring(newline + 1);

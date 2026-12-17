@@ -31,8 +31,14 @@ namespace G3MM4.Game.Inference
             _plugin.Connect("native_log", _onNativeLog);
         }
 
-        private void OnLoadFinished(bool ok, string error)
+        // An answer to an older load (a GPU load that hung and finished late) is not this load's answer.
+        private void OnLoadFinished(int loadId, bool ok, string error)
         {
+            if (loadId != _loadId)
+            {
+                LlmLog.Info($"ignored a late answer to load {loadId} (ok={ok}); waiting for load {_loadId}");
+                return;
+            }
             _loadOk = ok;
             _loadError = string.IsNullOrEmpty(error) ? null : error;
             _loaded.Set();

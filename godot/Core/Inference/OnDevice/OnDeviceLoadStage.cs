@@ -26,6 +26,8 @@ namespace G3MM4.Inference
         /// <summary>The load threw (a backend that would not start, a bad file, a missing plugin…).</summary>
         Error,
         /// <summary>The load did not answer within the timeout; the native call may still finish.</summary>
-        Timeout
+        Timeout,
+        /// <summary>Not started: the last launches died while it loaded, so it waits for the player.</summary>
+        Held
     }
 }

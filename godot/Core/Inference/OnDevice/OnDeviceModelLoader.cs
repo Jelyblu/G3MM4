@@ -13,7 +13,7 @@ namespace G3MM4.Inference
     /// loaded at game start is Ready when a case asks for it. Main thread only: the load itself
     /// runs on the core's worker, and <see cref="Tick"/> picks up what it did.
     /// </summary>
-    public sealed class OnDeviceModelLoader
+    public sealed partial class OnDeviceModelLoader
     {
         private readonly InferenceEngineCore _core;
         private readonly Func<TimeSpan> _clock;
@@ -43,6 +43,8 @@ namespace G3MM4.Inference
         /// <summary>Around each attempt, with its backend: the game keeps a GPU crash marker with these.</summary>
         public Action<AccelerationBackend> AttemptStarting { get; set; }
         public Action<AccelerationBackend> AttemptEnded { get; set; }
+        /// <summary>A backend's load threw (before any fallback): the game remembers a GPU that will not start.</summary>
+        public Action<AccelerationBackend, string> AttemptFailed { get; set; }
 
         public OnDeviceLoadStage Stage { get; private set; } = OnDeviceLoadStage.Idle;
         public OnDeviceLoadFailure Failure { get; private set; }
@@ -52,6 +54,9 @@ namespace G3MM4.Inference
         /// <summary>Why an earlier backend was dropped ("GPU: …"), or null.</summary>
         public string FallbackReason { get; private set; }
         public TimeSpan? LoadTime { get; private set; }
+        /// <summary>Something the player should know besides the stage (the game moved to CPU, GPU is off…), or null.</summary>
+        public string Notice { get; set; }
+
         /// <summary>A load is running on the worker (also after a timeout, which does not stop it).</summary>
         public bool IsBusy => _task != null;
 
@@ -80,22 +85,6 @@ namespace G3MM4.Inference
             LoadTime = null;
             Log?.Invoke($"load requested: {modelFile}, backends {string.Join(" → ", attempts)}, timeout {Timeout.TotalSeconds:0} s");
             BeginAttempt();
-            return true;
-        }
-
-        /// <summary>
-        /// REINTENTAR after a timeout while the native load still runs: wait for it again with a
-        /// fresh timeout rather than stacking a second load on the plugin's one worker.
-        /// </summary>
-        public bool Rearm()
-        {
-            if (!IsBusy || Stage != OnDeviceLoadStage.Failed) return false;
-            _timedOut = false;
-            _attemptStarted = _clock();
-            Stage = _loadingStage;
-            Failure = OnDeviceLoadFailure.None;
-            Error = null;
-            Log?.Invoke($"retry: still waiting for the {Backend} load already running");
             return true;
         }
 
@@ -178,6 +167,7 @@ namespace G3MM4.Inference
 
             string reason = error == null ? "cancelled" : $"{error.GetType().Name}: {error.Message}";
             Log?.Invoke($"{Backend} load failed after {attempt.TotalSeconds:0.0} s: {reason}");
+            AttemptFailed?.Invoke(Backend, error?.Message ?? reason);
             if (_index + 1 < _attempts.Count)
             {
                 FallbackReason = $"{Backend}: {error?.Message ?? reason}";
@@ -194,17 +184,6 @@ namespace G3MM4.Inference
             Stage = OnDeviceLoadStage.Failed;
             Failure = failure;
             Error = error;
-        }
-
-        // The core reports 0.5 once the path is resolved, from whatever thread it is on.
-        private sealed class PathProgress : IProgress<float>
-        {
-            private readonly OnDeviceModelLoader _owner;
-            public PathProgress(OnDeviceModelLoader owner) => _owner = owner;
-            public void Report(float value)
-            {
-                if (value >= 0.5f) _owner._pathResolved = true;
-            }
         }
     }
 }

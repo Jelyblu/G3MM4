@@ -188,5 +188,36 @@ namespace G3MM4.Tests.Inference
             CollectionAssert.AreEqual(new[] { AccelerationBackend.CPU }, OnDeviceBackendPolicy.Attempts(AccelerationBackend.CPU, false));
             CollectionAssert.AreEqual(new[] { AccelerationBackend.CPU }, OnDeviceBackendPolicy.Attempts(AccelerationBackend.Auto, true));
         }
+
+        [Test]
+        public void A_GPU_load_that_fails_is_reported_before_the_fallback()
+        {
+            var failed = new System.Collections.Generic.List<string>();
+            _loader.AttemptFailed = (backend, error) => failed.Add($"{backend}: {error}");
+            _loader.Start("m", InferenceConfig.Default, GpuThenCpu);
+            _llm.Finish(new InvalidOperationException("no OpenCL"));
+            WaitForLoads(2);
+            CollectionAssert.AreEqual(new[] { "GPU: no OpenCL" }, failed);
+        }
+
+        [Test]
+        public void A_hung_GPU_load_is_known_and_forget_waits_for_it()
+        {
+            _loader.Start("m", InferenceConfig.Default, GpuThenCpu);
+            WaitForLoads(1);
+            _clock.Advance(301);
+            _loader.Tick();
+            Assert.IsTrue(_loader.GpuHung);
+            _loader.Forget();
+            Assert.AreEqual(OnDeviceLoadStage.Failed, _loader.Stage, "no restart while the native call runs");
+            _llm.Finish(new InvalidOperationException("late GPU failure"));
+            WaitForLoads(2);
+            Assert.IsFalse(_loader.GpuHung, "the late failure moves on to CPU");
+            _llm.Finish();
+            TickUntil(() => _loader.Stage == OnDeviceLoadStage.Ready);
+            _loader.Forget();
+            Assert.AreEqual(OnDeviceLoadStage.Idle, _loader.Stage);
+            Assert.IsTrue(_loader.WouldStart, "after Forget a backend switch can load again");
+        }
     }
 }

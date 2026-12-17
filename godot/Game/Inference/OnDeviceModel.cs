@@ -17,7 +17,8 @@ namespace G3MM4.Game.Inference
     /// Ready and freeing a scene never unloads it. An autoload and not a static holder because the
     /// load needs a node: it ticks each frame (stages, timeout), and it is a data-only node, so the
     /// status UI stays in each scene (<see cref="UI.ModelLoadStatus"/>). Off the phone (Ollama) it
-    /// does nothing. Reached only through <see cref="Resolve"/>.
+    /// does nothing. Reached only through <see cref="Resolve"/>. Backend choice, crash markers
+    /// and the GPU → CPU moves are in OnDeviceModel.Backend.cs.
     /// Not a [GlobalClass]: a global class may not share the autoload's name.
     /// </summary>
     public partial class OnDeviceModel : Node
@@ -28,21 +29,21 @@ namespace G3MM4.Game.Inference
 
         /// <summary>Path under the app's files folder (the download puts it there; see model-download.md).</summary>
         [Export] public string ModelFile { get; set; } = GemmaEngine.DefaultAndroidModel;
-        /// <summary>Auto and GPU try GPU then CPU; CPU only tries CPU.</summary>
+        /// <summary>Auto and GPU try GPU then CPU; CPU only tries CPU (the player's USAR CPU does the same at runtime).</summary>
         [Export] public AccelerationBackend Backend { get; set; } = AccelerationBackend.Auto;
         [Export] public double TimeoutSeconds { get; set; } = AndroidLlmPluginClient.LoadTimeout.TotalSeconds;
         [Export] public bool PreloadOnStart { get; set; } = true;
-        /// <summary>The GPU crash marker lives here (user:// on the phone).</summary>
+        /// <summary>Settings and crash markers live here (user:// on the phone).</summary>
         [Export] public string MarkerDir { get; set; } = "user://llm";
         [Export] public ModelLoadTexts Texts { get; set; }
 
         private OnDeviceEngineCore _core;
-        private AndroidLlmPluginClient _client;
+        private GpuWatchLlm _watch;
 
         /// <summary>True on the phone, or in a diagnostics run that simulates it.</summary>
         public static bool RunsOnDevice => OS.HasFeature("android") || s_simulated != null;
 
-        public bool IsActive => RunsOnDevice;
+        public bool IsActive => RunsOnDevice && s_active == this;
         public OnDeviceModelLoader Loader { get; private set; }
 
         /// <summary>The autoload, or null (a scene run without it).</summary>
@@ -51,6 +52,20 @@ namespace G3MM4.Game.Inference
 
         /// <summary>Diagnostics only: act as on the phone over a fake runtime. Call before the scenes that use it load.</summary>
         public static void SimulateForDiagnostics(IOnDeviceLlm fake) => s_simulated = fake;
+
+        /// <summary>
+        /// Diagnostics only: drop the core and read the markers and settings again, as a new launch
+        /// of the game would (the check writes the markers a crash would leave). Not while loading.
+        /// </summary>
+        public void RelaunchForDiagnostics()
+        {
+            if (s_simulated == null || Loader?.IsBusy == true) return;
+            _core?.Dispose();
+            _core = null;
+            Loader = null;
+            ForgetRunState();
+            if (PreloadOnStart) Preload();
+        }
 
         public override void _EnterTree()
         {
@@ -69,14 +84,22 @@ namespace G3MM4.Game.Inference
 
         public override void _Notification(int what)
         {
-            if (what != NotificationPredelete || s_active != this) return;
-            s_active = null;
-            _core?.Dispose();
+            if (s_active != this) return;
+            if (what == NotificationApplicationPaused || what == NotificationWMCloseRequest) SuspendMarkers(true);
+            else if (what == NotificationApplicationResumed) SuspendMarkers(false);
+            else if (what == NotificationPredelete)
+            {
+                SuspendMarkers(true);
+                s_active = null;
+                _core?.Dispose();
+            }
         }
 
         public override void _Process(double delta)
         {
-            Loader?.Tick();
+            if (Loader == null) return;
+            Loader.Tick();
+            WatchLoad();
         }
 
         /// <summary>The core every GemmaEngine shares on the phone. Created on first use.</summary>
@@ -86,22 +109,14 @@ namespace G3MM4.Game.Inference
             return _core;
         }
 
-        /// <summary>Starts the load unless it is running or done. The download calls it when it finishes.</summary>
-        public void Preload()
-        {
-            if (!IsActive) return;
-            EnsureCore();
-            if (!Loader.WouldStart) return;
-            var attempts = OnDeviceBackendPolicy.Attempts(Backend, GpuBlocked());
-            Loader.Timeout = TimeSpan.FromSeconds(TimeoutSeconds);
-            Loader.Start(ModelFile, InferenceConfig.Default, attempts);
-        }
+        /// <summary>Starts the load unless it is running or done. Scenes and the download call it.</summary>
+        public void Preload() => Preload(byPlayer: false);
 
-        /// <summary>REINTENTAR: wait again for a load still running, or start a new one.</summary>
+        /// <summary>REINTENTAR: wait again for a load still running, or start a new one (also after a hold).</summary>
         public void Retry()
         {
             if (Loader != null && Loader.Rearm()) return;
-            Preload();
+            Preload(byPlayer: true);
         }
 
         /// <summary>For a line that waits on the LLM: null when there is nothing to say (ready, or off the phone).</summary>
@@ -115,28 +130,28 @@ namespace G3MM4.Game.Inference
         private void EnsureCore()
         {
             if (_core != null) return;
-            IOnDeviceLlm llm = s_simulated;
-            if (llm == null)
-            {
-                _client = new AndroidLlmPluginClient(AndroidRuntime.LiteRtPluginSingleton, OS.GetCacheDir());
-                llm = _client;
-            }
             InferenceLog.Warning = GD.PushWarning;
             InferenceLog.Error = GD.PushError;
-            _core = new OnDeviceEngineCore(llm)
+            LlmLog.Info($"device {OS.GetModelName()}, {OS.GetName()} {OS.GetVersion()}, {OS.GetProcessorCount()} cores, app {ProjectSettings.GetSetting("application/config/version")}");
+            ReadLaunchMarkers();
+
+            IOnDeviceLlm llm = s_simulated;
+            if (llm == null)
+                llm = new AndroidLlmPluginClient(AndroidRuntime.LiteRtPluginSingleton, OS.GetCacheDir()) { GpuMarkerPath = MarkerPath(GpuInitMarker) };
+            _watch = new GpuWatchLlm(llm) { Marker = _replyMarker, GpuReplyFailed = reason => Callable.From(() => OnGpuReplyFailed(reason)).CallDeferred() };
+            _core = new OnDeviceEngineCore(_watch)
             {
                 Config = InferenceConfig.Default,
                 MainThreadContext = SynchronizationContext.Current,
-                ModelPathResolver = ResolveAndLog
+                ModelPathResolver = ResolveAndLog,
+                QuietLoadFailures = true
             };
             Loader = new OnDeviceModelLoader(_core, () => Clock.Elapsed, TimeSpan.FromSeconds(TimeoutSeconds))
             {
                 Log = LlmLog.Info,
-                AttemptStarting = backend => SetGpuPending(backend == AccelerationBackend.GPU),
-                AttemptEnded = _ => SetGpuPending(false)
+                AttemptFailed = OnAttemptFailed
             };
             if (llm is IReportsLoadStage staged) staged.StageReported = OnNativeStage;
-            LlmLog.Info($"device {OS.GetModelName()}, {OS.GetName()} {OS.GetVersion()}, {OS.GetProcessorCount()} cores, app {ProjectSettings.GetSetting("application/config/version")}");
         }
 
         private void OnNativeStage(string stage)
@@ -151,36 +166,6 @@ namespace G3MM4.Game.Inference
             long size = File.Exists(path) ? new FileInfo(path).Length : -1;
             LlmLog.Info($"model path {path}, {(size < 0 ? "size unknown" : $"{size:N0} bytes ({size / 1048576.0:0} MB)")}");
             return path;
-        }
-
-        // A GPU load that never ended means the app died inside it (native crash or killed):
-        // from then on this phone loads on CPU. Delete user://llm/gpu_blocked to try GPU again.
-        private bool GpuBlocked()
-        {
-            string pending = Marker("gpu_pending"), blocked = Marker("gpu_blocked");
-            if (File.Exists(pending))
-            {
-                File.Delete(pending);
-                File.WriteAllText(blocked, DateTime.Now.ToString("O"));
-                LlmLog.Info("the last GPU load never finished (the app closed or crashed in it): GPU is off on this phone from now on");
-            }
-            bool isBlocked = File.Exists(blocked);
-            if (isBlocked && Backend != AccelerationBackend.CPU) LlmLog.Info($"GPU blocked by {blocked}: loading on CPU");
-            return isBlocked;
-        }
-
-        private void SetGpuPending(bool pending)
-        {
-            string path = Marker("gpu_pending");
-            if (pending) File.WriteAllText(path, DateTime.Now.ToString("O"));
-            else if (File.Exists(path)) File.Delete(path);
-        }
-
-        private string Marker(string name)
-        {
-            string dir = ProjectSettings.GlobalizePath(MarkerDir);
-            Directory.CreateDirectory(dir);
-            return Path.Combine(dir, name);
         }
     }
 }
