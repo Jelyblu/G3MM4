@@ -56,6 +56,7 @@ IInferenceEngine (interfaz de Core — la ven los sistemas de gameplay)
 
 Android: AndroidLlmPluginClient (C#) → plugins Godot v2 en godot/android/plugins/ (LiteRtLmPlugin.kt, MediaPipePlugin.kt)
 Carga de modelo: ModelPathResolver — carpeta externa de la app, luego user://, luego res:// (copiándolo a user:// en un hilo aparte)
+En Android el modelo llega a esa carpeta externa con la descarga del primer arranque ([[model-download]])
 ```
 
 **Decisión clave: structured output diverge por engine.** Ollama tiene grammar-constrained decoding nativo (100% JSON válido). MediaPipe no lo expone en su API pública, así que `InferenceEngineBase.GenerateStructuredAsync` cae a *prompt engineering + parser + retry*. La interfaz es la misma; el gameplay no lo nota.
@@ -101,6 +102,7 @@ Carga de modelo: ModelPathResolver — carpeta externa de la app, luego user://,
 - **2026-12-10** — `MediaPipeEngine` abre una sesión nueva por petición: el juego siempre manda el prompt completo, así que reutilizar la sesión acumulaba prompts viejos hasta pasar `MaxTokens`. Las opciones que cambiaron de lugar entre versiones (temperatura, top-k, semilla) se intentan sin fallar si no existen.
 - **2026-12-10** — Antes de conectar MediaPipe a las escenas del juego, se mide en dispositivo con [[android-device-test]]. Queda abierta la elección entre MediaPipe + Gemma 3 1B y LiteRT-LM + Gemma 4 E2B.
 - **2026-12-11** — Runtime Android: LiteRT-LM con Gemma 4 E2B (elegido por Angi). `GemmaEngine` hereda de `OllamaEngine` para que escenas y prefabs conserven su configuración de Ollama; solo cambió el script. El modelo (2,6 GB) se copia al teléfono con `adb push` en vez de ir en el APK. CPU hasta declarar las librerías de OpenCL para GPU.
+- **2026-12-17** — El teléfono descarga el modelo solo al primer arranque, a la carpeta externa que `ModelPathResolver` mira primero; `adb push` queda como atajo. Ver [[model-download]].
 - **2026-04-22** — `format: schema` en Ollama con `pattern`, `enum`, `minItems/maxItems` para constraints hard. Combinado con few-shot examples en el prompt, elimina errores de tokenización con modelos pequeños.
 
 ## Historia del port (diferencias con Unity)

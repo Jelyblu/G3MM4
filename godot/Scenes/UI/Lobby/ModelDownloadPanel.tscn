@@ -1,0 +1,467 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/ModelDownload/UI/ModelDownloadPanel.cs" id="1_ModelDownloadPanel"]
+[ext_resource type="Resource" path="res://Data/ModelDownload/GemmaModelDownload.tres" id="2_Config"]
+[ext_resource type="Resource" path="res://Data/ModelDownload/ModelDownloadTexts.tres" id="3_Texts"]
+[ext_resource type="Script" path="res://Game/Shared/UI/SlicedImage.cs" id="4_SlicedImage"]
+[ext_resource type="Texture2D" path="res://Art/UI/ContenedoresDeColores.png" id="5_Contenedores"]
+[ext_resource type="Texture2D" path="res://Art/UI/Botones.png" id="6_Botones"]
+[ext_resource type="FontFile" path="res://Fonts/Cinzel-Bold.ttf" id="7_Cinzel_Bold"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="8_Rajdhani_Medium"]
+[ext_resource type="FontFile" path="res://Fonts/Rajdhani-Bold.ttf" id="9_Rajdhani_Bold"]
+[ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="10_ButtonColorTint"]
+[ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="11_UIHoverScale"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="12_ButtonClickAudio"]
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="13_Theme"]
+
+[sub_resource type="FontVariation" id="FontVariation_title"]
+base_font = ExtResource("7_Cinzel_Bold")
+spacing_glyph = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
+bg_color = Color(0.03, 0.03, 0.06, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.78, 0.36, 0.7)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+bg_color = Color(0.45, 0.9, 1, 0.9)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.03, 0.03, 0.06, 0)
+border_blend = true
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.45, 0.9, 1, 0.35)
+shadow_size = 6
+
+[node name="ModelDownloadPanel" type="Control" groups=["player_language"] node_paths=PackedStringArray("TitleLabel", "MessageLabel", "DetailLabel", "ProgressGroup", "Bar", "PercentLabel", "AmountLabel", "SpeedLabel", "TimeLeftLabel", "PrimaryButton", "PrimaryLabel", "SecondaryButton", "SecondaryLabel")]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("13_Theme")
+script = ExtResource("1_ModelDownloadPanel")
+Config = ExtResource("2_Config")
+Texts = ExtResource("3_Texts")
+TitleLabel = NodePath("Body/Title")
+MessageLabel = NodePath("Body/Message")
+DetailLabel = NodePath("Body/Detail")
+ProgressGroup = NodePath("Body/Progress")
+Bar = NodePath("Body/Progress/Bar")
+PercentLabel = NodePath("Body/Progress/Bar/Percent")
+AmountLabel = NodePath("Body/Progress/Amount")
+SpeedLabel = NodePath("Body/Progress/Speed")
+TimeLeftLabel = NodePath("Body/Progress/TimeLeft")
+PrimaryButton = NodePath("Body/PrimaryButton")
+PrimaryLabel = NodePath("Body/PrimaryButton/Label")
+SecondaryButton = NodePath("Body/SecondaryButton")
+SecondaryLabel = NodePath("Body/SecondaryButton/Label")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.82)
+
+[node name="Body" type="Control" parent="."]
+script = ExtResource("4_SlicedImage")
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -560.0
+offset_top = -350.0
+offset_right = 560.0
+offset_bottom = 350.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+Texture = ExtResource("5_Contenedores")
+Region = Rect2(53, 726, 980, 332)
+Border = Vector4i(112, 107, 111, 110)
+PixelsPerUnitMultiplier = 2.0
+
+[node name="Shade" type="ColorRect" parent="Body"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.04, 0.62)
+
+[node name="Title" type="Label" parent="Body"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 100.0
+offset_top = 52.0
+offset_right = -100.0
+offset_bottom = 104.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_fonts/font = SubResource("FontVariation_title")
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(1, 0.78, 0.36, 1)
+text = "EL ENLACE DE MARIUS"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Divider" type="ColorRect" parent="Body"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 140.0
+offset_top = 114.0
+offset_right = -140.0
+offset_bottom = 116.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(1, 0.78, 0.36, 0.3)
+
+[node name="Message" type="Label" parent="Body"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 100.0
+offset_top = 134.0
+offset_right = -100.0
+offset_bottom = 380.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("8_Rajdhani_Medium")
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.9, 0.91, 0.96, 1)
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Detail" type="Label" parent="Body"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 100.0
+offset_top = 384.0
+offset_right = -100.0
+offset_bottom = 448.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("9_Rajdhani_Bold")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.45, 0.9, 1, 1)
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Progress" type="Control" parent="Body"]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 120.0
+offset_top = 452.0
+offset_right = -120.0
+offset_bottom = 552.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Bar" type="ProgressBar" parent="Body/Progress"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 40.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="Percent" type="Label" parent="Body/Progress/Bar"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 40.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("9_Rajdhani_Bold")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "0 %"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_outline_color = Color(0.02, 0.02, 0.04, 1)
+theme_override_constants/outline_size = 6
+
+[node name="Amount" type="Label" parent="Body/Progress"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 52.0
+offset_right = -560.0
+offset_bottom = 90.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("9_Rajdhani_Bold")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9, 0.91, 0.96, 1)
+text = ""
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Speed" type="Label" parent="Body/Progress"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 300.0
+offset_top = 52.0
+offset_right = -300.0
+offset_bottom = 90.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("9_Rajdhani_Bold")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.45, 0.9, 1, 1)
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TimeLeft" type="Label" parent="Body/Progress"]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 560.0
+offset_top = 52.0
+offset_right = 0.0
+offset_bottom = 90.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("9_Rajdhani_Bold")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.78, 0.36, 1)
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SecondaryButton" type="Button" parent="Body"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -310.0
+offset_top = -128.0
+offset_right = -30.0
+offset_bottom = -62.0
+grow_horizontal = 2
+grow_vertical = 0
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="Body/SecondaryButton"]
+script = ExtResource("4_SlicedImage")
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+Texture = ExtResource("6_Botones")
+Region = Rect2(31, 104, 1024, 270)
+Border = Vector4i(139, 96, 139, 99)
+PixelsPerUnitMultiplier = 4.5
+
+[node name="Label" type="Label" parent="Body/SecondaryButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("7_Cinzel_Bold")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "MÁS TARDE"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="ColorTint" type="Node" parent="Body/SecondaryButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("10_ButtonColorTint")
+Target = NodePath("../Image")
+NormalColor = Color(1, 1, 1, 1)
+HighlightedColor = Color(1, 1, 1, 1)
+PressedColor = Color(0.82, 0.82, 0.82, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="Body/SecondaryButton"]
+script = ExtResource("11_UIHoverScale")
+
+[node name="ButtonClickAudio" parent="Body/SecondaryButton" instance=ExtResource("12_ButtonClickAudio")]
+
+[node name="PrimaryButton" type="Button" parent="Body"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -128.0
+offset_right = 310.0
+offset_bottom = -62.0
+grow_horizontal = 2
+grow_vertical = 0
+focus_mode = 0
+flat = true
+
+[node name="Image" type="Control" parent="Body/PrimaryButton"]
+script = ExtResource("4_SlicedImage")
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+Texture = ExtResource("6_Botones")
+Region = Rect2(31, 414, 1024, 271)
+Border = Vector4i(136, 91, 132, 92)
+PixelsPerUnitMultiplier = 4.5
+
+[node name="Label" type="Label" parent="Body/PrimaryButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("7_Cinzel_Bold")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "DESCARGAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="ColorTint" type="Node" parent="Body/PrimaryButton" node_paths=PackedStringArray("Target")]
+script = ExtResource("10_ButtonColorTint")
+Target = NodePath("../Image")
+NormalColor = Color(1, 1, 1, 1)
+HighlightedColor = Color(1, 1, 1, 1)
+PressedColor = Color(0.82, 0.82, 0.82, 1)
+DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
+
+[node name="UIHoverScale" type="Node" parent="Body/PrimaryButton"]
+script = ExtResource("11_UIHoverScale")
+
+[node name="ButtonClickAudio" parent="Body/PrimaryButton" instance=ExtResource("12_ButtonClickAudio")]

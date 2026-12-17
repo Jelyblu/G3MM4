@@ -24,7 +24,7 @@ Todo en el proyecto Godot (`godot/`, rama `godot`):
 
 ## Pasos
 
-1. **Modelo.** Descarga `gemma-4-E2B-it.litertlm` (unos 2,6 GB) de Hugging Face, repo `litert-community/gemma-4-E2B-it-litert-lm`. Es Apache-2.0 y no pide aceptar licencia. **No lo pongas dentro de `godot/`**: todo lo que esté ahí entra al APK. `.gitignore` ya ignora `*.task` y `*.litertlm`.
+1. **Modelo.** El juego lo descarga solo al primer arranque ([[model-download]]): no hace falta hacer nada. Solo si quieres ahorrarte la descarga en el teléfono (o para esta prueba, ver paso 6), bájalo al PC: `gemma-4-E2B-it.litertlm` (2,5 GB) de Hugging Face, repo `litert-community/gemma-4-E2B-it-litert-lm`. Es Apache-2.0 y no pide aceptar licencia. **No lo pongas dentro de `godot/`**: todo lo que esté ahí entra al APK. `.gitignore` ya ignora `*.task` y `*.litertlm`.
 2. **Plugin.** Compila el AAR de LiteRT-LM (JDK 17-21, Gradle 8.11; comando completo en «Exportar a Android», paso 1):
 
    ```
@@ -35,7 +35,7 @@ Todo en el proyecto Godot (`godot/`, rama `godot`):
 3. En el editor de Godot, **Proyecto > Herramientas > G3MM4: Check Android Setup**. Todo debe salir en OK.
 4. **Escena de la prueba.** Pon `res://Scenes/Test/AndroidInferenceTest.tscn` como escena principal (*Proyecto > Configuración del proyecto > Application > Run > Main Scene*) solo para esta prueba, y vuelve a `res://Scenes/Lobby.tscn` después. No commitees ese cambio.
 5. **Exportar e instalar.** El preset `Android` de `godot/export_presets.cfg` ya trae **Use Gradle Build** y **arm64-v8a**; los comandos están en «Exportar a Android», más abajo. Instálalo (`adb install -r G3MM4-debug.apk`) y abre la app una vez para que se cree su carpeta.
-6. **Copia el modelo al teléfono** (`<paquete>` es el Unique Name del preset, `com.g3mm4.game`). `GemmaEngine` lo busca ahí antes que en `user://` y `res://`:
+6. **El modelo en el teléfono.** Esta escena de prueba no trae la ventana de descarga del Lobby. Dos caminos: instala antes el juego normal (escena principal `Lobby.tscn`), deja que descargue el enlace y luego instala esta prueba encima con `adb install -r` (mismo paquete, la carpeta se conserva); o cópialo con `adb` (opcional; `<paquete>` es el Unique Name del preset, `com.g3mm4.game`). `GemmaEngine` lo busca ahí antes que en `user://` y `res://`, y es donde lo deja la descarga:
 
    ```
    adb shell mkdir -p /sdcard/Android/data/<paquete>/files/Models
@@ -74,7 +74,7 @@ En `~/.config/godot/editor_settings-4.8.tres` van `export/android/android_sdk_pa
 - Paquete `com.g3mm4.game`. **Es una decisión nuestra:** Unity no tenía id de Android, solo el de escritorio `com.DefaultCompany.2D-URP`, que no es válido en Android por el guion.
 - Sin icono propio: Unity no tenía iconos asignados, así que sale el de Godot.
 - Godot exige importar texturas ETC2/ASTC para Android: `rendering/textures/vram_compression/import_etc2_astc=true`.
-- Fuera del APK (`exclude_filter`): `Tests/`, `Tools/`, `Core/obj/` y las escenas de `Scenes/Test/` salvo `AndroidInferenceTest.tscn`, que es la prueba en el dispositivo. Los scripts C# de diagnóstico van igual dentro de `G3MM4.dll`. Una escena de prueba nueva se añade a esa lista.
+- Fuera del APK (`exclude_filter`): `Tests/`, `Tools/`, `Core/obj/` y las escenas de `Scenes/Test/` (también `ModelDownloadCheck.tscn`) salvo `AndroidInferenceTest.tscn`, que es la prueba en el dispositivo. Los scripts C# de diagnóstico van igual dentro de `G3MM4.dll`. Una escena de prueba nueva se añade a esa lista.
 
 **Comandos**, desde la raíz del repo:
 
@@ -94,7 +94,7 @@ godot --headless --path godot --install-android-build-template --export-debug "A
 
 El APK pesa unos 166 MB (70 MB son `libgodot_android.so` y 22 MB `liblitertlm_jni.so`). Con Gradle build no hay `.pck`: los datos van sueltos en `assets/`, y los ensamblados .NET (`G3MM4.dll`, `GodotSharp.dll`) en `assets/.godot/mono/publish/arm64/`.
 
-**El modelo** no va en el APK: se pasa con `adb push` a `/sdcard/Android/data/com.g3mm4.game/files/Models/` (paso 6 de «Pasos»).
+**El modelo** no va en el APK: el juego lo descarga al primer arranque a `/sdcard/Android/data/com.g3mm4.game/files/Models/` ([[model-download]]). `adb push` a esa carpeta sigue sirviendo como atajo (paso 6 de «Pasos»). Para eso basta el permiso `INTERNET`, que el preset ya trae: la carpeta externa de la app no pide permisos de almacenamiento.
 
 **Sin verificar:**
 
@@ -112,7 +112,7 @@ El APK pesa unos 166 MB (70 MB son `libgodot_android.so` y 22 MB `liblitertlm_jn
 
 | Línea | Qué significa |
 |---|---|
-| `Carga: FALLÓ` | El modelo no abrió. Si dice que no encuentra el archivo, revisa la ruta del `adb push`. Si la sección de la API muestra `FALTA`, la versión de LiteRT-LM cambió. |
+| `Carga: FALLÓ` | El modelo no abrió. Si dice que no encuentra el archivo, no se descargó (abre el juego normal una vez) o la ruta del `adb push` está mal. Si la sección de la API muestra `FALTA`, la versión de LiteRT-LM cambió. |
 | `primer token` | Lo que espera el jugador antes de ver la primera palabra. Para diálogo, ideal menos de 2 s. |
 | `car/s` | Velocidad de escritura. Menos de ~15 car/s se siente lento en un interrogatorio. |
 | `Memoria del proceso` | PSS de Android. En CPU, Gemma 4 E2B usa cerca de 1,7 GB; en teléfonos de 4 GB es riesgo de cierre. |
@@ -133,4 +133,4 @@ El APK pesa unos 166 MB (70 MB son `libgodot_android.so` y 22 MB `liblitertlm_jn
 
 ## Referencias
 
-- [[inference]] · [[TDD]] Hito 5
+- [[inference]] · [[model-download]] · [[TDD]] Hito 5

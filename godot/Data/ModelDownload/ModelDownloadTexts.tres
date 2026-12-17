@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ModelDownloadTexts" format=3]
+
+[ext_resource type="Script" path="res://Game/ModelDownload/Data/ModelDownloadTexts.cs" id="1_texts"]
+
+[resource]
+script = ExtResource("1_texts")
+Title = "EL ENLACE DE MARIUS"
+Confirm = "Marius te habla a través de Hollín, su cuervo-dron, y ese enlace todavía no está grabado en tu cristal. Sin él no oirás a Marius ni entenderás a nadie en Lexicora.
+
+Hay que descargarlo una sola vez. Después funciona sin conexión."
+ConfirmDetail = "Tamaño: {SIZE} · Libre en el teléfono: {FREE}
+Conéctate a una red Wi-Fi: son muchos datos."
+Gate = "Sin el enlace no puedes entrar en un caso: nadie te contestaría."
+NoSpace = "El enlace no cabe en tu cristal. Hacen falta {NEED} libres y quedan {FREE}.
+
+Libera espacio en el teléfono y vuelve a revisar."
+Transfer = "Hollín está trayendo el enlace. Si se corta la conexión o cierras el juego, seguirá donde se quedó."
+Connecting = "Buscando la señal de Hollín…"
+Retrying = "Se perdió la señal. Reintento {ATTEMPT} en {SECONDS} s…"
+Paused = "Descarga en pausa. Lo que ya llegó se guarda: al reanudar sigue desde ahí."
+Verifying = "Comprobando que el enlace llegó entero…"
+Done = "Enlace grabado en tu cristal. Marius ya puede hablarte.
+
+Esto no se repite: la próxima vez entras directo."
+HashMismatch = "El enlace llegó dañado y se descartó. Hay que descargarlo de nuevo."
+Network = "Hollín no encuentra señal. Revisa tu conexión y vuelve a intentarlo: lo que ya llegó se guarda."
+Server = "El origen del enlace respondió algo inesperado ({ERROR}). Inténtalo más tarde."
+Storage = "No se pudo grabar en tu cristal ({ERROR}). Revisa el espacio libre del teléfono."
+Download = "DESCARGAR"
+Later = "MÁS TARDE"
+Pause = "PAUSAR"
+Cancel = "CANCELAR"
+Resume = "REANUDAR"
+Retry = "REINTENTAR"
+CheckAgain = "REVISAR"
+Continue = "CONTINUAR"

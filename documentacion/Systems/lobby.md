@@ -64,6 +64,9 @@ escena vuelve al Lobby automáticamente.
 - **`LobbyLoadoutPanel` / `ShardLoadoutRow`** ([`godot/Game/Lobby/UI/`](../../godot/Game/Lobby/UI/), fila `Scenes/UI/Lobby/ShardLoadoutRow.tscn`)
   — ventana modal "Módulos" (botón en la cabecera): RAM usada, sinergias activas, una fila por shard descubierto con Instalar/Quitar. Textos de UI en español; la palabra del shard en inglés.
 
+- **`ModelDownloadPanel`** ([`godot/Game/ModelDownload/UI/`](../../godot/Game/ModelDownload/UI/))
+  — ventana sobre el Lobby que descarga el modelo on-device en el teléfono. `LobbyUI` la tiene cableada en `ModelGate` y llama a `AllowsEnteringCase()` al pulsar entrar: sin modelo no carga el caso y reabre la ventana con el motivo. En el PC siempre deja pasar. Ver [[model-download]].
+
 - **`LobbyReturnBridge`** ([`godot/Game/Lobby/LobbyReturnBridge.cs`](../../godot/Game/Lobby/LobbyReturnBridge.cs))
   — nodo hijo del `CaseController` en cada escena de caso (Case01Test, Case02Test, Case03Test).
   Escucha `CaseController.CaseCompleted` y `ShardDiscovered` y forwardea al
@@ -177,6 +180,7 @@ Todo el Lobby sale de una misma rejilla (en Unity, `Editor/Lobby/LobbyStyle.cs`;
 | `DifficultyPanel` | `LobbyDifficultyPanel.tscn` | los tres botones y `DifficultySelector` |
 | `LoadoutWindow` | `LobbyLoadoutWindow.tscn` | ventana de módulos (la lógica es `LobbyLoadoutPanel`, en `Lobby.tscn`) |
 | `EnterTransition` | `LobbyEnterTransition.tscn` | fundido de entrada; su `Music` se cablea en `Lobby.tscn` |
+| `ModelDownloadPanel` | `ModelDownloadPanel.tscn` | descarga del modelo al primer arranque en Android; `LobbyUI.ModelGate` le pregunta antes de entrar a un caso ([[model-download]]) |
 
 Para cambiar un panel se abre su escena; para moverlo en la pantalla, su instancia en `Lobby.tscn`. Ninguna instancia lleva hijos editables: si hiciera falta, la escena del panel ya guarda `anchors_preset` en sus nodos (ver [[cases]], «Escenas instanciadas y guardado del editor»).
 

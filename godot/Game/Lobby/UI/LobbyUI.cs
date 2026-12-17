@@ -3,6 +3,7 @@ using G3MM4.Game.Cases;
 using G3MM4.Lobby;
 using Godot;
 using G3MM4.Game.Shared;
+using G3MM4.Game.ModelDownload.UI;
 
 namespace G3MM4.Game.Lobby.UI
 {
@@ -28,6 +29,10 @@ namespace G3MM4.Game.Lobby.UI
 
         [ExportGroup("Stats")]
         [Export] public LobbyStatsPanel StatsPanel { get; set; }
+
+        /// <summary>First-launch model download; on the phone it refuses a case until the model is installed.</summary>
+        [ExportGroup("Model")]
+        [Export] public ModelDownloadPanel ModelGate { get; set; }
 
         private LobbyController _controller;
         private CaseData _selected;
@@ -159,6 +164,7 @@ namespace G3MM4.Game.Lobby.UI
         private void OnEnterCaseClicked()
         {
             if (_selected == null) return;
+            if (RequiredWire.Check(this, ModelGate, nameof(ModelGate)) && !ModelGate.AllowsEnteringCase()) return;
             var target = _selected;
             var controller = _controller;
             if (Transition == null) { controller.EnterCase(target); return; }
