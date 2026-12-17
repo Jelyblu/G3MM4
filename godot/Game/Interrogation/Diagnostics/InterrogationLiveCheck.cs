@@ -48,6 +48,11 @@ namespace G3MM4.Game.Interrogation.Diagnostics
                 GD.PrintErr($"[InterrogationLiveCheck] {ex}");
                 failures++;
             }
+            if (G3MM4.Game.Shared.RequiredWire.Warnings != 0)
+            {
+                GD.PrintErr($"[InterrogationLiveCheck] a required export was left unwired ({G3MM4.Game.Shared.RequiredWire.Warnings})");
+                failures++;
+            }
             GD.Print(failures == 0 ? "[InterrogationLiveCheck] OK" : $"[InterrogationLiveCheck] FAILED ({failures})");
             if (QuitWhenDone) GetTree().Quit(failures == 0 ? 0 : 1);
         }

@@ -60,6 +60,7 @@ color = Color(0.02, 0.04, 0.06, 0.58)
 
 [node name="Panel" type="Control" parent="InspectionRoot"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -213,6 +214,7 @@ color = Color(0.02, 0.025, 0.03, 1)
 
 [node name="Photo" type="TextureRect" parent="InspectionRoot/Panel/Layout/Body/PhotoFrame"]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5

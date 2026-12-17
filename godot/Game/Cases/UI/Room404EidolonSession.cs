@@ -34,11 +34,15 @@ namespace G3MM4.Game.Cases.UI
         public NPCProfile Profile => _profile;
         public InterrogationGameUI UI => _ui;
 
-        /// <summary>The wired UI (warned about by <paramref name="owner"/> when missing) and the profile, else the case's Eidolon.</summary>
-        public void Resolve(NPCProfile explicitProfile, InterrogationGameUI explicitUi, CaseController caseController, Node owner)
+        /// <summary>
+        /// The wired UI (warned about by <paramref name="owner"/> under <paramref name="uiExportName"/>
+        /// when missing) and the profile, else the case's Eidolon.
+        /// </summary>
+        public void Resolve(NPCProfile explicitProfile, InterrogationGameUI explicitUi, CaseController caseController,
+                            Node owner, string uiExportName)
         {
             _profile = explicitProfile ?? FindProfileInCase(caseController);
-            _ui = RequiredWire.Check(owner, explicitUi, "EidolonInterrogationUI") ? explicitUi : null;
+            _ui = RequiredWire.Check(owner, explicitUi, uiExportName) ? explicitUi : null;
         }
 
         // Idempotent: the cached delegate is the only handle used both to subscribe and unsubscribe.

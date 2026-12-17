@@ -75,7 +75,7 @@ bg_color = Color(0.039216, 0.047059, 0.094118, 0.426667)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_delete_4"]
 
-[node name="AssistArea" type="Control" node_paths=PackedStringArray("Interrogation", "PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "ChatArea", "PhraseButtons")]
+[node name="AssistArea" type="Control" node_paths=PackedStringArray("PhrasesPanel", "WordBankPanel", "WordBankContainer", "DeleteWordButton", "AssistStatusLabel", "PanelBackground", "PhraseButtons")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -167,8 +167,6 @@ offset_right = 4.0
 offset_bottom = -4.0
 mouse_filter = 2
 color = Color(0.0, 0.9, 1.0, 0.9)
-grow_horizontal = 1
-grow_vertical = 1
 
 [node name="Label" type="Label" parent="AssistPanel/PhrasesPanel/PhraseOption1"]
 layout_mode = 1
@@ -208,8 +206,6 @@ offset_right = 4.0
 offset_bottom = -4.0
 mouse_filter = 2
 color = Color(0.0, 0.9, 1.0, 0.9)
-grow_horizontal = 1
-grow_vertical = 1
 
 [node name="Label" type="Label" parent="AssistPanel/PhrasesPanel/PhraseOption2"]
 layout_mode = 1
@@ -249,8 +245,6 @@ offset_right = 4.0
 offset_bottom = -4.0
 mouse_filter = 2
 color = Color(0.0, 0.9, 1.0, 0.9)
-grow_horizontal = 1
-grow_vertical = 1
 
 [node name="Label" type="Label" parent="AssistPanel/PhrasesPanel/PhraseOption3"]
 layout_mode = 1
@@ -341,8 +335,9 @@ Border = Vector4i(135, 92, 130, 87)
 PixelsPerUnitMultiplier = 7.21
 self_modulate = Color(1.0, 1.0, 1.0, 1.0)
 
-[node name="ColorTint" type="Node" parent="AssistPanel/WordBankPanel/DeleteWordButton" node_paths=PackedStringArray("Target")]
+[node name="ColorTint" type="Node" parent="AssistPanel/WordBankPanel/DeleteWordButton" node_paths=PackedStringArray("Button", "Target")]
 script = ExtResource("52_r")
+Button = NodePath("..")
 Target = NodePath("../Image")
 ImageColor = Color(1.0, 1.0, 1.0, 1.0)
 NormalColor = Color(1.0, 1.0, 1.0, 1.0)

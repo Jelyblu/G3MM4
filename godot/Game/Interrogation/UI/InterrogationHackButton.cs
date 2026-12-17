@@ -28,13 +28,10 @@ namespace G3MM4.Game.Interrogation.UI
         {
             Pressed += OnHack;
             VisibilityChanged += OnVisibilityChanged;
-        }
-
-        public override void _Ready()
-        {
-            RequiredWire.Check(this, Interrogation, nameof(Interrogation));
             SubscribeDecoder();
         }
+
+        public override void _Ready() => RequiredWire.Check(this, Interrogation, nameof(Interrogation));
 
         public override void _ExitTree()
         {

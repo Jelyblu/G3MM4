@@ -1,10 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Cases/CaseInterestObject2D.cs" id="1_r"]
+[ext_resource type="Texture2D" uid="uid://bk3pt33q0hx4r" path="res://Art/Interactables/InterestObject_Square.png" id="2_r"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_default"]
+resource_local_to_scene = true
+size = Vector2(16, 16)
 
 [node name="InterestObject" type="Area2D"]
 script = ExtResource("1_r")
 
 [node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_r")
 
 [node name="Collider" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_default")

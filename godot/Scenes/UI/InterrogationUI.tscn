@@ -327,8 +327,6 @@ Region = Rect2(530, 188, 194, 830)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 PreserveAspect = true
-grow_horizontal = 1
-grow_vertical = 1
 
 [node name="CoopPercent" type="Label" parent="Canvas/MainPanel/Header"]
 layout_mode = 1

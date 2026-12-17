@@ -17,7 +17,7 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hack_4"]
 
-[node name="HackButton" type="Button" node_paths=PackedStringArray("Interrogation", "Decoder")]
+[node name="HackButton" type="Button"]
 layout_mode = 2
 custom_minimum_size = Vector2(150.0, 0.0)
 theme_override_styles/normal = SubResource("StyleBoxEmpty_hack_0")
@@ -46,8 +46,9 @@ Border = Vector4i(133, 88, 134, 93)
 PixelsPerUnitMultiplier = 7.21
 self_modulate = Color(1.0, 1.0, 1.0, 1.0)
 
-[node name="ColorTint" type="Node" parent="." node_paths=PackedStringArray("Target")]
+[node name="ColorTint" type="Node" parent="." node_paths=PackedStringArray("Button", "Target")]
 script = ExtResource("52_r")
+Button = NodePath("..")
 Target = NodePath("../Image")
 ImageColor = Color(1.0, 1.0, 1.0, 1.0)
 NormalColor = Color(1.0, 1.0, 1.0, 1.0)

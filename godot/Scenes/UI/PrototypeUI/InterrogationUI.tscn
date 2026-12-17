@@ -550,8 +550,6 @@ offset_right = 4.0
 offset_bottom = -4.0
 mouse_filter = 2
 color = Color(0.0, 0.9, 1.0, 0.9)
-grow_horizontal = 1
-grow_vertical = 1
 
 [node name="Label" type="Label" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption1"]
 layout_mode = 1
@@ -591,8 +589,6 @@ offset_right = 4.0
 offset_bottom = -4.0
 mouse_filter = 2
 color = Color(0.0, 0.9, 1.0, 0.9)
-grow_horizontal = 1
-grow_vertical = 1
 
 [node name="Label" type="Label" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption2"]
 layout_mode = 1
@@ -632,8 +628,6 @@ offset_right = 4.0
 offset_bottom = -4.0
 mouse_filter = 2
 color = Color(0.0, 0.9, 1.0, 0.9)
-grow_horizontal = 1
-grow_vertical = 1
 
 [node name="Label" type="Label" parent="Canvas/MainPanel/AssistArea/AssistPanel/PhrasesPanel/PhraseOption3"]
 layout_mode = 1

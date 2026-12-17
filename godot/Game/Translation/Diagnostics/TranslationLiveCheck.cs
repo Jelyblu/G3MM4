@@ -61,6 +61,11 @@ namespace G3MM4.Game.Translation.Diagnostics
                 GD.PrintErr($"[TranslationLiveCheck] {ex}");
                 failures++;
             }
+            if (G3MM4.Game.Shared.RequiredWire.Warnings != 0)
+            {
+                GD.PrintErr($"[TranslationLiveCheck] a required export was left unwired ({G3MM4.Game.Shared.RequiredWire.Warnings})");
+                failures++;
+            }
             GD.Print(failures == 0 ? "[TranslationLiveCheck] OK" : $"[TranslationLiveCheck] FAILED ({failures})");
             // Let the DECODE click sound end so its player stops before quitting (no leak report at exit).
             await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);

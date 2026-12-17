@@ -620,10 +620,10 @@ InferenceEngine = NodePath("../Case02Interrogation/GemmaEngine")
 CaseController = NodePath("../Case02_Runtime")
 InferenceEngine = NodePath("../Case02Interrogation/GemmaEngine")
 
-[connection signal="pressed" from="Case02_Canvas/Canvas/ReopenReconstructionButton" to="Case02_ReconstructionBinder" method="OpenCurrentPuzzle"]
-
 [node name="HackButton" parent="Case02Interrogation/InterrogationUI/Canvas/MainPanel/InputBar/Row" node_paths=PackedStringArray("Decoder")]
 Decoder = NodePath("../../../../../../../Case02_TranslationUI")
+
+[connection signal="pressed" from="Case02_Canvas/Canvas/ReopenReconstructionButton" to="Case02_ReconstructionBinder" method="OpenCurrentPuzzle"]
 
 [editable path="Case02Interrogation"]
 
