@@ -47,7 +47,7 @@ Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree
 - **lambda**: CaseDebugPanel → `button.Pressed` en `godot/Game/Cases/UI/CaseDebugPanel.Rows.cs:31` — revisado: botón de una fila que el panel instancia y libera al redibujar
 - **ok ≈**: CameraFollow2D → `GetViewport().SizeChanged` en `godot/Game/Shared/CameraFollow2D.cs:40` — revisado: el `-=` usa el mismo `GetViewport()` guardado en una variable
 - **ok ≈**: InterrogationAssistController → `PhraseButtons[i].Pressed` en `godot/Game/Interrogation/UI/InterrogationAssistController.cs:72` — revisado: el manejador se guarda en `_phraseHandlers[i]` y ese es el que se quita
-- **ok ≈**: InterrogationHackButton → `Decoder.PuzzleChecked` en `godot/Game/Interrogation/UI/InterrogationHackButton.cs:58` — revisado: `_subscribedDecoder` guarda el `Decoder` suscrito
+- **ok ≈**: InterrogationHackButton → `Decoder.PuzzleChecked` en `godot/Game/Interrogation/UI/InterrogationHackButton.cs:55` — revisado: `_subscribedDecoder` guarda el `Decoder` suscrito
 - **ok ≈**: LobbyUI → `button.SelectionRequested` en `godot/Game/Lobby/UI/LobbyUI.cs:105` — revisado: cada botón va a `_spawned`, y el `-=` recorre esa lista
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationClosed` en `godot/Game/Cases/UI/Room404EntranceButton.cs:85` — revisado: `_subscribedUi` guarda la UI suscrita
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationSucceeded` en `godot/Game/Cases/UI/Room404EntranceButton.cs:84` — revisado: `_subscribedUi` guarda la UI suscrita
@@ -218,7 +218,7 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Controls.cs:43`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| Room404EidolonSession | `_cachedCloseHandler` | `godot/Game/Cases/UI/Room404EidolonSession.cs:50` | `godot/Game/Cases/UI/Room404EidolonSession.cs:56` | ok |
+| Room404EidolonSession | `_cachedCloseHandler` | `godot/Game/Cases/UI/Room404EidolonSession.cs:54` | `godot/Game/Cases/UI/Room404EidolonSession.cs:60` | ok |
 | Room404EntranceButton | `HandleInterrogationClosed` | `godot/Game/Cases/UI/Room404EntranceButton.cs:85` | `godot/Game/Cases/UI/Room404EntranceButton.cs:94` | ok ≈ |
 
 ### `InterrogationGameUI.InterrogationFailed`
@@ -306,7 +306,7 @@ Se lanza en: `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:108`
 
 Declarado en `godot/Game/Cases/UI/Room404EidolonSession.cs:24` · sistema [[cases]]
 
-Se lanza en: `godot/Game/Cases/UI/Room404EidolonSession.cs:80`
+Se lanza en: `godot/Game/Cases/UI/Room404EidolonSession.cs:84`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -338,7 +338,7 @@ Se lanza en: `godot/Game/Translation/UI/TranslationGameUI.cs:173`, `godot/Game/T
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| InterrogationHackButton | `OnPuzzleChecked` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:58` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:44` | ok ≈ |
+| InterrogationHackButton | `OnPuzzleChecked` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:55` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:41` | ok ≈ |
 
 ### `TranslationTracerTimer.TimeExpired`
 
@@ -389,8 +389,8 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Changed` | — | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:26` | — | sin -= |
 | `Pressed` | BaseButton | InterrogationGameUI | `OnSend` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:64` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:70` | ok |
 | `Pressed` | BaseButton | InterrogationGameUI | `OnStopOrExit` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:65` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:71` | ok |
-| `Pressed` | Button | InterrogationHackButton | `OnHack` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:29` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:41` | ok |
-| `VisibilityChanged` | Button | InterrogationHackButton | `OnVisibilityChanged` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:30` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:42` | ok |
+| `Pressed` | Button | InterrogationHackButton | `OnHack` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:29` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:38` | ok |
+| `VisibilityChanged` | Button | InterrogationHackButton | `OnVisibilityChanged` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:30` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:39` | ok |
 | `Pressed` | Button | CaseSelectionButton | `OnClick` | `godot/Game/Lobby/UI/CaseSelectionButton.cs:43` | `godot/Game/Lobby/UI/CaseSelectionButton.cs:44` | ok |
 | `Pressed` | BaseButton | DifficultySelector | `SelectEasy` | `godot/Game/Lobby/UI/DifficultySelector.cs:42` | `godot/Game/Lobby/UI/DifficultySelector.cs:50` | ok |
 | `Pressed` | BaseButton | DifficultySelector | `SelectMedium` | `godot/Game/Lobby/UI/DifficultySelector.cs:43` | `godot/Game/Lobby/UI/DifficultySelector.cs:51` | ok |

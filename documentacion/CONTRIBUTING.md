@@ -36,7 +36,7 @@ Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`T
 5. **Colocarlo en la escena** del caso (`godot/Scenes/Cases/CaseNNTest.tscn`): instancia `Scenes/Cases/Parts/GuardTarget.tscn` bajo `World/Interrogation_Targets` (arrastrarla al árbol o *Instanciar escena hija*), llámala `Guard_<Nombre>` y activa **Hijos editables** (clic derecho sobre la instancia). Luego:
    - En la instancia: `NpcProfile` (el nuevo NPC), `InterrogationUI` (el `InterrogationGameUI` de la escena, dentro de la instancia de `Scenes/System/InferenceEngine.tscn`) e `InspectionUiToClose` (el `CaseInterestInspectionUI` de la escena). Son obligatorios: si faltan, la consola dice `has no InterrogationUI wired` y el guardia no abre nada.
    - `RequireGateUnlock` y `RelevantObjectGate`: para exigir los objetos relevantes antes de poder hablar. Con `RequireGateUnlock` activo, la puerta también es obligatoria.
-   - En sus hijos: la textura y escala de `Sprite` y la forma de `Collider` (sin forma no se puede pulsar).
+   - En sus hijos: la textura y escala de `Sprite` y la forma de `Collider`. La plantilla trae un cuadrado de 16 px y una forma de 16×16 propia de la instancia; si copias la forma de otro guardia, pulsa **«Make Unique»** antes de redimensionarla, o cambiarás la de todos los que la comparten.
 6. `ValidateData`, y el flow test del caso (`Scenes/Test/CaseNNFlowTest.tscn`) si existe.
 
 **Cross-reference:** [[Systems/interrogation]], [[Systems/prompts]], [[Systems/cases]]
@@ -70,7 +70,7 @@ Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`T
 1. En la escena del caso, **instancia `Scenes/Cases/Parts/InterestObject.tscn`** bajo el nodo de objetos (`World/Interest_Objects` en los casos 02 y 03, `Case01_InterestObjects` en el 01) y llámalo `Interest_<PALABRA>_<Cosa>`.
 2. **Activa Hijos editables** en la instancia (clic derecho). Sin eso no se pueden tocar `Sprite` ni `Collider`, y si se editan a mano en el `.tscn` sin la marca `[editable path="…"]`, el siguiente guardado del editor los borra.
 3. **En la instancia** (Inspector, grupo *Case*): `CaseController` y `InspectionUi` (el `CaseInterestInspectionUI` de la escena) son obligatorios; `Kind` (`Useful` o `Trash`), `RewardShard` si es útil, y en *Inspection* `DisplayNameRaw`, `CaseInformation` (útil) o `IrrelevantInformation` (basura). Colócalo moviendo la instancia.
-4. **En sus hijos:** la textura, escala y orden de dibujo de `Sprite`, y una forma (`RectangleShape2D`…) en `Collider`, que es la zona que se puede pulsar.
+4. **En sus hijos:** la textura, escala y orden de dibujo de `Sprite`, y la forma de `Collider`, que es la zona que se puede pulsar. La plantilla trae un cuadrado de 16 px (`InterestObject_Square.png`) y un `RectangleShape2D` de 16×16 propio de cada instancia, para que el objeto se vea y se pueda seleccionar en cuanto se suelta. **Antes de cambiar el tamaño de una forma copiada de otro objeto, pulsa «Make Unique»** en el recurso: los objetos que ya existen comparten una sola forma por escena (`RectangleShape2D_interest` en el Caso 02, por ejemplo), y redimensionarla cambia la zona de todos.
 5. No hace falta registrarlo en ningún sitio: el objeto entra solo en el grupo `case_interest_objects`, donde lo ven `CaseInterestInput2D` (ratón y toque) y la puerta `CaseRelevantObjectGate` (si es útil, cuenta para desbloquear el interrogatorio).
 6. Prueba: smoke-run de la escena sin líneas `has no … wired`, y el flow test del caso.
 
@@ -262,7 +262,7 @@ Cuando un nodo recibe eventos de un singleton persistente (`LobbyController`, un
 
 ### Escena instanciada sin `anchors_preset` o sin `[editable]`
 
-Un override sobre un nodo interno de una instancia sin `[editable path="…"]` se pierde al guardar en el editor, también en instancias anidadas (hace falta la marca en cada nivel). Y una escena que se instancia debe guardar `anchors_preset` en sus `Control` anclados: si no, el guardado de la escena que la instancia lo escribe como override y al recargar reinicia los offsets. Ver [[cases]], «Escenas instanciadas y guardado del editor».
+Un override sobre un nodo interno de una instancia sin `[editable path="…"]` se pierde al guardar en el editor, también en instancias anidadas (hace falta la marca en cada nivel). Y una escena que se instancia debe guardar `anchors_preset` en sus `Control` anclados (también `0`, porque el valor por defecto de la clase es `-1`): si no, el guardado de la escena que la instancia lo escribe como override y al recargar reinicia los offsets. El preset también fija `grow_*`; un `grow_* = 1` escrito a mano tras un preset que implica otro valor no sobrevive al guardado (el editor no escribe valores por defecto). Ver [[cases]], «Escenas instanciadas y guardado del editor».
 
 ### `File.Delete` + `File.Move` no es atómico
 
