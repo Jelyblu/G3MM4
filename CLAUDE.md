@@ -19,7 +19,8 @@ Toolchain: Godot 4.8 .NET at `~/.local/bin/godot`, the .NET 10 SDK (`dotnet`) vi
 - Core tests (NUnit, no engine): `dotnet test godot/Tests` (366 on 2026-12-16). One class: add `--filter LobbyStateTests`.
 - Game build: `dotnet build godot/G3MM4.csproj`. Must give 0 errors and 0 new warnings.
 - Import after adding or moving assets: `godot --headless --path godot --import`.
-- Smoke-run a scene: `godot --headless --path godot --quit-after 30 res://Scenes/Lobby.tscn`. No `ERROR`/`SCRIPT ERROR` lines allowed.
+- Smoke-run a scene: `godot --headless --path godot --quit-after 30 res://Scenes/Lobby.tscn`. No `ERROR`/`SCRIPT ERROR` lines allowed, except one known engine leak: a scene whose music is still playing at exit (Lobby, Case01Test, Case01Room404) ends with `WARNING: N ObjectDB instances were leaked` + `ERROR: N resources still in use at exit` naming the `.mp3`. That is Godot 4.8's AudioServer (godotengine/godot#76745, fixed by PR #122742, not in 4.8-stable), not a C# reference; details in `documentacion/Systems/lobby.md`, «Post-mortems».
+- Event map: `python3 godot/Tools/event_map.py` regenerates `documentacion/Systems/eventos.md` (who declares, raises and subscribes to each C# event and code-connected Godot signal, and whether each `+=` has its `-=`). Re-run it whenever you add, remove or move an `event`, a `?.Invoke(` or a `+=`/`-=`; `--check` exits 1 if the committed map is stale.
 - Data check: `godot --headless --path godot res://Tools/ValidateData.tscn` loads every `.tres` under `Data/` and exits 1 on a missing reference, a resource without its script or a null where a reference is required.
 - Flow tests (headless, add `-- --quit-when-done`, exit 0 on success, save slots 90–93 so the player's slot 0 is untouched; pick 94+ for new probes):
   - `res://Scenes/Test/LobbyRoundTripTest.tscn`: Lobby → fake case → Lobby. Its two `ERROR: … Scene file not found` lines are expected (it checks the missing-scene path).
@@ -47,7 +48,7 @@ godot/
   Data/<Kind>/        .tres content: Cases, NPCs, RuneShards, Prompts, HelpTokens, Lobby, Shards, Reconstruction, Detective
   Art/ Audio/ Fonts/  imported assets; UI/G3MM4Theme.tres is the shared theme
   Tests/<System>/     NUnit tests of Core (G3MM4.Core.Tests.csproj), fakes in Tests/Support
-  Tools/              ValidateData, Screenshot, convert_unity_data.py, convert_unity_anims.py
+  Tools/              ValidateData, Screenshot, event_map.py, convert_unity_data.py, convert_unity_anims.py
   addons/g3mm4_android_llm/   editor + export plugin for the Android LLM runtimes
 ```
 

@@ -162,6 +162,7 @@ Checklist obligatorio (AGENTS §9):
 - [ ] `dotnet build godot/G3MM4.csproj`: 0 errores, 0 warnings nuevos.
 - [ ] `dotnet test godot/Tests`: todo en verde.
 - [ ] `ValidateData` sin problemas si se tocó `Data/`.
+- [ ] Si se añadió, quitó o movió un `event`, un `?.Invoke(` o un `+=`/`-=`: `python3 godot/Tools/event_map.py` regenera [[eventos]] y su sección «Avisos» no tiene nada nuevo sin explicar (`--check` sale con 1 si quedó desactualizado).
 - [ ] Las escenas tocadas cargan headless sin `ERROR`/`SCRIPT ERROR`, y se ejecutó el flow test que las cubre.
 - [ ] Ningún script nuevo supera ~200 líneas sin justificación explícita.
 - [ ] Sin logs de desarrollo en el código del juego.
@@ -175,6 +176,8 @@ Checklist obligatorio (AGENTS §9):
 ## Anti-patrones aprendidos (evitar)
 
 ### Suscripción por lambda con closure — leaks garantizados
+
+[[eventos]] marca estos casos como **BUG -= lambda** y los `+=` sin `-=`: revísalo después de tocar una suscripción.
 
 Al refactorizar una suscripción de *method-group* a *lambda con closure*, este patrón **es siempre bug**:
 

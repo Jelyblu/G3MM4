@@ -209,6 +209,12 @@ Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md), filas de 
 >
 > **Verificado:** Play Mode, con capturas del Lobby y del modal de módulos, y el paso Lobby → Caso 01. (Historia de Unity; en Godot la Habitación 404 y el comunicador son escenas propias, sin `StretchWithPadding`.)
 
+> [!bug] «2 resources still in use at exit» al cerrar el Lobby (2026-12-16)
+> **Síntoma:** `godot --headless --verbose --path godot --quit-after 30 res://Scenes/Lobby.tscn` termina con `WARNING: 4 ObjectDB instances were leaked` y `ERROR: 2 resources still in use at exit`: `Above_The_Rain.mp3`, el bucle de máquina de escribir de `TypingAudio` y sus dos `AudioStreamPlaybackMP3`. Lo mismo pasa con la música de `Case01Test` (`Ascent_to_the_Penthouse.mp3`) y `Case01Room404`; `Case02Test` y `Case03Test`, sin música, salen limpios.
+> **Causa raíz:** no es una referencia de C#. Es un fallo de Godot 4.8: `AudioServer` solo saca un *playback* de su lista durante un paso de mezcla, y al cerrar detiene los drivers antes, así que lo que suena en el último fotograma se queda con su referencia. Se reproduce con una escena sin ningún script (un `AudioStreamPlayer` con `autoplay`), aunque ahí falla solo a veces. Llamar a `Stop()` en `_ExitTree` no sirve: `stop_playback_stream` solo marca el *playback* para borrarlo en la siguiente mezcla, que ya no llega. Es godotengine/godot#76745; lo arregla el PR #122742 (fusionado en `master` el 14-dic-2026, no está en 4.8-stable).
+> **Arreglo:** ninguno en el juego. La memoria la recupera el sistema al salir y el jugador no ve nada. Al pasar a una versión de Godot con el PR #122742, el aviso debe desaparecer: entonces se quita la excepción de la regla de las pruebas de humo en `CLAUDE.md`.
+> **Verificado:** escena de prueba sin scripts (2 fugas en 5 arranques); el Lobby con `autoplay` quitado de `LobbyMusic` solo deja la fuga del bucle de escritura; código de `AudioServer::finish()` en 4.8-stable comparado con el del PR. No verificado: el cierre con ventana ni Android.
+
 ## Cross-links
 
 - Cómo un caso reporta su cierre: [cases.md](cases.md) → `CaseController.CaseCompleted`.
