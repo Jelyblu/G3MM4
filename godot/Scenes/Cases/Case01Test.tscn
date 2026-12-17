@@ -259,8 +259,9 @@ Title = "Investigation Complete"
 Information = "All relevant objects have been scanned."
 Status = "Talk to Aegis-7"
 
-[node name="LobbyReturnBridge" type="Node" parent="Case01_Runtime"]
+[node name="LobbyReturnBridge" type="Node" parent="Case01_Runtime" node_paths=PackedStringArray("CaseController")]
 script = ExtResource("10_r")
+CaseController = NodePath("..")
 
 [node name="CaseInterestInput2D" type="Node" parent="."]
 script = ExtResource("11_r")
@@ -618,6 +619,9 @@ mouse_filter = 2
 
 [node name="CaseHUD" parent="." instance=ExtResource("40_r")]
 
+[node name="ObjectiveBanner" parent="CaseHUD/Root/LocationBanner" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../../../Case01_Runtime")
+
 [node name="DecoderUI" parent="." instance=ExtResource("41_r")]
 layer = 20
 HideCanvasOnReady = true
@@ -630,6 +634,9 @@ InferenceEngine = NodePath("../InferenceEngine/GemmaEngine")
 [node name="InferenceEngine" parent="." instance=ExtResource("44_r")]
 
 [node name="CaseInterrogationBinder" parent="InferenceEngine" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../Case01_Runtime")
+
+[node name="InterrogationUI" parent="InferenceEngine" node_paths=PackedStringArray("CaseController")]
 CaseController = NodePath("../../Case01_Runtime")
 
 [node name="Canvas" parent="InferenceEngine/InterrogationUI"]

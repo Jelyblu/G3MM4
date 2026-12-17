@@ -85,6 +85,9 @@ script = ExtResource("5_r")
 
 [node name="CaseHUD" parent="." instance=ExtResource("10_r")]
 
+[node name="ObjectiveBanner" parent="CaseHUD/Root/LocationBanner" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../../../CaseController")
+
 [node name="CaseInterestInspectionUI" parent="." node_paths=PackedStringArray("InferenceEngine") instance=ExtResource("11_r")]
 InferenceEngine = NodePath("../GemmaEngine")
 
@@ -97,6 +100,15 @@ layer = 50
 
 [node name="CaseDecisionPanel" parent="DecisionLayer" instance=ExtResource("14_r")]
 HeaderText = "Decide Vesper's Fate"
+
+[node name="Visibility" parent="DecisionLayer/CaseDecisionPanel" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../../CaseController")
+
+[node name="PickEnding" parent="DecisionLayer/CaseDecisionPanel/DecisionRow/End_0" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../../../../CaseController")
+
+[node name="PickEnding" parent="DecisionLayer/CaseDecisionPanel/DecisionRow/End_1" node_paths=PackedStringArray("CaseController")]
+CaseController = NodePath("../../../../../CaseController")
 
 [node name="CaseDebugPanel" parent="." node_paths=PackedStringArray("Controller") instance=ExtResource("13_r")]
 Controller = NodePath("../CaseController")

@@ -13,8 +13,9 @@ CaseData = ExtResource("2_data")
 StartOnAwake = true
 PersistAcrossScenes = false
 
-[node name="LobbyReturnBridge" type="Node" parent="."]
+[node name="LobbyReturnBridge" type="Node" parent="." node_paths=PackedStringArray("CaseController")]
 script = ExtResource("3_bridge")
+CaseController = NodePath("../CaseController")
 ReturnDelaySeconds = 0.5
 
 [node name="Label" type="Label" parent="."]
