@@ -18,6 +18,12 @@ namespace G3MM4.Translation
             string source = string.IsNullOrWhiteSpace(requestedSource)
                 ? ExtractTaggedLine(normalizedRaw, "SOURCE")
                 : NormalizeSourceText(requestedSource);
+            // A model that echoes a different SOURCE= translated something else: retry, never show it.
+            string echoed = ExtractTaggedLine(normalizedRaw, "SOURCE");
+            if (!string.IsNullOrWhiteSpace(requestedSource) && !string.IsNullOrWhiteSpace(echoed)
+                && !string.Equals(NormalizeSourceText(echoed), source, StringComparison.OrdinalIgnoreCase))
+                throw new FormatException($"Translation model replaced the source text. Output: {normalizedRaw}");
+
             string translation = ExtractTaggedLine(normalizedRaw, "TRANSLATION");
             string distractors = ExtractTaggedLine(normalizedRaw, "DISTRACTORS");
 

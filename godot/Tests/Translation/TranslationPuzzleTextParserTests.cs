@@ -94,6 +94,31 @@ namespace G3MM4.Tests
         }
 
         [Test]
+        public void Parse_RejectsAReplacedSource()
+        {
+            // Seen live: asked for the card text, the model answered with an invented military
+            // sentence, and the tiles matched a sentence the player never saw.
+            string raw =
+                "SOURCE=Deploy unit Alpha to sector three.\n" +
+                "TRANSLATION=Despliegue la unidad Alfa al sector tres.\n" +
+                "DISTRACTORS=uno, dos";
+
+            Assert.Throws<System.FormatException>(() => Parse(raw, "Two glasses, one unfinished appointment.", "Medium", "Street"));
+        }
+
+        [Test]
+        public void Parse_AcceptsAnEchoOfTheRequestedSource()
+        {
+            string raw =
+                "SOURCE=two glasses,  one unfinished appointment.\n" +
+                "TRANSLATION=Dos copas, una cita inconclusa.\n" +
+                "DISTRACTORS=uno, dos";
+
+            TranslationPuzzle puzzle = Parse(raw, "Two glasses, one unfinished appointment.", "Medium", "Street");
+            Assert.AreEqual("Two glasses, one unfinished appointment.", puzzle.source_text);
+        }
+
+        [Test]
         public void Parse_DedupesDistractorsAgainstCorrectWords()
         {
             // Distractors matching a correct word must be filtered out

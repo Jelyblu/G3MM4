@@ -95,6 +95,12 @@ TranslationGameUI (+ Generation, Exports, Wiring)    TranslationPromptBuilder (s
 
 ## Post-mortems
 
+> [!bug] Las fichas no correspondían a la frase (2026-12-17)
+> **Síntoma:** al traducir el texto de una tarjeta («Two glasses, one unfinished appointment…»), el banco traía palabras de otra frase («Todo el personal táctico debe seguir…»), imposible de armar.
+> **Causa raíz:** la plantilla «desde texto visible» ponía la frase como línea de salida `SOURCE=…` junto a una etiqueta de tema (`military`). `gemma4:e2b` a veces la sustituía por una frase inventada del tema (1 de cada 3 en la prueba con Ollama). El parser ignoraba ese `SOURCE=` y mostraba la frase pedida con la traducción de la inventada. Era el mismo fallo que ya se había corregido en la plantilla desde español.
+> **Arreglo:** `DefaultFromSourceTemplate` tiene la misma forma que la de español: la frase va primero, etiquetada `English:`, sin tema y sin línea `SOURCE=` de salida (12 de 12 correctas contra Ollama). Además `TranslationPuzzleTextParser` lanza `FormatException` si el modelo devuelve un `SOURCE=` distinto del pedido, así que el requester reintenta en vez de enseñar un puzzle imposible.
+> **Verificado:** tests nuevos del parser, `TranslationLiveCheck` y `DecoderFromCardCheck` contra Ollama. **Sin verificar:** LiteRT-LM en Android con el prompt nuevo.
+
 > [!bug] Click en "Traducir" no mostraba nada (2026-07-12)
 > Ver [[inference]] §Post-mortems — mismo bug, primer análisis. El fix defensivo vive en `TranslationCanvasVisibility` (en Unity `RepairContentTree()`, en `Awake` y antes de cada `SetVisible(true)`; en Godot, igual al mostrarse). Si un colaborador oculta `MainPanel` a mano en el editor, se vuelve a mostrar la próxima vez que se abra el decodificador.
 

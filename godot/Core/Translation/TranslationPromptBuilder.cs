@@ -41,15 +41,16 @@ namespace G3MM4.Translation
             "TRANSLATION=<Spanish translation only>\n" +
             "DISTRACTORS=<exactly {DistractorCount} plausible Spanish words separated by commas that do not appear in the translation>";
 
+        // Same shape as the Spanish one, for the same reason: with the source as a SOURCE= output
+        // line and a topic tag, gemma4:e2b replaced it with an invented sentence about a third of
+        // the time (2026-12-17: the tiles then belonged to a sentence the player never saw).
         public const string DefaultFromSourceTemplate =
-            "Create one English-to-Spanish translation puzzle from visible UI text.\n" +
-            "Topic tag: {Topic}. Difficulty: {Difficulty}.\n" +
-            "Keep SOURCE exactly as provided. Translate naturally to Spanish.\n" +
-            "Provide exactly {DistractorCount} plausible Spanish distractor words that do not appear in the translation.\n" +
+            "Translate this English text into natural Spanish.\n" +
+            "English: {SourceText}\n" +
+            "Then give exactly {DistractorCount} Spanish distractor words (common learner mistakes) that do not appear in your translation.\n" +
             "{RetryReminder}" +
-            "Output exactly these three lines, with no JSON, no markdown, no commentary:\n" +
-            "SOURCE={SourceText}\n" +
-            "TRANSLATION=<Spanish translation only>\n" +
+            "Output exactly these two lines, with no JSON, no markdown, no commentary:\n" +
+            "TRANSLATION=<the Spanish translation of the English text>\n" +
             "DISTRACTORS=<comma separated Spanish words>";
 
         // The source goes first and is labelled "Spanish:"; with a SOURCE= output line

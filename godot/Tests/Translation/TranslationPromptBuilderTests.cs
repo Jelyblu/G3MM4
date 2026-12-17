@@ -73,9 +73,10 @@ namespace G3MM4.Tests
             string result = BuildFromSource("The runner hacked the mainframe.",
                 "Technical", "Medium", attempt: 1);
 
-            StringAssert.Contains("SOURCE=The runner hacked the mainframe.", result);
-            StringAssert.Contains("Topic tag: technical", result);
-            StringAssert.Contains("Difficulty: medium", result);
+            // Source first and never as an output line: gemma4:e2b invented a new sentence otherwise.
+            StringAssert.Contains("English: The runner hacked the mainframe.", result);
+            StringAssert.DoesNotContain("SOURCE=", result);
+            StringAssert.DoesNotContain("Topic", result);
             StringAssert.Contains("TRANSLATION=", result);
             StringAssert.Contains("DISTRACTORS=", result);
         }
@@ -84,11 +85,11 @@ namespace G3MM4.Tests
         public void BuildFromSource_NormalizesMultilineSource()
         {
             // NormalizeSourceText collapses whitespace so multiline UI text
-            // doesn't break the "SOURCE=" line in the prompt.
+            // doesn't break the source line in the prompt.
             string result = BuildFromSource("Line one.\nLine   two.\r\nLine three.",
                 "Street", "Easy", attempt: 1);
 
-            StringAssert.Contains("SOURCE=Line one. Line two. Line three.", result);
+            StringAssert.Contains("English: Line one. Line two. Line three.", result);
         }
 
         [Test]

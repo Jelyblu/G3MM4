@@ -20,7 +20,7 @@ namespace G3MM4.Tests
         public void BuildFromSource_StillAsksForSpanish()
         {
             string prompt = Build("BuildFromSource", "Where were you last night?");
-            StringAssert.Contains("TRANSLATION=<Spanish translation only>", prompt);
+            StringAssert.Contains("into natural Spanish", prompt);
         }
 
         private static string Build(string method, string source) => method == "BuildFromSpanish"
