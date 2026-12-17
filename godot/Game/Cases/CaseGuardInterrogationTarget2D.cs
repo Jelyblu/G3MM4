@@ -49,6 +49,7 @@ namespace G3MM4.Game.Cases
         public override void _Ready()
         {
             InputPickable = false;
+            RelevantObjectGate = CaseController.ResolveChild(RelevantObjectGate);
             CheckWires();
             EnsureTint().Cache();
         }

@@ -150,13 +150,15 @@ El orden lo define `CaseData.Objectives`. `CompleteCurrentObjective()` avanza al
 
 2. «Volver» desde la Habitación 404 recarga `Case01Test.tscn` con el controlador original aún vivo bajo la raíz. El `Case01_Runtime` recién cargado es una copia que se descarta a sí misma, y todos los cables de la escena apuntan a ella. `Resolve` rechaza esa copia (aunque siga siendo válida hasta el final del frame, e incluso si el nodo pregunta antes de que la copia entre al árbol) y devuelve el caso en curso. Aquí el aviso de cable ausente no puede saltar: la escena de origen del controlador ya no existe. Lo cubre `Case01FlowTest` («the reloaded banner shows the live objective»).
 
+   El mismo problema lo tiene cualquier **hijo** del controlador cableado desde fuera: Aegis-7 (`Characters/A7`) apunta a `Case01_Runtime/CaseRelevantObjectGate`, que en la escena recargada es la puerta de la copia, y se libera con ella. Para eso está `CaseController.ResolveChild(export)`: si el nodo cuelga de una copia descartada, devuelve el nodo con la misma ruta bajo el controlador en curso (la puerta que ya se desbloqueó). El guardia lo llama en `_Ready`, cuando la copia todavía existe. Lo cubre `Case01FlowTest` («the reloaded Aegis-7 uses the live case's gate», «Aegis-7 can still be interrogated after the return»).
+
 `Resolve` lo distingue solo: el controlador recuerda la escena donde se creó (su `Owner` de más arriba, que existe desde que se instancia la escena, antes de cualquier `_EnterTree`; así no depende del orden de los nodos), y si el nodo que pide está dentro de esa escena (todavía viva) es que faltó el cable. Entonces avisa **una vez por nodo** con `GD.PushWarning("[CaseController] '<ruta>' (<tipo>) has no CaseController wired…")` y devuelve igualmente el caso en curso, para no romper la partida. Si ese aviso sale en una ejecución, hay que cablear el nodo, no silenciar el aviso. Los avisos se cuentan en `CaseController.UnwiredWarnings`, y `Case01FlowTest`, `Case02FlowTest`, `Case03FlowTest` y `CaseSystemsTest` fallan si no es 0.
 
 Fuera de un caso (`InterrogationLiveCheck`, una escena de UI suelta) `Resolve` devuelve `null` sin avisar: no hay nada que cablear.
 
 ### Las demás dependencias: cables obligatorios y grupos (2026-12-17)
 
-La misma regla vale para todo lo que no es el `CaseController`: **ningún nodo busca a sus colaboradores recorriendo el árbol**. Cada uno es un `[Export]` cableado en la escena, y si falta, el nodo avisa **una vez** con `GD.PushWarning("[<Tipo>] '<ruta>' has no <Export> wired. Wire its <Export> export in the scene.")` en vez de no hacer nada en silencio. El aviso sale de `RequiredWire.Check` ([`RequiredWire.cs`](../../godot/Game/Shared/RequiredWire.cs)), que los cuenta en `RequiredWire.Warnings`; los cuatro flow tests de casos fallan si no es 0.
+La misma regla vale para todo lo que no es el `CaseController`: **ningún nodo busca a sus colaboradores recorriendo el árbol**. Cada uno es un `[Export]` cableado en la escena, y si falta, el nodo avisa **una vez** con `GD.PushWarning("[<Tipo>] '<ruta>' has no <Export> wired. Wire its <Export> export in the scene.")` en vez de no hacer nada en silencio. Si el cable existía pero apunta a un nodo ya liberado, el aviso lo dice («…its <Export> was wired to a node that has been freed»). El aviso sale de `RequiredWire.Check` ([`RequiredWire.cs`](../../godot/Game/Shared/RequiredWire.cs)), que los cuenta en `RequiredWire.Warnings`; los cuatro flow tests de casos fallan si no es 0.
 
 | Nodo | Export obligatorio | Dónde se cablea |
 |---|---|---|
@@ -201,14 +203,14 @@ Relacionado: [[lobby]] (`LobbyController.Resolve`, la misma regla para el autolo
 
 | Componente | Estado | Notas |
 |---|---|---|
-| `CaseController` | ✅ | 188 líneas. Singleton por escena; se persiste reparentándose bajo la raíz. |
+| `CaseController` | ✅ | 283 líneas en dos archivos (`CaseController.cs` y `CaseController.Resolve.cs`). Singleton por escena; se persiste reparentándose bajo la raíz. |
 | `CaseData` | ✅ | Resource `[GlobalClass]` con Objectives/Endings como sub-recursos (`CaseObjectiveData`, `CaseEndingData`). |
 | `CaseRuntimeState` | ✅ | Core, 100 líneas, con tests (`CaseRuntimeStateTests`). |
 | `RuneShardInventory` | ✅ | Core. `HashSet<IRuneShard>`. |
 | `CaseInterestObject2D` | ✅ | 194 líneas. Area2D con Highlighter (`SpriteTintCache`) y `CaseInterestTextBuilder` (Core) extraídos. |
-| `CaseInterestInput2D` | ✅ | 128 líneas. Hover por la posición del ratón, clic por `_UnhandledInput` (`pointer_press`). |
-| `CaseGuardInterrogationTarget2D` | ✅ | 164 líneas. Area2D; trigger de interrogatorio gateado por `CaseRelevantObjectGate`. |
-| `CaseRelevantObjectGate` | ✅ | 151 líneas. Bloqueador contextual. |
+| `CaseInterestInput2D` | ✅ | 142 líneas. Hover por la posición del ratón, clic por `_UnhandledInput` (`pointer_press`). |
+| `CaseGuardInterrogationTarget2D` | ✅ | 165 líneas. Area2D; trigger de interrogatorio gateado por `CaseRelevantObjectGate`. |
+| `CaseRelevantObjectGate` | ✅ | 149 líneas. Bloqueador contextual. |
 | `CaseInterrogationBinder` | ✅ | Puente eventos → CaseController, en `Scenes/System/InferenceEngine.tscn`. |
 | `CaseDecisionPanel` + `CaseDecisionRunner` | ✅ | Panel de decisión jugable (arreglo deliberado, ver abajo). |
 | `Room404SceneController` + helpers | ✅ | `Room404TextBuilder` y `Room404UnlockGate` en Core, con tests. |
@@ -256,6 +258,12 @@ Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md) (filas de 
 > **Causa raíz:** con `DOTNET_PerfMapEnabled=1` los marcos gestionados del volcado resultaron ser `Godot.Collections.Array::Finalize()` → `godotsharp_array_destroy`. `Node.GetChildren()` devuelve un `Array` cuya parte nativa solo libera su finalizador si nadie lo libera antes, y el juego no liberaba ninguno. En la Habitación 404 cargada sola no hay `CaseController`, así que `InterrogationGameUI._Process` pide `CaseController.Active` en cada fotograma, y eso recorre todo el árbol con `SceneQuery.FindFirst` y crea un `Array` por nodo. Si el recolector de .NET corre durante el cierre, esos finalizadores llaman al motor cuando ya liberó sus mutex.
 > **Arreglo:** `NodeChildren.Of(node)` (`godot/Game/Shared/NodeChildren.cs`) copia los hijos con `GetChildCount`/`GetChild` sin crear ningún `Array`. Sustituye a todos los `GetChildren()` de `godot/Game` salvo `Diagnostics/`, y los resultados de `IntersectPoint` se liberan con `using`. La búsqueda en cada fotograma sigue ahí: es asunto de cómo se resuelve `CaseController.Active`, que se cambia aparte.
 > **Verificado:** 0 de 40 arranques con `--quit-after 30` tras el arreglo (antes 26 de 40), 0 de 20 con 10 y con 20 fotogramas; `LobbyRoundTripTest` 5 de 5 seguidos con salida 0. Los SIGABRT de `LobbyRoundTripTest` y `Case01FlowTest` que `coredumpctl` registró antes ese día (aborto de `libcoreclr` en el hilo principal) no se reprodujeron y no se pudieron atribuir: no había mapa de símbolos de esos arranques. No verificado: Android, cierre con ventana.
+
+> [!bug] Aegis-7 quedaba bloqueado al volver de la Habitación 404 (2026-12-17)
+> **Síntoma:** tras «Volver» desde la Habitación 404, pasar el ratón sobre Aegis-7 en el `Case01Test` recargado daba `[CaseGuardInterrogationTarget2D] … has no RelevantObjectGate wired` y el guardia no se dejaba interrogar. Antes de los cables obligatorios pasaba lo mismo, pero en silencio. Lo encontró la revisión de la rama `wt-scenes`.
+> **Causa raíz:** el cable `RelevantObjectGate` de Aegis-7 apunta a un hijo de `Case01_Runtime`. Al recargar la escena, ese `Case01_Runtime` es la copia que se descarta, y su puerta se libera con ella; la puerta viva, ya desbloqueada, sigue bajo la raíz con el controlador persistido. `CaseController.Resolve` solo cubría al controlador, no a sus hijos. En Unity `FindFirstObjectByType` encontraba la puerta persistida.
+> **Arreglo:** `CaseController.ResolveChild` (ver [Cómo llega cada nodo a su `CaseController`](#cómo-llega-cada-nodo-a-su-casecontroller)), llamado por el guardia en `_Ready`. `RequiredWire` distingue ahora «sin cable» de «cable a un nodo liberado».
+> **Verificado:** `Case01FlowTest` comprueba al volver que la puerta de Aegis-7 es la del controlador vivo y que `CanStartInterrogation()` es verdadero; sin el arreglo esas dos comprobaciones fallan y sale el aviso. No verificado: con ratón real en ventana.
 
 ## Referencias
 

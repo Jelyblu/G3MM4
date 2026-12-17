@@ -19,16 +19,18 @@ namespace G3MM4.Game.Shared
         public static bool Check(Node owner, GodotObject value, string exportName)
         {
             if (value != null && GodotObject.IsInstanceValid(value)) return true;
-            Warn(owner, exportName);
+            Warn(owner, exportName, value != null);
             return false;
         }
 
-        public static void Warn(Node owner, string exportName)
+        public static void Warn(Node owner, string exportName, bool targetFreed = false)
         {
             string path = owner == null ? "?" : owner.IsInsideTree() ? owner.GetPath().ToString() : owner.Name.ToString();
             if (!s_warned.Add(path + "|" + exportName)) return;
             Warnings++;
-            GD.PushWarning($"[{owner?.GetType().Name}] '{path}' has no {exportName} wired. Wire its {exportName} export in the scene.");
+            GD.PushWarning(targetFreed
+                ? $"[{owner?.GetType().Name}] '{path}': its {exportName} was wired to a node that has been freed."
+                : $"[{owner?.GetType().Name}] '{path}' has no {exportName} wired. Wire its {exportName} export in the scene.");
         }
     }
 }
