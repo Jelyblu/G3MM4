@@ -14,8 +14,6 @@
 [ext_resource type="Script" path="res://Game/Lobby/LobbyReturnBridge.cs" id="s_bridge"]
 [ext_resource type="Script" path="res://Game/Cases/CaseRelevantObjectGate.cs" id="s_gate"]
 [ext_resource type="Script" path="res://Game/Cases/CaseReconstructionBinder.cs" id="s_rbinder"]
-[ext_resource type="Script" path="res://Game/Cases/CaseInterestObject2D.cs" id="s_interest"]
-[ext_resource type="Script" path="res://Game/Cases/CaseGuardInterrogationTarget2D.cs" id="s_guard"]
 [ext_resource type="Script" path="res://Game/Cases/CaseInterestInput2D.cs" id="s_input"]
 [ext_resource type="Script" path="res://Game/Cases/UI/CaseObjectiveBannerUpdater.cs" id="s_banner"]
 [ext_resource type="Script" path="res://Game/Cases/UI/CaseReturnToLobbyButton.cs" id="s_return"]
@@ -41,6 +39,8 @@
 [ext_resource type="Resource" path="res://Data/RuneShards/Case02/case02_protocol_delta.tres" id="shard_protocol_delta"]
 [ext_resource type="Script" path="res://Game/Shared/UI/ReferenceCanvasScaler.cs" id="s_scaler"]
 [ext_resource type="Script" path="res://Game/Shared/CameraFollow2D.cs" id="s_camera"]
+[ext_resource type="PackedScene" path="res://Scenes/Cases/Parts/InterestObject.tscn" id="tpl_interestobject"]
+[ext_resource type="PackedScene" path="res://Scenes/Cases/Parts/GuardTarget.tscn" id="tpl_guardtarget"]
 
 [sub_resource type="FontVariation" id="FontVariation_italic"]
 base_font = ExtResource("f_rajmed")
@@ -461,9 +461,8 @@ region_rect = Rect2(0, 490, 1672, 451)
 
 [node name="Interest_Objects" type="Node2D" parent="World"]
 
-[node name="Interest_case02_consent" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_case02_consent" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(-430.0, 160.0)
-script = ExtResource("s_interest")
 CaseController = NodePath("../../../Case02_Runtime")
 InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
@@ -471,19 +470,18 @@ RewardShard = ExtResource("shard_consent")
 DisplayNameRaw = "Discarded consent"
 CaseInformation = "Ancestral-English fragment recovered. Shard: [CONSENT]."
 
-[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case02_consent"]
+[node name="Sprite" parent="World/Interest_Objects/Interest_case02_consent"]
 texture_filter = 1
 z_index = 10
 self_modulate = Color(0.9, 0.9, 1, 0.98)
 scale = Vector2(5.3125, 5.3125)
 texture = ExtResource("t_square")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case02_consent"]
+[node name="Collider" parent="World/Interest_Objects/Interest_case02_consent"]
 shape = SubResource("RectangleShape2D_interest")
 
-[node name="Interest_case02_waiver" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_case02_waiver" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(-310.0, 210.0)
-script = ExtResource("s_interest")
 CaseController = NodePath("../../../Case02_Runtime")
 InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
@@ -491,19 +489,18 @@ RewardShard = ExtResource("shard_waiver")
 DisplayNameRaw = "Torn waiver page"
 CaseInformation = "Ancestral-English fragment recovered. Shard: [WAIVER]."
 
-[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case02_waiver"]
+[node name="Sprite" parent="World/Interest_Objects/Interest_case02_waiver"]
 texture_filter = 1
 z_index = 10
 self_modulate = Color(0.9, 0.9, 1, 0.98)
 scale = Vector2(5.3125, 5.3125)
 texture = ExtResource("t_square")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case02_waiver"]
+[node name="Collider" parent="World/Interest_Objects/Interest_case02_waiver"]
 shape = SubResource("RectangleShape2D_interest")
 
-[node name="Interest_case02_scalpel" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_case02_scalpel" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(40.0, 130.0)
-script = ExtResource("s_interest")
 CaseController = NodePath("../../../Case02_Runtime")
 InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
@@ -511,19 +508,18 @@ RewardShard = ExtResource("shard_scalpel")
 DisplayNameRaw = "Surgical scalpel"
 CaseInformation = "Ancestral-English fragment recovered. Shard: [SCALPEL]."
 
-[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case02_scalpel"]
+[node name="Sprite" parent="World/Interest_Objects/Interest_case02_scalpel"]
 texture_filter = 1
 z_index = 10
 self_modulate = Color(0.9, 0.9, 1, 0.98)
 scale = Vector2(5.3125, 5.3125)
 texture = ExtResource("t_square")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case02_scalpel"]
+[node name="Collider" parent="World/Interest_Objects/Interest_case02_scalpel"]
 shape = SubResource("RectangleShape2D_interest")
 
-[node name="Interest_case02_vitals" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_case02_vitals" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(160.0, 170.0)
-script = ExtResource("s_interest")
 CaseController = NodePath("../../../Case02_Runtime")
 InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
@@ -531,19 +527,18 @@ RewardShard = ExtResource("shard_vitals")
 DisplayNameRaw = "Vitals monitor"
 CaseInformation = "Ancestral-English fragment recovered. Shard: [VITALS]."
 
-[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case02_vitals"]
+[node name="Sprite" parent="World/Interest_Objects/Interest_case02_vitals"]
 texture_filter = 1
 z_index = 10
 self_modulate = Color(0.9, 0.9, 1, 0.98)
 scale = Vector2(5.3125, 5.3125)
 texture = ExtResource("t_square")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case02_vitals"]
+[node name="Collider" parent="World/Interest_Objects/Interest_case02_vitals"]
 shape = SubResource("RectangleShape2D_interest")
 
-[node name="Interest_case02_protocol_delta" type="Area2D" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_case02_protocol_delta" parent="World/Interest_Objects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(320.0, 120.0)
-script = ExtResource("s_interest")
 CaseController = NodePath("../../../Case02_Runtime")
 InspectionUi = NodePath("../../../CaseInterestInspectionUI")
 Kind = 1
@@ -551,71 +546,68 @@ RewardShard = ExtResource("shard_protocol_delta")
 DisplayNameRaw = "Protocol Delta record"
 CaseInformation = "Ancestral-English fragment recovered. Shard: [PROTOCOL DELTA]."
 
-[node name="Sprite" type="Sprite2D" parent="World/Interest_Objects/Interest_case02_protocol_delta"]
+[node name="Sprite" parent="World/Interest_Objects/Interest_case02_protocol_delta"]
 texture_filter = 1
 z_index = 10
 self_modulate = Color(0.9, 0.9, 1, 0.98)
 scale = Vector2(5.3125, 5.3125)
 texture = ExtResource("t_square")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interest_Objects/Interest_case02_protocol_delta"]
+[node name="Collider" parent="World/Interest_Objects/Interest_case02_protocol_delta"]
 shape = SubResource("RectangleShape2D_interest")
 
 [node name="Interrogation_Targets" type="Node2D" parent="World"]
 
-[node name="Guard_Ori-8" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose")]
+[node name="Guard_Ori-8" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose") instance=ExtResource("tpl_guardtarget")]
 position = Vector2(-550.0, -60.0)
-script = ExtResource("s_guard")
 NpcProfile = ExtResource("npc_ori")
 InterrogationUI = NodePath("../../../Case02Interrogation/InterrogationUI")
 InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
 RequireGateUnlock = false
 
-[node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Ori-8"]
+[node name="Sprite" parent="World/Interrogation_Targets/Guard_Ori-8"]
 texture_filter = 1
 z_index = 20
 self_modulate = Color(0.55, 0.85, 1, 1)
 scale = Vector2(7.5, 10)
 texture = ExtResource("t_square")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interrogation_Targets/Guard_Ori-8"]
+[node name="Collider" parent="World/Interrogation_Targets/Guard_Ori-8"]
 shape = SubResource("RectangleShape2D_guard")
 
-[node name="Guard_Kade" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose")]
+[node name="Guard_Kade" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose") instance=ExtResource("tpl_guardtarget")]
 position = Vector2(480.0, -110.0)
-script = ExtResource("s_guard")
 NpcProfile = ExtResource("npc_kade")
 InterrogationUI = NodePath("../../../Case02Interrogation/InterrogationUI")
 InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
 RequireGateUnlock = false
 
-[node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Kade"]
+[node name="Sprite" parent="World/Interrogation_Targets/Guard_Kade"]
 texture_filter = 1
 z_index = 20
 self_modulate = Color(1, 0.75, 0.4, 1)
 scale = Vector2(7.5, 10)
 texture = ExtResource("t_square")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interrogation_Targets/Guard_Kade"]
+[node name="Collider" parent="World/Interrogation_Targets/Guard_Kade"]
 shape = SubResource("RectangleShape2D_guard")
 
-[node name="Guard_Dr Solace" type="Area2D" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose", "RelevantObjectGate")]
+[node name="Guard_Dr Solace" parent="World/Interrogation_Targets" node_paths=PackedStringArray("InterrogationUI", "InspectionUiToClose", "RelevantObjectGate") instance=ExtResource("tpl_guardtarget")]
 position = Vector2(270.0, -190.0)
-script = ExtResource("s_guard")
 NpcProfile = ExtResource("npc_solace")
 InterrogationUI = NodePath("../../../Case02Interrogation/InterrogationUI")
 InspectionUiToClose = NodePath("../../../CaseInterestInspectionUI")
 RequireGateUnlock = true
 RelevantObjectGate = NodePath("../../../Case02_SolaceGate")
 
-[node name="Sprite" type="Sprite2D" parent="World/Interrogation_Targets/Guard_Dr Solace"]
+[node name="Sprite" parent="World/Interrogation_Targets/Guard_Dr Solace"]
 texture_filter = 1
 z_index = 20
 self_modulate = Color(0.85, 0.4, 0.55, 1)
 scale = Vector2(7.5, 10)
 texture = ExtResource("t_square")
 
-[node name="Collider" type="CollisionShape2D" parent="World/Interrogation_Targets/Guard_Dr Solace"]
+[node name="Collider" parent="World/Interrogation_Targets/Guard_Dr Solace"]
 shape = SubResource("RectangleShape2D_guard")
 
 [node name="CaseInterestInput2D" type="Node" parent="."]
@@ -638,3 +630,19 @@ Decoder = NodePath("../../../../../../../Case02_TranslationUI")
 [editable path="Case02Interrogation/InterrogationUI"]
 
 [editable path="Case02_Canvas/Canvas/DecisionPanel"]
+
+[editable path="World/Interest_Objects/Interest_case02_consent"]
+
+[editable path="World/Interest_Objects/Interest_case02_waiver"]
+
+[editable path="World/Interest_Objects/Interest_case02_scalpel"]
+
+[editable path="World/Interest_Objects/Interest_case02_vitals"]
+
+[editable path="World/Interest_Objects/Interest_case02_protocol_delta"]
+
+[editable path="World/Interrogation_Targets/Guard_Ori-8"]
+
+[editable path="World/Interrogation_Targets/Guard_Kade"]
+
+[editable path="World/Interrogation_Targets/Guard_Dr Solace"]

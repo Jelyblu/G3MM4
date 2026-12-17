@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/System/GemmaEngine.tscn" id="1_r"]
 [ext_resource type="Script" path="res://Game/Cases/CaseController.cs" id="2_r"]
 [ext_resource type="Resource" path="res://Data/Cases/Case01_VotosDeCristal.tres" id="3_r"]
-[ext_resource type="Script" path="res://Game/Cases/CaseInterestObject2D.cs" id="4_r"]
 [ext_resource type="Script" path="res://Game/Cases/CaseInterestInput2D.cs" id="5_r"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case01/WINE.tres" id="6_r"]
 [ext_resource type="Texture2D" path="res://Art/Scenarios/Hotel/HotelLobbyBack.png" id="7_r"]
@@ -15,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/CaseDebugPanel.tscn" id="13_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/CaseDecisionPanel.tscn" id="14_r"]
 [ext_resource type="Script" path="res://Game/Cases/Diagnostics/CaseSystemsTestDriver.cs" id="15_r"]
+[ext_resource type="PackedScene" path="res://Scenes/Cases/Parts/InterestObject.tscn" id="tpl_interestobject"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wine"]
 size = Vector2(48.79, 86.5)
@@ -38,9 +38,8 @@ zoom = Vector2(1.444, 1.444)
 z_index = -10
 texture = ExtResource("7_r")
 
-[node name="Interest_WINE_Glass" type="Area2D" parent="." node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_WINE_Glass" parent="." node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(250, 120)
-script = ExtResource("4_r")
 CaseController = NodePath("../CaseController")
 InspectionUi = NodePath("../CaseInterestInspectionUI")
 Kind = 1
@@ -50,19 +49,18 @@ CaseInformation = "The glass carries a social clue: WINE connects the bar to the
 HoverTint = Color(0.08, 0.95, 1, 1)
 HoverTintStrength = 0.65
 
-[node name="Sprite" type="Sprite2D" parent="Interest_WINE_Glass"]
+[node name="Sprite" parent="Interest_WINE_Glass"]
 z_index = 119
 self_modulate = Color(0.6703008, 0.60875756, 0.754717, 1)
 scale = Vector2(0.155394, 0.14034)
 texture = ExtResource("8_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Interest_WINE_Glass"]
+[node name="Collider" parent="Interest_WINE_Glass"]
 position = Vector2(-1.36, 1.54)
 shape = SubResource("RectangleShape2D_wine")
 
-[node name="Interest_Trash_BrokenNeon" type="Area2D" parent="." node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_Trash_BrokenNeon" parent="." node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(-350, 180)
-script = ExtResource("4_r")
 CaseController = NodePath("../CaseController")
 InspectionUi = NodePath("../CaseInterestInspectionUI")
 DisplayNameRaw = "Broken Neon"
@@ -70,13 +68,13 @@ IrrelevantInformation = "Lobby light scrap. It has style, electric noise, and no
 HoverTint = Color(0.08, 0.95, 1, 1)
 HoverTintStrength = 0.65
 
-[node name="Sprite" type="Sprite2D" parent="Interest_Trash_BrokenNeon"]
+[node name="Sprite" parent="Interest_Trash_BrokenNeon"]
 z_index = 217
 self_modulate = Color(0.6703008, 0.60875756, 0.754717, 1)
 scale = Vector2(0.0877712, 0.0877712)
 texture = ExtResource("9_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Interest_Trash_BrokenNeon"]
+[node name="Collider" parent="Interest_Trash_BrokenNeon"]
 position = Vector2(-1.58, 6.31)
 shape = SubResource("RectangleShape2D_neon")
 
@@ -125,3 +123,7 @@ Communicator = NodePath("../DetectiveCommunicatorUI")
 [editable path="CaseHUD"]
 
 [editable path="DecisionLayer/CaseDecisionPanel"]
+
+[editable path="Interest_WINE_Glass"]
+
+[editable path="Interest_Trash_BrokenNeon"]

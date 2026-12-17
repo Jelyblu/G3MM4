@@ -11,7 +11,6 @@
 [ext_resource type="Script" path="res://Game/Cases/CaseRelevantObjectGate.cs" id="9_r"]
 [ext_resource type="Script" path="res://Game/Lobby/LobbyReturnBridge.cs" id="10_r"]
 [ext_resource type="Script" path="res://Game/Cases/CaseInterestInput2D.cs" id="11_r"]
-[ext_resource type="Script" path="res://Game/Cases/CaseInterestObject2D.cs" id="12_r"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case01/ROOM.tres" id="13_r"]
 [ext_resource type="Texture2D" path="res://Art/Scenarios/Hotel/Props/Items01_0.png" id="14_r"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case01/BOOKED.tres" id="15_r"]
@@ -45,6 +44,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/UIAudioBus.tscn" id="43_r"]
 [ext_resource type="PackedScene" path="res://Scenes/System/InferenceEngine.tscn" id="44_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/DetectiveCommunicatorUI.tscn" id="56_r"]
+[ext_resource type="PackedScene" path="res://Scenes/Cases/Parts/InterestObject.tscn" id="tpl_interestobject"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(1125.0, 147.75)
@@ -185,9 +185,8 @@ IgnoreClicksOverUi = true
 
 [node name="Case01_InterestObjects" type="Node2D" parent="."]
 
-[node name="Interest_ROOM_DoorPlaque" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_ROOM_DoorPlaque" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(207.0, -35.0)
-script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
 InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
@@ -200,19 +199,18 @@ HoverTint = Color(0.08, 0.95, 1.0, 1.0)
 HoverTintStrength = 0.65
 CollectedTint = Color(0.45, 1.0, 0.55, 1.0)
 
-[node name="Sprite" type="Sprite2D" parent="Case01_InterestObjects/Interest_ROOM_DoorPlaque"]
+[node name="Sprite" parent="Case01_InterestObjects/Interest_ROOM_DoorPlaque"]
 z_index = 4
 self_modulate = Color(0.670301, 0.608758, 0.754717, 1.0)
 scale = Vector2(0.125, 0.11)
 texture = ExtResource("14_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Case01_InterestObjects/Interest_ROOM_DoorPlaque"]
+[node name="Collider" parent="Case01_InterestObjects/Interest_ROOM_DoorPlaque"]
 position = Vector2(-2.915546, 0.628324)
 shape = SubResource("RectangleShape2D_Interest_ROOM_DoorPlaque")
 
-[node name="Interest_BOOKED_Terminal" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_BOOKED_Terminal" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(-340.0, 113.91001)
-script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
 InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
@@ -225,19 +223,18 @@ HoverTint = Color(0.08, 0.95, 1.0, 1.0)
 HoverTintStrength = 0.65
 CollectedTint = Color(0.45, 1.0, 0.55, 1.0)
 
-[node name="Sprite" type="Sprite2D" parent="Case01_InterestObjects/Interest_BOOKED_Terminal"]
+[node name="Sprite" parent="Case01_InterestObjects/Interest_BOOKED_Terminal"]
 z_index = 4
 self_modulate = Color(0.670301, 0.608758, 0.754717, 1.0)
 scale = Vector2(0.085, 0.11)
 texture = ExtResource("16_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Case01_InterestObjects/Interest_BOOKED_Terminal"]
+[node name="Collider" parent="Case01_InterestObjects/Interest_BOOKED_Terminal"]
 position = Vector2(-1.581044, 3e-06)
 shape = SubResource("RectangleShape2D_Interest_BOOKED_Terminal")
 
-[node name="Interest_SERVICE_Bell" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_SERVICE_Bell" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(-100.0, 155.565)
-script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
 InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
@@ -250,19 +247,18 @@ HoverTint = Color(0.08, 0.95, 1.0, 1.0)
 HoverTintStrength = 0.65
 CollectedTint = Color(0.45, 1.0, 0.55, 1.0)
 
-[node name="Sprite" type="Sprite2D" parent="Case01_InterestObjects/Interest_SERVICE_Bell"]
+[node name="Sprite" parent="Case01_InterestObjects/Interest_SERVICE_Bell"]
 z_index = 8
 self_modulate = Color(0.670301, 0.608758, 0.754717, 1.0)
 scale = Vector2(0.085, 0.085)
 texture = ExtResource("18_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Case01_InterestObjects/Interest_SERVICE_Bell"]
+[node name="Collider" parent="Case01_InterestObjects/Interest_SERVICE_Bell"]
 position = Vector2(-1.017503, 2.374178)
 shape = SubResource("RectangleShape2D_Interest_SERVICE_Bell")
 
-[node name="Interest_CLEAN_ServiceCart" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_CLEAN_ServiceCart" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(-583.0, 324.0)
-script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
 InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
@@ -275,19 +271,18 @@ HoverTint = Color(0.08, 0.95, 1.0, 1.0)
 HoverTintStrength = 0.65
 CollectedTint = Color(0.45, 1.0, 0.55, 1.0)
 
-[node name="Sprite" type="Sprite2D" parent="Case01_InterestObjects/Interest_CLEAN_ServiceCart"]
+[node name="Sprite" parent="Case01_InterestObjects/Interest_CLEAN_ServiceCart"]
 z_index = 138
 self_modulate = Color(0.670301, 0.608758, 0.754717, 1.0)
 scale = Vector2(0.310788, 0.310788)
 texture = ExtResource("20_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Case01_InterestObjects/Interest_CLEAN_ServiceCart"]
+[node name="Collider" parent="Case01_InterestObjects/Interest_CLEAN_ServiceCart"]
 position = Vector2(-3.347375, 0.600124)
 shape = SubResource("RectangleShape2D_Interest_CLEAN_ServiceCart")
 
-[node name="Interest_WINE_Glass" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_WINE_Glass" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(339.4, 250.7)
-script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
 InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
@@ -300,19 +295,18 @@ HoverTint = Color(0.08, 0.95, 1.0, 1.0)
 HoverTintStrength = 0.65
 CollectedTint = Color(0.45, 1.0, 0.55, 1.0)
 
-[node name="Sprite" type="Sprite2D" parent="Case01_InterestObjects/Interest_WINE_Glass"]
+[node name="Sprite" parent="Case01_InterestObjects/Interest_WINE_Glass"]
 z_index = 119
 self_modulate = Color(0.670301, 0.608758, 0.754717, 1.0)
 scale = Vector2(0.155394, 0.14034)
 texture = ExtResource("22_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Case01_InterestObjects/Interest_WINE_Glass"]
+[node name="Collider" parent="Case01_InterestObjects/Interest_WINE_Glass"]
 position = Vector2(-1.362157, 1.537772)
 shape = SubResource("RectangleShape2D_Interest_WINE_Glass")
 
-[node name="Interest_TWO_GLASSES_BarTable" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_TWO_GLASSES_BarTable" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(401.0, 312.0)
-script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
 InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
@@ -325,19 +319,18 @@ HoverTint = Color(0.08, 0.95, 1.0, 1.0)
 HoverTintStrength = 0.65
 CollectedTint = Color(0.45, 1.0, 0.55, 1.0)
 
-[node name="Sprite" type="Sprite2D" parent="Case01_InterestObjects/Interest_TWO_GLASSES_BarTable"]
+[node name="Sprite" parent="Case01_InterestObjects/Interest_TWO_GLASSES_BarTable"]
 z_index = 27
 self_modulate = Color(0.670301, 0.608758, 0.754717, 1.0)
 scale = Vector2(0.3, 0.3)
 texture = ExtResource("24_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Case01_InterestObjects/Interest_TWO_GLASSES_BarTable"]
+[node name="Collider" parent="Case01_InterestObjects/Interest_TWO_GLASSES_BarTable"]
 position = Vector2(29.103813, 3.731239)
 shape = SubResource("RectangleShape2D_Interest_TWO_GLASSES_BarTable")
 
-[node name="Interest_ILLEGAL_SignalCache" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_ILLEGAL_SignalCache" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(590.0, 285.25)
-script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
 InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
@@ -350,19 +343,18 @@ HoverTint = Color(0.08, 0.95, 1.0, 1.0)
 HoverTintStrength = 0.65
 CollectedTint = Color(0.45, 1.0, 0.55, 1.0)
 
-[node name="Sprite" type="Sprite2D" parent="Case01_InterestObjects/Interest_ILLEGAL_SignalCache"]
+[node name="Sprite" parent="Case01_InterestObjects/Interest_ILLEGAL_SignalCache"]
 z_index = 2
 self_modulate = Color(0.670301, 0.608758, 0.754717, 1.0)
 scale = Vector2(0.215, 0.25)
 texture = ExtResource("26_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Case01_InterestObjects/Interest_ILLEGAL_SignalCache"]
+[node name="Collider" parent="Case01_InterestObjects/Interest_ILLEGAL_SignalCache"]
 position = Vector2(4.042158, -14.841145)
 shape = SubResource("RectangleShape2D_Interest_ILLEGAL_SignalCache")
 
-[node name="Interest_SURGERY_MedCase" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_SURGERY_MedCase" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(134.0, 290.0)
-script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
 InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 1
@@ -375,19 +367,18 @@ HoverTint = Color(0.08, 0.95, 1.0, 1.0)
 HoverTintStrength = 0.65
 CollectedTint = Color(0.45, 1.0, 0.55, 1.0)
 
-[node name="Sprite" type="Sprite2D" parent="Case01_InterestObjects/Interest_SURGERY_MedCase"]
+[node name="Sprite" parent="Case01_InterestObjects/Interest_SURGERY_MedCase"]
 z_index = 4
 self_modulate = Color(0.670301, 0.608758, 0.754717, 1.0)
 scale = Vector2(0.076709, 0.076709)
 texture = ExtResource("28_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Case01_InterestObjects/Interest_SURGERY_MedCase"]
+[node name="Collider" parent="Case01_InterestObjects/Interest_SURGERY_MedCase"]
 position = Vector2(1.795766, 4.130294)
 shape = SubResource("RectangleShape2D_Interest_SURGERY_MedCase")
 
-[node name="Interest_Trash_BrokenNeon" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_Trash_BrokenNeon" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(-434.0, 342.2)
-script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
 InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 0
@@ -399,19 +390,18 @@ HoverTint = Color(0.08, 0.95, 1.0, 1.0)
 HoverTintStrength = 0.65
 CollectedTint = Color(0.45, 1.0, 0.55, 1.0)
 
-[node name="Sprite" type="Sprite2D" parent="Case01_InterestObjects/Interest_Trash_BrokenNeon"]
+[node name="Sprite" parent="Case01_InterestObjects/Interest_Trash_BrokenNeon"]
 z_index = 217
 self_modulate = Color(0.670301, 0.608758, 0.754717, 1.0)
 scale = Vector2(0.087771, 0.087771)
 texture = ExtResource("29_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Case01_InterestObjects/Interest_Trash_BrokenNeon"]
+[node name="Collider" parent="Case01_InterestObjects/Interest_Trash_BrokenNeon"]
 position = Vector2(-1.578348, 6.313408)
 shape = SubResource("RectangleShape2D_Interest_Trash_BrokenNeon")
 
-[node name="Interest_Trash_EmptyTray" type="Area2D" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi")]
+[node name="Interest_Trash_EmptyTray" parent="Case01_InterestObjects" node_paths=PackedStringArray("CaseController", "InspectionUi") instance=ExtResource("tpl_interestobject")]
 position = Vector2(-711.3, 247.0)
-script = ExtResource("12_r")
 CaseController = NodePath("../../Case01_Runtime")
 InspectionUi = NodePath("../../CaseInterestInspectionUI")
 Kind = 0
@@ -423,13 +413,13 @@ HoverTint = Color(0.08, 0.95, 1.0, 1.0)
 HoverTintStrength = 0.65
 CollectedTint = Color(0.45, 1.0, 0.55, 1.0)
 
-[node name="Sprite" type="Sprite2D" parent="Case01_InterestObjects/Interest_Trash_EmptyTray"]
+[node name="Sprite" parent="Case01_InterestObjects/Interest_Trash_EmptyTray"]
 z_index = 4
 self_modulate = Color(0.670301, 0.608758, 0.754717, 1.0)
 scale = Vector2(0.141648, 0.063742)
 texture = ExtResource("30_r")
 
-[node name="Collider" type="CollisionShape2D" parent="Case01_InterestObjects/Interest_Trash_EmptyTray"]
+[node name="Collider" parent="Case01_InterestObjects/Interest_Trash_EmptyTray"]
 position = Vector2(-4.508915, 4.084901)
 shape = SubResource("RectangleShape2D_Interest_Trash_EmptyTray")
 
@@ -583,3 +573,23 @@ Decoder = NodePath("../../../../../../../DecoderUI")
 [editable path="InferenceEngine/InterrogationUI"]
 
 [editable path="CaseHUD"]
+
+[editable path="Case01_InterestObjects/Interest_ROOM_DoorPlaque"]
+
+[editable path="Case01_InterestObjects/Interest_BOOKED_Terminal"]
+
+[editable path="Case01_InterestObjects/Interest_SERVICE_Bell"]
+
+[editable path="Case01_InterestObjects/Interest_CLEAN_ServiceCart"]
+
+[editable path="Case01_InterestObjects/Interest_WINE_Glass"]
+
+[editable path="Case01_InterestObjects/Interest_TWO_GLASSES_BarTable"]
+
+[editable path="Case01_InterestObjects/Interest_ILLEGAL_SignalCache"]
+
+[editable path="Case01_InterestObjects/Interest_SURGERY_MedCase"]
+
+[editable path="Case01_InterestObjects/Interest_Trash_BrokenNeon"]
+
+[editable path="Case01_InterestObjects/Interest_Trash_EmptyTray"]
