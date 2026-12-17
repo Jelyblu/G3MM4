@@ -7,7 +7,7 @@ Every agent porting a system follows this file. The Unity source stays in `Asset
 - Godot 4.8 .NET is at `~/.local/bin/godot`. The .NET 10 SDK is `dotnet`, via mise.
 - Tests (no engine): `cd godot && dotnet test Tests`.
 - Game build: `cd godot && dotnet build G3MM4.csproj`, which must give 0 errors and 0 new warnings.
-- Import and smoke-run: `godot --headless --path godot --import`, then `godot --headless --path godot --quit-after 30 res://Scenes/<X>.tscn` with no `ERROR`/`SCRIPT ERROR` lines.
+- Import and smoke-run: `godot --headless --path godot --import`, then `godot --headless --path godot --quit-after 30 res://Scenes/<X>.tscn` with exit code 0 and no `ERROR`/`SCRIPT ERROR` lines, except the known audio leak at exit described in the root `CLAUDE.md` («Smoke-run»).
 - Screenshot of a scene (needs the desktop display; do not use `--headless`): `godot --path godot --resolution 1920x1080 res://Tools/Screenshot.tscn -- --scene=res://Scenes/X.tscn --out=/abs/path.png --frames=60`.
   On a tiling window manager (Hyprland) the window is tiled to whatever size it gets and the PNG comes out that size. Make it float at 1920x1080 for the run with a temporary, uncommitted `godot/override.cfg` holding `[display]` / `window/size/resizable=false`, and delete it afterwards.
 - Ollama runs at `http://localhost:11434` with `gemma4:e2b`, so live inference can be exercised.
