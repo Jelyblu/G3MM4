@@ -288,7 +288,7 @@ Se lanza en: `godot/Game/Lobby/LobbyLoadoutController.cs:128`
 
 Declarado en `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:19` · sistema [[reconstruction]]
 
-Se lanza en: `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:119`, `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:171`
+Se lanza en: `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:119`, `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:174`
 
 Sin suscriptores desde código.
 
@@ -334,7 +334,7 @@ Se lanza en: `godot/Game/Lobby/UI/ShardLoadoutRow.cs:31`
 
 Declarado en `godot/Game/Translation/UI/TranslationGameUI.cs:34` · sistema [[translation]]
 
-Se lanza en: `godot/Game/Translation/UI/TranslationGameUI.cs:137`, `godot/Game/Translation/UI/TranslationGameUI.cs:147`
+Se lanza en: `godot/Game/Translation/UI/TranslationGameUI.cs:151`, `godot/Game/Translation/UI/TranslationGameUI.cs:161`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -355,7 +355,7 @@ Se lanza en: `godot/Game/Translation/UI/TranslationTracerTimer.cs:64`
 
 Declarado en `godot/Game/Translation/UI/WordSlot.cs:19` · sistema [[translation]]
 
-Se lanza en: `godot/Game/Translation/UI/WordSlot.cs:41`
+Se lanza en: `godot/Game/Translation/UI/WordSlot.cs:42`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -365,11 +365,11 @@ Se lanza en: `godot/Game/Translation/UI/WordSlot.cs:41`
 
 Declarado en `godot/Game/Translation/UI/WordTile.cs:25` · sistema [[translation]]
 
-Se lanza en: `godot/Game/Translation/UI/WordTile.cs:104`
+Se lanza en: `godot/Game/Translation/UI/WordTile.Drag.cs:81`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| ReconstructionTileBoard | `OnTileTapped` | `godot/Game/Reconstruction/UI/ReconstructionTileBoard.cs:39` | `godot/Game/Reconstruction/UI/ReconstructionTileBoard.cs:68` | ok |
+| ReconstructionTileBoard | `OnTileTapped` | `godot/Game/Reconstruction/UI/ReconstructionTileBoard.cs:42` | `godot/Game/Reconstruction/UI/ReconstructionTileBoard.cs:71` | ok |
 | TranslationPuzzleBoard | `OnTileTapped` | `godot/Game/Translation/UI/TranslationPuzzleBoard.cs:109` | `godot/Game/Translation/UI/TranslationPuzzleBoard.cs:39` | ok |
 
 ## Señales del motor conectadas desde código
@@ -456,9 +456,9 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Pressed` | Button | TranslationGameUI | `OnRetry` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:33` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:43` | ok |
 | `Pressed` | Button | TranslationGameUI | `Close` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:34` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:44` | ok |
 | `Pressed` | Button | TranslationGameUI | `Close` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:35` | `godot/Game/Translation/UI/TranslationGameUI.Wiring.cs:45` | ok |
-| `MouseEntered` | ColorRect | WordTile | `OnPointerEnter` | `godot/Game/Translation/UI/WordTile.cs:52` | `godot/Game/Translation/UI/WordTile.cs:59` | ok |
-| `MouseExited` | ColorRect | WordTile | `OnPointerExit` | `godot/Game/Translation/UI/WordTile.cs:53` | `godot/Game/Translation/UI/WordTile.cs:60` | ok |
-| `Resized` | ColorRect | WordTile | `FitFont` | `godot/Game/Translation/UI/WordTile.cs:54` | `godot/Game/Translation/UI/WordTile.cs:61` | ok |
+| `MouseEntered` | ColorRect | WordTile | `OnPointerEnter` | `godot/Game/Translation/UI/WordTile.cs:59` | `godot/Game/Translation/UI/WordTile.cs:66` | ok |
+| `MouseExited` | ColorRect | WordTile | `OnPointerExit` | `godot/Game/Translation/UI/WordTile.cs:60` | `godot/Game/Translation/UI/WordTile.cs:67` | ok |
+| `Resized` | ColorRect | WordTile | `FitFont` | `godot/Game/Translation/UI/WordTile.cs:61` | `godot/Game/Translation/UI/WordTile.cs:68` | ok |
 
 ## Conexiones hechas en el editor
 

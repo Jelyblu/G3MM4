@@ -9,6 +9,8 @@ namespace G3MM4.Translation
         Ignored,
         /// <summary>Empty slots left: no attempt is spent.</summary>
         Incomplete,
+        /// <summary>The same wrong answer as the last check (a double press): no attempt is spent.</summary>
+        Unchanged,
         Decoded,
         /// <summary>Wrong, with attempts left: the round goes on with a hint.</summary>
         Hint,
@@ -39,6 +41,9 @@ namespace G3MM4.Translation
 
         public static TranslationDecoderCheck Incomplete(int missing) =>
             new(TranslationCheckOutcome.Incomplete) { MissingSlots = missing };
+
+        public static TranslationDecoderCheck Unchanged(int attemptsLeft) =>
+            new(TranslationCheckOutcome.Unchanged) { AttemptsLeft = attemptsLeft };
 
         public static TranslationDecoderCheck Decoded(bool[] matches) =>
             new(TranslationCheckOutcome.Decoded) { Matches = matches };

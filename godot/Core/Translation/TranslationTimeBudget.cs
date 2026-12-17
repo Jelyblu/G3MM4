@@ -25,7 +25,11 @@ namespace G3MM4.Translation
         public float MediumMultiplier { get; set; } = 1f;
         public float HardMultiplier { get; set; } = 0.8f;
         public float MinSeconds { get; set; } = 45f;
-        public float MaxSeconds { get; set; } = 240f;
+        /// <summary>
+        /// Only a guard against absurd puzzles: the longest signal the decoder takes (500 characters,
+        /// about 85 words, like the Case02/03 briefings) needs about 590 s on Medium.
+        /// </summary>
+        public float MaxSeconds { get; set; } = 600f;
 
         public float SecondsFor(TranslationPuzzle puzzle, TranslationDifficulty difficulty)
         {

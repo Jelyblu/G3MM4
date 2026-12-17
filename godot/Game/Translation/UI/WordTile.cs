@@ -21,10 +21,16 @@ namespace G3MM4.Game.Translation.UI
         /// <summary>Group of the drag preview holder, so world-text scans skip the floating copy.</summary>
         public const string DragPreviewGroup = "word_tile_drag_preview";
 
-        /// <summary>Raised (deferred, so it may move the tile) when the tile is pressed and released without a drag.</summary>
+        /// <summary>Raised (deferred, so it may move the tile) on a tap: see WordTile.Drag.cs.</summary>
         public event Action<WordTile> Tapped;
 
         [Export] public StringName TapAction { get; set; } = "pointer_press";
+        /// <summary>
+        /// A press and release closer than this (canvas px) is a tap even if a drag started: a finger
+        /// jitters past Godot's drag threshold. 24 px on the 1920 px canvas is about 1.9 mm on a 6" phone,
+        /// a bit over Android's touch slop (8 dp, about 1.3 mm).
+        /// </summary>
+        [Export] public float TapSlop { get; set; } = 24f;
 
         [ExportGroup("UI References")]
         [Export] public ColorRect Bg { get; set; }
@@ -46,6 +52,7 @@ namespace G3MM4.Game.Translation.UI
         private bool _dragging;
         private bool _pressed;
         private bool _flagged;
+        private Node _dragOrigin;
 
         public override void _EnterTree()
         {
@@ -69,49 +76,6 @@ namespace G3MM4.Game.Translation.UI
             FitFont();
         }
 
-        // ── Drag and drop ───────────────────────────────────────────────
-
-        public override Variant _GetDragData(Vector2 atPosition)
-        {
-            if (_locked) return default;
-
-            // Flags 0: a plain copy of the visuals, without this script.
-            var preview = (Control)Duplicate(0);
-            preview.Modulate = new Color(1, 1, 1, DragAlpha);
-            preview.Size = Size;
-            // Match the tile as drawn: the decoder may shrink its board to fit a long signal.
-            Vector2 scale = GetGlobalTransform().Scale;
-            preview.Scale = scale;
-            preview.Position = -atPosition * scale;
-            var holder = new Control();
-            holder.AddToGroup(DragPreviewGroup);
-            holder.AddChild(preview);
-            SetDragPreview(holder);
-
-            _dragging = true;
-            _pressed = false;
-            Visible = false;
-            return this;
-        }
-
-        public override void _GuiInput(InputEvent e)
-        {
-            if (_locked || !e.IsAction(TapAction)) return;
-            if (e.IsPressed()) { _pressed = true; return; }
-            if (!_pressed || _dragging) return;
-            _pressed = false;
-            AcceptEvent();
-            Callable.From(() => { if (IsInstanceValid(this) && !_locked) Tapped?.Invoke(this); }).CallDeferred();
-        }
-
-        public override void _Notification(int what)
-        {
-            if (what != NotificationDragEnd || !_dragging) return;
-            _dragging = false;
-            // A drop on a zone already re-parented and showed the tile; anything else returns it home.
-            if (!Visible) ReturnToSaved();
-        }
-
         private void OnPointerEnter()
         {
             if (Bg != null && !_locked && !_flagged) Bg.Color = HoverBg;
@@ -119,7 +83,6 @@ namespace G3MM4.Game.Translation.UI
 
         private void OnPointerExit()
         {
-            _pressed = false;
             if (Bg != null && !_locked && !_flagged) Bg.Color = NormalBg;
         }
 

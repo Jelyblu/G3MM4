@@ -40,6 +40,8 @@ namespace G3MM4.Translation
 
         public int WrongAttempts { get; private set; }
 
+        private string[] _lastWrong;
+
         public int AttemptsLeft => Math.Max(0, Math.Max(1, MaxWrongAttempts) - WrongAttempts);
 
         public bool IsSolving => Phase == TranslationDecoderPhase.Solving;
@@ -82,6 +84,7 @@ namespace G3MM4.Translation
             }
             Puzzle = puzzle;
             WrongAttempts = 0;
+            _lastWrong = null;
             Phase = TranslationDecoderPhase.Solving;
             return true;
         }
@@ -105,6 +108,9 @@ namespace G3MM4.Translation
                 return TranslationDecoderCheck.Decoded(matches);
             }
 
+            if (SameAnswer(answer, _lastWrong)) return TranslationDecoderCheck.Unchanged(AttemptsLeft);
+            _lastWrong = new string[answer.Count];
+            for (int i = 0; i < answer.Count; i++) _lastWrong[i] = answer[i];
             WrongAttempts++;
             bool reordered = TranslationAnswerCheck.SameWords(answer, correct);
             if (AttemptsLeft == 0)
@@ -129,6 +135,7 @@ namespace G3MM4.Translation
         {
             Puzzle = null;
             WrongAttempts = 0;
+            _lastWrong = null;
             Phase = TranslationDecoderPhase.Idle;
         }
 
@@ -137,7 +144,16 @@ namespace G3MM4.Translation
         {
             if (!CanRetry) return false;
             WrongAttempts = 0;
+            _lastWrong = null;
             Phase = TranslationDecoderPhase.Solving;
+            return true;
+        }
+
+        private static bool SameAnswer(IReadOnlyList<string> a, string[] b)
+        {
+            if (b == null || a.Count != b.Length) return false;
+            for (int i = 0; i < b.Length; i++)
+                if (!string.Equals(a[i] ?? "", b[i] ?? "", StringComparison.OrdinalIgnoreCase)) return false;
             return true;
         }
 

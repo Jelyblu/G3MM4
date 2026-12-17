@@ -122,27 +122,41 @@ namespace G3MM4.Game.Translation.UI
             switch (check.Outcome)
             {
                 case TranslationCheckOutcome.Incomplete:
-                    _view.ShowIncomplete(check.MissingSlots);
+                    _view.ShowIncomplete(check.MissingSlots, _round.AttemptsLeft);
+                    return;
+                case TranslationCheckOutcome.Unchanged:
+                    _view.ShowUnchanged(check.AttemptsLeft);
                     return;
                 case TranslationCheckOutcome.Hint:
                     _board.ApplyHint(check, puzzle.correct_words);
-                    _view.ShowHint(check);
+                    // A reveal that completes the board is a win, as if DESCIFRAR had been pressed on it
+                    // (a right answer spends nothing): no solved board left under a running tracer.
+                    if (_board.IsSolved(puzzle.correct_words)) EndRound(_round.Check(_board.AnswerWords()));
+                    else _view.ShowHint(check);
                     return;
                 case TranslationCheckOutcome.Decoded:
                 case TranslationCheckOutcome.Failed:
-                    _tracer.Stop();
-                    _board.Interactive = false;
-                    _board.PaintFinal(check.Matches, puzzle.correct_words);
-                    _view.ShowResult(_round, check.RightWordsWrongOrder);
-                    PuzzleChecked?.Invoke(puzzle, _direction, check.Outcome == TranslationCheckOutcome.Decoded);
+                    EndRound(check);
                     return;
             }
         }
 
+        private void EndRound(TranslationDecoderCheck check)
+        {
+            var puzzle = _round.Puzzle;
+            _tracer.Stop();
+            _board.Interactive = false;
+            _board.PaintFinal(check.Matches, puzzle.correct_words);
+            _view.ShowResult(_round, check.RightWordsWrongOrder);
+            PuzzleChecked?.Invoke(puzzle, _direction, check.Outcome == TranslationCheckOutcome.Decoded);
+        }
+
+        // The board shows how far the player got, like a checked answer.
         private void OnTimeUp()
         {
             if (!_round.TimeUp()) return;
             _board.Interactive = false;
+            _board.PaintFinal(TranslationAnswerCheck.AnswerMatches(_board.AnswerWords(), _round.Puzzle.correct_words), _round.Puzzle.correct_words);
             _view.ShowResult(_round, false);
             PuzzleChecked?.Invoke(_round.Puzzle, _direction, false);
         }

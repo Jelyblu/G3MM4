@@ -82,7 +82,7 @@ namespace G3MM4.Game.Translation.UI
         [Export] public float MediumTimeMultiplier { get; set; } = 1f;
         [Export] public float HardTimeMultiplier { get; set; } = 0.8f;
         [Export] public float MinTimeSeconds { get; set; } = 45f;
-        [Export] public float MaxTimeSeconds { get; set; } = 240f;
+        [Export] public float MaxTimeSeconds { get; set; } = 600f;
 
         private TranslationTimeBudget TimeBudget() => new()
         {

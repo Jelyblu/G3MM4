@@ -20,7 +20,9 @@ namespace G3MM4.Tests
 
         private static void FailOut(TranslationDecoderRound round)
         {
-            for (int i = 0; i < 20 && round.IsSolving; i++) round.Check(Wrong);
+            // Each try differs: the same wrong answer twice spends nothing.
+            for (int i = 0; i < 20 && round.IsSolving; i++)
+                round.Check(i % 2 == 0 ? Wrong : new[] { "El", "temprano", "tarde.", "llega" });
         }
 
         private static TranslationDecoderRound Solving(TranslationPuzzle puzzle = null)

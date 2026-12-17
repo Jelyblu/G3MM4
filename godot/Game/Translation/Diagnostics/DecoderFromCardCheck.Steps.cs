@@ -146,16 +146,7 @@ namespace G3MM4.Game.Translation.Diagnostics
         private async Task EscapeOrder()
         {
             Reconstruction.Open(GD.Load<ReconstructionPuzzle>("res://Data/Reconstruction/Tutorial_BrokenWindow.tres"));
-            Card.Root.Visible = false; // the card sits above the reconstruction and would take the clicks
-            await Frames(3);
-            var reconTile = Reconstruction.BankZone.GetTiles()[0];
-            await Click(reconTile);
-            await Frames(2);
-            bool toAnswer = reconTile.GetParent() == Reconstruction.AnswerZone;
-            await Click(reconTile);
-            await Frames(2);
-            Check(toAnswer && reconTile.GetParent() == Reconstruction.BankZone, "the reconstruction's tiles move between bank and answer with a tap too");
-            Card.Root.Visible = true;
+            await ReconstructionTilesMove();
             if (!await OpenFromCard()) return;
             var escape = new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = true };
             GetViewport().PushInput(escape, true);

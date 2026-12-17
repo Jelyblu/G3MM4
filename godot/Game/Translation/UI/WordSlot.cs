@@ -38,7 +38,8 @@ namespace G3MM4.Game.Translation.UI
 
         public override void _DropData(Vector2 atPosition, Variant data)
         {
-            if (data.AsGodotObject() is WordTile tile && IsInstanceValid(tile)) TileDropped?.Invoke(this, tile);
+            if (data.AsGodotObject() is not WordTile tile || !IsInstanceValid(tile)) return;
+            TileDropped?.Invoke(this, tile);
         }
 
         public override void _Notification(int what)

@@ -31,6 +31,20 @@ namespace G3MM4.Tests
         }
 
         [Test]
+        public void LongSignals_StillScale()
+        {
+            var budget = new TranslationTimeBudget();
+            static TranslationPuzzle Words(int n) => new()
+            {
+                source_text = new string('a', n * 6),
+                correct_words = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Repeat("palabra", n)),
+                distractor_words = new[] { "a", "b", "c", "d" },
+            };
+            Assert.Greater(budget.SecondsFor(Words(40), TranslationDifficulty.Medium), budget.SecondsFor(Words(30), TranslationDifficulty.Medium));
+            Assert.Greater(budget.SecondsFor(Words(43), TranslationDifficulty.Easy), budget.SecondsFor(Words(43), TranslationDifficulty.Hard));
+        }
+
+        [Test]
         public void Difficulty_ScalesTheTime()
         {
             var budget = new TranslationTimeBudget();

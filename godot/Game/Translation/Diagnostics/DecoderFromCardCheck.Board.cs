@@ -64,6 +64,17 @@ namespace G3MM4.Game.Translation.Diagnostics
             await Frames(2);
             Check(first.GetParent() == slots[0], "a click (tap) on a bank tile fills the first free slot");
             first.AcceptDrop(Decoder.BankZone);
+            await Frames(2);
+
+            // A finger jitters: 15 px of wobble stays a tap (drag threshold 24), and so does a drag
+            // that wandered 30 px and came back near where it started.
+            await FingerTap(first, new Vector2(15, 0), new Vector2(15, 12));
+            await Frames(2);
+            Check(first.GetParent() == slots[0], "a tap with 15 px of jitter still places the tile");
+            await Frames(2);
+            await FingerTap(first, new Vector2(30, 0), new Vector2(10, 5));
+            await Frames(2);
+            Check(first.GetParent() == Decoder.BankZone, "a tap that drifted past the drag threshold and came back still returns the tile");
 
             int events = _checkedEvents;
             Decoder.CheckBtn.EmitSignal(BaseButton.SignalName.Pressed);
@@ -71,38 +82,48 @@ namespace G3MM4.Game.Translation.Diagnostics
             Check(Decoder.Phase == TranslationDecoderPhase.Solving && Decoder.StatusLabel.Text.StartsWith("Falta"),
                   $"DESCIFRAR with empty slots spends nothing and says what is missing ({Decoder.StatusLabel.Text})");
 
-            // A wrong answer: a distractor in the first slot and the first word in the second (one slot
-            // off, as Angi's «el»); without distractors, every word one slot off.
-            string[] wrong = puzzle.distractor_words?.Length > 0
-                ? words.Select((w, i) => i == 0 ? puzzle.distractor_words[0] : i == 1 ? words[0] : w).ToArray()
-                : words.Select((_, i) => words[(i + 1) % words.Length]).ToArray();
+            // Angi's case: a distractor in the first slot and the first word one slot late.
+            string distractor = puzzle.distractor_words?.FirstOrDefault(d => !words.Any(w => Same(w, d)));
+            if (distractor == null || Same(words[0], words[1])) return await FinishByHand(puzzle, events);
+            string[] wrong = words.Select((w, i) => i == 0 ? distractor : i == 1 ? words[0] : w).ToArray();
             for (int i = 0; i < words.Length; i++) BankTile(wrong[i])?.AcceptDrop(slots[i]);
             Decoder.CheckBtn.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(5);
             int locked = slots.Count(s => s.Locked);
             Check(Decoder.Phase == TranslationDecoderPhase.Solving && !Decoder.ResultPanel.Visible && _checkedEvents == events
-                  && (Decoder.HintLabel.Text.Contains("cuervo") || Decoder.HintLabel.Text.Contains("cristal")),
+                  && Decoder.HintLabel.Text.Contains("cuervo") && Decoder.HintLabel.Text.Contains("rojos"),
                   $"a wrong DESCIFRAR gives a hint and the round goes on ({Decoder.HintLabel.Text})");
-            Check(slots.All(s => s.Locked == (s.Tile?.IsLocked ?? false)) && slots.Where(s => !s.Locked).All(s => s.Tile != null && !s.Tile.IsLocked),
-                  $"right slots lock ({locked}), wrong tiles stay movable");
+            Check(locked == words.Length - 2 && !slots[0].Locked && !slots[1].Locked && !slots[0].Tile.IsLocked && !slots[1].Tile.IsLocked,
+                  $"right slots lock ({locked} of {words.Length}), the two wrong tiles stay movable");
             await Shot("decoder_hint.png");
 
             Decoder.CheckBtn.EmitSignal(BaseButton.SignalName.Pressed);
-            await Frames(5);
-            int lockedAfter = slots.Count(s => s.Locked);
-            Check(Decoder.Phase == TranslationDecoderPhase.Solving && lockedAfter == Math.Min(words.Length, locked + 1),
-                  $"the second wrong DESCIFRAR puts one more right word in place ({locked} → {lockedAfter} locked)");
-            await Shot("decoder_hint_reveal.png");
+            await Frames(3);
+            Check(Decoder.Phase == TranslationDecoderPhase.Solving && Decoder.StatusLabel.Text.StartsWith("Mueve") && Decoder.StatusLabel.Text.Contains("quedan 3"),
+                  $"DESCIFRAR again on the same board spends nothing ({Decoder.StatusLabel.Text})");
 
-            foreach (var slot in slots.Where(s => !s.Locked)) slot.Tile?.AcceptDrop(Decoder.BankZone);
-            for (int i = 0; i < words.Length; i++)
-                if (!slots[i].Locked) BankTile(words[i])?.AcceptDrop(slots[i]);
+            // The player fixes one slot with a drag (a swap); the crow's reveal fixes the other and wins.
+            await MouseDrag(slots[1].Tile, slots[0]);
+            Check(Same(slots[0].Word, words[0]) && Same(slots[1].Word, distractor), "dragging the late word onto the distractor swaps them");
             Decoder.CheckBtn.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(10);
-            Check(Decoder.Phase == TranslationDecoderPhase.Decoded && _checkedEvents == events + 1,
-                  "after the hints the right answer decodes, and only the end of the round is reported");
+            Check(Decoder.Phase == TranslationDecoderPhase.Decoded && Decoder.ResultPanel.Visible && _checkedEvents == events + 1
+                  && BankTile(distractor) != null,
+                  $"a reveal that completes the board ends the round decoded, the displaced tile back in the bank ({Decoder.Phase})");
+            await Shot("decoder_reveal_solves.png");
             return true;
         }
+
+        private async Task<bool> FinishByHand(TranslationPuzzle puzzle, int events)
+        {
+            Place(puzzle.correct_words);
+            Decoder.CheckBtn.EmitSignal(BaseButton.SignalName.Pressed);
+            await Frames(10);
+            Check(Decoder.Phase == TranslationDecoderPhase.Decoded && _checkedEvents == events + 1, "a puzzle without distractors decodes (hint steps skipped)");
+            return true;
+        }
+
+        private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
         private WordTile BankTile(string word) =>
             Decoder.BankZone.GetTiles().Find(t => string.Equals(t.Word, word, StringComparison.OrdinalIgnoreCase));

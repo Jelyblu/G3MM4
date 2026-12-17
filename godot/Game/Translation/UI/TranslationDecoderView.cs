@@ -17,8 +17,6 @@ namespace G3MM4.Game.Translation.UI
         private static readonly Color Body = new(0.9f, 0.91f, 0.96f);
         private static readonly Color Tip = new(0.45f, 0.9f, 1f, 0.8f);
 
-        private const string MoveTip = "Toca un fragmento para colocarlo o devolverlo al banco; arrástralo para cambiarlo de casilla.";
-
         private readonly TranslationGameUI _ui;
 
         public TranslationDecoderView(TranslationGameUI ui) => _ui = ui;
@@ -67,27 +65,25 @@ namespace G3MM4.Game.Translation.UI
             SetNewEnabled(true);
             SetSource(puzzle.source_text ?? "???");
             SetCaption(direction);
-            SetStatus(direction == TranslationDirection.SpanishToEnglish
-                ? "Arma la frase en inglés antes de que te rastreen"
-                : "Arma la traducción antes de que te rastreen", Body);
-            SetHint(MoveTip, Tip);
+            SetStatus((direction == TranslationDirection.SpanishToEnglish
+                ? "Arma la frase en inglés antes de que te rastreen · "
+                : "Arma la traducción antes de que te rastreen · ") + $"{_ui.MaxWrongAttempts} intentos", Body);
+            SetHint(TranslationDecoderTexts.MoveTip, Tip);
         }
 
         /// <summary>DESCIFRAR with empty slots: nothing was spent, say what is missing.</summary>
-        public void ShowIncomplete(int missing) =>
-            SetStatus(missing == 1 ? "Falta 1 fragmento por colocar" : $"Faltan {missing} fragmentos por colocar", TranslationLabels.Yellow);
+        public void ShowIncomplete(int missing, int attemptsLeft) =>
+            SetStatus(TranslationDecoderTexts.Missing(missing, attemptsLeft), TranslationLabels.Yellow);
+
+        /// <summary>DESCIFRAR again on the board just checked: nothing was spent.</summary>
+        public void ShowUnchanged(int attemptsLeft) =>
+            SetStatus(TranslationDecoderTexts.Unchanged(attemptsLeft), TranslationLabels.Yellow);
 
         /// <summary>A wrong DESCIFRAR with attempts left: what the board now shows and how many tries remain.</summary>
         public void ShowHint(TranslationDecoderCheck check)
         {
-            string marks = check.RightWordsWrongOrder
-                ? "Tus fragmentos son los correctos, pero el cristal dañado solo reconoce el orden de la señal original. Los verdes ya están en su sitio."
-                : "El cuervo fija en verde los fragmentos que encajan. Los rojos no van ahí: muévelos.";
-            string reveal = check.RevealIndex >= 0 ? " Además rescata un fragmento de la Lengua Ancestral y lo fija en su casilla." : "";
-            SetHint(marks + reveal, Gold);
-            SetStatus(check.AttemptsLeft == 1
-                ? "Descifrado incompleto · último intento antes de perder la señal"
-                : $"Descifrado incompleto · quedan {check.AttemptsLeft} intentos", TranslationLabels.Yellow);
+            SetHint(TranslationDecoderTexts.Hint(check), Gold);
+            SetStatus("Descifrado incompleto · " + TranslationDecoderTexts.Attempts(check.AttemptsLeft), TranslationLabels.Yellow);
         }
 
         public void SetStatus(string text, Color color) => TranslationLabels.Set(_ui.StatusLabel, text, color);
@@ -101,6 +97,7 @@ namespace G3MM4.Game.Translation.UI
         public void ShowResult(TranslationDecoderRound round, bool rightWordsWrongOrder)
         {
             SetCheckEnabled(false);
+            SetHint("", Tip);
             SetNewEnabled(true);
             string solution = round.Puzzle?.correct_words != null ? string.Join(" ", round.Puzzle.correct_words) : "";
             switch (round.Phase)
@@ -110,11 +107,8 @@ namespace G3MM4.Game.Translation.UI
                     SetStatus("Transmisión descifrada", Success);
                     break;
                 case TranslationDecoderPhase.WrongAnswer:
-                    // The check compares with one translation: a valid order of the right words is not called wrong.
-                    SetResult("SEÑAL PERDIDA", Failure, rightWordsWrongOrder
-                        ? $"Tu orden también puede valer en español, pero el cristal esperaba: {solution}"
-                        : $"Traducción correcta: {solution}", Body);
-                    SetStatus("El cristal no pudo fijar la señal", Failure);
+                    SetResult("SEÑAL PERDIDA", Failure, TranslationDecoderTexts.LostDetail(solution, rightWordsWrongOrder), Body);
+                    SetStatus(TranslationDecoderTexts.LostStatus, Failure);
                     break;
                 case TranslationDecoderPhase.TracedOut:
                     SetResult("RASTREO COMPLETADO", Failure,

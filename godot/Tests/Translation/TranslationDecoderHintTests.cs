@@ -45,7 +45,7 @@ namespace G3MM4.Tests
         {
             var round = Solving();
             round.Check(new[] { "Activa", "escudo", "el", "antes", "la", "asalto" });
-            var second = round.Check(new[] { "Activa", "escudo", "el", "antes", "la", "asalto" });
+            var second = round.Check(new[] { "Activa", "escudo", "la", "antes", "el", "asalto" });
             Assert.AreEqual(1, second.RevealIndex);
             var third = round.Check(new[] { "Activa", "el", "la", "antes", "escudo", "asalto" });
             Assert.AreEqual(2, third.RevealIndex, "slots already right are skipped");
@@ -57,7 +57,7 @@ namespace G3MM4.Tests
         {
             var round = Solving(maxWrong: 2);
             Assert.AreEqual(TranslationCheckOutcome.Hint, round.Check(new[] { "el", "Activa", "escudo", "antes", "del", "asalto" }).Outcome);
-            var last = round.Check(new[] { "el", "Activa", "escudo", "antes", "del", "asalto" });
+            var last = round.Check(new[] { "Activa", "el", "escudo", "antes", "la", "asalto" });
             Assert.AreEqual(TranslationCheckOutcome.Failed, last.Outcome);
             Assert.AreEqual(TranslationDecoderPhase.WrongAnswer, round.Phase);
             Assert.IsTrue(round.CanRetry);
@@ -87,6 +87,35 @@ namespace G3MM4.Tests
         {
             var round = Solving(maxWrong: 0);
             Assert.AreEqual(TranslationCheckOutcome.Failed, round.Check(new[] { "el", "Activa", "escudo", "antes", "del", "asalto" }).Outcome);
+        }
+
+        [Test]
+        public void TheSameWrongAnswerTwice_SpendsOneAttempt()
+        {
+            var round = Solving();
+            string[] wrong = { "Activa", "escudo", "el", "antes", "del", "asalto" };
+            round.Check(wrong);
+            var again = round.Check(new[] { "ACTIVA", "escudo", "el", "antes", "del", "asalto" });
+            Assert.AreEqual(TranslationCheckOutcome.Unchanged, again.Outcome);
+            Assert.AreEqual(1, round.WrongAttempts);
+            Assert.AreEqual(3, again.AttemptsLeft);
+        }
+
+        [Test]
+        public void RevealFromWrongAttempt_IsTunable()
+        {
+            var round = Solving();
+            round.RevealFromWrongAttempt = 1;
+            Assert.AreEqual(1, round.Check(new[] { "Activa", "escudo", "el", "antes", "del", "asalto" }).RevealIndex);
+        }
+
+        [Test]
+        public void AnAnswerShorterThanTheSlots_IsIncomplete()
+        {
+            var round = Solving();
+            var check = round.Check(new[] { "Activa", "el" });
+            Assert.AreEqual(TranslationCheckOutcome.Incomplete, check.Outcome);
+            Assert.AreEqual(4, check.MissingSlots);
         }
 
         [Test]

@@ -24,6 +24,9 @@ namespace G3MM4.Game.Reconstruction.UI
             _tileScene = tileScene;
         }
 
+        /// <summary>Off while a verdict shows or the round is over: a tap then moves nothing.</summary>
+        public bool Interactive { get; set; }
+
         public bool IsReady => _answerZone != null && _bankZone != null && _tileScene != null;
 
         public void Fill(IReadOnlyList<string> bankWords)
@@ -74,7 +77,7 @@ namespace G3MM4.Game.Reconstruction.UI
         // A tap moves the tile to the end of the other zone, for players without a precise drag (touch).
         private void OnTileTapped(WordTile tile)
         {
-            if (!GodotObject.IsInstanceValid(tile)) return;
+            if (!Interactive || !GodotObject.IsInstanceValid(tile)) return;
             tile.AcceptDrop(tile.GetParent() == _answerZone ? _bankZone : _answerZone);
         }
 
