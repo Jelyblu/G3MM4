@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using G3MM4.Game.Cases;
 using G3MM4.Lobby;
 using Godot;
+using G3MM4.Game.Shared;
 
 namespace G3MM4.Game.Lobby.UI
 {
@@ -93,7 +94,7 @@ namespace G3MM4.Game.Lobby.UI
         {
             if (CaseListContainer == null || CaseButtonScene == null || _controller.Registry == null) return;
 
-            foreach (var child in CaseListContainer.GetChildren()) child.QueueFree();
+            foreach (var child in NodeChildren.Of(CaseListContainer)) child.QueueFree();
             _spawned.Clear();
 
             foreach (var entry in _controller.Registry.Cases)

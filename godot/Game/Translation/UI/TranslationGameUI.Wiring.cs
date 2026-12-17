@@ -1,4 +1,5 @@
 using Godot;
+using G3MM4.Game.Shared;
 
 namespace G3MM4.Game.Translation.UI
 {
@@ -24,7 +25,7 @@ namespace G3MM4.Game.Translation.UI
         private void EnsureTextBinder()
         {
             TranslatableTextBinder binder = null;
-            foreach (Node child in GetChildren())
+            foreach (Node child in NodeChildren.Of(this))
                 if (child is TranslatableTextBinder b) binder = b;
             if (binder == null)
             {

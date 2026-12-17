@@ -92,9 +92,15 @@ namespace G3MM4.Game.Cases
                 CollideWithBodies = false,
                 CollisionMask = CollisionLayer,
             };
-            foreach (Dictionary hit in GetWorld2D().DirectSpaceState.IntersectPoint(query, 32))
-                if (hit["collider"].AsGodotObject() == this) return true;
-            return false;
+            // Disposed here: an undisposed result is released by a finalizer that can run after engine shutdown.
+            var hits = GetWorld2D().DirectSpaceState.IntersectPoint(query, 32);
+            using var native = (Godot.Collections.Array)hits;
+            bool found = false;
+            foreach (Dictionary hit in hits)
+            {
+                using (hit) found |= hit["collider"].AsGodotObject() == this;
+            }
+            return found;
         }
 
         public bool Scan()

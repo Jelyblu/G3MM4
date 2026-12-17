@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using G3MM4.Game.Shared;
 
 namespace G3MM4.Game.Translation.UI
 {
@@ -32,14 +33,14 @@ namespace G3MM4.Game.Translation.UI
         public List<WordTile> GetTiles()
         {
             var tiles = new List<WordTile>();
-            foreach (Node child in GetChildren())
+            foreach (Node child in NodeChildren.Of(this))
                 if (child is WordTile tile) tiles.Add(tile);
             return tiles;
         }
 
         public void Clear()
         {
-            foreach (Node child in GetChildren())
+            foreach (Node child in NodeChildren.Of(this))
             {
                 RemoveChild(child);
                 child.QueueFree();

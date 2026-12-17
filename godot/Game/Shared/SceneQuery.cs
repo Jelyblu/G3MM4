@@ -19,7 +19,7 @@ namespace G3MM4.Game.Shared
         {
             if (node == null) return null;
             if (node is T match) return match;
-            foreach (var child in node.GetChildren())
+            foreach (var child in NodeChildren.Of(node))
             {
                 var found = FindFirstUnder<T>(child);
                 if (found != null) return found;
@@ -37,7 +37,7 @@ namespace G3MM4.Game.Shared
         private static void Collect<T>(Node node, List<T> into) where T : class
         {
             if (node is T match) into.Add(match);
-            foreach (var child in node.GetChildren()) Collect(child, into);
+            foreach (var child in NodeChildren.Of(node)) Collect(child, into);
         }
     }
 }

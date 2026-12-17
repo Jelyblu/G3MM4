@@ -4,6 +4,7 @@ using System.Threading;
 using G3MM4.Inference;
 using G3MM4.Interrogation;
 using Godot;
+using G3MM4.Game.Shared;
 
 namespace G3MM4.Game.Interrogation.UI
 {
@@ -69,7 +70,7 @@ namespace G3MM4.Game.Interrogation.UI
         private void ShowWords(List<string> modelWords)
         {
             if (WordBankContainer == null || WordTileScene == null) return;
-            foreach (Node child in WordBankContainer.GetChildren())
+            foreach (Node child in NodeChildren.Of(WordBankContainer))
             {
                 WordBankContainer.RemoveChild(child);
                 child.QueueFree();

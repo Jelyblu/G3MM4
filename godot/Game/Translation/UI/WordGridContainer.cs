@@ -1,4 +1,5 @@
 using Godot;
+using G3MM4.Game.Shared;
 
 namespace G3MM4.Game.Translation.UI
 {
@@ -67,7 +68,7 @@ namespace G3MM4.Game.Translation.UI
         private int CountCells()
         {
             int count = 0;
-            foreach (Node child in GetChildren())
+            foreach (Node child in NodeChildren.Of(this))
                 if (child is Control c && c.Visible && !c.TopLevel) count++;
             return count;
         }
@@ -90,7 +91,7 @@ namespace G3MM4.Game.Translation.UI
                 _padding.Z + (Size.Y - _padding.Z - _padding.W - required.Y) * ((int)_childAlignment / 3) * 0.5f);
 
             int i = 0;
-            foreach (Node child in GetChildren())
+            foreach (Node child in NodeChildren.Of(this))
             {
                 if (child is not Control c || !c.Visible || c.TopLevel) continue;
                 var cell = new Vector2(i % columns, i / columns);

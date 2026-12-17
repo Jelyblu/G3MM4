@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using G3MM4.Game.Shared;
 
 namespace G3MM4.Game.Translation.UI
 {
@@ -33,7 +34,7 @@ namespace G3MM4.Game.Translation.UI
         public void RepairContentTree()
         {
             if (_layer == null) return;
-            foreach (Node child in _layer.GetChildren())
+            foreach (Node child in NodeChildren.Of(_layer))
                 ActivateBranch(child);
         }
 
@@ -52,7 +53,7 @@ namespace G3MM4.Game.Translation.UI
             // Tiles hide themselves while dragged and translate buttons while not hovered.
             if (node is WordTile || node is TranslatableTextButton) return;
             if (node is CanvasItem item && !item.Visible) item.Visible = true;
-            foreach (Node child in node.GetChildren())
+            foreach (Node child in NodeChildren.Of(node))
                 ActivateBranch(child);
         }
     }

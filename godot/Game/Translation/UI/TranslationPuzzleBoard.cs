@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using G3MM4.Translation;
 using Godot;
+using G3MM4.Game.Shared;
 
 namespace G3MM4.Game.Translation.UI
 {
@@ -47,7 +48,7 @@ namespace G3MM4.Game.Translation.UI
             if (_answerSlotsZone == null || _wordSlotScene == null || puzzle.correct_words == null)
                 return;
 
-            foreach (Node child in _answerSlotsZone.GetChildren())
+            foreach (Node child in NodeChildren.Of(_answerSlotsZone))
             {
                 _answerSlotsZone.RemoveChild(child);
                 child.QueueFree();
