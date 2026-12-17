@@ -112,7 +112,7 @@ Los tres se retiran al pasar a segundo plano y vuelven al regresar (`CallMarker`
 - **Hacia abajo** (qué usa): `System.Net.Http.HttpClient` (Ollama), `Engine.GetSingleton` de los plugins Android (LiteRT-LM, MediaPipe), `System.Text.Json` vía `LenientJson` (parsing).
 - **Terceros:**
   - Servidor **Ollama** local en `http://localhost:11434` con `gemma4:e2b` (PC y editor).
-  - **LiteRT-LM** `com.google.ai.edge.litertlm:litertlm-android:0.18.0`, empaquetado en el plugin `G3MM4LiteRtLm` (`godot/android/plugins/litertlm/`), que el export plugin `addons/g3mm4_android_llm` añade al APK (necesita Gradle build).
+  - **LiteRT-LM** `com.google.ai.edge.litertlm:litertlm-android:0.21.0` (la versión que ejecuta el teléfono la fija `PluginAarCheck.LiteRtLmDependency`; la exportación falla si `litertlm/build.gradle` compila contra otra), empaquetado en el plugin `G3MM4LiteRtLm` (`godot/android/plugins/litertlm/`), que el export plugin `addons/g3mm4_android_llm` añade al APK (necesita Gradle build).
   - Modelo `gemma-4-E2B-it.litertlm` en la carpeta externa de la app, `Models/` (se copia con `adb push`, no va en el APK). Ver [[android-device-test]].
   - **MediaPipe GenAI** (`tasks-genai` 0.10.24, plugin opcional `godot/android/plugins/mediapipe/`) solo si se compila su AAR y se marca `g3mm4/include_mediapipe` en el preset.
 

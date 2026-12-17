@@ -25,7 +25,8 @@ android {
 dependencies {
     // Provided by the Godot app at runtime; only compiled against here.
     compileOnly "org.godotengine:godot:${rootProject.ext.godotVersion}"
-    implementation 'com.google.ai.edge.litertlm:litertlm-android:0.18.0'
+    // Keep equal to PluginAarCheck.LiteRtLmDependency (addons/g3mm4_android_llm), which the APK ships.
+    implementation 'com.google.ai.edge.litertlm:litertlm-android:0.21.0'
 }
 
 // The protocol the Kotlin side speaks, read from LiteRtLmPlugin.kt so it cannot drift.

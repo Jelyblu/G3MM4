@@ -66,7 +66,7 @@ namespace G3MM4.Addons.AndroidLlm
         {
             string flavor = debug ? "debug" : "release";
             string liteRt = PluginAarCheck.AarPath(debug);
-            string problem = PluginAarCheck.Problem(debug);
+            string problem = PluginAarCheck.Problem(debug) ?? PluginAarCheck.RuntimeMismatch();
             if (problem != null)
             {
                 GD.PushError($"[G3MM4 Android LLM] Export stopped: {problem}");
@@ -79,10 +79,12 @@ namespace G3MM4.Addons.AndroidLlm
         }
 
         // A local AAR does not carry its Maven dependencies into the app, so they are listed here.
+        // This, not the AAR, decides the runtime the phone runs: PluginAarCheck keeps it equal to
+        // the one litertlm/build.gradle compiles against.
         public override string[] _GetAndroidDependencies(EditorExportPlatform platform, bool debug) =>
             IncludeMediaPipe
-                ? new[] { "com.google.ai.edge.litertlm:litertlm-android:0.18.0", "com.google.mediapipe:tasks-genai:0.10.24" }
-                : new[] { "com.google.ai.edge.litertlm:litertlm-android:0.18.0" };
+                ? new[] { PluginAarCheck.LiteRtLmDependency, "com.google.mediapipe:tasks-genai:0.10.24" }
+                : new[] { PluginAarCheck.LiteRtLmDependency };
     }
 }
 #endif

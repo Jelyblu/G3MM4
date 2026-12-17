@@ -84,6 +84,12 @@ En `~/.config/godot/editor_settings-4.8.tres` van `export/android/android_sdk_pa
 > **Arreglo:** el protocolo va en el nombre del AAR y la exportación falla si no coincide o si el AAR es más viejo que el Kotlin (probado: con el AAR viejo, `Export stopped` y exit 1). `OnDeviceSettings.BlockGpu` no apaga la GPU por errores del build («speaks protocol», plugin ausente), y al arrancar `ForgetBuildProblemBlock` quita una marca así que dejó un APK anterior, para que el teléfono vuelva a probar la GPU solo. Tests en `OnDeviceBuildProblemTests`.
 > **Verificado:** con `dexdump`, el APK nuevo trae `LiteRtLmPlugin.protocolVersion()` → `const/4 v0, #int 3`, y `shareText`. **Sin verificar:** la carga real en el teléfono con el AAR nuevo.
 
+> [!bug] LiteRT-LM 0.18.0 no abre el modelo de Gemma 4 actual (2026-12-17)
+> **Síntoma:** en el S24 Ultra, ya con el plugin de protocolo 3, la carga fallaba al crear el motor. GPU: «Failed to modify graph with delegate» (1,4 s). CPU: «external_weight_loader_litert.cc:639 Failed to open tflite_weights:tf_lite_embedder» (0,14 s). El archivo estaba entero.
+> **Causa raíz:** el `.litertlm` fijado (commit `ee5aff3c` del 14-dic-2026 en Hugging Face) pasó a guardar los pesos del embedder en secciones `TFLiteWeights` externas («Use the externalized weights to allow running the same model in Web»). Ese formato necesita el cargador de LiteRT-LM 0.19.1 o posterior (issue google-ai-edge/LiteRT-LM#4860, que cita la respuesta en #4183); el plugin compilaba y el APK llevaba la 0.18.0.
+> **Arreglo:** runtime 0.21.0 en `litertlm/build.gradle` y en el export plugin (`PluginAarCheck.LiteRtLmDependency`, que además hace fallar la exportación si los dos no coinciden). `EngineConfig` mantiene la misma firma (comprobado con `javap` en los dos AAR).
+> **Verificado:** reproducido en el PC con `litert-lm-api` y el mismo archivo (SHA-256 `3bbd6af6…`): 0.18.0 da los dos errores del teléfono (CPU y GPU/WebGPU); 0.21.0 carga en 0,3 s (CPU) y 4,0 s (GPU) y responde. El APK lleva el `liblitertlm_jni.so` de 0.21.0 (mismo SHA-256 que el AAR de Maven). **Sin verificar:** la carga en el teléfono (la GPU del Adreno 750 usa OpenCL, no WebGPU).
+
 **Comandos**, desde la raíz del repo:
 
 ```

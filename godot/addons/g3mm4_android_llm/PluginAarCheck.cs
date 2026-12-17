@@ -15,6 +15,24 @@ namespace G3MM4.Addons.AndroidLlm
     public static class PluginAarCheck
     {
         private const string SourceDir = "res://android/plugins/litertlm/src";
+        private const string GradleFile = "res://android/plugins/litertlm/build.gradle";
+
+        /// <summary>
+        /// The LiteRT-LM runtime the APK ships. 0.18.0 could not open gemma-4-E2B-it.litertlm after
+        /// its 2026-12-14 update (embedder weights in TFLiteWeights sections, "Failed to open
+        /// tflite_weights:tf_lite_embedder"); 0.21.0 loads it (reproduced on desktop with litert-lm-api).
+        /// </summary>
+        public const string LiteRtLmDependency = "com.google.ai.edge.litertlm:litertlm-android:0.21.0";
+
+        /// <summary>The plugin must compile against the same runtime the APK ships, or null if it does.</summary>
+        public static string RuntimeMismatch()
+        {
+            string gradle = ProjectSettings.GlobalizePath(GradleFile);
+            if (!File.Exists(gradle)) return null;
+            return File.ReadAllText(gradle).Contains($"'{LiteRtLmDependency}'")
+                ? null
+                : $"litertlm/build.gradle does not compile against {LiteRtLmDependency}, the runtime the APK ships. Make them equal and rebuild the AAR.";
+        }
 
         public static string AarPath(bool debug) =>
             $"{AndroidLlmExportPlugin.Bin}G3MM4LiteRtLm-p{AndroidLlmPluginClient.ProtocolVersion}-{(debug ? "debug" : "release")}.aar";
