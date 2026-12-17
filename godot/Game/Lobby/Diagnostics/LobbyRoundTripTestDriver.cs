@@ -164,51 +164,5 @@ namespace G3MM4.Game.Lobby.Diagnostics
             copy.WorldSceneName = sceneName;
             return copy;
         }
-
-        private bool Check(bool condition, string what)
-        {
-            GD.Print($"{Tag} {(condition ? "ok  " : "FAIL")} {what}");
-            return condition;
-        }
-
-        private T FindInScene<T>() where T : Node => FindAllInScene<T>().FirstOrDefault();
-
-        private T[] FindAllInScene<T>() where T : Node
-        {
-            var scene = GetTree().CurrentScene;
-            return scene == null ? Array.Empty<T>() : scene.FindChildren("*", "", true, false).OfType<T>().ToArray();
-        }
-
-        private async Task Shot(string name)
-        {
-            string dir = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shots-dir="))?.Substring(12);
-            if (dir == null) return;
-            await Frames(3);
-            GetViewport().GetTexture().GetImage().SavePng(Path.Combine(dir, name));
-        }
-
-        private async Task StopAudioAndSettle()
-        {
-            // Quitting while an mp3 plays leaks its playback at exit; stop the music and let the mixer drop it.
-            foreach (var player in GetTree().Root.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
-                player.Stop();
-            await Frames(10);
-        }
-
-        private async Task Frames(int count)
-        {
-            for (int i = 0; i < count; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        }
-
-        private async Task<bool> WaitUntil(Func<bool> condition)
-        {
-            ulong deadline = Time.GetTicksMsec() + (ulong)(TimeoutSeconds * 1000f);
-            while (!condition())
-            {
-                if (Time.GetTicksMsec() > deadline) { GD.PrintErr($"{Tag} timed out"); return false; }
-                await Frames(1);
-            }
-            return true;
-        }
     }
 }

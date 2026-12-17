@@ -91,11 +91,11 @@ godot/
 
 - **Content is data.** New content is a new `.tres` of a `[GlobalClass]` Resource, not a new `if`/`switch` branch. Designer-tunable values are `[Export]` properties.
 - **UI is real nodes in `.tscn` scenes** with descriptive names a non-programmer can find and edit. Never build UI from code at runtime; dynamic lists instance a template scene.
-- **About 200 lines max per new script.** Split by responsibility (`partial` files: `.Exports.cs`, `.Wiring.cs`).
+- **About 200 lines max per script.** Split by responsibility (`partial` files: `.Exports.cs`, `.Wiring.cs`, `.View.cs`). Check after every edit that grows a file: `find godot/Game godot/Core -name '*.cs' | xargs wc -l | sort -rn | head`.
 - **Comments explain *why* only.** No development logging; `GD.PushError`/`GD.PushWarning` are for real failure paths.
 - **Input through `InputMap` actions** in `_UnhandledInput`/`_GuiInput`, never polling raw keys. A panel that must block world clicks needs `mouse_filter = Stop`.
 - **Scene safety.** Never open or save scenes or resources as a courtesy, only when the task requires it. An editor save rewrites the whole `.tscn`.
-- **Update docs in the same turn.** Changing a documented system means updating its `documentacion/Systems/<system>.md`; new systems start from `documentacion/_templates/system.md`. Non-trivial bugs get a `> [!bug]` post-mortem covering root cause, fix, and what was and wasn't verified.
+- **Update docs in the same turn.** Changing a documented system means updating its `documentacion/Systems/<system>.md`; new systems start from `documentacion/_templates/system.md`. Link related docs with `[[doc-name]]` wikilinks so the folder reads as a graph in Obsidian, not a flat list. Non-trivial bugs get a `> [!bug]` post-mortem covering root cause, fix, and what was and wasn't verified.
 - **Say what was verified.** Tests, build, headless runs, flow tests, screenshots; and what was not (Android, touch).
 - **Language split (GDD §3).**
   - G3MM4's internal UI is Spanish: menus, inventory, system logs, thoughts, detective comms.
