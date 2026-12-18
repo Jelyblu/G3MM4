@@ -88,6 +88,7 @@ namespace G3MM4.Game.Cases.Diagnostics
             bool forced = OS.GetCmdlineUserArgs().Contains("--force-interrogation");
             for (int turn = 0; !forced && turn < Math.Min(MaxAegisTurns, AegisLines.Length) && !ui.HasResult; turn++)
                 if (!await SendLine(ui, AegisLines[turn])) return false;
+            if (!forced) await CheckBubbleVoices(ui, "Aegis-7");
 
             if (ui.HasSuccessfulResult)
             {
@@ -138,6 +139,7 @@ namespace G3MM4.Game.Cases.Diagnostics
             await Frames(10);
             if (!Check(ui.IsInterrogationVisible && ui.NpcProfile.NpcId == "eidolon_404", "the Eidolon-404 session opens")) return false;
             if (!await SendLine(ui, "Eidolon, what happened to Vesper in this room?")) return false;
+            await CheckBubbleVoices(ui, "Eidolon-404");
             await Shot("room404_eidolon.png");
             if (!Check(ui.CanExit, "one answer lets G3MM4 leave the session")) return false;
             ui.StopButton.EmitSignal(BaseButton.SignalName.Pressed);

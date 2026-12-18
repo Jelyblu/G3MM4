@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using G3MM4.Game.Speech.Data;
+using G3MM4.Game.Translation.UI;
 using G3MM4.Game.Shared.UI;
 using Godot;
 
@@ -33,8 +36,14 @@ namespace G3MM4.Game.Interrogation.UI
 
         public IReadOnlyList<ChatBubble> Bubbles => _bubbles;
 
-        /// <summary>Add a bubble in the given role; returns the instance or null if not configured.</summary>
-        public ChatBubble Add(ChatBubble.Role role, string text)
+        /// <summary>Who speaks a bubble of each role, so «Escuchar» reads it in that voice; null or a null answer is the default voice.</summary>
+        public Func<ChatBubble.Role, VoiceProfile> VoiceOf { get; set; }
+
+        /// <summary>
+        /// Add a bubble in the given role; returns the instance or null if not configured.
+        /// <paramref name="playerLanguage"/>: G3MM4's internal Spanish line, so no «Traducir» or «Escuchar» (GDD §3).
+        /// </summary>
+        public ChatBubble Add(ChatBubble.Role role, string text, bool playerLanguage = false)
         {
             if (_bubbleScene == null || _content == null || !GodotObject.IsInstanceValid(_content))
             {
@@ -43,9 +52,10 @@ namespace G3MM4.Game.Interrogation.UI
             }
 
             var bubble = _bubbleScene.Instantiate<ChatBubble>();
+            if (playerLanguage) bubble.AddToGroup(TranslatableTextBinder.PlayerLanguageGroup);
             _content.AddChild(bubble);
             bubble.Visible = true;
-            bubble.Setup(role, text);
+            bubble.Setup(role, text, playerLanguage ? null : VoiceOf?.Invoke(role));
             _bubbles.Add(bubble);
 
             _scrollPending = true;

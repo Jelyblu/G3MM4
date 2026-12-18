@@ -1,3 +1,5 @@
+using G3MM4.Game.Speech;
+using G3MM4.Game.Speech.Data;
 using Godot;
 
 namespace G3MM4.Game.Interrogation.UI
@@ -28,13 +30,17 @@ namespace G3MM4.Game.Interrogation.UI
         [Export] public Color NpcRole { get; set; } = new Color(0.5f, 0.5f, 0.6f, 0.6f);
         [Export] public Color GrammarRole { get; set; } = new Color(1f, 0.7f, 0.2f, 0.6f);
 
+        public Role CurrentRole { get; private set; }
+
         /// <summary>The current text content of this bubble.</summary>
         public string Text => Label != null ? Label.Text : "";
 
-        /// <summary>Initializes the bubble with a role and message text.</summary>
-        public void Setup(Role role, string text)
+        /// <summary>Initializes the bubble with a role, message text and the voice that reads it aloud (null: the default).</summary>
+        public void Setup(Role role, string text, VoiceProfile voice = null)
         {
+            CurrentRole = role;
             if (Label != null) Label.Text = text;
+            SpeakerVoice.Set(Label, voice);
 
             switch (role)
             {

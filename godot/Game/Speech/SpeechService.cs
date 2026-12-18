@@ -1,3 +1,4 @@
+using G3MM4.Game.Speech.Data;
 using G3MM4.Speech;
 using Godot;
 
@@ -76,8 +77,12 @@ namespace G3MM4.Game.Speech
         /// <summary>The utterance speaking now, 0 when silent.</summary>
         public int CurrentUtterance => _controller?.CurrentUtterance ?? 0;
 
-        /// <summary>Speaks <paramref name="text"/>, replacing whatever was speaking. Its utterance id, or 0 if nothing was said.</summary>
-        public int Speak(string text) => IsAvailable && _controller.Speak(text) ? _controller.CurrentUtterance : 0;
+        /// <summary>
+        /// Speaks <paramref name="text"/> in <paramref name="voice"/> (null: the default voice), replacing
+        /// whatever was speaking. Its utterance id, or 0 if nothing was said.
+        /// </summary>
+        public int Speak(string text, VoiceProfile voice = null) =>
+            IsAvailable && _controller.Speak(text, VoiceProfile.StyleOf(voice)) ? _controller.CurrentUtterance : 0;
 
         public void Stop() => _controller?.Stop();
 

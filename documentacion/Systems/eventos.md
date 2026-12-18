@@ -43,7 +43,7 @@ Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree
 
 ## Avisos
 
-- **emisor sin resolver**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
+- **emisor sin resolver**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:34` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
 - **emisor sin resolver**: KeyboardAvoider → `OnScreenKeyboard.Changed` en `godot/Game/Shared/UI/KeyboardAvoider.cs:28` — revisado: evento estático de la clase `OnScreenKeyboard`; el `-=` está en `_ExitTree`
 - **lambda**: ButtonClickAudioBus → `(expr).Timeout` en `godot/Game/Shared/UI/ButtonClickAudioBus.cs:67` — revisado: `SceneTreeTimer` de un solo uso: el motor lo libera después de emitir
 - **lambda**: CaseDebugPanel → `button.Pressed` en `godot/Game/Cases/UI/CaseDebugPanel.Rows.cs:31` — revisado: botón de una fila que el panel instancia y libera al redibujar
@@ -56,7 +56,7 @@ Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationSucceeded` en `godot/Game/Cases/UI/Room404EntranceButton.cs:83` — revisado: `_subscribedUi` guarda la UI suscrita
 - **sin -=**: AndroidSetupChecker → `dialog.Canceled` en `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:26` — revisado: el diálogo se libera a sí mismo con ese manejador
 - **sin -=**: AndroidSetupChecker → `dialog.Confirmed` en `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:25` — revisado: el diálogo se libera a sí mismo con ese manejador
-- **sin -=**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
+- **sin -=**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:34` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
 
 ## Eventos del proyecto
 
@@ -211,23 +211,23 @@ Se lanza en: `godot/Game/Interrogation/UI/HelpTokenTile.cs:87`
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
 | InterrogationAssistController | `AppendWord` | `godot/Game/Interrogation/UI/InterrogationAssistController.Fetch.cs:96` | — | propio |
-| InterrogationGameUI | `OnTokenInsert` | `godot/Game/Interrogation/UI/InterrogationGameUI.Wiring.cs:40` | — | propio |
+| InterrogationGameUI | `OnTokenInsert` | `godot/Game/Interrogation/UI/InterrogationGameUI.Wiring.cs:41` | — | propio |
 
 ### `ITextToSpeech.UtteranceEnded`
 
-Declarado en `godot/Core/Speech/ITextToSpeech.cs:21` · sistema —
+Declarado en `godot/Core/Speech/ITextToSpeech.cs:22` · sistema —
 
 Se lanza en: **ningún sitio**
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| SpeechController | `OnUtteranceEnded` | `godot/Core/Speech/SpeechController.cs:20` | `godot/Core/Speech/SpeechController.cs:85` | ok |
+| SpeechController | `OnUtteranceEnded` | `godot/Core/Speech/SpeechController.cs:22` | `godot/Core/Speech/SpeechController.cs:92` | ok |
 
 ### `InterrogationGameUI.EncounterStarted`
 
-Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:70` · sistema [[interrogation]]
+Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:75` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.cs:158`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.cs:159`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -235,7 +235,7 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.cs:158`
 
 ### `InterrogationGameUI.InterrogationClosed`
 
-Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:68` · sistema [[interrogation]]
+Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:73` · sistema [[interrogation]]
 
 Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Controls.cs:45`
 
@@ -246,9 +246,9 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Controls.cs:45`
 
 ### `InterrogationGameUI.InterrogationFailed`
 
-Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:67` · sistema [[interrogation]]
+Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:72` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:189`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:190`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -256,9 +256,9 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:189`
 
 ### `InterrogationGameUI.InterrogationSucceeded`
 
-Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:66` · sistema [[interrogation]]
+Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:71` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:188`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:189`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -267,9 +267,9 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:188`
 
 ### `InterrogationGameUI.TurnFinished`
 
-Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:72` · sistema [[interrogation]]
+Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:77` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:78`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:79`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -402,23 +402,23 @@ Se lanza en: `godot/Game/Lobby/UI/ShardLoadoutRow.cs:31`
 
 ### `SpeechController.Changed`
 
-Declarado en `godot/Core/Speech/SpeechController.cs:40` · sistema —
+Declarado en `godot/Core/Speech/SpeechController.cs:42` · sistema —
 
-Se lanza en: `godot/Core/Speech/SpeechController.cs:48`, `godot/Core/Speech/SpeechController.cs:72`, `godot/Core/Speech/SpeechController.cs:82`, `godot/Core/Speech/SpeechController.cs:92`
+Se lanza en: `godot/Core/Speech/SpeechController.cs:51`, `godot/Core/Speech/SpeechController.cs:79`, `godot/Core/Speech/SpeechController.cs:89`, `godot/Core/Speech/SpeechController.cs:99`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| SpeechService | `OnControllerChanged` | `godot/Game/Speech/SpeechService.cs:140` | `godot/Game/Speech/SpeechService.cs:148` | ok |
+| SpeechService | `OnControllerChanged` | `godot/Game/Speech/SpeechService.cs:145` | `godot/Game/Speech/SpeechService.cs:153` | ok |
 
 ### `SpeechService.Changed`
 
-Declarado en `godot/Game/Speech/SpeechService.cs:66` · sistema —
+Declarado en `godot/Game/Speech/SpeechService.cs:67` · sistema —
 
-Se lanza en: `godot/Game/Speech/SpeechService.cs:32`, `godot/Game/Speech/SpeechService.cs:155`
+Se lanza en: `godot/Game/Speech/SpeechService.cs:33`, `godot/Game/Speech/SpeechService.cs:160`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| SpeakTextButton | `Refresh` | `godot/Game/Speech/UI/SpeakTextButton.cs:54` | `godot/Game/Speech/UI/SpeakTextButton.cs:72` | ok |
+| SpeakTextButton | `Refresh` | `godot/Game/Speech/UI/SpeakTextButton.cs:57` | `godot/Game/Speech/UI/SpeakTextButton.cs:75` | ok |
 
 ### `TranslationGameUI.PuzzleChecked`
 
@@ -466,7 +466,7 @@ Se lanza en: `godot/Game/Translation/UI/WordTile.Drag.cs:81`
 
 | Señal | Emisor | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|---|---|
-| `Changed` | ? | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` | — | sin -= |
+| `Changed` | ? | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:34` | — | sin -= |
 | `Changed` | ? | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:28` | `godot/Game/Shared/UI/KeyboardAvoider.cs:39` | ok |
 
 ## Señales del motor conectadas desde código
@@ -479,7 +479,7 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Pressed` | Button | CaseDebugPanel | `StartCase` | `godot/Game/Cases/UI/CaseDebugPanel.cs:49` | `godot/Game/Cases/UI/CaseDebugPanel.cs:62` | ok |
 | `Pressed` | Button | CaseDebugPanel | `CompleteObjective` | `godot/Game/Cases/UI/CaseDebugPanel.cs:50` | `godot/Game/Cases/UI/CaseDebugPanel.cs:64` | ok |
 | `Pressed` | BaseButton | CaseDecisionButton | `Pick` | `godot/Game/Cases/UI/CaseDecisionButton.cs:23` | `godot/Game/Cases/UI/CaseDecisionButton.cs:33` | ok |
-| `Pressed` | BaseButton | CaseInterestInspectionUI | `Hide` | `godot/Game/Cases/UI/CaseInterestInspectionUI.cs:49` | `godot/Game/Cases/UI/CaseInterestInspectionUI.cs:64` | ok |
+| `Pressed` | BaseButton | CaseInterestInspectionUI | `Hide` | `godot/Game/Cases/UI/CaseInterestInspectionUI.cs:57` | `godot/Game/Cases/UI/CaseInterestInspectionUI.cs:73` | ok |
 | `Pressed` | BaseButton | CaseReturnToLobbyButton | `ReturnToLobby` | `godot/Game/Cases/UI/CaseReturnToLobbyButton.cs:19` | `godot/Game/Cases/UI/CaseReturnToLobbyButton.cs:24` | ok |
 | `Pressed` | BaseButton | Room404EntranceButton | `LoadRoom404` | `godot/Game/Cases/UI/Room404EntranceButton.cs:42` | `godot/Game/Cases/UI/Room404EntranceButton.cs:54` | ok |
 | `Pressed` | BaseButton | Room404SceneController | `ReturnToInvestigation` | `godot/Game/Cases/UI/Room404SceneController.cs:53` | `godot/Game/Cases/UI/Room404SceneController.cs:71` | ok |
@@ -550,11 +550,11 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `VisibilityChanged` | Control | UIKenBurns | `Restart` | `godot/Game/Shared/UI/UIKenBurns.cs:31` | `godot/Game/Shared/UI/UIKenBurns.cs:52` | ok |
 | `ItemRectChanged` | Control | UIKenBurns | `OnLayoutChanged` | `godot/Game/Shared/UI/UIKenBurns.cs:32` | `godot/Game/Shared/UI/UIKenBurns.cs:53` | ok |
 | `SortChildren` | Container | UIKenBurns | `OnParentSorted` | `godot/Game/Shared/UI/UIKenBurns.cs:35` | `godot/Game/Shared/UI/UIKenBurns.cs:55` | ok |
-| `Pressed` | Button | SpeakTextButton | `OnPressed` | `godot/Game/Speech/UI/SpeakTextButton.cs:52` | `godot/Game/Speech/UI/SpeakTextButton.cs:68` | ok |
-| `MouseExited` | Button | SpeakTextButton | `OnPointerExit` | `godot/Game/Speech/UI/SpeakTextButton.cs:53` | `godot/Game/Speech/UI/SpeakTextButton.cs:69` | ok |
-| `VisibilityChanged` | Control | SpeakTextButton | `OnSourceVisibilityChanged` | `godot/Game/Speech/UI/SpeakTextButton.cs:55` | `godot/Game/Speech/UI/SpeakTextButton.cs:76` | ok |
-| `MouseEntered` | Control | SpeakTextButton | `OnPointerEnter` | `godot/Game/Speech/UI/SpeakTextButton.cs:60` | `godot/Game/Speech/UI/SpeakTextButton.cs:79` | ok |
-| `MouseExited` | Control | SpeakTextButton | `OnPointerExit` | `godot/Game/Speech/UI/SpeakTextButton.cs:61` | `godot/Game/Speech/UI/SpeakTextButton.cs:80` | ok |
+| `Pressed` | Button | SpeakTextButton | `OnPressed` | `godot/Game/Speech/UI/SpeakTextButton.cs:55` | `godot/Game/Speech/UI/SpeakTextButton.cs:71` | ok |
+| `MouseExited` | Button | SpeakTextButton | `OnPointerExit` | `godot/Game/Speech/UI/SpeakTextButton.cs:56` | `godot/Game/Speech/UI/SpeakTextButton.cs:72` | ok |
+| `VisibilityChanged` | Control | SpeakTextButton | `OnSourceVisibilityChanged` | `godot/Game/Speech/UI/SpeakTextButton.cs:58` | `godot/Game/Speech/UI/SpeakTextButton.cs:79` | ok |
+| `MouseEntered` | Control | SpeakTextButton | `OnPointerEnter` | `godot/Game/Speech/UI/SpeakTextButton.cs:63` | `godot/Game/Speech/UI/SpeakTextButton.cs:82` | ok |
+| `MouseExited` | Control | SpeakTextButton | `OnPointerExit` | `godot/Game/Speech/UI/SpeakTextButton.cs:64` | `godot/Game/Speech/UI/SpeakTextButton.cs:83` | ok |
 | `Resized` | Control | DecoderLayoutFrame | `Refit` | `godot/Game/Translation/UI/DecoderLayoutFrame.cs:28` | `godot/Game/Translation/UI/DecoderLayoutFrame.cs:36` | ok |
 | `MinimumSizeChanged` | BoxContainer | DecoderLayoutFrame | `QueueShrink` | `godot/Game/Translation/UI/DecoderLayoutFrame.cs:29` | `godot/Game/Translation/UI/DecoderLayoutFrame.cs:37` | ok |
 | `Pressed` | Button | TranslatableTextButton | `OnTranslateClicked` | `godot/Game/Translation/UI/TranslatableTextButton.cs:33` | `godot/Game/Translation/UI/TranslatableTextButton.cs:46` | ok |

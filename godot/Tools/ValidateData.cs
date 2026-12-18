@@ -20,6 +20,8 @@ namespace G3MM4.Tools
         private static readonly HashSet<string> OptionalReferences = new()
         {
             "Portrait", "CoverArt", "SystemPromptAsset", "ReconstructionPuzzle",
+            // An NPC without its own voice speaks with the default one (speech.md).
+            "Voice",
         };
 
         private static readonly Regex ExtPath = new("^\\[ext_resource type=\"[^\"]+\" path=\"([^\"]+)\"", RegexOptions.Multiline);

@@ -2,6 +2,7 @@ using G3MM4.Game.Cases;
 using G3MM4.Game.Inference;
 using Godot;
 using G3MM4.Game.Shared;
+using G3MM4.Game.Speech.Data;
 
 namespace G3MM4.Game.Interrogation.UI
 {
@@ -49,11 +50,11 @@ namespace G3MM4.Game.Interrogation.UI
             ActivateInputField();
         }
 
-        private void ReportSendBlocked(string message)
+        private void ReportSendBlocked(string message, bool playerLanguage = false)
         {
             GD.PushWarning($"[InterrogationGameUI] {message}");
             _statusPresenter.SetStatusText(message);
-            _chatView?.Add(ChatBubble.Role.Grammar, message);
+            _chatView?.Add(ChatBubble.Role.Grammar, message, playerLanguage);
             ActivateInputField();
         }
 
@@ -76,6 +77,10 @@ namespace G3MM4.Game.Interrogation.UI
         {
             CaseController = CaseController.Resolve(this, CaseController);
         }
+
+        // Grammar bubbles are G3MM4's language module talking, so they share her voice.
+        private VoiceProfile VoiceFor(ChatBubble.Role role) =>
+            role == ChatBubble.Role.Npc ? NpcProfile?.Voice : PlayerVoice;
 
         private void LogMissingSetupReferences()
         {

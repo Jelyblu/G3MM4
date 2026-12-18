@@ -25,11 +25,12 @@ namespace G3MM4.Game.Interrogation.UI
 
             if (!ValidateEngineCanRespond(out string blockedReason))
             {
-                ReportSendBlocked(blockedReason);
+                // The on-device model's waiting line is the Spanish one of ModelLoadStatus.
+                ReportSendBlocked(blockedReason, playerLanguage: blockedReason == ModelWait.Caption(this));
                 RefreshInteraction();
                 return;
             }
-            if (!_sessionResetter.EnsureReset(_engine, ReportSendBlocked))
+            if (!_sessionResetter.EnsureReset(_engine, m => ReportSendBlocked(m)))
             {
                 RefreshInteraction();
                 return;
@@ -166,7 +167,7 @@ namespace G3MM4.Game.Interrogation.UI
             var credited = new List<IRuneShard>();
             float bonus = _loadoutEffects.CreditShardUsage(playerText, tension, credited);
             string line = InterrogationLoadoutEffects.UsageMessage(credited, bonus);
-            if (!string.IsNullOrEmpty(line)) _chatView.Add(ChatBubble.Role.Grammar, line);
+            if (!string.IsNullOrEmpty(line)) _chatView.Add(ChatBubble.Role.Grammar, line, playerLanguage: true);
             return bonus;
         }
 

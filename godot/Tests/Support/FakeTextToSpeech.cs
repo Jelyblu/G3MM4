@@ -8,7 +8,7 @@ namespace G3MM4.Tests.Support
     public sealed class FakeTextToSpeech : ITextToSpeech
     {
         public List<SpeechVoice> Voices { get; } = new();
-        public List<(string Text, string Voice, int Volume, float Rate, int Id)> Spoken { get; } = new();
+        public List<(string Text, string Voice, int Volume, float Pitch, float Rate, int Id)> Spoken { get; } = new();
         public int StopCount { get; private set; }
         public int? CurrentId { get; private set; }
 
@@ -16,10 +16,10 @@ namespace G3MM4.Tests.Support
 
         public IReadOnlyList<SpeechVoice> GetVoices() => Voices;
 
-        public void Speak(string text, string voiceId, int volume, float rate, int utteranceId)
+        public void Speak(string text, string voiceId, int volume, float pitch, float rate, int utteranceId)
         {
             EndCurrent();
-            Spoken.Add((text, voiceId, volume, rate, utteranceId));
+            Spoken.Add((text, voiceId, volume, pitch, rate, utteranceId));
             CurrentId = utteranceId;
         }
 

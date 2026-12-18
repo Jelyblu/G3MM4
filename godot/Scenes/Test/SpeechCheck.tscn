@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/ChatBubble.tscn" id="3_bubble"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/PrototypeUI/TranslationUI.tscn" id="4_decoder"]
 [ext_resource type="Script" path="res://Game/Inference/StubEngine.cs" id="5_stub"]
+[ext_resource type="Resource" path="res://Data/NPCs/Aegis-7.tres" id="6_npc"]
+[ext_resource type="Resource" path="res://Data/Speech/G3MM4Voice.tres" id="7_voice"]
 
 [node name="SpeechCheck" type="Node"]
 
@@ -33,6 +35,20 @@ offset_left = 160.0
 offset_top = 140.0
 offset_right = 1100.0
 offset_bottom = 240.0
+
+[node name="PlayerBubble" parent="World" instance=ExtResource("3_bubble")]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 580.0
+offset_right = 1100.0
+offset_bottom = 680.0
+
+[node name="ChatContent" type="VBoxContainer" parent="World"]
+layout_mode = 0
+offset_left = 1200.0
+offset_top = 140.0
+offset_right = 1860.0
+offset_bottom = 680.0
 
 [node name="Sign" type="RichTextLabel" parent="World"]
 layout_mode = 0
@@ -65,9 +81,14 @@ TokenDelayMs = 0
 InferenceEngine = NodePath("../StubEngine")
 HideCanvasOnReady = true
 
-[node name="Runner" type="Node" parent="." node_paths=PackedStringArray("NpcBubble", "Sign", "SpanishLine", "World", "Decoder")]
+[node name="Runner" type="Node" parent="." node_paths=PackedStringArray("NpcBubble", "PlayerBubble", "ChatContent", "Sign", "SpanishLine", "World", "Decoder")]
 script = ExtResource("1_check")
 NpcBubble = NodePath("../World/NpcBubble")
+PlayerBubble = NodePath("../World/PlayerBubble")
+Npc = ExtResource("6_npc")
+G3mm4Voice = ExtResource("7_voice")
+ChatBubbleScene = ExtResource("3_bubble")
+ChatContent = NodePath("../World/ChatContent")
 Sign = NodePath("../World/Sign")
 SpanishLine = NodePath("../World/SpanishPanel/SpanishLine")
 World = NodePath("../World")

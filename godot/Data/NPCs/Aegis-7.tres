@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://Data/RuneShards/Case01/SERVICE.tres" id="4_SERVICE"]
 [ext_resource type="Resource" path="res://Data/RuneShards/Case01/CLEAN.tres" id="5_CLEAN"]
 [ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="6_RuneShard"]
+[ext_resource type="Resource" path="res://Data/Speech/Aegis7Voice.tres" id="9_voice"]
 
 [resource]
 script = ExtResource("1_NPCProfile")
@@ -14,6 +15,7 @@ DisplayName = "Aegis-7"
 Role = 3
 FactionTag = "Order of Cenit-Script"
 Portrait = ExtResource("2_RetratoA7")
+Voice = ExtResource("9_voice")
 Disposition = 1
 BaseTension = -0.35
 StartingCooperation = 0.5

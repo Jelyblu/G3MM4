@@ -34,6 +34,7 @@ namespace G3MM4.Tests.Speech
             Assert.AreEqual("us", spoken.Voice);
             Assert.AreEqual(70, spoken.Volume);
             Assert.AreEqual(0.9f, spoken.Rate);
+            Assert.AreEqual(1f, spoken.Pitch);
             Assert.AreEqual("Hello there", _speech.SpeakingText);
             Assert.AreEqual(1, _changes);
         }
@@ -111,6 +112,41 @@ namespace G3MM4.Tests.Speech
             _speech.Stop();
             Assert.AreEqual(0, _tts.StopCount);
             Assert.AreEqual(0, _changes);
+        }
+
+        [Test]
+        public void Speak_WithAStyle_UsesItsVoicePitchAndScaledRate()
+        {
+            _tts.Voices.Add(new SpeechVoice("gb", "British", "en_GB"));
+            _speech.RefreshVoice();
+            Assert.IsTrue(_speech.Speak("Halt, detective.", new SpeechVoiceStyle(new[] { "gb" }, 0.75f, 0.8f)));
+            var spoken = _tts.Spoken[0];
+            Assert.AreEqual("gb", spoken.Voice);
+            Assert.AreEqual(0.75f, spoken.Pitch);
+            Assert.AreEqual(0.9f * 0.8f, spoken.Rate, 1e-5f);
+        }
+
+        [Test]
+        public void Speak_StyleWithAMissingVoice_FallsBackToTheDefaultVoiceButKeepsPitch()
+        {
+            Assert.IsTrue(_speech.Speak("Hello there", new SpeechVoiceStyle(new[] { "absent" }, 1.2f)));
+            Assert.AreEqual("us", _tts.Spoken[0].Voice);
+            Assert.AreEqual(1.2f, _tts.Spoken[0].Pitch);
+        }
+
+        [Test]
+        public void Toggle_SameTextInAnotherStyle_StillStops()
+        {
+            _speech.Toggle("Hello there", new SpeechVoiceStyle(null, 1.2f));
+            Assert.IsFalse(_speech.Toggle("Hello there", new SpeechVoiceStyle(null, 0.7f)));
+            Assert.IsFalse(_speech.IsSpeaking);
+        }
+
+        [Test]
+        public void Speak_ALargeRateScale_IsClampedToThePlatformMaximum()
+        {
+            Assert.IsTrue(_speech.Speak("Hello there", new SpeechVoiceStyle(null, 1f, 50f)));
+            Assert.AreEqual(10f, _tts.Spoken[0].Rate);
         }
     }
 }

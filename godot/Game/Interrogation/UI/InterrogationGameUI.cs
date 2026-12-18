@@ -77,7 +77,8 @@ namespace G3MM4.Game.Interrogation.UI
             ResolveCaseController();
 
             RequiredWire.Check(this, ReplyWaiting, nameof(ReplyWaiting));
-            _chatView = new InterrogationChatView(ChatBubbleScene, ChatContent, ChatScroll, ReplyWaiting);
+            RequiredWire.Check(this, PlayerVoice, nameof(PlayerVoice));
+            _chatView = new InterrogationChatView(ChatBubbleScene, ChatContent, ChatScroll, ReplyWaiting) { VoiceOf = VoiceFor };
             _coopBar = new InterrogationCooperationBar(
                 CooperationBar, CooperationFill, CooperationLabel, CoopLowColor, CoopMidColor, CoopHighColor);
             _sessionResetter = new InterrogationSessionResetter(ResetModelSessionOnNewEncounter);
@@ -175,7 +176,7 @@ namespace G3MM4.Game.Interrogation.UI
             if (NpcProfile == null) return;
             _cooperationLevel = Math.Clamp(NpcProfile.StartingCooperation + _loadoutEffects.StartingBonus, 0f, 1f);
             string modules = _loadoutEffects.StartMessage();
-            if (!string.IsNullOrEmpty(modules)) _chatView.Add(ChatBubble.Role.Grammar, modules);
+            if (!string.IsNullOrEmpty(modules)) _chatView.Add(ChatBubble.Role.Grammar, modules, playerLanguage: true);
         }
 
         private void RefreshInteraction() =>

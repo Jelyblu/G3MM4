@@ -13,8 +13,9 @@ namespace G3MM4.Speech
         IReadOnlyList<SpeechVoice> GetVoices();
 
         /// <param name="volume">0–100.</param>
+        /// <param name="pitch">0.5–2, 1 is the voice's own pitch.</param>
         /// <param name="rate">1 is the platform's normal speed.</param>
-        void Speak(string text, string voiceId, int volume, float rate, int utteranceId);
+        void Speak(string text, string voiceId, int volume, float pitch, float rate, int utteranceId);
 
         void Stop();
 

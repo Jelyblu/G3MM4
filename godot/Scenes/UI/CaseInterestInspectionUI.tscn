@@ -16,6 +16,8 @@
 [ext_resource type="FontFile" path="res://Fonts/Rajdhani-Medium.ttf" id="14_r"]
 [ext_resource type="Script" path="res://Game/Shared/UI/ButtonColorTint.cs" id="15_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ThinkingIndicator.tscn" id="16_r"]
+[ext_resource type="Resource" path="res://Data/Speech/G3MM4Voice.tres" id="90_voice"]
+[ext_resource type="Resource" path="res://Data/Speech/MariusVoice.tres" id="91_voice"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_iconos7"]
 atlas = ExtResource("6_r")
@@ -32,6 +34,8 @@ variation_transform = Transform2D(1, 0.35, 0, 1, 0, 0)
 [node name="CaseInterestInspectionUI" type="CanvasLayer" node_paths=PackedStringArray("Root", "PhotoImage", "BadgeImage", "TitleLabel", "BadgeLabel", "InfoLabel", "DetectiveLabel", "StatusLabel", "CloseButton", "MariusWaiting", "TypingAudioSource")]
 layer = 240
 script = ExtResource("1_r")
+ScanVoice = ExtResource("90_voice")
+DetectiveVoice = ExtResource("91_voice")
 Root = NodePath("InspectionRoot")
 PhotoImage = NodePath("InspectionRoot/Panel/Layout/Body/PhotoFrame/Photo")
 BadgeImage = NodePath("InspectionRoot/Panel/Layout/Header/HeaderRow/Badge")

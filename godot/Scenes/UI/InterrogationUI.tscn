@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/Interrogation/InterrogationHackButton.tscn" id="21_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ThinkingIndicator.tscn" id="90_think"]
 [ext_resource type="Script" path="res://Game/Shared/UI/KeyboardAvoider.cs" id="95_kb"]
+[ext_resource type="Resource" path="res://Data/Speech/G3MM4Voice.tres" id="90_voice"]
 
 [sub_resource type="FontVariation" id="FontVariation_1"]
 base_font = ExtResource("12_r")
@@ -87,6 +88,7 @@ content_margin_bottom = 0.0
 [node name="InterrogationUI" type="CanvasLayer" node_paths=PackedStringArray("UiRoot", "TitleLabel", "NpcNameLabel", "StatusLabel", "CooperationBar", "CooperationFill", "CooperationLabel", "ChatScroll", "ChatContent", "TokensContainer", "InputField", "SendButton", "StopButton", "StopButtonLabel", "ReplyWaiting")]
 layer = 10
 script = ExtResource("1_r")
+PlayerVoice = ExtResource("90_voice")
 UiRoot = NodePath("Canvas")
 TitleLabel = NodePath("Canvas/MainPanel/Header/Title")
 NpcNameLabel = NodePath("Canvas/MainPanel/Header/NpcName")
