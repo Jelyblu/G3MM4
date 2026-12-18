@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace G3MM4.Speech
 {
@@ -13,6 +14,7 @@ namespace G3MM4.Speech
         private readonly ITextToSpeech _tts;
         private int _lastId;
         private int _currentId;
+        private IReadOnlyList<SpeechVoice> _voices = Array.Empty<SpeechVoice>();
 
         public SpeechController(ITextToSpeech tts)
         {
@@ -25,7 +27,7 @@ namespace G3MM4.Speech
         public int Volume { get; set; } = 80;
         public int MaxCharacters { get; set; } = SpeechTextCleaner.DefaultMaxCharacters;
 
-        /// <summary>The English voice in use; null makes the feature unavailable.</summary>
+        /// <summary>The English voice of a speaker without a style; null makes the feature unavailable.</summary>
         public string VoiceId { get; private set; }
         public bool IsAvailable => VoiceId != null;
 
@@ -42,7 +44,8 @@ namespace G3MM4.Speech
         /// <summary>Reads the platform's voices again and picks the English one.</summary>
         public void RefreshVoice()
         {
-            string voice = EnglishVoicePicker.Pick(_tts.GetVoices(), PreferredLocale);
+            _voices = _tts.GetVoices() ?? Array.Empty<SpeechVoice>();
+            string voice = EnglishVoicePicker.Pick(_voices, PreferredLocale);
             if (voice == null && IsSpeaking) Stop();
             VoiceId = voice;
             Changed?.Invoke();
@@ -52,23 +55,27 @@ namespace G3MM4.Speech
             IsSpeaking && SpeakingText == SpeechTextCleaner.Clean(rawText, MaxCharacters);
 
         /// <summary>Stops <paramref name="rawText"/> if it is the one speaking, else speaks it. True when it started.</summary>
-        public bool Toggle(string rawText)
+        public bool Toggle(string rawText, SpeechVoiceStyle style = null)
         {
             if (IsSpeakingText(rawText))
             {
                 Stop();
                 return false;
             }
-            return Speak(rawText);
+            return Speak(rawText, style);
         }
 
-        public bool Speak(string rawText)
+        /// <summary>Speaks as <paramref name="style"/>'s speaker; null is the default voice.</summary>
+        public bool Speak(string rawText, SpeechVoiceStyle style = null)
         {
             string text = SpeechTextCleaner.Clean(rawText, MaxCharacters);
             if (!IsAvailable || text.Length == 0) return false;
+            style ??= SpeechVoiceStyle.Default;
+            string voice = VoiceStylePicker.Pick(_voices, style, PreferredLocale) ?? VoiceId;
             _currentId = ++_lastId;
             SpeakingText = text;
-            _tts.Speak(text, VoiceId, Math.Clamp(Volume, 0, 100), Math.Clamp(Rate, 0.1f, 10f), _currentId);
+            _tts.Speak(text, voice, Math.Clamp(Volume, 0, 100), style.Pitch,
+                Math.Clamp(Rate * style.RateScale, 0.1f, 10f), _currentId);
             Changed?.Invoke();
             return true;
         }

@@ -8,7 +8,7 @@ namespace G3MM4.Game.Speech.Diagnostics
     public sealed class ScriptedTextToSpeech : ITextToSpeech
     {
         public List<SpeechVoice> Voices { get; } = new();
-        public List<(string Text, string Voice, float Rate)> Spoken { get; } = new();
+        public List<(string Text, string Voice, float Pitch, float Rate)> Spoken { get; } = new();
         public int StopCount { get; private set; }
 
         private int? _current;
@@ -17,10 +17,10 @@ namespace G3MM4.Game.Speech.Diagnostics
 
         public IReadOnlyList<SpeechVoice> GetVoices() => Voices;
 
-        public void Speak(string text, string voiceId, int volume, float rate, int utteranceId)
+        public void Speak(string text, string voiceId, int volume, float pitch, float rate, int utteranceId)
         {
             EndCurrent();
-            Spoken.Add((text, voiceId, rate));
+            Spoken.Add((text, voiceId, pitch, rate));
             _current = utteranceId;
         }
 

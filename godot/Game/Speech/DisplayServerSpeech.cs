@@ -57,9 +57,9 @@ namespace G3MM4.Game.Speech
         }
 
         // interrupt: true is the platform's own "a new request stops the current one".
-        public void Speak(string text, string voiceId, int volume, float rate, int utteranceId)
+        public void Speak(string text, string voiceId, int volume, float pitch, float rate, int utteranceId)
         {
-            if (IsSupported) DisplayServer.TtsSpeak(text, voiceId, volume, 1f, rate, utteranceId, true);
+            if (IsSupported) DisplayServer.TtsSpeak(text, voiceId, volume, pitch, rate, utteranceId, true);
         }
 
         public void Stop()
