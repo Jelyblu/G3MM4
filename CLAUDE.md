@@ -10,19 +10,19 @@ Judge behavior by the design (`documentacion/GDD.md`, the lore) and by what play
 
 The maintained documentation lives in `documentacion/` (Spanish). Start from `documentacion/README.md`, and read `documentacion/Systems/<system>.md` before touching a system. `documentacion/CONTRIBUTING.md` has step-by-step recipes (new NPC / shard / case / prompt / runtime script / test) and the engine conventions (world scale, sprites, physics layers, canvas scaling). `documentacion/AGENTS-godot-base.md` holds the team's agent rules, summarized below. The docs can lag the code, so check claims against the source.
 
-The world lore is an Obsidian vault at `documentacion/G3mm4 world/`. A companion novel (Spanish, in progress) lives in its `Novela/` folder. Before writing or continuing the novel, read `Novela/LEEME_Agentes.md`; it holds the workflow and conventions.
+The world lore is an Obsidian vault at `documentacion/G3mm4 world/`. A companion novel (Spanish, in progress) lives in its `Novela/` folder. The novel skill (`.claude/skills/novela-g3mm4`) holds the workflow; the author may keep personal rules in a local, untracked `Novela/LEEME_Agentes.md`, which wins when present.
 
 ## Build and test
 
 Toolchain: Godot 4.8 .NET (the C# build) on `PATH` as `godot`, and the .NET 10 SDK (`dotnet`). Everything runs from the shell; the editor is optional. Commands below run from the repo root.
 
-- Core tests (NUnit, no engine): `dotnet test godot/Tests` (527 tests on 2026-12-17). One class: add `--filter LobbyStateTests`.
+- Core tests (NUnit, no engine): `dotnet test godot/Tests`. One class: add `--filter LobbyStateTests`.
 - Game build: `dotnet build godot/G3MM4.csproj`. Must give 0 errors and 0 new warnings.
 - Import after adding or moving assets: `godot --headless --path godot --import`.
 - Smoke-run a scene: `godot --headless --path godot --quit-after 30 res://Scenes/Lobby.tscn`. The process must exit 0 (`echo $?`: a crash at exit prints no `ERROR` line) and print no `ERROR`/`SCRIPT ERROR` lines, with one known exception. A scene whose music is still playing at exit may end with a fixed pair: Lobby `WARNING: 4 ObjectDB instances were leaked` + `ERROR: 2 resources still in use at exit`; Case01Test and Case01Room404 `2` + `1`. It is a race, so some runs exit clean. Rerun with `--verbose` to check it: every `Leaked instance` must be `AudioStreamMP3` or `AudioStreamPlaybackMP3` and every `Resource still in use` a `res://Audio/…mp3`. Anything else, or a higher count, is a real leak. Cause: Godot 4.8's AudioServer (godotengine/godot#76745, fixed by PR #122742, not in 4.8-stable), not a C# reference; details in `documentacion/Systems/lobby.md`, «Post-mortems».
 - Event map: `python3 godot/Tools/event_map.py` regenerates `documentacion/Systems/eventos.md` (who declares, raises and subscribes to each C# event, `[Signal]` and Godot signal connection, with a heuristic check that each `+=` has a matching `-=`). Re-run it whenever you add, remove or change an `event`, a `[Signal]`, a `?.Invoke(` or a subscription, and read its «Avisos»; `--check` exits 1 if the map's structure is stale (shifted line numbers alone don't fail it). Its own tests: `python3 godot/Tools/event_map_test.py`.
 - Data check: `godot --headless --path godot res://Tools/ValidateData.tscn` loads every `.tres` under `Data/` and exits 1 on a missing reference, a resource without its script or a null where a reference is required.
-- Flow tests (headless, add `-- --quit-when-done`, exit 0 on success, save slots 90–93 so the player's slot 0 is untouched; pick 94+ for new probes):
+- Flow tests (headless, add `-- --quit-when-done`, exit 0 on success, save slots 90–93 so the player's slot 0 is untouched; ModelPreloadCheck uses 94, so pick 95+ for new probes):
   - `res://Scenes/Test/LobbyRoundTripTest.tscn`: Lobby → fake case → Lobby. Its two `ERROR: … Scene file not found` lines are expected (it checks the missing-scene path).
   - `res://Scenes/Test/Case01FlowTest.tscn`, `Case02FlowTest.tscn`, `Case03FlowTest.tscn`: a whole case from the Lobby and back, against live Ollama. Interrogations that do not reach full cooperation are forced through the binder's success path and print `FORCED`; Case01 takes `--force-interrogation` to skip the live turns. `--shots-dir=/abs/dir` saves screens (windowed runs only).
   - `res://Scenes/Test/CaseSystemsTest.tscn`, `InterrogationLiveCheck.tscn`, `TranslationLiveCheck.tscn`, `DecoderFromCardCheck.tscn` (the decoder opened from an inspection card: layering, retry, every way out, close while loading, a failed request, a 40-word signal; its one `ERROR: [TranslationGameUI] … TRANSLATION=` line is expected) check single systems the same way.
@@ -58,7 +58,7 @@ godot/
   addons/g3mm4_android_llm/   editor + export plugin for the Android LLM runtimes
 ```
 
-- Systems: Cases, Chat, Detective, Inference, Interrogation, Lobby, Player, Prompts, Reconstruction, Shards, Shared, Translation.
+- Systems: Cases, Chat, Detective, Inference, Interrogation, Lobby, ModelDownload, Player, Prompts, Reconstruction, Shards, Shared, Translation.
 - Tests call Core directly. Anything decidable without the engine goes in Core with a test.
 - Commit the `*.import` and `*.uid` files Godot writes next to assets and scripts: they carry import settings and the stable ids scenes refer to.
 - The `.tres` under `Data/` and `Art/` are the source: edit them in Godot (or by hand). Painted animation SpriteFrames are rewritten by `Tools/WanAnimate` (`instalar-hoja`).

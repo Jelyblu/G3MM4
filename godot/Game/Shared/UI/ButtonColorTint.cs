@@ -5,8 +5,8 @@ namespace G3MM4.Game.Shared.UI
     /// <summary>
     /// Button colour-tint transition: the target graphic shows its own colour
     /// (<see cref="ImageColor"/>) multiplied by the colour of the button's
-    /// current state, faded over <see cref="FadeDuration"/>. The Room 404 builders set the image
-    /// colour and the normal colour to the same value, so a resting button shows that colour squared.
+    /// current state, faded over <see cref="FadeDuration"/>. Scenes that set the image
+    /// colour and the normal colour to the same value get a resting button that shows that colour squared.
     /// Put it as a child of the Button; it owns <see cref="Target"/>'s SelfModulate.
     /// Scripts that change the graphic's colour must go through
     /// <see cref="SetImageColor"/>: a direct SelfModulate write is overwritten on the next state change.

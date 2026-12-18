@@ -60,7 +60,7 @@ APK de depuración del juego en Godot, sin abrir el editor. La exportación se p
 | Qué | Notas |
 |---|---|
 | Plantillas de exportación de Godot 4.8 .NET (`Godot_v4.8-stable_mono_export_templates.tpz`; comprueba el archivo con `SHA512-SUMS.txt` del release) | Se instalan desde el editor (*Editor > Gestionar plantillas de exportación*) o se descomprimen en la carpeta de plantillas de Godot (`export_templates/4.8.stable.mono/`). |
-| JDK 17 | Gradle 8 no acepta versiones de Java más nuevas que 21. |
+| JDK 17 | Es el que se probó. |
 | Gradle 8.11, solo para compilar el plugin | |
 | Android SDK: `platform-tools`, `platforms;android-35/36`, `build-tools;36.0.0` (plugin) y `36.1.0` (plantilla de Godot), `cmdline-tools;latest` (Godot lo exige) | |
 | Keystore de depuración (`androiddebugkey` / `android`) | La que crea el SDK en `~/.android/debug.keystore` sirve. |
@@ -120,7 +120,7 @@ El APK pesa unos 166 MB (70 MB son `libgodot_android.so` y 22 MB `liblitertlm_jn
 
 ## Si el build de Gradle falla
 
-- **El plugin no compila:** comprueba `JAVA_HOME` (JDK 17; Gradle 8 no acepta versiones de Java más nuevas que 21) y `ANDROID_HOME`. Las dependencias del plugin están en `godot/android/plugins/litertlm/build.gradle`.
+- **El plugin no compila:** comprueba `JAVA_HOME` (JDK 17, el que se probó) y `ANDROID_HOME`. Las dependencias del plugin están en `godot/android/plugins/litertlm/build.gradle`.
 - **La exportación falla:** borra `godot/android/build/` (no se versiona) y exporta otra vez con `--install-android-build-template`. Revisa que el preset siga con **Use Gradle Build** activado: sin él el plugin no entra.
 
 ## Leer el registro del enlace

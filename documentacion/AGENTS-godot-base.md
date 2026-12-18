@@ -51,8 +51,8 @@ Hay diseñadoras y artistas que **no programan y no usan IA** — solo abren el 
 ### 2.4 Comunicación desacoplada
 
 - Entre sistemas, **eventos de C#** (`event Action<T>`), `[Signal]` solo donde una diseñadora lo conectaría en el editor. Quién lanza y quién escucha cada uno está en [[eventos]], generado por `godot/Tools/event_map.py`.
-- Singletons mínimos: `LobbyController` es el único autoload; no hay `GameManager`.
-- **Las dependencias se exportan y se cablean** (2026-12-16). Un nodo que usa el caso tiene `[Export] public CaseController CaseController` apuntado en la escena; nunca lee un estático global. La única búsqueda es una función por singleton: `CaseController.Resolve(this, CaseController)`, `LobbyController.Resolve(this)` e `InferenceEngineBase.Find(this, InferenceEngine)`. `Active` es privado; los drivers de `Diagnostics/` usan `RunningForDiagnostics`, y como `internal` no protege nada dentro del ensamblado, la regla es que `grep -rn RunningForDiagnostics godot/Game` solo salga en `Diagnostics/`.
+- Singletons mínimos: los únicos autoloads son `LobbyController` y `OnDeviceModel` (el modelo compartido del teléfono, que fuera de Android no hace nada); no hay `GameManager`.
+- **Las dependencias se exportan y se cablean** (2026-12-16). Un nodo que usa el caso tiene `[Export] public CaseController CaseController` apuntado en la escena; nunca lee un estático global. La única búsqueda es una función por singleton: `CaseController.Resolve(this, CaseController)`, `LobbyController.Resolve(this)`, `OnDeviceModel.Resolve(this)` e `InferenceEngineBase.Find(this, InferenceEngine)`. `Active` es privado; los drivers de `Diagnostics/` usan `RunningForDiagnostics`, y como `internal` no protege nada dentro del ensamblado, la regla es que `grep -rn RunningForDiagnostics godot/Game` solo salga en `Diagnostics/`.
   - El fallback de `CaseController.Resolve` solo es de diseño en la Habitación 404 y en `Case01Test` recargado desde ella (su controlador es una copia descartada), que comparten el controlador persistido del Caso 01. En la escena del propio caso, un nodo sin cablear emite `GD.PushWarning` una vez: cabléalo en el `.tscn`, no silencies el aviso.
   - Un cable a un nodo de una escena instanciada es un override en la escena del caso, y esa instancia necesita `[editable path="…"]`: sin la marca, el editor borra el override al guardar.
   - El `LobbyController` es un autoload que ninguna escena contiene, así que se llega a él siempre con `Resolve`.
@@ -168,7 +168,7 @@ godot --headless --path godot res://Tools/ValidateData.tscn             # todos 
 
 ### 6.2 Ciclo de vida de los nodos
 
-- Conectar señales y eventos de C# en `_EnterTree` y desconectarlos en `_ExitTree` La preparación de una sola vez va en `_Ready`. Conectar en `_Ready` pierde los handlers tras un reparent.
+- Conectar señales y eventos de C# en `_EnterTree` y desconectarlos en `_ExitTree`. La preparación de una sola vez va en `_Ready`. Conectar en `_Ready` pierde los handlers tras un reparent.
 - Tras cada `await`, y en cada callback de streaming, comprobar `IsInstanceValid(this)`: el nodo puede haberse liberado mientras corría la petición.
 - Cambiar el color de un gráfico que tiene `ButtonColorTint` siempre con `ButtonColorTint.SetImageColor(graphic, c)`; escribir `SelfModulate` directamente se pierde en el siguiente hover.
 
@@ -176,7 +176,7 @@ godot --headless --path godot res://Tools/ValidateData.tscn             # todos 
 
 - Los eventos de input inyectados no son hardware real. Declarar lo que no se pudo probar de extremo a extremo.
 - Headless no dibuja: las capturas necesitan la pantalla del escritorio. Y en un gestor de ventanas en mosaico la ventana toma el tamaño que le den (ver `CLAUDE.md`).
-- Android: el camino on-device compila pero no se ha probado en un dispositivo; no darlo por verificado.
+- Android: en un Samsung S24 Ultra el APK arranca y descarga el modelo, pero la carga y la inferencia en el teléfono no están confirmadas ([[android-device-test]]); no darlas por verificadas.
 
 ---
 

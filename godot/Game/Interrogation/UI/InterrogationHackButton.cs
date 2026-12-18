@@ -84,7 +84,7 @@ namespace G3MM4.Game.Interrogation.UI
 
         private async void CloseDecoderSoon()
         {
-            // Ignores the time scale.
+            // Real seconds, like the other UI timers: the close must not depend on the world's pause or time scale.
             await ToSignal(GetTree().CreateTimer(CloseDelay, true, false, true), SceneTreeTimer.SignalName.Timeout);
             if (!IsInstanceValid(this)) return;
             if (Decoder != null && IsInstanceValid(Decoder)) Decoder.Close();

@@ -4,7 +4,7 @@ using NUnit.Framework.Legacy;
 
 namespace G3MM4.Tests
 {
-    /// <summary>A wrong DECODE is a hint, not the end: Angi misplaced one word and lost the whole round.</summary>
+    /// <summary>A wrong DECODE is a hint, not the end: a playtester misplaced one word and lost the whole round.</summary>
     public class TranslationDecoderHintTests
     {
         private static readonly string[] Answer = { "Activa", "el", "escudo", "antes", "del", "asalto" };

@@ -21,8 +21,8 @@ import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
 
 /**
- * Godot port of Unity's LiteRtLmBridge.java: a facade over the LiteRT-LM Kotlin API
- * (litertlm-android 0.18.0) for G3MM4.Game.Inference.AndroidLlmPluginClient.
+ * Godot Android plugin: a facade over the LiteRT-LM Kotlin API
+ * (litertlm-android, version pinned in build.gradle) for G3MM4.Game.Inference.AndroidLlmPluginClient.
  *
  * Godot calls these methods on its main thread, so the slow work (initialize, sendMessage)
  * runs on a worker and the answers come back as signals, emitted on Godot's main thread.
@@ -188,7 +188,7 @@ class LiteRtLmPlugin(godot: Godot) : GodotPlugin(godot) {
         }
     }
 
-    /** Each request already opens a fresh conversation, as in Unity's GemmaEngine. */
+    /** No-op: each request already opens a fresh conversation. */
     @UsedByGodot
     fun resetSession() { }
 
@@ -229,7 +229,7 @@ class LiteRtLmPlugin(godot: Godot) : GodotPlugin(godot) {
         return done.await(3, TimeUnit.SECONDS) && opened
     }
 
-    // ── Probes for the device test (Unity's AndroidApiProbe used JNI reflection) ──
+    // ── Probes for the device test: they check the runtime's API is present ──
 
     @UsedByGodot
     fun classExists(className: String): Boolean = findClass(className) != null

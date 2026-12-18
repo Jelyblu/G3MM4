@@ -291,7 +291,7 @@ Se lanza en: `godot/Game/Lobby/LobbyLoadoutController.cs:128`
 
 Declarado en `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:16` · sistema [[mobile-sim]]
 
-Se lanza en: `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:41`
+Se lanza en: `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:43`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -510,7 +510,7 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Resized` | ColorRect | WordTile | `FitFont` | `godot/Game/Translation/UI/WordTile.cs:60` | `godot/Game/Translation/UI/WordTile.cs:67` | ok |
 | `Confirmed` | AcceptDialog | AndroidSetupChecker | `dialog.QueueFree` | `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:25` | — | sin -= |
 | `Canceled` | AcceptDialog | AndroidSetupChecker | `dialog.QueueFree` | `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:26` | — | sin -= |
-| `Pressed` | Button | MobileKeyButton | `OnPressed` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:20` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:22` | ok |
+| `Pressed` | Button | MobileKeyButton | `OnPressed` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:22` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:24` | ok |
 | `FocusExited` | Control | MobileSim | `OnTargetFocusExited` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:21` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:33` | ok |
 | `TreeExiting` | Control | MobileSim | `OnTargetFocusExited` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:22` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:34` | ok |
 | `GuiInput` | Control | MobileSim | `OnTargetGuiInput` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:23` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:35` | ok |

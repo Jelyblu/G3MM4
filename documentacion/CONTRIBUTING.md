@@ -167,7 +167,7 @@ Hoy solo Marius está cableado (`CaseInterestTextBuilder` en Core, disparado por
 1. **Ubicación:** `godot/Tests/<Sistema>/<TypeName>Tests.cs`, proyecto `godot/Tests/G3MM4.Core.Tests.csproj` (NUnit, referencia directa a Core).
 2. **Namespace:** `G3MM4.Tests`.
 3. **Patrón:** se llama a Core directamente. Los datos se fingen con las clases de `Tests/Support/` (`FakeCaseData`, `FakeRuneShard`, `FakePromptAsset`, `FakeNpcProfile`); un motor de inferencia falso implementa `IInferenceEngine`. Para leer un `.tres` real, `Tests/Support/TresFile.cs` (ejemplo: `Case03DesignDataTests`).
-4. **Ejecutar:** `dotnet test godot/Tests` (todos; 466 el 17-dic-2026) o `dotnet test godot/Tests --filter <Clase>`.
+4. **Ejecutar:** `dotnet test godot/Tests` (todos) o `dotnet test godot/Tests --filter <Clase>`.
 5. Lo que solo existe con el motor (nodos, escenas, UI) no entra aquí: se cubre con una escena de prueba en `godot/Scenes/Test/` que se ejecuta headless con `-- --quit-when-done` y sale con 0 o 1, como `LobbyRoundTripTest.tscn` o los `CaseNNFlowTest.tscn`.
 
 ---
