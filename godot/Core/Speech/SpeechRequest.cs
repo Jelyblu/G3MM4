@@ -12,7 +12,7 @@ namespace G3MM4.Speech
             Pitch = pitch;
             Rate = rate;
             UtteranceId = utteranceId;
-            Synth = synth ?? SynthVoiceSettings.Default;
+            _synth = synth;
             SynthStretch = synthStretch;
         }
 
@@ -30,8 +30,10 @@ namespace G3MM4.Speech
 
         public int UtteranceId { get; }
 
-        /// <summary>Synthesizer: the speaker's pitch and bus.</summary>
-        public SynthVoiceSettings Synth { get; }
+        private readonly SynthVoiceSettings _synth;
+
+        /// <summary>Synthesizer: the speaker's pitch and bus (the defaults on a default(SpeechRequest)).</summary>
+        public SynthVoiceSettings Synth => _synth ?? SynthVoiceSettings.Default;
 
         /// <summary>Synthesizer: the final duration stretch, the speaker's times the service's rate.</summary>
         public float SynthStretch { get; }

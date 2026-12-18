@@ -24,7 +24,7 @@ namespace G3MM4.Game.Speech
         private AudioPlayerOutput _output;
 
         /// <summary>The engine speaking now; null before _Ready.</summary>
-        public SpeechEngineKind? Engine => _tts?.Kind;
+        public SpeechEngineKind? ActiveEngine => _tts?.Kind;
 
         /// <summary>Diagnostics: the bus the last synthesized line played on.</summary>
         public string LastBus => _output?.LastBus ?? "";
@@ -36,7 +36,11 @@ namespace G3MM4.Game.Speech
         /// <summary>Diagnostics only: choose the engine as _Ready does, with <paramref name="synth"/> as Flite (null: none).</summary>
         public void UseSynthesizerForDiagnostics(ISpeechSynthesizer synth) => UseEngine(synth);
 
-        // The synthesis finishes on a worker thread; its audio is played on the main thread.
-        private static void Post(System.Action action) => Callable.From(action).CallDeferred();
+        // The synthesis finishes on a worker thread; its audio is played on the main thread. Once the
+        // autoload is gone (quitting) nothing is queued on an engine shutting down.
+        private static void Post(System.Action action)
+        {
+            if (s_active != null && IsInstanceValid(s_active)) Callable.From(action).CallDeferred();
+        }
     }
 }

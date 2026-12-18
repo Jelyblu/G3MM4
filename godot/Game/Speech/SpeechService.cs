@@ -137,7 +137,8 @@ namespace G3MM4.Game.Speech
             if (SpeechEngineChoice.Pick(UseFlite, synth) == SpeechEngineKind.Synthesizer)
             {
                 var output = new AudioPlayerOutput(VoicePlayer, DefaultBus);
-                Use(new SynthesizedSpeech(synth, output, Post, DefaultBus));
+                Use(new SynthesizedSpeech(synth, output, Post, DefaultBus,
+                    ex => GD.PushWarning($"[G3MM4 Speech] Flite failed to synthesize a line: {ex?.Message}")));
                 _output = output;
                 return;
             }

@@ -24,7 +24,7 @@ namespace G3MM4.Game.Speech.Data
         /// <summary>Multiplies the SpeechService rate; 1 keeps it.</summary>
         [Export(PropertyHint.Range, "0.5,2,0.05")] public float RateScale { get; set; } = 1f;
 
-        /// <summary>One of the voices built into libg3mm4_flite (FliteSynthesizer.BuiltInVoices); empty is any.</summary>
+        /// <summary>One of the voices built into libg3mm4_flite (FliteSynthesizer.BuiltInVoices).</summary>
         [ExportGroup("Flite")]
         [Export(PropertyHint.Enum, "slt,rms,awb,kal16")] public string FliteVoice { get; set; } = "slt";
 

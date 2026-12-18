@@ -229,7 +229,7 @@ Se lanza en: **ningún sitio**
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| SynthesizedSpeech | `OnFinished` | `godot/Core/Speech/SynthesizedSpeech.cs:29` | `godot/Core/Speech/SynthesizedSpeech.cs:60` | ok |
+| SynthesizedSpeech | `OnFinished` | `godot/Core/Speech/SynthesizedSpeech.cs:38` | `godot/Core/Speech/SynthesizedSpeech.cs:77` | ok |
 
 ### `ITextToSpeech.UtteranceEnded`
 
@@ -426,13 +426,13 @@ Se lanza en: `godot/Core/Speech/SpeechController.cs:54`, `godot/Core/Speech/Spee
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| SpeechService | `OnControllerChanged` | `godot/Game/Speech/SpeechService.cs:160` | `godot/Game/Speech/SpeechService.cs:168` | ok |
+| SpeechService | `OnControllerChanged` | `godot/Game/Speech/SpeechService.cs:161` | `godot/Game/Speech/SpeechService.cs:169` | ok |
 
 ### `SpeechService.Changed`
 
 Declarado en `godot/Game/Speech/SpeechService.cs:69` · sistema —
 
-Se lanza en: `godot/Game/Speech/SpeechService.cs:35`, `godot/Game/Speech/SpeechService.cs:177`
+Se lanza en: `godot/Game/Speech/SpeechService.cs:35`, `godot/Game/Speech/SpeechService.cs:178`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -440,9 +440,9 @@ Se lanza en: `godot/Game/Speech/SpeechService.cs:35`, `godot/Game/Speech/SpeechS
 
 ### `SynthesizedSpeech.UtteranceEnded`
 
-Declarado en `godot/Core/Speech/SynthesizedSpeech.cs:34` · sistema —
+Declarado en `godot/Core/Speech/SynthesizedSpeech.cs:43` · sistema —
 
-Se lanza en: `godot/Core/Speech/SynthesizedSpeech.cs:69`, `godot/Core/Speech/SynthesizedSpeech.cs:79`, `godot/Core/Speech/SynthesizedSpeech.cs:88`
+Se lanza en: `godot/Core/Speech/SynthesizedSpeech.cs:86`, `godot/Core/Speech/SynthesizedSpeech.cs:96`, `godot/Core/Speech/SynthesizedSpeech.cs:105`
 
 Sin suscriptores desde código.
 

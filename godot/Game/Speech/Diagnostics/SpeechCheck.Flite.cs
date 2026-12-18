@@ -11,18 +11,27 @@ namespace G3MM4.Game.Speech.Diagnostics
     // where it goes): each speaker's line is non-empty audio, the «Escuchar» tap plays it on the
     // speaker's bus, the buses carry their effects, and a missing library falls back to the OS voices.
     // --pcm-dir=/abs writes each speaker's raw Flite PCM as a WAV (before the bus effects).
+    // Without the library (a checkout that did not run Tools/Flite/build_flite.sh, Windows) the Flite
+    // half is skipped and only the fallback is checked; --require-flite makes the library mandatory.
     public partial class SpeechCheck
     {
         private async Task CheckFlite()
         {
             var flite = FliteSynthesizer.Shared;
-            if (!Check(flite != null, "libg3mm4_flite loads (else run Tools/Flite/build_flite.sh)")) return;
+            if (flite == null)
+            {
+                bool required = OS.GetCmdlineUserArgs().Contains("--require-flite");
+                if (required) Check(false, "libg3mm4_flite loads (--require-flite; run Tools/Flite/build_flite.sh)");
+                else GD.Print($"{Tag} SKIP: no libg3mm4_flite on this platform or checkout; only the OS-voice fallback is checked");
+                CheckFallback(null);
+                return;
+            }
             Check(FliteSynthesizer.BuiltInVoices.All(v => flite.GetVoices().Any(f => f.Id == v)), "every built-in Flite voice registered");
             await DumpPcm(flite, "g3mm4", G3mm4Voice, PlayerLine);
             await DumpPcm(flite, "aegis7", Npc.Voice, NpcLine);
 
             _speech.UseSynthesizerForDiagnostics(flite);
-            Check(_speech.Engine == SpeechEngineKind.Synthesizer && _speech.IsAvailable, "with the library the service speaks with Flite");
+            Check(_speech.ActiveEngine == SpeechEngineKind.Synthesizer && _speech.IsAvailable, "with the library the service speaks with Flite");
             await Seconds(0.2);
             await TapAndWait(NpcBubble.Label, "VoiceAegis7", "Aegis-7's line plays on his bus");
             await TapAndWait(PlayerBubble.Label, "VoiceG3MM4", "G3MM4's line plays on hers");
@@ -35,9 +44,14 @@ namespace G3MM4.Game.Speech.Diagnostics
             for (int i = 0; i < 50 && _speech.IsSpeaking; i++) await Seconds(0.1);
             Check(!_speech.IsSpeaking && button.Caption.Text == button.ListenText, "the end of the clip resets the button");
 
+            CheckFallback(flite);
+        }
+
+        private void CheckFallback(FliteSynthesizer restore)
+        {
             _speech.UseSynthesizerForDiagnostics(FliteSynthesizer.Load(new[] { "/nonexistent/" + FliteSynthesizer.LibraryFile }));
-            Check(_speech.Engine == SpeechEngineKind.OsVoices, "without the library the OS voices speak");
-            _speech.UseSynthesizerForDiagnostics(flite);
+            Check(_speech.ActiveEngine == SpeechEngineKind.OsVoices, "without the library the OS voices speak");
+            _speech.UseSynthesizerForDiagnostics(restore);
         }
 
         private async Task TapAndWait(Control label, string bus, string what)
@@ -68,6 +82,7 @@ namespace G3MM4.Game.Speech.Diagnostics
             Check(Effect<AudioEffectAmplify>("VoiceAegis7", 2) is { VolumeDb: > 2f and < 2.5f }, "…then +2.3 dB");
             Check(AudioServer.GetBusSend(AudioServer.GetBusIndex("VoiceG3MM4")) == "Voice"
                 && AudioServer.GetBusSend(AudioServer.GetBusIndex("VoiceAegis7")) == "Voice", "both buses feed the Voice bus");
+            Check(Effect<AudioEffectHardLimiter>("Voice", 0) != null, "…whose limiter keeps the makeup gain from clipping");
         }
 
         private static T Effect<T>(string bus, int index) where T : AudioEffect

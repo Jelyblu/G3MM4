@@ -135,5 +135,53 @@ namespace G3MM4.Tests.Speech
             Assert.AreEqual(SpeechEngineKind.OsVoices, SpeechEngineChoice.Pick(true, new FakeSynthesizer()),
                 "a library that loaded but registered no voice falls back to the OS voices");
         }
+
+        [Test]
+        public void ALineReplacedBeforeItsTurnOnTheWorker_IsNeverSynthesized()
+        {
+            var worker = new ManualTaskScheduler();
+            using var speech = new SynthesizedSpeech(_synth, _output, a => { lock (_main) _main.Enqueue(a); }, "Voice", null, worker);
+            speech.Speak(Line("First", 1));
+            speech.Speak(Line("Second", 2));
+            speech.Stop();
+            speech.Speak(Line("Third", 3));
+            worker.RunAll();
+            speech.Synthesis.Wait();
+            lock (_main) while (_main.Count > 0) _main.Dequeue()();
+            Assert.AreEqual(1, _synth.Calls.Count);
+            Assert.AreEqual("Third", _synth.Calls[0].Text);
+            Assert.AreEqual(3, _output.Played[0].Id);
+        }
+
+        [Test]
+        public void AThrowingSynthesizer_EndsTheLineAndIsReportedOnce()
+        {
+            var failures = new List<Exception>();
+            var throwing = new ThrowingSynthesizer();
+            using var speech = new SynthesizedSpeech(throwing, _output, a => { lock (_main) _main.Enqueue(a); }, "Voice", failures.Add);
+            var ended = new List<int>();
+            speech.UtteranceEnded += ended.Add;
+            for (int id = 1; id <= 2; id++)
+            {
+                speech.Speak(Line("Hello", id));
+                try { speech.Synthesis.Wait(); } catch (AggregateException) { }
+                lock (_main) while (_main.Count > 0) _main.Dequeue()();
+            }
+            Assert.AreEqual(1, failures.Count);
+            CollectionAssert.AreEqual(new[] { 1, 2 }, ended);
+        }
+
+        [Test]
+        public void DefaultRequest_HasDefaultSynthSettings()
+        {
+            Assert.AreSame(SynthVoiceSettings.Default, default(SpeechRequest).Synth);
+        }
+
+        private sealed class ThrowingSynthesizer : ISpeechSynthesizer
+        {
+            public IReadOnlyList<SpeechVoice> GetVoices() => new[] { new SpeechVoice("slt", "slt", "en_US") };
+            public PcmClip Synthesize(string text, string voice, float pitchHz, float durationStretch) =>
+                throw new InvalidOperationException("native failure");
+        }
     }
 }
