@@ -1,4 +1,4 @@
-"""Is this PC ready to make animations, and how to get it there. Reads the pinned versions from versiones.toml.
+"""Is this machine ready to make animations, and how to get it there. Reads the pinned versions from versiones.toml.
 revisar(): checks everything and prints what to fix; returns 0 when ready, 1 otherwise.
 montar():  clones ComfyUI and the nodes at the pinned commits into $COMFYUI_DIR and downloads the models."""
 import os, sys, shutil, subprocess, tomllib, urllib.request, json

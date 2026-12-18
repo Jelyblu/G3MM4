@@ -1,6 +1,6 @@
 # Reposo de Aegis: cómo se hizo (16-dic-2026)
 
-Instalada (Angi la eligió el 16-dic-2026): semilla 7, sin limpiezas después de `pack.py` (`smoothsway.py` y
+Instalada (elegida el 16-dic-2026): semilla 7, sin limpiezas después de `pack.py` (`smoothsway.py` y
 `plantfeet.py` empeoraban los pies: las botas ya salen quietas gracias a `idlepose.py`). La hoja de
 `godot/Art/Characters/Aegis/AegisIdle.png` es el `sheet.png` de abajo, sin retocar.
 Defecto conocido: la tela trasera del tabardo se oscurece como una capa en los fotogramas ~4-20.
@@ -20,4 +20,5 @@ $PY $H/pack.py $COMFYUI_DIR/output/g3mm4/anim_aegis_idle_s7_ <repo>/Tools/Painte
 - `drive/`: la animación pintada anterior (`AegisIdle.png`) recortada al encuadre vertical (celda pixel
   (8,4)-(99,127)) sobre verde, 544×736. Solo sirve para detectar el esqueleto.
 - `refs/aegis_ref.png`: `Tools/PaintedAnimation/masters/aegis_f29.png` con el mismo recorte.
-- `pack.py` necesita unos 8 GB de RAM libres: con ComfyUI abierto y dos editores de Unity (cuando aún existía el proyecto), el sistema lo mató dos veces.
+- `pack.py` necesita unos 8 GB de RAM libres: con ComfyUI abierto y otros programas pesados, el sistema puede
+  matarlo por falta de memoria. `wananimate.py hacer` le pide antes a ComfyUI que suelte los modelos.
