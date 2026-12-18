@@ -80,16 +80,14 @@ Encaja con el pilar del GDD §5.5: *"el equipo de G3MM4 no son armas sino conoci
 ## Decisiones vivas
 
 - **2026-07-12** — `RuneShard` es un solo recurso con múltiples campos textuales en vez de una jerarquía por tipo gramatical. Razón: los tipos son ortogonales al comportamiento — el LLM lee todos los campos como contexto. Una jerarquía introduciría acoplamiento innecesario.
-- **2026-07-12** — Namespace propio (`G3MM4.Shards` en Core, `G3MM4.Game.Shards` en Game; en Unity `G3MM4.Gameplay.Shards.Data`) en vez de meterlo en `Interrogation.Data` o `Cases.Data`. Razón: los shards son consumidos por múltiples sistemas — no pertenecen a ninguno.
+- **2026-07-12** — Namespace propio (`G3MM4.Shards` en Core, `G3MM4.Game.Shards` en Game) en vez de meterlo en `Interrogation.Data` o `Cases.Data`. Razón: los shards son consumidos por múltiples sistemas — no pertenecen a ninguno.
 
-- **2026-12-11** — Efectos de juego del loadout (no solo prompt). Las sinergias actúan por facción del NPC (`NPCProfile.FactionTag`, coincidencia exacta) porque los tags de facción de los NPCs no siguen los temas de los shards. Las bajas de cooperación no se acumulan entre sinergias: aplica la mayor. El bono por usar una palabra solo cuenta si el turno no restó tensión, para premiar el uso correcto y no repetir palabras al azar. (En Unity, re-ejecutar *Seed Shard Loadout* agregaba estos efectos a configs viejas; en Godot ya están en el `.tres`.)
+- **2026-12-11** — Efectos de juego del loadout (no solo prompt). Las sinergias actúan por facción del NPC (`NPCProfile.FactionTag`, coincidencia exacta) porque los tags de facción de los NPCs no siguen los temas de los shards. Las bajas de cooperación no se acumulan entre sinergias: aplica la mayor. El bono por usar una palabra solo cuenta si el turno no restó tensión, para premiar el uso correcto y no repetir palabras al azar.
 
-## Historia del port (diferencias con Unity)
+## Detalles de comportamiento
 
-- ScriptableObject → Resource; la lógica del loadout (`ShardLoadout`, `ShardSynergyResolver`, `ShardLoadoutSession`…) está en Core y trabaja sobre `IRuneShard`.
-- `ShardLoadoutConfig.CreateLoadout()` es nuevo.
-- `ShardLoadoutSession` no tiene reset de `RuntimeInitializeOnLoadMethod`: Godot no tiene modo sin recarga de dominio.
-- El catálogo incluye los 14 shards de Case03, como lo dejaría el seeder de Unity tras sembrar Case03 (el `.asset` commiteado solo tenía 22). `ValidateData` comprueba que cubra los shards de los casos registrados.
+- La lógica del loadout (`ShardLoadout`, `ShardSynergyResolver`, `ShardLoadoutSession`…) está en Core y trabaja sobre `IRuneShard`. `ShardLoadoutConfig.CreateLoadout()` crea el loadout desde la config.
+- El catálogo incluye los shards de los tres casos. `ValidateData` comprueba que cubra los shards de los casos registrados.
 - Los nombres de los documentos viejos (`ShardId`, `GrammaticalForm`, `Theme`, `Faction`) son los de la sección de diseño; en código son `RuneId`, `GrammarTag`, `TopicTag`, `FactionTag`.
 
 ## Deuda / próximos pasos
@@ -106,6 +104,5 @@ Encaja con el pilar del GDD §5.5: *"el equipo de G3MM4 no son armas sino conoci
 - Código: [`godot/Core/Shards/`](../../godot/Core/Shards/), [`godot/Game/Shards/Data/`](../../godot/Game/Shards/Data/)
 - Datos: `godot/Data/Shards/RuneShardCatalog.tres`, `ShardLoadoutConfig.tres`, `godot/Data/RuneShards/Case0N/*.tres`
 - Tests: `godot/Tests/Shards/` (`ShardLoadoutTests`, `ShardSynergyResolverTests`) y `godot/Tests/Interrogation/InterrogationLoadoutContextTests.cs`
-- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Shards/`
 - Diseño: [[GDD]] §5.5 (Data Shards/Loadout), [[TDD]] §4.4 (Rune Shards)
 - Consumidores: [[cases]], [[interrogation]]

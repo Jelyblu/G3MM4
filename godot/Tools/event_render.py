@@ -65,7 +65,7 @@ Estado de cada suscripción:
 
 Un aviso ya revisado lleva el motivo al lado (tabla `KNOWN` de `godot/Tools/event_render.py`).
 Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree`) están en
-[[CONTRIBUTING]] y en `godot/PORTING.md`.
+[[CONTRIBUTING]] y en `CLAUDE.md`.
 """
 
 

@@ -80,10 +80,10 @@ Un corte después de recibir datos reinicia la cuenta de fallos; tras 8 reintent
 
 ## Decisiones vivas
 
-- **2026-12-17** — La app descarga el modelo al primer arranque (Angi). `adb push` queda como atajo para desarrollo ([[android-device-test]]).
+- **2026-12-17** — La app descarga el modelo al primer arranque. `adb push` queda como atajo para desarrollo ([[android-device-test]]).
 - **2026-12-17** — HTTPClient de Godot y no `System.Net.Http.HttpClient`. El de Godot trae su TLS (mbedTLS) y sus certificados, el mismo código en el editor y en el APK, y se probó contra Hugging Face desde Godot. El TLS de .NET en Android usa otra pila (la nativa de .NET sobre los proveedores de Android), que la plantilla Gradle sí carga pero que nadie ha probado aquí; con el de Godot, lo probado en el PC es lo mismo que corre en el teléfono. El cuerpo llega en trozos de 256 KB que se escriben directo a disco.
-- **2026-12-17** — **Abierto, para Angi:** un `.part` sin marca de pausa reanuda solo al abrir el juego, también con datos móviles (por ejemplo si Android mató la app en segundo plano). La alternativa es mostrar siempre «En pausa» con REANUDAR tras un cierre. Hoy reanuda solo.
-- **2026-12-17** — Textos: «el cuervo», sin nombre, y el cuervo lleva la lengua (no el cristal), como decidió [[thinking-indicator]]. Propuesta; Angi puede cambiarlos en el `.tres`.
+- **2026-12-17** — **Abierto:** un `.part` sin marca de pausa reanuda solo al abrir el juego, también con datos móviles (por ejemplo si Android mató la app en segundo plano). La alternativa es mostrar siempre «En pausa» con REANUDAR tras un cierre. Hoy reanuda solo.
+- **2026-12-17** — Textos: «el cuervo», sin nombre, y el cuervo lleva la lengua (no el cristal), como decidió [[thinking-indicator]]. Propuesta; se cambian en el `.tres`.
 - **2026-12-17** — Instalado se decide por tamaño, sin marcador: el hash se comprueba antes del rename, y así un `adb push` también cuenta.
 
 ## Pruebas
