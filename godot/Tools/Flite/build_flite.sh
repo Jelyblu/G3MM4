@@ -43,7 +43,7 @@ build() {
         linux-x86_64)
             cc=${CC:-cc}; strip=strip ;;
         android-arm64)
-            local ndk; ndk="$(find_ndk)"
+            local ndk; ndk="$(find_ndk || true)"
             [ -d "$ndk" ] || { echo "No Android NDK: install one (sdkmanager \"ndk;29.0.14206865\") or set ANDROID_NDK_HOME." >&2; exit 1; }
             local tc="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
             cc="$tc/aarch64-linux-android$ANDROID_API-clang"; strip="$tc/llvm-strip"

@@ -1,15 +1,19 @@
 /*
  * g3mm4_flite: the few calls G3MM4 needs from Flite (festvox/flite), so C# can P/Invoke one small
- * library instead of Flite's whole API. Built by build_flite.sh, loaded by Game/Speech/FliteNative.cs.
+ * library instead of Flite's whole API. Built by build_flite.sh, loaded by Game/Speech/FliteSynthesizer.cs.
  *
  * Flite is not thread-safe and the features set here live on the shared voice, so the caller
- * serializes every call (FliteNative holds one lock).
+ * serializes every call (FliteSynthesizer holds one lock).
  */
+#include <setjmp.h>
 #include <stdlib.h>
 #include <string.h>
 #include "flite.h"
 
 #define G3MM4_EXPORT __attribute__((visibility("default")))
+
+/* Bump with any change to the exported calls; FliteSynthesizer.Abi must match or the game falls back to the OS voices. */
+#define G3MM4_FLITE_ABI 1
 
 cst_voice *register_cmu_us_slt(const char *voxdir);
 cst_voice *register_cmu_us_rms(const char *voxdir);
@@ -62,6 +66,8 @@ G3MM4_EXPORT int g3mm4_flite_init(void)
     return ready;
 }
 
+G3MM4_EXPORT int g3mm4_flite_abi(void) { return G3MM4_FLITE_ABI; }
+
 G3MM4_EXPORT int g3mm4_flite_voice_count(void) { return VOICE_COUNT; }
 
 /* The name of voice <index> ("slt"...), or NULL past the end or if it failed to register. */
@@ -83,14 +89,17 @@ static void set_or_restore(cst_voice *voice, const char *feature, float wanted, 
  * are the flite --setf features int_f0_target_mean and duration_stretch; 0 or less keeps the
  * voice's own. On success returns the number of 16-bit mono samples, stores a buffer the caller
  * frees with g3mm4_flite_free in *samples and the rate in *sample_rate. Returns -1 for an unknown
- * voice or before init, -2 when Flite produced nothing.
+ * voice or before init, -2 when Flite produced nothing or hit an error (Flite's errors call
+ * exit() unless cst_errjmp is set, which would take the whole game down).
  */
 G3MM4_EXPORT int g3mm4_flite_synth(const char *text, const char *voice_name, float f0_mean,
                                    float duration_stretch, short **samples, int *sample_rate)
 {
     int i, count;
     g3mm4_voice *v = NULL;
-    cst_wave *wave;
+    cst_wave *volatile wave = NULL;
+    jmp_buf on_error;
+    jmp_buf *previous = cst_errjmp;
 
     if (samples) *samples = NULL;
     if (sample_rate) *sample_rate = 0;
@@ -102,7 +111,10 @@ G3MM4_EXPORT int g3mm4_flite_synth(const char *text, const char *voice_name, flo
     set_or_restore(v->voice, "int_f0_target_mean", f0_mean, v->has_f0, v->f0);
     set_or_restore(v->voice, "duration_stretch", duration_stretch, v->has_stretch, v->stretch);
 
-    wave = flite_text_to_wave(text, v->voice);
+    /* Memory of an utterance abandoned by the longjmp leaks; a rare error is still better than exit(). */
+    cst_errjmp = &on_error;
+    if (setjmp(on_error) == 0) wave = flite_text_to_wave(text, v->voice);
+    cst_errjmp = previous;
     if (!wave) return -2;
     count = cst_wave_num_samples(wave) * cst_wave_num_channels(wave);
     if (count <= 0)

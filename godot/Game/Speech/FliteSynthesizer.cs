@@ -18,6 +18,9 @@ namespace G3MM4.Game.Speech
     {
         public const string LibraryFile = "libg3mm4_flite.so";
 
+        /// <summary>G3MM4_FLITE_ABI of g3mm4_flite.c: a library built from other calls is not used.</summary>
+        public const int Abi = 1;
+
         /// <summary>The voices g3mm4_flite.c registers; VoiceProfile.FliteVoice offers the same.</summary>
         public static readonly string[] BuiltInVoices = { "slt", "rms", "awb", "kal16" };
 
@@ -26,6 +29,7 @@ namespace G3MM4.Game.Speech
         private static readonly Lazy<FliteSynthesizer> s_shared = new(() => Load(Candidates()));
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int InitFn();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int AbiFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr VoiceNameFn(int index);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int VoiceCountFn();
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -70,6 +74,12 @@ namespace G3MM4.Game.Speech
                     if (!NativeLibrary.TryLoad(path, out IntPtr lib))
                     {
                         GD.PushWarning($"[G3MM4 Speech] Could not load {path}; speaking with the OS voices.");
+                        continue;
+                    }
+                    int abi = Fn<AbiFn>(lib, "g3mm4_flite_abi")();
+                    if (abi != Abi)
+                    {
+                        GD.PushWarning($"[G3MM4 Speech] {path} speaks ABI {abi}, the game {Abi}; rebuild it with Tools/Flite/build_flite.sh. Speaking with the OS voices.");
                         continue;
                     }
                     var flite = new FliteSynthesizer(lib);
