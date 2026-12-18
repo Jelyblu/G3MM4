@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="12_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ButtonClickAudio.tscn" id="13_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ThinkingIndicator.tscn" id="14_t"]
+[ext_resource type="Script" path="res://Game/Shared/UI/KeyboardAvoider.cs" id="95_kb"]
 
 [sub_resource type="FontVariation" id="FontVariation_italic"]
 base_font = ExtResource("7_r")
@@ -723,3 +724,8 @@ DisabledColor = Color(0.28, 0.28, 0.3, 0.55)
 
 [node name="UIHoverScale" type="Node" parent="Root/Window/SendButton"]
 script = ExtResource("12_r")
+
+[node name="KeyboardAvoider" type="Node" parent="." node_paths=PackedStringArray("Target", "Field")]
+script = ExtResource("95_kb")
+Target = NodePath("../Root/Window")
+Field = NodePath("../Root/Window/InputField")

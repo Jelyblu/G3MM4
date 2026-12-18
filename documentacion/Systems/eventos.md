@@ -43,6 +43,8 @@ Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree
 
 ## Avisos
 
+- **emisor sin resolver**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
+- **emisor sin resolver**: KeyboardAvoider → `OnScreenKeyboard.Changed` en `godot/Game/Shared/UI/KeyboardAvoider.cs:28` — revisado: evento estático de la clase `OnScreenKeyboard`; el `-=` está en `_ExitTree`
 - **lambda**: ButtonClickAudioBus → `(expr).Timeout` en `godot/Game/Shared/UI/ButtonClickAudioBus.cs:67` — revisado: `SceneTreeTimer` de un solo uso: el motor lo libera después de emitir
 - **lambda**: CaseDebugPanel → `button.Pressed` en `godot/Game/Cases/UI/CaseDebugPanel.Rows.cs:31` — revisado: botón de una fila que el panel instancia y libera al redibujar
 - **ok ≈**: CameraFollow2D → `GetViewport().SizeChanged` en `godot/Game/Shared/CameraFollow2D.cs:40` — revisado: el `-=` usa el mismo `GetViewport()` guardado en una variable
@@ -326,6 +328,14 @@ Se lanza en: `godot/addons/g3mm4_mobile_sim/MobileSim.cs:106`
 
 Sin suscriptores desde código.
 
+### `OnScreenKeyboard.Changed`
+
+Declarado en `godot/Game/Shared/UI/OnScreenKeyboard.cs:18` · sistema —
+
+Se lanza en: `godot/Game/Shared/UI/OnScreenKeyboard.cs:33`
+
+Sin suscriptores desde código.
+
 ### `ReconstructionGameUI.ReconstructionFailed`
 
 Declarado en `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:19` · sistema [[reconstruction]]
@@ -414,6 +424,13 @@ Se lanza en: `godot/Game/Translation/UI/WordTile.Drag.cs:81`
 | ReconstructionTileBoard | `OnTileTapped` | `godot/Game/Reconstruction/UI/ReconstructionTileBoard.cs:42` | `godot/Game/Reconstruction/UI/ReconstructionTileBoard.cs:71` | ok |
 | TranslationPuzzleBoard | `OnTileTapped` | `godot/Game/Translation/UI/TranslationPuzzleBoard.cs:109` | `godot/Game/Translation/UI/TranslationPuzzleBoard.cs:39` | ok |
 
+## Suscripciones sin emisor resuelto
+
+| Señal | Emisor | Suscriptor | Manejador | `+=` | `-=` | Estado |
+|---|---|---|---|---|---|---|
+| `Changed` | ? | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` | — | sin -= |
+| `Changed` | ? | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:28` | `godot/Game/Shared/UI/KeyboardAvoider.cs:38` | ok |
+
 ## Señales del motor conectadas desde código
 
 Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de plugins (`Connect("…")`).
@@ -455,7 +472,6 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Pressed` | BaseButton | InterrogationAssistController | `DeleteLastWord` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:75` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:97` | ok |
 | `Pressed` | BaseButton | InterrogationAssistController | `handler` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:81` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:99` | ok ≈ |
 | `VisibilityChanged` | Control | InterrogationAssistController | `SyncEnabled` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:83` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:91` | ok |
-| `Changed` | — | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` | — | sin -= |
 | `Pressed` | BaseButton | InterrogationGameUI | `OnSend` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:64` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:70` | ok |
 | `Pressed` | BaseButton | InterrogationGameUI | `OnStopOrExit` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:65` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:71` | ok |
 | `Pressed` | Button | InterrogationHackButton | `OnHack` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:29` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:38` | ok |
@@ -484,6 +500,8 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Timeout` | — | ButtonClickAudioBus | `() =>` | `godot/Game/Shared/UI/ButtonClickAudioBus.cs:67` | — | lambda |
 | `Draw` | BaseButton | ButtonColorTint | `OnButtonDraw` | `godot/Game/Shared/UI/ButtonColorTint.cs:77` | `godot/Game/Shared/UI/ButtonColorTint.cs:87` | ok |
 | `VisibilityChanged` | BaseButton | ButtonColorTint | `OnButtonVisibilityChanged` | `godot/Game/Shared/UI/ButtonColorTint.cs:80` | `godot/Game/Shared/UI/ButtonColorTint.cs:88` | ok |
+| `FocusEntered` | Control | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:31` | `godot/Game/Shared/UI/KeyboardAvoider.cs:41` | ok |
+| `FocusExited` | Control | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:32` | `godot/Game/Shared/UI/KeyboardAvoider.cs:42` | ok |
 | `SizeChanged` | Viewport | ReferenceCanvasScaler | `Fit` | `godot/Game/Shared/UI/ReferenceCanvasScaler.cs:18` | `godot/Game/Shared/UI/ReferenceCanvasScaler.cs:20` | ok |
 | `Resized` | HBoxContainer | ThinkingIndicator | `FitCaption` | `godot/Game/Shared/UI/ThinkingIndicator.cs:27` | `godot/Game/Shared/UI/ThinkingIndicator.cs:29` | ok |
 | `MouseEntered` | Control | UIHoverScale | `OnEnter` | `godot/Game/Shared/UI/UIHoverScale.cs:30` | `godot/Game/Shared/UI/UIHoverScale.cs:52` | ok |

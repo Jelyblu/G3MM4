@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/Interrogation/InterrogationAssistArea.tscn" id="20_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Interrogation/InterrogationHackButton.tscn" id="21_r"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ThinkingIndicator.tscn" id="90_think"]
+[ext_resource type="Script" path="res://Game/Shared/UI/KeyboardAvoider.cs" id="95_kb"]
 
 [sub_resource type="FontVariation" id="FontVariation_1"]
 base_font = ExtResource("12_r")
@@ -714,3 +715,8 @@ Region = Rect2(236, 0, 782, 1254)
 Border = Vector4i(0, 0, 0, 0)
 PixelsPerUnitMultiplier = 1.0
 PreserveAspect = true
+
+[node name="KeyboardAvoider" type="Node" parent="." node_paths=PackedStringArray("Target", "Field")]
+script = ExtResource("95_kb")
+Target = NodePath("../Canvas/MainPanel")
+Field = NodePath("../Canvas/MainPanel/InputBar/Row/InputField")

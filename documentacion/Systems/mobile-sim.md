@@ -41,6 +41,14 @@ Por qué un archivo en `user://` y no un ajuste del proyecto: `project.godot` se
 - **Que el juego deje de ver un ratón.** Los eventos de ratón siguen llegando con `device` 0 además de los toques emulados, así que lo que distingue ratón de dedo (como `CaseInterestInput2D` y su resaltado al pasar por encima) sigue viendo un ratón: el hover no desaparece como en el teléfono.
 - **Campos dentro de otra `Window`** (un `Window`/`Popup` propio, no incrustado en el viewport principal): el simulador solo escucha el foco del viewport principal y ahí no sale teclado.
 
+## Qué hace el juego con el teclado
+
+- `godot/Game/Shared/UI/OnScreenKeyboard.cs` es la única fuente de la altura del teclado para el juego, en unidades del canvas: en el teléfono `DisplayServer.VirtualKeyboardGetHeight()` dividido por la escala de pantalla del viewport (`GetScreenTransform().Scale.Y`; el proyecto usa `stretch/mode = canvas_items`, `aspect = expand`); en el escritorio la del simulador; si no, 0. El evento `Changed` solo lo lanza el simulador: Godot no avisa cuando cambia el teclado del sistema.
+- `godot/Game/Shared/UI/KeyboardAvoider.cs` (exports `Target`, `Field`, `Margin`, `AnimationSeconds`, cableados con `RequiredWire`) sube `Target` lo justo para que `Field` quede `Margin` por encima del teclado, con una animación de 0,15 s, y lo devuelve cuando el teclado baja o el campo pierde el foco. Solo mueve los offsets del panel. En el escritorio reacciona a `OnScreenKeyboard.Changed` y al foco del campo; en el teléfono, como no hay señal, mira la altura en `_Process`, y solo mientras el campo tiene el foco o el panel está levantado (una llamada barata por frame).
+- La cuenta (cuánto subir, sin sacar el campo por arriba, y la conversión de píxeles) está en `godot/Core/Shared/KeyboardAvoidance.cs`, con tests en `godot/Tests/Shared/KeyboardAvoidanceTests.cs`.
+- Lo usan [[interrogation]] y [[detective-communicator]].
+- **Sin probar en un teléfono:** si Godot en Android superpone el teclado o encoge la ventana (si la encogiera, el panel subiría de más), y si la altura llega en píxeles de pantalla.
+
 ## Contrato público
 
 - `godot/addons/g3mm4_mobile_sim/MobileSim.cs` — autoload `MobileSim` (`MobileSim.tscn`). `KeyboardHeight`, `KeyboardHeightChanged`, `IsActive`, `Keyboard`; al desactivarse libera el teclado y devuelve `EmulateTouchFromMouse` a su valor anterior; `RunningForDiagnostics` y `ActivateForDiagnostics()` solo para las escenas de prueba.
@@ -64,7 +72,7 @@ La escena del teclado no se carga hasta que el simulador se activa, así que en 
 
 ## Dependencias
 
-- Hacia arriba: ninguna; el juego no lo llama. Los campos de texto del juego son los que prueba: [[interrogation]], [[detective-communicator]].
+- Hacia arriba: ninguna; el juego no lo llama. El simulador le pasa su altura a `OnScreenKeyboard.ReportSimulated`. Los campos de texto del juego son los que prueba: [[interrogation]], [[detective-communicator]].
 - Hacia abajo: el tema `UI/G3MM4Theme.tres` (Rajdhani en las teclas).
 - Relacionado: [[android-device-test]] (el teléfono de verdad), [[eventos]].
 
@@ -79,7 +87,7 @@ La escena del teclado no se carga hasta que el simulador se activa, así que en 
 
 - `dotnet test godot/Tests --filter "FullyQualifiedName~MobileSim"` — estado del teclado, distribución, puerta y keycodes, y que `SpanishLayout.tres` tenga todas las teclas.
 - `godot --headless --path godot res://Scenes/Test/MobileSimCheck.tscn -- --quit-when-done` — activa el simulador sin ventana, enfoca un `LineEdit` y un `TextEdit` y hace clic con eventos de ratón reales en las teclas: mayúscula, bloqueo, ñ, tildes, ü, capa ?123, borrar, que el foco no se mueva, Intro que envía, y cada forma de subir y bajar el teclado.
-  - `--game-fields` además abre `Case01Test` (ranura de guardado 95), toca el campo del interrogatorio y el del comunicador e imprime `COVERED` o `visible` para cada uno. Un campo tapado se informa, no falla. Puede acabar con las líneas de audio retenido de la escena (todas `AudioStream…MP3`/`Polyphonic`; ver [[lobby]], «Post-mortems»).
+  - `--game-fields` además abre `Case01Test` (ranura de guardado 95), toca el campo del interrogatorio y el del comunicador y comprueba que cada uno queda por encima del teclado y vuelve a su sitio cuando el teclado baja. Al final descarga el caso antes de salir.
   - `--shots-dir=/ruta` guarda capturas (solo con ventana; lánzalo con `godot-pruebas` y el `override.cfg` temporal de CLAUDE.md, «Screenshot»).
 
 ## Estado de implementación
@@ -89,7 +97,7 @@ La escena del teclado no se carga hasta que el simulador se activa, así que en 
 | Teclado en pantalla, capas, mayúsculas, tildes | ✅ | Verificado headless y con ventana (17-dic-2026) |
 | Ratón como dedo | ✅ | Solo activa `EmulateTouchFromMouse`; el tacto real no se puede simular |
 | Altura para el juego | ✅ | Nadie la usa todavía |
-| Campos del juego tapados | 🔴 | A 1920×1080 el teclado empieza en y=594; el campo del interrogatorio (y 926–969) y el del comunicador (y 870–918) quedan **debajo**. Arreglarlo es trabajo del juego, no del simulador |
+| Campos del juego tapados | ✅ | A 1920×1080 el teclado empieza en y=594 y tapaba el campo del interrogatorio (y 926–969) y el del comunicador (y 870–918). Desde el 17-dic-2026 un `KeyboardAvoider` sube cada panel (ver «Qué hace el juego con el teclado») y `MobileSimCheck --game-fields` lo comprueba |
 
 ## Decisiones vivas
 

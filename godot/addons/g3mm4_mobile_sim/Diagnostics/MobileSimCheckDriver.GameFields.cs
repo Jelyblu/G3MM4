@@ -10,8 +10,7 @@ namespace G3MM4.Addons.MobileSim.Diagnostics
 {
     /// <summary>
     /// The game's own text fields under the keyboard: Case01Test's interrogation input and the
-    /// detective communicator's. A covered field is reported, not failed: it is the finding this
-    /// simulator exists to show.
+    /// detective communicator's must be lifted clear of it by their KeyboardAvoider.
     /// </summary>
     public partial class MobileSimCheckDriver
     {
@@ -40,21 +39,17 @@ namespace G3MM4.Addons.MobileSim.Diagnostics
                 var ui = guard.InterrogationUI;
                 ui.BeginInterrogation(guard.NpcProfile);
                 await Frames(10);
-                await ClickAt(Center(ui.InputField));
-                await Frames(10);
-                ReportCovered("interrogation input (InterrogationUI.tscn, InputField)", ui.InputField);
-                await Shot("mobile_sim_interrogation.png");
-                GetViewport().GuiReleaseFocus();
+                if (!await StaysAboveKeyboard("interrogation input", ui.InputField, "mobile_sim_interrogation.png")) return false;
                 ui.StopButton.EmitSignal(BaseButton.SignalName.Pressed);
                 await Frames(5);
 
                 communicator.Open();
                 await Frames(5);
-                await ClickAt(Center(communicator.Input));
-                await Frames(10);
-                ReportCovered("communicator input (DetectiveCommunicatorUI.tscn, InputField)", communicator.Input);
-                await Shot("mobile_sim_communicator.png");
-                GetViewport().GuiReleaseFocus();
+                if (!await StaysAboveKeyboard("communicator input", communicator.Input, "mobile_sim_communicator.png")) return false;
+                // Free the case before quitting, as the flow tests do by returning to the Lobby: a
+                // quit with the whole case alive can leave its C# wrappers to finalize after shutdown.
+                GetTree().UnloadCurrentScene();
+                await Seconds(0.5);
                 return _ok;
             }
             finally
@@ -68,14 +63,29 @@ namespace G3MM4.Addons.MobileSim.Diagnostics
             }
         }
 
-        private void ReportCovered(string name, Control field)
+        /// <summary>Taps the field: the keyboard comes up, the panel lifts it clear, and it returns when the keyboard goes.</summary>
+        private async Task<bool> StaysAboveKeyboard(string name, Control field, string shot)
         {
-            if (!Check(_keyboard.IsShown, $"tapping the {name} raises the keyboard")) return;
+            // Opening the interrogation focuses its field itself: start from a lowered keyboard.
+            GetViewport().GuiReleaseFocus();
+            await Seconds(0.5);
+            var resting = field.GetGlobalRect();
+            await ClickAt(Center(field));
+            await Seconds(0.5);
+            if (!Check(_keyboard.IsShown, $"tapping the {name} raises the keyboard")) return false;
             float keyboardTop = GetViewport().GetVisibleRect().End.Y - MobileSim.KeyboardHeight;
             var rect = field.GetGlobalRect();
-            bool covered = rect.End.Y > keyboardTop;
-            GD.Print($"{Tag} {(covered ? "COVERED" : "visible")}: {name} spans y {rect.Position.Y:0}–{rect.End.Y:0}, keyboard top at {keyboardTop:0}");
+            Check(rect.End.Y <= keyboardTop + 0.5f && rect.Position.Y >= 0f,
+                  $"the {name} stays visible above the keyboard (y {rect.Position.Y:0}–{rect.End.Y:0}, was {resting.Position.Y:0}–{resting.End.Y:0}, keyboard top {keyboardTop:0})");
+            await Shot(shot);
+            GetViewport().GuiReleaseFocus();
+            await Seconds(0.5);
+            return Check(!_keyboard.IsShown && Mathf.Abs(field.GetGlobalRect().Position.Y - resting.Position.Y) < 0.5f,
+                         $"the {name} returns to its place when the keyboard goes down");
         }
+
+        private async Task Seconds(double seconds) =>
+            await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 
         private static T FindInScene<T>(Node root) where T : class
         {

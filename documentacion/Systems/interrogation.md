@@ -94,6 +94,7 @@ InterrogationGameUI (5 partials, ≤187 l.)  InterrogationTurnContext (struct)
 - `InterrogationDifficultySession.Clear()` reinicia la dificultad de la sesión.
 - `InterrogationTest` (escena `Scenes/Test/InterrogationTest.tscn`) lee su tecla por `_UnhandledInput`, no sondeando.
 - Los saltos de línea de los prompts son `'\n'` en todas las plataformas.
+- **Teclado en pantalla (2026-12-17):** un `KeyboardAvoider` (hijo de la raíz de `InterrogationUI.tscn`, con `Target = Canvas/MainPanel` y `Field = …/InputField`) sube el panel entero lo justo para que el campo quede 16 px por encima del teclado del teléfono, y lo baja cuando el teclado se va. Se sube el panel y no solo la barra para que la última línea del NPC siga a la vista justo encima del campo; la cabecera queda fuera de pantalla mientras tanto. A 1920×1080 con el teclado al 45 % sube 391 px (campo de y 926–969 a 535–578). Ver [[mobile-sim]]. Sin probar en un teléfono: si la ventana de Godot en Android se superpone o se encoge con el teclado, y en qué unidades da la altura `DisplayServer.VirtualKeyboardGetHeight()` (se supone píxeles de pantalla).
 
 ## Post-mortems
 

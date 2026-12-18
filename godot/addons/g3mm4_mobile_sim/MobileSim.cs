@@ -104,6 +104,7 @@ namespace G3MM4.Addons.MobileSim
             if (Mathf.IsEqualApprox(height, KeyboardHeight)) return;
             KeyboardHeight = height;
             KeyboardHeightChanged?.Invoke(height);
+            G3MM4.Game.Shared.UI.OnScreenKeyboard.ReportSimulated(height);
         }
     }
 }

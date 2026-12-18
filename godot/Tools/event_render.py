@@ -25,6 +25,8 @@ KNOWN = {
     ("Room404EntranceButton", "InterrogationUI", "InterrogationSucceeded"): "`_subscribedUi` guarda la UI suscrita",
     ("AndroidSetupChecker", "dialog", "Confirmed"): "el diálogo se libera a sí mismo con ese manejador",
     ("AndroidSetupChecker", "dialog", "Canceled"): "el diálogo se libera a sí mismo con ese manejador",
+    ("KeyboardAvoider", "OnScreenKeyboard", "Changed"):
+        "evento estático de la clase `OnScreenKeyboard`; el `-=` está en `_ExitTree`",
     ("MobileKeyboard", "button", "Tapped"): "cada tecla va a `_keys`, y el `-=` recorre esa lista",
 }
 
