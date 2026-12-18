@@ -33,6 +33,9 @@ namespace G3MM4.Game.Speech.Diagnostics
         /// <summary>The shipped data: the NPC speaks with its profile's voice, G3MM4 with hers.</summary>
         [Export] public NPCProfile Npc { get; set; }
         [Export] public VoiceProfile G3mm4Voice { get; set; }
+        /// <summary>A real InterrogationChatView over these: G3MM4's Spanish system line vs her English grammar note.</summary>
+        [Export] public PackedScene ChatBubbleScene { get; set; }
+        [Export] public Container ChatContent { get; set; }
         [Export] public RichTextLabel Sign { get; set; }
         [Export] public Label SpanishLine { get; set; }
         [Export] public Control World { get; set; }
@@ -107,6 +110,7 @@ namespace G3MM4.Game.Speech.Diagnostics
             Check(!_speech.IsSpeaking && sign.Caption.Text == sign.ListenText, "the end of the line resets the button");
 
             await CheckPlayerVoice(npcVoice);
+            await CheckGrammarLines();
 
             Tap(npc);
             int stops = _tts.StopCount;
@@ -143,6 +147,19 @@ namespace G3MM4.Game.Speech.Diagnostics
             Check(line.Voice != _npcVoiceId || !Mathf.IsEqualApprox(line.Pitch, npcVoice.ToStyle().Pitch),
                 "…and she does not sound like the NPC (another voice or pitch)");
             _tts.Finish();
+        }
+
+        private async Task CheckGrammarLines()
+        {
+            var view = new InterrogationChatView(ChatBubbleScene, ChatContent, null, null) { VoiceOf = _ => G3mm4Voice };
+            var spanish = view.Add(ChatBubble.Role.Grammar, "-- MÓDULOS ACTIVOS -- SERVICE, CLEAN", playerLanguage: true);
+            var english = view.Add(ChatBubble.Role.Grammar, "Use 'could you' instead of 'can you me'.");
+            await Seconds(1.2);
+            Check(SpeakerVoice.Of(spanish.Label) == null && SpeakOn(spanish.Label) == null
+                && !spanish.Label.HasNode(TranslatableTextButton.ButtonName), "G3MM4's Spanish system line gets no voice, «Escuchar» or «Traducir»");
+            Check(SpeakerVoice.Of(english.Label) == G3mm4Voice && SpeakOn(english.Label) != null,
+                "her English grammar note gets «Escuchar» in her voice");
+            view.Clear();
         }
 
         private static SpeakTextButton SpeakOn(Control label) => label.GetNodeOrNull<SpeakTextButton>(SpeakTextButton.ButtonName);
