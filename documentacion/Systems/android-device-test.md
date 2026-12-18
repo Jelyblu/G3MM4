@@ -20,7 +20,7 @@ Todo en el proyecto Godot (`godot/`, rama `main`):
 - `Game/Inference/Diagnostics/AndroidApiProbe` — pregunta al plugin (`classExists`/`classMethods`) qué clases y métodos de LiteRT-LM trae el APK. Si algo falla, esta lista dice qué ajustar en el plugin.
 - `Core/Inference/Diagnostics/InferenceProbeReport` — arma el texto del reporte (con tests en `godot/Tests/Inference/`).
 - Escena `res://Scenes/Test/AndroidInferenceTest.tscn`.
-- Addon `addons/g3mm4_android_llm` (ya activado en `project.godot`): el export plugin que mete los AAR en el APK y el menú **Proyecto > Herramientas > G3MM4: Check Android Setup**, que revisa modelo, AAR compilado, preset de exportación (Gradle build, arm64, SDK mínimo) y que exista la escena. Solo lee, no cambia nada.
+- Addon `addons/g3mm4_android_llm` (ya activado en `project.godot`): el export plugin que mete los AAR en el APK y el menú **Proyecto > Herramientas > G3MM4: Check Android Setup**, que revisa modelo, AAR compilado, la librería de Flite, preset de exportación (Gradle build, arm64, SDK mínimo) y que exista la escena. Solo lee, no cambia nada.
 
 Antes de exportar, el teclado en pantalla y lo que tapa se pueden ver en el PC con el simulador móvil ([[mobile-sim]]).
 
@@ -34,6 +34,8 @@ Antes de exportar, el teclado en pantalla y lo que tapa se pueden ver en el PC c
    ```
 
    MediaPipe es opcional: solo entra si compilas `:mediapipe:copyAarsToAddon` **y** marcas la opción `g3mm4/include_mediapipe` del preset de exportación Android.
+
+   Y la voz de los personajes, `libg3mm4_flite.so` (Flite, [[speech]]), que tampoco se versiona: `godot/Tools/Flite/build_flite.sh` (necesita el NDK; ver «Exportar a Android», paso 0). Sin ella, o si es más vieja que su código, la exportación falla igual que con un AAR viejo.
 3. En el editor de Godot, **Proyecto > Herramientas > G3MM4: Check Android Setup**. Todo debe salir en OK.
 4. **Escena de la prueba.** Pon `res://Scenes/Test/AndroidInferenceTest.tscn` como escena principal (*Proyecto > Configuración del proyecto > Application > Run > Main Scene*) solo para esta prueba, y vuelve a `res://Scenes/Lobby.tscn` después. No commitees ese cambio.
 5. **Exportar e instalar.** El preset `Android` de `godot/export_presets.cfg` ya trae **Use Gradle Build** y **arm64-v8a**; los comandos están en «Exportar a Android», más abajo. Instálalo (`adb install -r G3MM4-debug.apk`) y abre la app una vez para que se cree su carpeta.
@@ -95,6 +97,10 @@ En la configuración del editor (*Editor > Configuración del editor > Exportar 
 **Comandos**, desde la raíz del repo:
 
 ```
+# 0. Flite para el teléfono y el PC (una vez, o cuando cambie godot/Tools/Flite). Necesita el NDK:
+#    $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;29.0.14206865"
+godot/Tools/Flite/build_flite.sh
+
 # 1. Plugin LiteRT-LM (una vez, o cuando cambie el Kotlin)
 JAVA_HOME=<ruta del JDK 17> ANDROID_HOME=<ruta del Android SDK> \
   gradle -p godot/android/plugins :litertlm:copyAarsToAddon
@@ -104,11 +110,12 @@ godot --headless --path godot --install-android-build-template --export-debug "A
 
 # 3. Comprobar
 $ANDROID_HOME/build-tools/36.1.0/aapt dump badging /ruta/G3MM4-debug.apk | head -3
+unzip -l /ruta/G3MM4-debug.apk | grep libg3mm4_flite    # lib/arm64-v8a/libg3mm4_flite.so
 ```
 
 `--install-android-build-template` solo funciona junto a `--export-debug`/`--export-release`; solo no hace nada. La línea `ERROR: EditorSettings not instantiated yet … shutdown_adb_on_exit` al final es ruido del modo headless; lo que cuenta es el código de salida 0.
 
-El APK pesa unos 166 MB (70 MB son `libgodot_android.so` y 22 MB `liblitertlm_jni.so`). Con Gradle build no hay `.pck`: los datos van sueltos en `assets/`, y los ensamblados .NET (`G3MM4.dll`, `GodotSharp.dll`) en `assets/.godot/mono/publish/arm64/`.
+El APK pesa unos 186 MB (70 MB son `libgodot_android.so`, 22 MB `liblitertlm_jni.so` y 17 MB `libg3mm4_flite.so`, que va sin comprimir como las otras librerías; comprimida pesa 10 MB). Con Gradle build no hay `.pck`: los datos van sueltos en `assets/`, y los ensamblados .NET (`G3MM4.dll`, `GodotSharp.dll`) en `assets/.godot/mono/publish/arm64/`.
 
 **El modelo** no va en el APK: el juego lo descarga al primer arranque a `/sdcard/Android/data/com.g3mm4.game/files/Models/` ([[model-download]]). `adb push` a esa carpeta sigue sirviendo como atajo (paso 6 de «Pasos»). Para eso basta el permiso `INTERNET`, que el preset ya trae: la carpeta externa de la app no pide permisos de almacenamiento.
 

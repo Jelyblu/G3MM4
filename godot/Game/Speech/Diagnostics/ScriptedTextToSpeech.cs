@@ -15,13 +15,15 @@ namespace G3MM4.Game.Speech.Diagnostics
 
         public event Action<int> UtteranceEnded;
 
+        public SpeechEngineKind Kind => SpeechEngineKind.OsVoices;
+
         public IReadOnlyList<SpeechVoice> GetVoices() => Voices;
 
-        public void Speak(string text, string voiceId, int volume, float pitch, float rate, int utteranceId)
+        public void Speak(SpeechRequest r)
         {
             EndCurrent();
-            Spoken.Add((text, voiceId, pitch, rate));
-            _current = utteranceId;
+            Spoken.Add((r.Text, r.VoiceId, r.Pitch, r.Rate));
+            _current = r.UtteranceId;
         }
 
         public void Stop()

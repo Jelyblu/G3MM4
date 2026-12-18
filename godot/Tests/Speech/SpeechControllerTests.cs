@@ -148,5 +148,53 @@ namespace G3MM4.Tests.Speech
             Assert.IsTrue(_speech.Speak("Hello there", new SpeechVoiceStyle(null, 1f, 50f)));
             Assert.AreEqual(10f, _tts.Spoken[0].Rate);
         }
+
+        [Test]
+        public void Synthesizer_UsesTheSpeakersSynthVoicePitchAndBus()
+        {
+            _tts.Kind = SpeechEngineKind.Synthesizer;
+            _tts.Voices.Clear();
+            _tts.Voices.Add(new SpeechVoice("rms", "Flite rms", "en_US"));
+            _tts.Voices.Add(new SpeechVoice("slt", "Flite slt", "en_US"));
+            _speech.RefreshVoice();
+            var aegis = new SpeechVoiceStyle(new[] { "en-us-x-tpd-local" }, 0.75f, 0.85f,
+                new SynthVoiceSettings("slt", 85f, 1.2f, "VoiceAegis7"));
+            Assert.IsTrue(_speech.Speak("Halt.", aegis));
+            var r = _tts.Requests[0];
+            Assert.AreEqual("slt", r.VoiceId, "the synth voice, not the OS ids");
+            Assert.AreEqual(85f, r.Synth.PitchHz);
+            Assert.AreEqual("VoiceAegis7", r.Synth.Bus);
+            Assert.AreEqual(1.2f, r.SynthStretch, 1e-5f, "at the reference rate the stretch is the speaker's own");
+        }
+
+        [Test]
+        public void Synthesizer_MissingSynthVoice_FallsBackToTheDefaultEnglishVoice()
+        {
+            _tts.Kind = SpeechEngineKind.Synthesizer;
+            _tts.Voices.Add(new SpeechVoice("awb", "Flite awb", "en_US"));
+            _speech.RefreshVoice();
+            _speech.Speak("Hello", new SpeechVoiceStyle(synth: new SynthVoiceSettings("absent")));
+            Assert.AreEqual(EnglishVoicePicker.Pick(_tts.Voices), _tts.Requests[0].VoiceId);
+        }
+
+        [Test]
+        public void SynthStretch_ASlowerServiceRateStretchesMore()
+        {
+            _speech.Rate = 0.45f;
+            Assert.AreEqual(2f, _speech.SynthStretch(new SynthVoiceSettings(durationStretch: 1f)), 1e-5f);
+            _speech.Rate = 0f;
+            Assert.AreEqual(1f, _speech.SynthStretch(null), 1e-5f, "a broken rate keeps the speaker's stretch");
+        }
+
+        [Test]
+        public void SynthSettings_ClampPitchAndStretch()
+        {
+            var s = new SynthVoiceSettings(" slt ", 9000f, -1f, null);
+            Assert.AreEqual("slt", s.Voice);
+            Assert.AreEqual(SynthVoiceSettings.MaxPitchHz, s.PitchHz);
+            Assert.AreEqual(1f, s.DurationStretch);
+            Assert.AreEqual("", s.Bus);
+            Assert.AreEqual(0f, new SynthVoiceSettings(pitchHz: float.NaN).PitchHz);
+        }
     }
 }

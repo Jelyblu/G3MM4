@@ -20,7 +20,8 @@ namespace G3MM4.Game.Speech.Diagnostics
     /// hidden without an English signal, and with no English voice no button shows or is added.
     /// Speakers: the NPC's line uses its profile's voice, G3MM4's own line hers (her preferred ids are
     /// missing here, so the default voice with her pitch), untagged text the default voice.
-    /// User args: --quit-when-done, --shots-dir=/abs (windowed runs only).
+    /// Then the same lines through Flite (SpeechCheck.Flite.cs).
+    /// User args: --quit-when-done, --shots-dir=/abs (windowed runs only), --pcm-dir=/abs.
     /// </summary>
     public partial class SpeechCheck : Node
     {
@@ -129,6 +130,7 @@ namespace G3MM4.Game.Speech.Diagnostics
             World.AddChild(late);
             await Seconds(1.2);
             Check(late.HasNode(TranslatableTextButton.ButtonName) && SpeakOn(late) == null, "…and new English text gets only «Traducir»");
+            await CheckFlite();
         }
 
         private async Task CheckPlayerVoice(VoiceProfile npcVoice)

@@ -7,3 +7,7 @@ script = ExtResource("1_voice")
 PreferredVoiceIds = PackedStringArray("en-us-x-tpd-local", "en-us-x-iom-local", "en-gb-x-rjs-local")
 Pitch = 0.75
 RateScale = 0.85
+FliteVoice = "rms"
+FlitePitchHz = 85.0
+FliteDurationStretch = 1.2
+Bus = "VoiceAegis7"

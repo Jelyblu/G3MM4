@@ -126,4 +126,6 @@ la dirección, selección y edición de su autora. Lo contamos porque es cierto 
 - **Arte, audio, datos del juego, lore y novela:** CC BY 4.0 ([`LICENSE-CONTENT.md`](LICENSE-CONTENT.md)).
   Cita «G3MM4 by Angelina Builes» con un enlace a este repositorio.
 - **Fuentes** Cinzel y Rajdhani: SIL OFL 1.1 (`godot/Fonts/OFL-*.txt`).
+- **Flite** (la voz de los personajes, compilada en `libg3mm4_flite` por `godot/Tools/Flite/build_flite.sh`):
+  licencia tipo BSD de Carnegie Mellon University ([`godot/Tools/Flite/COPYING-flite.txt`](godot/Tools/Flite/COPYING-flite.txt)).
 - Los modelos (Gemma, Wan) no se incluyen y tienen sus propias licencias.

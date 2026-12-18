@@ -1,11 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Speech/SpeechService.cs" id="1_script"]
+[ext_resource type="Resource" path="res://Data/Speech/DefaultVoice.tres" id="2_default"]
 
-[node name="SpeechService" type="Node"]
+[node name="SpeechService" type="Node" node_paths=PackedStringArray("VoicePlayer")]
 script = ExtResource("1_script")
 Enabled = true
 Rate = 0.9
 Volume = 80
 PreferredLocale = "en-US"
 MaxCharacters = 600
+UseFlite = true
+VoicePlayer = NodePath("VoicePlayer")
+DefaultVoice = ExtResource("2_default")
+DefaultBus = "Voice"
+
+[node name="VoicePlayer" type="AudioStreamPlayer" parent="."]
+bus = &"Voice"

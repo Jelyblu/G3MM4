@@ -4,9 +4,9 @@ using System.Collections.Generic;
 namespace G3MM4.Speech
 {
     /// <summary>
-    /// How one speaker sounds: the voices to try first (ids differ per device, so any may be
-    /// missing), a pitch and a rate multiplier. Pitch and rate still tell speakers apart on a
-    /// device with a single English voice.
+    /// How one speaker sounds. With the OS voices: the voices to try first (ids differ per device,
+    /// so any may be missing), a pitch and a rate multiplier, which still tell speakers apart on a
+    /// device with a single English voice. With the synthesizer: <see cref="Synth"/>.
     /// </summary>
     public sealed class SpeechVoiceStyle
     {
@@ -17,8 +17,10 @@ namespace G3MM4.Speech
         /// <summary>The platform's voice, pitch 1, the service's rate: how every line sounded before speakers had voices.</summary>
         public static readonly SpeechVoiceStyle Default = new();
 
-        public SpeechVoiceStyle(IEnumerable<string> preferredVoiceIds = null, float pitch = 1f, float rateScale = 1f)
+        public SpeechVoiceStyle(IEnumerable<string> preferredVoiceIds = null, float pitch = 1f, float rateScale = 1f,
+            SynthVoiceSettings synth = null)
         {
+            Synth = synth ?? SynthVoiceSettings.Default;
             var ids = new List<string>();
             if (preferredVoiceIds != null)
                 foreach (string id in preferredVoiceIds)
@@ -36,5 +38,14 @@ namespace G3MM4.Speech
 
         /// <summary>Multiplies the service's rate; 1 keeps it.</summary>
         public float RateScale { get; }
+
+        /// <summary>The speaker's synthesized voice, pitch, stretch and bus.</summary>
+        public SynthVoiceSettings Synth { get; }
+
+        /// <summary>The voices to try first on <paramref name="kind"/>: the OS ids, or the one synthesizer voice.</summary>
+        public IReadOnlyList<string> VoiceIdsFor(SpeechEngineKind kind) =>
+            kind == SpeechEngineKind.Synthesizer
+                ? (Synth.Voice.Length > 0 ? new[] { Synth.Voice } : Array.Empty<string>())
+                : PreferredVoiceIds;
     }
 }

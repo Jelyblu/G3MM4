@@ -46,6 +46,10 @@ namespace G3MM4.Addons.AndroidLlm
             lines.Add(aarProblem == null
                 ? $"OK plugin G3MM4LiteRtLm compilado (protocolo {G3MM4.Game.Inference.AndroidLlmPluginClient.ProtocolVersion})"
                 : $"FALTA recompilar el plugin: {aarProblem}");
+            string fliteProblem = FliteExportPlugin.Problem("android-arm64");
+            lines.Add(fliteProblem == null
+                ? "OK libg3mm4_flite para arm64 (la voz de los personajes)"
+                : $"FALTA la librería de Flite: {fliteProblem}");
 
             var preset = FindAndroidPreset();
             if (preset == null)

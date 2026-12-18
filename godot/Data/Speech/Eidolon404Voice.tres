@@ -7,3 +7,7 @@ script = ExtResource("1_voice")
 PreferredVoiceIds = PackedStringArray()
 Pitch = 1.05
 RateScale = 0.9
+FliteVoice = "kal16"
+FlitePitchHz = 110.0
+FliteDurationStretch = 1.15
+Bus = "VoiceEidolon404"

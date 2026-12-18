@@ -15,6 +15,8 @@ namespace G3MM4.Game.Speech
     {
         public event Action<int> UtteranceEnded;
 
+        public SpeechEngineKind Kind => SpeechEngineKind.OsVoices;
+
         private readonly Callable _onEnded;
 
         public DisplayServerSpeech()
@@ -57,9 +59,9 @@ namespace G3MM4.Game.Speech
         }
 
         // interrupt: true is the platform's own "a new request stops the current one".
-        public void Speak(string text, string voiceId, int volume, float pitch, float rate, int utteranceId)
+        public void Speak(SpeechRequest r)
         {
-            if (IsSupported) DisplayServer.TtsSpeak(text, voiceId, volume, pitch, rate, utteranceId, true);
+            if (IsSupported) DisplayServer.TtsSpeak(r.Text, r.VoiceId, r.Volume, r.Pitch, r.Rate, r.UtteranceId, true);
         }
 
         public void Stop()

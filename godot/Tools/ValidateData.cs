@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using G3MM4.Game.Lobby;
 using G3MM4.Game.Shards;
+using G3MM4.Game.Speech;
+using G3MM4.Game.Speech.Data;
 using G3MM4.Lobby;
 using G3MM4.Shards;
 using Godot;
@@ -71,6 +73,7 @@ namespace G3MM4.Tools
                 _errors.Add($"{where}: resource has no script (class missing?)");
                 return;
             }
+            if (res is VoiceProfile voice) CheckVoice(voice, where);
             foreach (var prop in res.GetPropertyList())
             {
                 var usage = (PropertyUsageFlags)prop["usage"].AsInt64();
@@ -93,6 +96,15 @@ namespace G3MM4.Tools
                     }
                 }
             }
+        }
+
+        // A misspelled bus plays on the default one without the speaker's effects; an unknown Flite voice falls back unheard.
+        private void CheckVoice(VoiceProfile voice, string where)
+        {
+            if (!string.IsNullOrEmpty(voice.Bus) && AudioServer.GetBusIndex(voice.Bus) < 0)
+                _errors.Add($"{where}.Bus \"{voice.Bus}\" is not a bus of default_bus_layout.tres");
+            if (!string.IsNullOrEmpty(voice.FliteVoice) && System.Array.IndexOf(FliteSynthesizer.BuiltInVoices, voice.FliteVoice) < 0)
+                _errors.Add($"{where}.FliteVoice \"{voice.FliteVoice}\" is not built into libg3mm4_flite");
         }
 
         // The registry must open the game with the first case

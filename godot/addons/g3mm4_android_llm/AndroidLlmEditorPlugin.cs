@@ -4,19 +4,22 @@ using Godot;
 namespace G3MM4.Addons.AndroidLlm
 {
     /// <summary>
-    /// Registers the export plugin that packs the G3MM4 Android LLM plugins into Gradle builds
-    /// and the "Check Android Setup" tool menu.
+    /// Registers the export plugins that pack the G3MM4 Android LLM plugins into Gradle builds and
+    /// libg3mm4_flite into exports, and the "Check Android Setup" tool menu.
     /// </summary>
     [Tool]
     public partial class AndroidLlmEditorPlugin : EditorPlugin
     {
         private const string CheckMenu = "G3MM4: Check Android Setup";
         private AndroidLlmExportPlugin _export;
+        private FliteExportPlugin _flite;
 
         public override void _EnterTree()
         {
             _export = new AndroidLlmExportPlugin();
             AddExportPlugin(_export);
+            _flite = new FliteExportPlugin();
+            AddExportPlugin(_flite);
             AddToolMenuItem(CheckMenu, Callable.From(AndroidSetupChecker.ShowReport));
         }
 
@@ -24,7 +27,9 @@ namespace G3MM4.Addons.AndroidLlm
         {
             RemoveToolMenuItem(CheckMenu);
             RemoveExportPlugin(_export);
+            RemoveExportPlugin(_flite);
             _export = null;
+            _flite = null;
         }
     }
 
