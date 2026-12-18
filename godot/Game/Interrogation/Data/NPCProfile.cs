@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using G3MM4.Game.Prompts;
 using G3MM4.Game.Shards;
+using G3MM4.Game.Speech.Data;
 using G3MM4.Interrogation;
 using G3MM4.Prompts;
 using G3MM4.Shards;
@@ -19,6 +20,8 @@ namespace G3MM4.Game.Interrogation
         [Export] public NPCRole Role { get; set; }
         [Export] public string FactionTag { get; set; } = "";
         [Export] public Texture2D Portrait { get; set; }
+        /// <summary>How its English lines sound when read aloud; empty is the default voice.</summary>
+        [Export] public VoiceProfile Voice { get; set; }
 
         [ExportGroup("Interrogation")]
         [Export] public NPCDisposition Disposition { get; set; } = NPCDisposition.Neutral;

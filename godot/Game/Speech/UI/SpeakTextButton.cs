@@ -1,3 +1,4 @@
+using G3MM4.Game.Speech.Data;
 using Godot;
 
 namespace G3MM4.Game.Speech.UI
@@ -18,6 +19,8 @@ namespace G3MM4.Game.Speech.UI
         [Export] public Control Source { get; set; }
         /// <summary>On: shown while the pointer is over the text. Off: shown while there is text to read.</summary>
         [Export] public bool ShowOnHover { get; set; } = true;
+        /// <summary>Who says the text; empty means the voice tagged on the source (<see cref="SpeakerVoice"/>), else the default voice.</summary>
+        [Export] public VoiceProfile Voice { get; set; }
         [Export] public Label Caption { get; set; }
         [Export] public string ListenText { get; set; } = "Escuchar";
         [Export] public string StopText { get; set; } = "Detener";
@@ -114,7 +117,7 @@ namespace G3MM4.Game.Speech.UI
             else
             {
                 // The id is known only after Speak returns, so the Changed it raised saw the old one.
-                _utterance = _speech.Speak(TextOf(_source));
+                _utterance = _speech.Speak(TextOf(_source), Voice ?? SpeakerVoice.Of(_source));
                 Refresh();
             }
         }

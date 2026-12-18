@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="1_NPCProfile"]
 [ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="2_RuneShard"]
+[ext_resource type="Resource" path="res://Data/Speech/MariusVoice.tres" id="9_voice"]
 
 [resource]
 script = ExtResource("1_NPCProfile")
@@ -9,6 +10,7 @@ NpcId = "marius"
 DisplayName = "Marius"
 Role = 0
 FactionTag = "Substrate"
+Voice = ExtResource("9_voice")
 Disposition = 0
 BaseTension = 0.2
 StartingCooperation = 0.8
