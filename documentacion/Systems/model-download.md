@@ -109,9 +109,9 @@ Un corte después de recibir datos reinicia la cuenta de fallos; tras 8 reintent
 | Core (descarga, reglas, flujo) | ✅ | 55 tests |
 | Panel y puerta del Lobby | ✅ | capturas a 1920×1080 en el PC |
 | HTTPClient de Godot contra Hugging Face | ✅ | 3 MB por Range en el PC, iguales byte a byte a los de `curl` |
-| En un teléfono | ⏳ | sin probar: no hay teléfono ni emulador ([[android-device-test]]) |
+| En un teléfono | 🟡 | en un Samsung S24 Ultra (17-dic-2026) el juego descargó el modelo entero; el resto de casos de Android, sin probar ([[android-device-test]]) |
 
-**Sin verificar:** todo en Android (TLS de Godot en el teléfono, la carpeta externa, el espacio libre que da `DirAccess.GetSpaceLeft`, que la descarga siga con la app en segundo plano o con la pantalla bloqueada, que el SHA-256 de .NET funcione en el teléfono —si no, la autoprueba lo dice en pantalla antes de descargar— y lo que tarde con 2,5 GB), el toque en los botones y la ventana en vertical. La descarga completa de 2,5 GB no se hizo nunca. No hay servicio en primer plano: si Android mata la app en segundo plano, la descarga sigue en el siguiente arranque.
+**Sin verificar** en Android, aparte de esa descarga en el S24 Ultra: el espacio libre que da `DirAccess.GetSpaceLeft`, que la descarga siga con la app en segundo plano o con la pantalla bloqueada, que el SHA-256 de .NET funcione en el teléfono —si no, la autoprueba lo dice en pantalla antes de descargar—, lo que tarde con 2,5 GB en otras redes, otros teléfonos, el toque en los botones y la ventana en vertical. No hay servicio en primer plano: si Android mata la app en segundo plano, la descarga sigue en el siguiente arranque.
 
 ## Referencias
 

@@ -159,7 +159,7 @@ Todo el Lobby sale de una misma rejilla, fijada en `Scenes/Lobby.tscn` y sus pan
 - **Ambiente:** motas de luz que suben despacio (`UIAmbientMotes`, por encima de los paneles y muy tenues), fundido de entrada (`CanvasFadeIn`) y «Above_The_Rain» en bucle.
 - **Botones:** crecen al pasar el puntero y se hunden al pulsar (`UIHoverScale`), y suenan con el clic del juego (`ButtonClickAudio`).
 - **Tipografía:** Cinzel Bold para títulos, cabeceras y botones; Rajdhani para el resto. Las dos son OFL, con su licencia en `godot/Fonts/OFL-*.txt`.
-  - En Godot las aplica el tema `godot/UI/G3MM4Theme.tres` (Rajdhani por defecto, Cinzel con las variaciones `TitleLabel`/`HeaderLabel`/`DisplayButton`).
+  - Las aplica el tema `godot/UI/G3MM4Theme.tres` (Rajdhani por defecto, Cinzel con las variaciones `TitleLabel`/`HeaderLabel`/`DisplayButton`).
   - En las fichas, la palabra nunca se parte: reduce la letra sin pasar del tamaño de diseño.
 - **Idioma:** el Lobby es menú interno de G3MM4, así que va en español (GDD §3). Los títulos y resúmenes de caso siguen en inglés porque son texto del mundo.
 - **Arte generado en local** con Z-Image Turbo (servido con una API compatible con OpenAI), eligiendo entre varias propuestas:

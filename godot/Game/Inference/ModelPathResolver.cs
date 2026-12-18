@@ -81,7 +81,7 @@ namespace G3MM4.Game.Inference
             return string.IsNullOrEmpty(filesDir) ? null : filesDir;
         }
 
-        // Off the main thread, so a 2.6 GB model does not hitch hundreds of frames. Leaves no half-written model behind.
+        // Off the main thread, so a 2.5 GB model does not hitch hundreds of frames. Leaves no half-written model behind.
         private static void Copy(string resPath, string destPath, CopyProgress copied, CancellationToken ct)
         {
             string destDir = Path.GetDirectoryName(destPath);

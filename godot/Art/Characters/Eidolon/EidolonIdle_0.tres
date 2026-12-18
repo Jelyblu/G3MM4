@@ -333,7 +333,6 @@ animations = [{
 "name": &"EidolonIdle",
 "speed": 12.0
 }]
-metadata/unity_source = "Assets/Gemma/Graphics/Characters/Eidolon/EidolonIdle_0.controller"
 metadata/pixels_per_unit = 100.0
 metadata/texture_filter = 1
 metadata/default_animation = &"EidolonIdle"

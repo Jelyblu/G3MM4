@@ -993,7 +993,6 @@ animations = [{
 "name": &"Idle",
 "speed": 12.0
 }]
-metadata/unity_source = "Assets/Gemma/Graphics/Characters/G3MM4/Animations/G3MM4.controller"
 metadata/pixels_per_unit = 200.0
 metadata/texture_filter = 2
 metadata/default_animation = &"Idle"

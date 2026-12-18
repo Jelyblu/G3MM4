@@ -14,7 +14,7 @@ namespace G3MM4.Interrogation
         public static InterrogationDifficulty Resolve(InterrogationDifficulty fallback) =>
             Current ?? fallback;
 
-        /// <summary>Forget the Lobby choice.</summary>
+        /// <summary>For test drivers: a choice left by an earlier run must not leak in; the Lobby sets it again on entering a case.</summary>
         public static void Clear() => Current = null;
     }
 }

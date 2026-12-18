@@ -1,5 +1,5 @@
-// URP's Vignette override (non-rounded), drawn as a full-screen multiply over the world.
-// Unity scales intensity by 3 and smoothness by 5 before this formula (VignetteParams2).
+// Non-rounded vignette, drawn as a full-screen multiply over the world.
+// intensity and smoothness are scaled by 3 and 5 so their useful range fits the 0-1 sliders.
 shader_type canvas_item;
 render_mode blend_mul, unshaded;
 

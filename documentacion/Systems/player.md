@@ -44,8 +44,8 @@ Sistema de control del avatar de G3MM4 en escena. Convierte clicks/taps sobre su
   ```
   Quien la usa le pasa el `InputEvent` desde `_UnhandledInput` (o `_Input` si debe ver clics sobre UI).
 
-- **`CharacterAnimator`** + **`CharacterAnimatorStateMachine`** (Core) — sustituyen al Animator Controller: estados Idle/Walk/Dance sobre un `AnimatedSprite2D` con los `SpriteFrames` de `godot/Art/Characters/G3MM4/Animations/G3MM4.tres`.
-- **`SpriteReflection`** — el reflejo en el suelo: copia la textura y el volteo del fotograma actual (prioridad de proceso 100, como `LateUpdate`).
+- **`CharacterAnimator`** + **`CharacterAnimatorStateMachine`** (Core) — la máquina de estados de la animación: estados Idle/Walk/Dance sobre un `AnimatedSprite2D` con los `SpriteFrames` de `godot/Art/Characters/G3MM4/Animations/G3MM4.tres`.
+- **`SpriteReflection`** — el reflejo en el suelo: copia la textura y el volteo del fotograma actual (prioridad de proceso 100, para correr después de que el personaje se mueva y anime).
 
 ## Arquitectura interna
 

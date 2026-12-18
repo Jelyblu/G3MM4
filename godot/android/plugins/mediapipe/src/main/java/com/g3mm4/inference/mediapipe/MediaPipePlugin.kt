@@ -9,11 +9,10 @@ import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
 
 /**
- * Godot port of Unity's MediaPipeEngine JNI calls (MediaPipe LLM Inference, tasks-genai
+ * Godot Android plugin for MediaPipe LLM Inference (tasks-genai
  * 0.10.24), with the same protocol as the LiteRT-LM plugin. Optional: kept to compare runtimes.
  *
- * Unity resolved setters and the listener interface by name because the Java API moved
- * between releases; here the dependency is pinned and checked at compile time instead.
+ * The Java API moved between releases, so the dependency is pinned and checked at compile time.
  * Every request runs in a fresh session: the game always sends the full prompt.
  */
 class MediaPipePlugin(godot: Godot) : GodotPlugin(godot) {

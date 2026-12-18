@@ -26,4 +26,3 @@ tracks/1/keys = {
 "points": PackedFloat32Array(42.0, 0.0, 0.0, 31.71111, 0.0, 12.0, -31.71111, 0.0, 31.71667, 0.0, 102.0, -31.71667, 0.0, 31.711107, 0.0, 42.0, -31.711107, 0.0, 0.0, 0.0),
 "times": PackedFloat32Array(0.0, 95.13333, 190.28334, 285.41666)
 }
-metadata/unity_source = "Assets/Gemma/Graphics/Scenarios/Anim/BG.anim"

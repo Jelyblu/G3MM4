@@ -4,7 +4,7 @@ bin/
 obj/
 *.user
 
-# Unlike Unity, Godot project files are hand-written source: keep them.
+# The project files are hand-written source: keep them.
 !*.csproj
 
 # LLM model files are gigabytes: they live in user://Models or are pushed to the phone, never committed.
