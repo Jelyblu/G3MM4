@@ -22,8 +22,11 @@ namespace G3MM4.Speech
             _tts.UtteranceEnded += OnUtteranceEnded;
         }
 
+        /// <summary>The service's default rate; a synthesized voice speaks at its own stretch at this rate.</summary>
+        public const float ReferenceRate = 0.9f;
+
         public string PreferredLocale { get; set; } = EnglishVoicePicker.DefaultLocale;
-        public float Rate { get; set; } = 0.9f;
+        public float Rate { get; set; } = ReferenceRate;
         public int Volume { get; set; } = 80;
         public int MaxCharacters { get; set; } = SpeechTextCleaner.DefaultMaxCharacters;
 
@@ -71,11 +74,11 @@ namespace G3MM4.Speech
             string text = SpeechTextCleaner.Clean(rawText, MaxCharacters);
             if (!IsAvailable || text.Length == 0) return false;
             style ??= SpeechVoiceStyle.Default;
-            string voice = VoiceStylePicker.Pick(_voices, style, PreferredLocale) ?? VoiceId;
+            string voice = VoiceStylePicker.PickFrom(_voices, style.VoiceIdsFor(_tts.Kind), PreferredLocale) ?? VoiceId;
             _currentId = ++_lastId;
             SpeakingText = text;
-            _tts.Speak(text, voice, Math.Clamp(Volume, 0, 100), style.Pitch,
-                Math.Clamp(Rate * style.RateScale, 0.1f, 10f), _currentId);
+            _tts.Speak(new SpeechRequest(text, voice, Math.Clamp(Volume, 0, 100), style.Pitch,
+                Math.Clamp(Rate * style.RateScale, 0.1f, 10f), _currentId, style.Synth, SynthStretch(style.Synth)));
             Changed?.Invoke();
             return true;
         }
@@ -87,6 +90,14 @@ namespace G3MM4.Speech
             SpeakingText = null;
             _tts.Stop();
             Changed?.Invoke();
+        }
+
+        /// <summary>The speaker's stretch at the reference rate; a slower service rate stretches every speaker alike.</summary>
+        public float SynthStretch(SynthVoiceSettings synth)
+        {
+            float rate = float.IsFinite(Rate) && Rate > 0f ? Rate : ReferenceRate;
+            return Math.Clamp((synth ?? SynthVoiceSettings.Default).DurationStretch * ReferenceRate / rate,
+                SynthVoiceSettings.MinStretch, SynthVoiceSettings.MaxStretch);
         }
 
         public void Dispose() => _tts.UtteranceEnded -= OnUtteranceEnded;

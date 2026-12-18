@@ -1,3 +1,4 @@
+using G3MM4.Game.Shared;
 using G3MM4.Game.Speech.Data;
 using G3MM4.Speech;
 using Godot;
@@ -5,7 +6,8 @@ using Godot;
 namespace G3MM4.Game.Speech
 {
     /// <summary>
-    /// Reads the game's English world text aloud with the OS voices: the autoload
+    /// Reads the game's English world text aloud, with Flite where its library is there and the OS
+    /// voices elsewhere (SpeechService.Engine.cs): the autoload
     /// res://Scenes/System/SpeechService.tscn, reached only through <see cref="Resolve"/>. Engine-wide
     /// like OnDeviceModel because there is one voice output: a new line stops the last one, in any
     /// scene. The rules live in Core (<see cref="SpeechController"/>); buttons are
@@ -82,11 +84,11 @@ namespace G3MM4.Game.Speech
         /// whatever was speaking. Its utterance id, or 0 if nothing was said.
         /// </summary>
         public int Speak(string text, VoiceProfile voice = null) =>
-            IsAvailable && _controller.Speak(text, VoiceProfile.StyleOf(voice)) ? _controller.CurrentUtterance : 0;
+            IsAvailable && _controller.Speak(text, VoiceProfile.StyleOf(voice ?? DefaultVoice)) ? _controller.CurrentUtterance : 0;
 
         public void Stop() => _controller?.Stop();
 
-        /// <summary>Diagnostics only: speak through <paramref name="fake"/> instead of the OS voices.</summary>
+        /// <summary>Diagnostics only: speak through <paramref name="fake"/> instead of the game's engine.</summary>
         public void UseForDiagnostics(ITextToSpeech fake) => Use(fake);
 
         /// <summary>Picks the voice again: after a TTS engine or voice was installed, or <see cref="Enabled"/> changed.</summary>
@@ -105,9 +107,8 @@ namespace G3MM4.Game.Speech
         public override void _Ready()
         {
             if (s_active != this) return;
-            var tts = new DisplayServerSpeech();
-            Use(tts);
-            if (DisplayServerSpeech.IsSupported) RetryVoices(tts);
+            RequiredWire.Check(this, VoicePlayer, nameof(VoicePlayer));
+            UseEngine(UseFlite ? FliteSynthesizer.Shared : null);
         }
 
         public override void _Notification(int what)
@@ -129,6 +130,20 @@ namespace G3MM4.Game.Speech
                 if (!IsInstanceValid(this) || _tts != tts || _controller.IsAvailable) return;
                 Refresh();
             }
+        }
+
+        private void UseEngine(ISpeechSynthesizer synth)
+        {
+            if (SpeechEngineChoice.Pick(UseFlite, synth) == SpeechEngineKind.Synthesizer)
+            {
+                var output = new AudioPlayerOutput(VoicePlayer, DefaultBus);
+                Use(new SynthesizedSpeech(synth, output, Post, DefaultBus));
+                _output = output;
+                return;
+            }
+            var tts = new DisplayServerSpeech();
+            Use(tts);
+            if (DisplayServerSpeech.IsSupported) RetryVoices(tts);
         }
 
         private void Use(ITextToSpeech tts)
@@ -153,6 +168,8 @@ namespace G3MM4.Game.Speech
             _controller.Changed -= OnControllerChanged;
             _controller.Dispose();
             (_tts as System.IDisposable)?.Dispose();
+            _output?.Dispose();
+            _output = null;
             _controller = null;
             _tts = null;
         }

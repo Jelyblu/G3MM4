@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="VoiceProfile" format=3]
+
+[ext_resource type="Script" path="res://Game/Speech/Data/VoiceProfile.cs" id="1_voice"]
+
+[resource]
+script = ExtResource("1_voice")
+PreferredVoiceIds = PackedStringArray()
+Pitch = 1.0
+RateScale = 1.0
+FliteVoice = "slt"
+FlitePitchHz = 0.0
+FliteDurationStretch = 1.0
+Bus = "Voice"

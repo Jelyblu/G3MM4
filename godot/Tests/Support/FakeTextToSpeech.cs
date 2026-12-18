@@ -14,13 +14,17 @@ namespace G3MM4.Tests.Support
 
         public event Action<int> UtteranceEnded;
 
+        public SpeechEngineKind Kind { get; set; } = SpeechEngineKind.OsVoices;
+        public List<SpeechRequest> Requests { get; } = new();
+
         public IReadOnlyList<SpeechVoice> GetVoices() => Voices;
 
-        public void Speak(string text, string voiceId, int volume, float pitch, float rate, int utteranceId)
+        public void Speak(SpeechRequest r)
         {
             EndCurrent();
-            Spoken.Add((text, voiceId, volume, pitch, rate, utteranceId));
-            CurrentId = utteranceId;
+            Requests.Add(r);
+            Spoken.Add((r.Text, r.VoiceId, r.Volume, r.Pitch, r.Rate, r.UtteranceId));
+            CurrentId = r.UtteranceId;
         }
 
         public void Stop()

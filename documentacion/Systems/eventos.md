@@ -62,6 +62,14 @@ Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree
 
 Eventos de C# y señales `[Signal]` declarados en el código del juego.
 
+### `AudioPlayerOutput.Finished`
+
+Declarado en `godot/Game/Speech/AudioPlayerOutput.cs:23` · sistema —
+
+Se lanza en: `godot/Game/Speech/AudioPlayerOutput.cs:32`, `godot/Game/Speech/AudioPlayerOutput.cs:66`
+
+Sin suscriptores desde código.
+
 ### `CaseController.CaseCompleted`
 
 Declarado en `godot/Game/Cases/CaseController.cs:32` · sistema [[cases]]
@@ -178,7 +186,7 @@ Se lanza en: `godot/Game/Lobby/UI/CaseSelectionButton.cs:73`
 
 Declarado en `godot/Game/Speech/DisplayServerSpeech.cs:16` · sistema —
 
-Se lanza en: `godot/Game/Speech/DisplayServerSpeech.cs:82`
+Se lanza en: `godot/Game/Speech/DisplayServerSpeech.cs:84`
 
 Sin suscriptores desde código.
 
@@ -213,6 +221,16 @@ Se lanza en: `godot/Game/Interrogation/UI/HelpTokenTile.cs:87`
 | InterrogationAssistController | `AppendWord` | `godot/Game/Interrogation/UI/InterrogationAssistController.Fetch.cs:96` | — | propio |
 | InterrogationGameUI | `OnTokenInsert` | `godot/Game/Interrogation/UI/InterrogationGameUI.Wiring.cs:41` | — | propio |
 
+### `IPcmOutput.Finished`
+
+Declarado en `godot/Core/Speech/ISpeechSynthesizer.cs:29` · sistema —
+
+Se lanza en: **ningún sitio**
+
+| Suscriptor | Manejador | `+=` | `-=` | Estado |
+|---|---|---|---|---|
+| SynthesizedSpeech | `OnFinished` | `godot/Core/Speech/SynthesizedSpeech.cs:29` | `godot/Core/Speech/SynthesizedSpeech.cs:60` | ok |
+
 ### `ITextToSpeech.UtteranceEnded`
 
 Declarado en `godot/Core/Speech/ITextToSpeech.cs:22` · sistema —
@@ -221,7 +239,7 @@ Se lanza en: **ningún sitio**
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| SpeechController | `OnUtteranceEnded` | `godot/Core/Speech/SpeechController.cs:22` | `godot/Core/Speech/SpeechController.cs:92` | ok |
+| SpeechController | `OnUtteranceEnded` | `godot/Core/Speech/SpeechController.cs:22` | `godot/Core/Speech/SpeechController.cs:103` | ok |
 
 ### `InterrogationGameUI.EncounterStarted`
 
@@ -402,23 +420,31 @@ Se lanza en: `godot/Game/Lobby/UI/ShardLoadoutRow.cs:31`
 
 ### `SpeechController.Changed`
 
-Declarado en `godot/Core/Speech/SpeechController.cs:42` · sistema —
+Declarado en `godot/Core/Speech/SpeechController.cs:45` · sistema —
 
-Se lanza en: `godot/Core/Speech/SpeechController.cs:51`, `godot/Core/Speech/SpeechController.cs:79`, `godot/Core/Speech/SpeechController.cs:89`, `godot/Core/Speech/SpeechController.cs:99`
+Se lanza en: `godot/Core/Speech/SpeechController.cs:54`, `godot/Core/Speech/SpeechController.cs:82`, `godot/Core/Speech/SpeechController.cs:92`, `godot/Core/Speech/SpeechController.cs:110`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| SpeechService | `OnControllerChanged` | `godot/Game/Speech/SpeechService.cs:145` | `godot/Game/Speech/SpeechService.cs:153` | ok |
+| SpeechService | `OnControllerChanged` | `godot/Game/Speech/SpeechService.cs:160` | `godot/Game/Speech/SpeechService.cs:168` | ok |
 
 ### `SpeechService.Changed`
 
-Declarado en `godot/Game/Speech/SpeechService.cs:67` · sistema —
+Declarado en `godot/Game/Speech/SpeechService.cs:69` · sistema —
 
-Se lanza en: `godot/Game/Speech/SpeechService.cs:33`, `godot/Game/Speech/SpeechService.cs:160`
+Se lanza en: `godot/Game/Speech/SpeechService.cs:35`, `godot/Game/Speech/SpeechService.cs:177`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
 | SpeakTextButton | `Refresh` | `godot/Game/Speech/UI/SpeakTextButton.cs:57` | `godot/Game/Speech/UI/SpeakTextButton.cs:75` | ok |
+
+### `SynthesizedSpeech.UtteranceEnded`
+
+Declarado en `godot/Core/Speech/SynthesizedSpeech.cs:34` · sistema —
+
+Se lanza en: `godot/Core/Speech/SynthesizedSpeech.cs:69`, `godot/Core/Speech/SynthesizedSpeech.cs:79`, `godot/Core/Speech/SynthesizedSpeech.cs:88`
+
+Sin suscriptores desde código.
 
 ### `TranslationGameUI.PuzzleChecked`
 
@@ -550,6 +576,7 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `VisibilityChanged` | Control | UIKenBurns | `Restart` | `godot/Game/Shared/UI/UIKenBurns.cs:31` | `godot/Game/Shared/UI/UIKenBurns.cs:52` | ok |
 | `ItemRectChanged` | Control | UIKenBurns | `OnLayoutChanged` | `godot/Game/Shared/UI/UIKenBurns.cs:32` | `godot/Game/Shared/UI/UIKenBurns.cs:53` | ok |
 | `SortChildren` | Container | UIKenBurns | `OnParentSorted` | `godot/Game/Shared/UI/UIKenBurns.cs:35` | `godot/Game/Shared/UI/UIKenBurns.cs:55` | ok |
+| `Finished` | AudioStreamPlayer | AudioPlayerOutput | `OnFinished` | `godot/Game/Speech/AudioPlayerOutput.cs:20` | `godot/Game/Speech/AudioPlayerOutput.cs:59` | ok |
 | `Pressed` | Button | SpeakTextButton | `OnPressed` | `godot/Game/Speech/UI/SpeakTextButton.cs:55` | `godot/Game/Speech/UI/SpeakTextButton.cs:71` | ok |
 | `MouseExited` | Button | SpeakTextButton | `OnPointerExit` | `godot/Game/Speech/UI/SpeakTextButton.cs:56` | `godot/Game/Speech/UI/SpeakTextButton.cs:72` | ok |
 | `VisibilityChanged` | Control | SpeakTextButton | `OnSourceVisibilityChanged` | `godot/Game/Speech/UI/SpeakTextButton.cs:58` | `godot/Game/Speech/UI/SpeakTextButton.cs:79` | ok |
