@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes documentacion/Systems/eventos.md: who declares, raises and subscribes to
-every C# event, [Signal] and Godot signal connection in godot/Game, godot/Core and
+every C# event, [Signal] and Godot signal connection in godot/Game, godot/Core, godot/addons and
 the scenes' editor connections.
 
     python3 godot/Tools/event_map.py                # regenerate the doc
@@ -26,7 +26,7 @@ LINE_RE = re.compile(r"(\.(?:cs|tscn)):\d+")
 
 
 def build(godot, include_diagnostics=False):
-    s = scan(godot, ["Game", "Core"], include_diagnostics)
+    s = scan(godot, ["Game", "Core", "addons"], include_diagnostics)
     return render(s, scene_connections(godot, include_diagnostics), include_diagnostics)
 
 

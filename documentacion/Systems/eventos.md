@@ -24,7 +24,7 @@ revisar, no una garantía:
 - Solo ve lanzamientos con `Nombre?.Invoke(` / `Nombre.Invoke(` y `EmitSignal(SignalName.Nombre`.
   Los ganchos estáticos que no son `event` (`InferenceLog.Warning`/`Error`, asignados en
   `InferenceEngineBase`) no salen.
-- Escanea `godot/Game` y `godot/Core`; quedan fuera `addons/` y los conductores de prueba de
+- Escanea `godot/Game`, `godot/Core` y `godot/addons`; quedan fuera los conductores de prueba de
   `Diagnostics/` y `Scenes/Test/` (`--include-diagnostics --out <archivo>` los incluye).
 
 Estado de cada suscripción:
@@ -43,14 +43,19 @@ Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree
 
 ## Avisos
 
+- **emisor sin resolver**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
+- **emisor sin resolver**: KeyboardAvoider → `OnScreenKeyboard.Changed` en `godot/Game/Shared/UI/KeyboardAvoider.cs:28` — revisado: evento estático de la clase `OnScreenKeyboard`; el `-=` está en `_ExitTree`
 - **lambda**: ButtonClickAudioBus → `(expr).Timeout` en `godot/Game/Shared/UI/ButtonClickAudioBus.cs:67` — revisado: `SceneTreeTimer` de un solo uso: el motor lo libera después de emitir
 - **lambda**: CaseDebugPanel → `button.Pressed` en `godot/Game/Cases/UI/CaseDebugPanel.Rows.cs:31` — revisado: botón de una fila que el panel instancia y libera al redibujar
 - **ok ≈**: CameraFollow2D → `GetViewport().SizeChanged` en `godot/Game/Shared/CameraFollow2D.cs:40` — revisado: el `-=` usa el mismo `GetViewport()` guardado en una variable
 - **ok ≈**: InterrogationAssistController → `PhraseButtons[i].Pressed` en `godot/Game/Interrogation/UI/InterrogationAssistController.cs:81` — revisado: el manejador se guarda en `_phraseHandlers[i]` y ese es el que se quita
 - **ok ≈**: InterrogationHackButton → `Decoder.PuzzleChecked` en `godot/Game/Interrogation/UI/InterrogationHackButton.cs:55` — revisado: `_subscribedDecoder` guarda el `Decoder` suscrito
 - **ok ≈**: LobbyUI → `button.SelectionRequested` en `godot/Game/Lobby/UI/LobbyUI.cs:110` — revisado: cada botón va a `_spawned`, y el `-=` recorre esa lista
+- **ok ≈**: MobileKeyboard → `button.Tapped` en `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:102` — revisado: cada tecla va a `_keys`, y el `-=` recorre esa lista
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationClosed` en `godot/Game/Cases/UI/Room404EntranceButton.cs:84` — revisado: `_subscribedUi` guarda la UI suscrita
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationSucceeded` en `godot/Game/Cases/UI/Room404EntranceButton.cs:83` — revisado: `_subscribedUi` guarda la UI suscrita
+- **sin -=**: AndroidSetupChecker → `dialog.Canceled` en `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:26` — revisado: el diálogo se libera a sí mismo con ese manejador
+- **sin -=**: AndroidSetupChecker → `dialog.Confirmed` en `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:25` — revisado: el diálogo se libera a sí mismo con ese manejador
 - **sin -=**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
 
 ## Eventos del proyecto
@@ -284,6 +289,53 @@ Se lanza en: `godot/Game/Lobby/LobbyLoadoutController.cs:128`
 |---|---|---|---|---|
 | LobbyLoadoutPanel | `Render` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:38` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:47` | ok |
 
+### `MobileKeyButton.Tapped`
+
+Declarado en `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:16` · sistema [[mobile-sim]]
+
+Se lanza en: `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:43`
+
+| Suscriptor | Manejador | `+=` | `-=` | Estado |
+|---|---|---|---|---|
+| MobileKeyboard | `OnKeyTapped` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:40` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:61` | ok |
+| MobileKeyboard | `OnKeyTapped` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:102` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:61` | ok ≈ |
+
+### `MobileKeyboard.CoveredHeightChanged`
+
+Declarado en `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:28` · sistema [[mobile-sim]]
+
+Se lanza en: `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:71`, `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:76`
+
+| Suscriptor | Manejador | `+=` | `-=` | Estado |
+|---|---|---|---|---|
+| MobileSim | `SetKeyboardHeight` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:86` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:98` | ok |
+
+### `MobileKeyboard.HideRequested`
+
+Declarado en `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:26` · sistema [[mobile-sim]]
+
+Se lanza en: `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:112`
+
+| Suscriptor | Manejador | `+=` | `-=` | Estado |
+|---|---|---|---|---|
+| MobileSim | `OnHideRequested` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:85` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:97` | ok |
+
+### `MobileSim.KeyboardHeightChanged`
+
+Declarado en `godot/addons/g3mm4_mobile_sim/MobileSim.cs:26` · sistema [[mobile-sim]]
+
+Se lanza en: `godot/addons/g3mm4_mobile_sim/MobileSim.cs:119`
+
+Sin suscriptores desde código.
+
+### `OnScreenKeyboard.Changed`
+
+Declarado en `godot/Game/Shared/UI/OnScreenKeyboard.cs:18` · sistema —
+
+Se lanza en: `godot/Game/Shared/UI/OnScreenKeyboard.cs:33`
+
+Sin suscriptores desde código.
+
 ### `ReconstructionGameUI.ReconstructionFailed`
 
 Declarado en `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:19` · sistema [[reconstruction]]
@@ -372,6 +424,13 @@ Se lanza en: `godot/Game/Translation/UI/WordTile.Drag.cs:81`
 | ReconstructionTileBoard | `OnTileTapped` | `godot/Game/Reconstruction/UI/ReconstructionTileBoard.cs:42` | `godot/Game/Reconstruction/UI/ReconstructionTileBoard.cs:71` | ok |
 | TranslationPuzzleBoard | `OnTileTapped` | `godot/Game/Translation/UI/TranslationPuzzleBoard.cs:109` | `godot/Game/Translation/UI/TranslationPuzzleBoard.cs:39` | ok |
 
+## Suscripciones sin emisor resuelto
+
+| Señal | Emisor | Suscriptor | Manejador | `+=` | `-=` | Estado |
+|---|---|---|---|---|---|---|
+| `Changed` | ? | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` | — | sin -= |
+| `Changed` | ? | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:28` | `godot/Game/Shared/UI/KeyboardAvoider.cs:39` | ok |
+
 ## Señales del motor conectadas desde código
 
 Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de plugins (`Connect("…")`).
@@ -413,7 +472,6 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Pressed` | BaseButton | InterrogationAssistController | `DeleteLastWord` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:75` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:97` | ok |
 | `Pressed` | BaseButton | InterrogationAssistController | `handler` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:81` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:99` | ok ≈ |
 | `VisibilityChanged` | Control | InterrogationAssistController | `SyncEnabled` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:83` | `godot/Game/Interrogation/UI/InterrogationAssistController.cs:91` | ok |
-| `Changed` | — | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` | — | sin -= |
 | `Pressed` | BaseButton | InterrogationGameUI | `OnSend` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:64` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:70` | ok |
 | `Pressed` | BaseButton | InterrogationGameUI | `OnStopOrExit` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:65` | `godot/Game/Interrogation/UI/InterrogationGameUI.cs:71` | ok |
 | `Pressed` | Button | InterrogationHackButton | `OnHack` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:29` | `godot/Game/Interrogation/UI/InterrogationHackButton.cs:38` | ok |
@@ -442,6 +500,8 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Timeout` | — | ButtonClickAudioBus | `() =>` | `godot/Game/Shared/UI/ButtonClickAudioBus.cs:67` | — | lambda |
 | `Draw` | BaseButton | ButtonColorTint | `OnButtonDraw` | `godot/Game/Shared/UI/ButtonColorTint.cs:77` | `godot/Game/Shared/UI/ButtonColorTint.cs:87` | ok |
 | `VisibilityChanged` | BaseButton | ButtonColorTint | `OnButtonVisibilityChanged` | `godot/Game/Shared/UI/ButtonColorTint.cs:80` | `godot/Game/Shared/UI/ButtonColorTint.cs:88` | ok |
+| `FocusEntered` | Control | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:31` | `godot/Game/Shared/UI/KeyboardAvoider.cs:42` | ok |
+| `FocusExited` | Control | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:32` | `godot/Game/Shared/UI/KeyboardAvoider.cs:43` | ok |
 | `SizeChanged` | Viewport | ReferenceCanvasScaler | `Fit` | `godot/Game/Shared/UI/ReferenceCanvasScaler.cs:18` | `godot/Game/Shared/UI/ReferenceCanvasScaler.cs:20` | ok |
 | `Resized` | HBoxContainer | ThinkingIndicator | `FitCaption` | `godot/Game/Shared/UI/ThinkingIndicator.cs:27` | `godot/Game/Shared/UI/ThinkingIndicator.cs:29` | ok |
 | `MouseEntered` | Control | UIHoverScale | `OnEnter` | `godot/Game/Shared/UI/UIHoverScale.cs:30` | `godot/Game/Shared/UI/UIHoverScale.cs:52` | ok |
@@ -467,6 +527,16 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `MouseEntered` | ColorRect | WordTile | `OnPointerEnter` | `godot/Game/Translation/UI/WordTile.cs:58` | `godot/Game/Translation/UI/WordTile.cs:65` | ok |
 | `MouseExited` | ColorRect | WordTile | `OnPointerExit` | `godot/Game/Translation/UI/WordTile.cs:59` | `godot/Game/Translation/UI/WordTile.cs:66` | ok |
 | `Resized` | ColorRect | WordTile | `FitFont` | `godot/Game/Translation/UI/WordTile.cs:60` | `godot/Game/Translation/UI/WordTile.cs:67` | ok |
+| `Confirmed` | AcceptDialog | AndroidSetupChecker | `dialog.QueueFree` | `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:25` | — | sin -= |
+| `Canceled` | AcceptDialog | AndroidSetupChecker | `dialog.QueueFree` | `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:26` | — | sin -= |
+| `Pressed` | Button | MobileKeyButton | `OnPressed` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:22` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:24` | ok |
+| `Resized` | Control | MobileKeyboard | `OnPanelResized` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:41` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:62` | ok |
+| `FocusExited` | Control | MobileSim | `OnTargetFocusExited` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:21` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:34` | ok |
+| `TreeExiting` | Control | MobileSim | `OnTargetFocusExited` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:22` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:35` | ok |
+| `GuiInput` | Control | MobileSim | `OnTargetGuiInput` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:23` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:36` | ok |
+| `EditingToggled` | LineEdit | MobileSim | `OnTargetEditingToggled` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:24` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:37` | ok |
+| `GuiFocusChanged` | Viewport | MobileSim | `OnGuiFocusChanged` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:87` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:96` | ok |
+| `IdPressed` | PopupMenu | MobileSimEditorPlugin | `OnMenuIdPressed` | `godot/addons/g3mm4_mobile_sim/MobileSimEditorPlugin.cs:31` | `godot/addons/g3mm4_mobile_sim/MobileSimEditorPlugin.cs:40` | ok |
 
 ## Conexiones hechas en el editor
 
