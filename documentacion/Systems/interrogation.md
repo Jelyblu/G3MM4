@@ -88,6 +88,7 @@ InterrogationGameUI (5 partials, ≤187 l.)  InterrogationTurnContext (struct)
 
 - La UI es una escena (`InterrogationUI.tscn`, raíz `CanvasLayer`).
 - El campo de texto es un `LineEdit`: Enter envía por `text_submitted`; el modo solo lectura de la dificultad Medio es `Editable = false`.
+- **Voces (2026-12-18):** cada burbuja se marca con la voz de quien la dice para el botón «Escuchar» ([[speech]]): `// NPC` con `NpcProfile.Voice`, `// YOU` y `// GRAMMAR` con el export `PlayerVoice` (G3MM4, `Data/Speech/G3MM4Voice.tres`, cableado en las dos `InterrogationUI.tscn`; obligatorio, `RequiredWire`). Lo decide `InterrogationGameUI.VoiceFor` y lo aplica `InterrogationChatView.VoiceOf` al crear la burbuja.
 - `InterrogationTurnContext` lleva `ICaseData`, `CaseRuntimeState` y `RuneShardInventory` en vez del `CaseController`, así que el builder se prueba sin motor.
 - `InterrogationAssistController` sigue la visibilidad del nodo en el árbol.
 - `InterrogationHackButton` recibe el decodificador por su export `Decoder`, cableado en cada escena. Si falta, avisa una vez (`RequiredWire`, ver [[cases]]).

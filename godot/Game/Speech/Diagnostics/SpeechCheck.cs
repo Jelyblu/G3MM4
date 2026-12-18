@@ -2,7 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using G3MM4.Game.Interrogation;
 using G3MM4.Game.Interrogation.UI;
+using G3MM4.Game.Speech.Data;
 using G3MM4.Game.Speech.UI;
 using G3MM4.Game.Translation.UI;
 using G3MM4.Speech;
@@ -16,14 +18,21 @@ namespace G3MM4.Game.Speech.Diagnostics
     /// player_language UI, a tap speaks the cleaned text, a second tap stops it, a tap on another
     /// text replaces it, the end of the line resets the button, hiding the panel silences it, the decoder's signal button stays
     /// hidden without an English signal, and with no English voice no button shows or is added.
+    /// Speakers: the NPC's line uses its profile's voice, G3MM4's own line hers (her preferred ids are
+    /// missing here, so the default voice with her pitch), untagged text the default voice.
     /// User args: --quit-when-done, --shots-dir=/abs (windowed runs only).
     /// </summary>
     public partial class SpeechCheck : Node
     {
         private const string Tag = "[SpeechCheck]";
         private const string NpcLine = "Well, detective... I was home all night. Ask the night porter.";
+        private const string PlayerLine = "Where were you when the lights went out?";
 
         [Export] public ChatBubble NpcBubble { get; set; }
+        [Export] public ChatBubble PlayerBubble { get; set; }
+        /// <summary>The shipped data: the NPC speaks with its profile's voice, G3MM4 with hers.</summary>
+        [Export] public NPCProfile Npc { get; set; }
+        [Export] public VoiceProfile G3mm4Voice { get; set; }
         [Export] public RichTextLabel Sign { get; set; }
         [Export] public Label SpanishLine { get; set; }
         [Export] public Control World { get; set; }
@@ -50,10 +59,16 @@ namespace G3MM4.Game.Speech.Diagnostics
             if (!Check(_speech != null, "the SpeechService autoload is there")) return;
             _tts.Voices.Add(new SpeechVoice("es", "Spanish", "es_ES"));
             _tts.Voices.Add(new SpeechVoice("gb", "English", "en_GB"));
+            // The NPC's first preferred id; generic "en" so the default pick stays "gb".
+            _tts.Voices.Add(new SpeechVoice("en-us-x-tpd-local", "English (male)", "en"));
             _speech.UseForDiagnostics(_tts);
             Check(_speech.IsAvailable, "an English voice makes speech available");
 
-            NpcBubble.Setup(ChatBubble.Role.Npc, NpcLine);
+            var npcVoice = Npc?.Voice;
+            Check(npcVoice != null && G3mm4Voice != null && npcVoice != G3mm4Voice, "the NPC and G3MM4 have their own voices");
+            if (npcVoice == null || G3mm4Voice == null) return;
+            NpcBubble.Setup(ChatBubble.Role.Npc, NpcLine, npcVoice);
+            PlayerBubble.Setup(ChatBubble.Role.Player, PlayerLine, G3mm4Voice);
             await Seconds(1.2);
 
             var npc = SpeakOn(NpcBubble.Label);
@@ -69,8 +84,9 @@ namespace G3MM4.Game.Speech.Diagnostics
 
             Tap(npc);
             var last = _tts.Spoken.LastOrDefault();
-            Check(last.Text == "Well, detective... I was home all night. Ask the night porter." && last.Voice == "gb"
-                && Mathf.IsEqualApprox(last.Rate, _speech.Rate), $"a tap speaks the line with the English voice ({last.Text}|{last.Voice}|{last.Rate})");
+            Check(last.Text == NpcLine && last.Voice == "en-us-x-tpd-local" && Mathf.IsEqualApprox(last.Pitch, npcVoice.Pitch)
+                && Mathf.IsEqualApprox(last.Rate, _speech.Rate * npcVoice.RateScale),
+                $"a tap speaks the NPC's line in its voice ({last.Text}|{last.Voice}|{last.Pitch}|{last.Rate})");
             Check(npc.Caption.Text == npc.StopText, "while it speaks the button reads «Detener»");
 
             Tap(npc);
@@ -79,13 +95,17 @@ namespace G3MM4.Game.Speech.Diagnostics
             Tap(npc);
             Hover(Sign);
             Tap(sign);
-            Check(_tts.Spoken.Last().Text == "NO ENTRY beyond this point.", $"the sign is read without markup ({_tts.Spoken.Last().Text})");
+            last = _tts.Spoken.Last();
+            Check(last.Text == "NO ENTRY beyond this point." && last.Voice == "gb" && Mathf.IsEqualApprox(last.Pitch, 1f)
+                && Mathf.IsEqualApprox(last.Rate, _speech.Rate), $"the sign is read without markup in the default voice ({last.Text}|{last.Voice})");
             Check(_tts.Spoken.Count == 3 && sign.Caption.Text == sign.StopText && npc.Caption.Text == npc.ListenText,
                 "a tap on another text replaces the line");
             await Shot("speech_buttons.png");
 
             _tts.Finish();
             Check(!_speech.IsSpeaking && sign.Caption.Text == sign.ListenText, "the end of the line resets the button");
+
+            await CheckPlayerVoice(npcVoice);
 
             Tap(npc);
             int stops = _tts.StopCount;
@@ -96,7 +116,7 @@ namespace G3MM4.Game.Speech.Diagnostics
             var signal = Decoder.SourceSpeakButton;
             Check(signal != null && !signal.Allowed && !signal.Visible, "the decoder's signal button stays hidden with no English signal");
 
-            _tts.Voices.RemoveAll(v => v.Id == "gb");
+            _tts.Voices.RemoveAll(v => EnglishVoicePicker.IsEnglish(v.Language));
             _speech.Refresh();
             Hover(NpcBubble.Label);
             Check(!_speech.IsAvailable && !npc.Visible, "with no English voice the button hides");
@@ -104,6 +124,22 @@ namespace G3MM4.Game.Speech.Diagnostics
             World.AddChild(late);
             await Seconds(1.2);
             Check(late.HasNode(TranslatableTextButton.ButtonName) && SpeakOn(late) == null, "…and new English text gets only «Traducir»");
+        }
+
+        private async Task CheckPlayerVoice(VoiceProfile npcVoice)
+        {
+            await Seconds(0.7);
+            var player = SpeakOn(PlayerBubble.Label);
+            if (!Check(player != null, "G3MM4's own line gets «Escuchar»")) return;
+            Hover(PlayerBubble.Label);
+            Tap(player);
+            var line = _tts.Spoken.Last();
+            Check(line.Text == PlayerLine && line.Voice == "gb" && Mathf.IsEqualApprox(line.Pitch, G3mm4Voice.Pitch)
+                && Mathf.IsEqualApprox(line.Rate, _speech.Rate * G3mm4Voice.RateScale),
+                $"G3MM4's line: her preferred voices are missing, so the default voice with her pitch ({line.Voice}|{line.Pitch}|{line.Rate})");
+            Check(line.Voice != "en-us-x-tpd-local" && !Mathf.IsEqualApprox(line.Pitch, npcVoice.Pitch)
+                && !Mathf.IsEqualApprox(line.Rate, _speech.Rate * npcVoice.RateScale), "…and she does not sound like the NPC");
+            _tts.Finish();
         }
 
         private static SpeakTextButton SpeakOn(Control label) => label.GetNodeOrNull<SpeakTextButton>(SpeakTextButton.ButtonName);

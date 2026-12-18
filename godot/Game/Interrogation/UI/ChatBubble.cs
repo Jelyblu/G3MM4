@@ -1,3 +1,5 @@
+using G3MM4.Game.Speech;
+using G3MM4.Game.Speech.Data;
 using Godot;
 
 namespace G3MM4.Game.Interrogation.UI
@@ -31,10 +33,11 @@ namespace G3MM4.Game.Interrogation.UI
         /// <summary>The current text content of this bubble.</summary>
         public string Text => Label != null ? Label.Text : "";
 
-        /// <summary>Initializes the bubble with a role and message text.</summary>
-        public void Setup(Role role, string text)
+        /// <summary>Initializes the bubble with a role, message text and the voice that reads it aloud (null: the default).</summary>
+        public void Setup(Role role, string text, VoiceProfile voice = null)
         {
             if (Label != null) Label.Text = text;
+            SpeakerVoice.Set(Label, voice);
 
             switch (role)
             {

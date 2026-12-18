@@ -2,6 +2,7 @@ using System;
 using G3MM4.Game.Cases;
 using G3MM4.Game.Inference;
 using G3MM4.Game.Shared.UI;
+using G3MM4.Game.Speech.Data;
 using Godot;
 
 namespace G3MM4.Game.Interrogation.UI
@@ -32,6 +33,10 @@ namespace G3MM4.Game.Interrogation.UI
             "correction in grammar_feedback (in English, one sentence). " +
             "If grammar is fine, leave grammar_feedback as an empty string.";
         [Export] public InferenceEngineBase InferenceEngine { get; set; }
+
+        [ExportGroup("Speech")]
+        /// <summary>G3MM4's voice: her own lines and her language module's notes. The NPC speaks with <see cref="NPCProfile.Voice"/>.</summary>
+        [Export] public VoiceProfile PlayerVoice { get; set; }
 
         [ExportGroup("Help Tokens")]
         [Export] public Godot.Collections.Array<HelpToken> AvailableTokens { get; set; } = new();

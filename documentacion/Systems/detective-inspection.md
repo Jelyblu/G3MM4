@@ -61,7 +61,7 @@ TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 
 | Componente | Estado | Notas |
 |---|---|---|
-| `CaseInterestInspectionUI` | ✅ | 159 líneas. Verificado en vivo: escanear → shard → comentario de Marius en streaming (captura y `CaseSystemsTest.tscn`). |
+| `CaseInterestInspectionUI` | ✅ | 178 líneas. Verificado en vivo: escanear → shard → comentario de Marius en streaming (captura y `CaseSystemsTest.tscn`). |
 | `DetectiveNarratorRequest` | ✅ | Streaming + cancellation + retry-safe. |
 | `TypingAudioLoop` | ✅ | Pitch aleatorio para textura variable. |
 | Prompt de Marius | ✅ | Template en `CaseInterestTextBuilder.DefaultDetectiveTemplate` con placeholders `{DisplayName}` `{Classification}` `{ShardLine}` `{NewShard}` `{ScanInformation}`. |
@@ -77,6 +77,7 @@ TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 
 ## Detalles de comportamiento
 
+- **Voces (2026-12-18):** exports `ScanVoice` (G3MM4: título, insignia, información y estado, que son su escaneo) y `DetectiveVoice` (Marius: el comentario), cableados en la escena a `Data/Speech/G3MM4Voice.tres` y `MariusVoice.tres`. En `_Ready` marca esas etiquetas con `SpeakerVoice`, y el «Escuchar» que les pone el binder lee con esa voz ([[speech]]).
 - Escena `CaseInterestInspectionUI.tscn`: contenedores `VBoxContainer`/`HBoxContainer`; los sprites 9-slice son `SlicedImage`; el texto que se ajusta, `AutoSizeLabel`; la cursiva, una `FontVariation` inclinada 0,35. El botón de cerrar tiñe con `ButtonColorTint`.
 - `Info` y `DetectiveComment` no recortan el texto.
 - La petición se cancela al liberar el nodo; salir del árbol solo detiene el tecleo.

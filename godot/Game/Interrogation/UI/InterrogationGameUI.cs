@@ -77,7 +77,8 @@ namespace G3MM4.Game.Interrogation.UI
             ResolveCaseController();
 
             RequiredWire.Check(this, ReplyWaiting, nameof(ReplyWaiting));
-            _chatView = new InterrogationChatView(ChatBubbleScene, ChatContent, ChatScroll, ReplyWaiting);
+            RequiredWire.Check(this, PlayerVoice, nameof(PlayerVoice));
+            _chatView = new InterrogationChatView(ChatBubbleScene, ChatContent, ChatScroll, ReplyWaiting) { VoiceOf = VoiceFor };
             _coopBar = new InterrogationCooperationBar(
                 CooperationBar, CooperationFill, CooperationLabel, CoopLowColor, CoopMidColor, CoopHighColor);
             _sessionResetter = new InterrogationSessionResetter(ResetModelSessionOnNewEncounter);

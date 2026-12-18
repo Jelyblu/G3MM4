@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using G3MM4.Game.Cases.UI;
 using G3MM4.Game.Reconstruction.UI;
+using G3MM4.Game.Speech;
 using G3MM4.Game.Translation.UI;
 using G3MM4.Inference;
 using Godot;
@@ -64,6 +65,9 @@ namespace G3MM4.Game.Translation.Diagnostics
 
             Card.ShowDetectiveMessage("WINE GLASS",
                 "A half-empty glass of red wine. Lipstick on the rim, still warm.", "", "Shard added to inventory");
+            Check(Card.ScanVoice != null && Card.DetectiveVoice != null && Card.ScanVoice != Card.DetectiveVoice
+                && SpeakerVoice.Of(Card.InfoLabel) == Card.ScanVoice && SpeakerVoice.Of(Card.DetectiveLabel) == Card.DetectiveVoice,
+                "the card's scan is read in G3MM4's voice and the comment in Marius's (speech.md)");
             if (!await OpenFromCard()) return;
             Check(Decoder.Visible && Decoder.Layer > Card.Layer, $"the decoder (layer {Decoder.Layer}) opens above the card (layer {Card.Layer})");
             Check(Decoder.GetNode<Control>("Background").MouseFilter == Control.MouseFilterEnum.Stop, "the decoder's backdrop blocks clicks to the card");

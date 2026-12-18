@@ -1,6 +1,8 @@
 using G3MM4.Game.Inference;
 using G3MM4.Game.Shared;
 using G3MM4.Game.Shared.UI;
+using G3MM4.Game.Speech;
+using G3MM4.Game.Speech.Data;
 using Godot;
 
 namespace G3MM4.Game.Cases.UI
@@ -33,6 +35,12 @@ namespace G3MM4.Game.Cases.UI
         /// <summary>Shown in the comment box until Marius's first word arrives.</summary>
         [Export] public ThinkingIndicator MariusWaiting { get; set; }
 
+        [ExportGroup("Speech")]
+        /// <summary>G3MM4 reading her own scan: title, badge, info and status.</summary>
+        [Export] public VoiceProfile ScanVoice { get; set; }
+        /// <summary>Marius, who writes the comment.</summary>
+        [Export] public VoiceProfile DetectiveVoice { get; set; }
+
         [ExportGroup("Audio")]
         [Export] public AudioStreamPlayer TypingAudioSource { get; set; }
         [Export] public Vector2 TypingPitchRange { get; set; } = new Vector2(0.94f, 1.06f);
@@ -52,6 +60,7 @@ namespace G3MM4.Game.Cases.UI
         public override void _Ready()
         {
             RequiredWire.Check(this, MariusWaiting, nameof(MariusWaiting));
+            TagVoices();
             EnsureHelpers();
             Hide();
         }
@@ -141,6 +150,16 @@ namespace G3MM4.Game.Cases.UI
             StatusLabel.Text = shardWasNew
                 ? "Shard added to inventory"
                 : useful ? "Shard already registered" : "No language shard";
+        }
+
+        // The «Escuchar» buttons the decoder's binder adds to these labels read the tag.
+        private void TagVoices()
+        {
+            if (RequiredWire.Check(this, ScanVoice, nameof(ScanVoice)))
+                foreach (var label in new[] { TitleLabel, BadgeLabel, InfoLabel, StatusLabel })
+                    SpeakerVoice.Set(label, ScanVoice);
+            if (RequiredWire.Check(this, DetectiveVoice, nameof(DetectiveVoice)))
+                SpeakerVoice.Set(DetectiveLabel, DetectiveVoice);
         }
 
         private bool HasRequiredReferences()
