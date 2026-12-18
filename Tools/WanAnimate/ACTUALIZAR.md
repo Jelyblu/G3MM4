@@ -29,12 +29,12 @@ Una versión nueva puede traer mejoras, pero también cambiar el resultado sin a
    uv run wananimate.py hacer inputs/aegis_idle/anim.toml --trabajo /tmp/control_aegis
    ```
    - Si solo cambiaste paquetes de los pasos sin gráfica (poses, montaje, limpieza), empieza en `--desde poses` y salta la generación con `--hasta caras` primero: los esqueletos tienen que salir **idénticos** (`diff -r`). Si no, el cambio toca los cálculos y hay que mirarlo antes de seguir.
-   - Si cambiaste ComfyUI, un nodo, torch o un modelo, la imagen puede cambiar. Compara las medidas de `medidas_s7.json` con las del paso 2: pies quietos (recorrido de las botas por debajo de 1 px en un reposo), tirones (`jump_max/mean`) sin empeorar, y que el caminar siga dando `PASS` en los brazos. Mira las tiras y pide el informe del juez independiente.
+   - Si cambiaste ComfyUI, un nodo, torch o un modelo, la imagen puede cambiar. Compara las medidas de `medidas_s7.json` con las del paso 2: pies quietos (recorrido de las botas por debajo de 1 px en un reposo), tirones (`jump_max/mean`) sin empeorar, y que el caminar siga dando `PASS` en los brazos. Mira las tiras y pide el informe del juez independiente (README, «Juez independiente»).
 6. **Decide.**
    - Igual o mejor: apunta las versiones nuevas (ya están en `pyproject.toml`, `uv.lock` o `versiones.toml`), anota en `versiones.toml` la fecha y el equipo con que se probó, haz commit y fusiona la rama.
    - Peor: vuelve a la versión fijada (`git restore` en esos archivos, `uv sync` o `montar-entorno`) y apunta aquí abajo qué se probó y por qué no, para que nadie lo repita.
 
-Las hojas instaladas no se reemplazan al actualizar: siguen siendo las que eligió Angi. Solo se cambian con su visto bueno, tras ver las tiras y el informe del juez.
+Las hojas instaladas no se reemplazan al actualizar. Para cambiar una, abre un PR aparte con las tiras y el informe del juez (README, «Juez independiente») y espera la revisión.
 
 ## Probado y descartado
 

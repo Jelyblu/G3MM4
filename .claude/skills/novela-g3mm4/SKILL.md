@@ -1,6 +1,6 @@
 ---
 name: novela-g3mm4
-description: Escribir, revisar o enlazar la novela de G3MM4 y su wiki de Obsidian (documentacion/G3mm4 world). Úsala al continuar capítulos («sigue», «continua»), al crear fichas, al revisar coherencia o cuando Angi diga que algo no está enlazado.
+description: Escribir, revisar o enlazar la novela de G3MM4 y su wiki de Obsidian (documentacion/G3mm4 world). Úsala al continuar capítulos («sigue», «continua»), al crear fichas, al revisar coherencia o cuando digan que algo no está enlazado.
 ---
 
 # Novela de G3MM4
@@ -10,13 +10,15 @@ de tocar nada; manda sobre esta skill si discrepan.
 
 Lo mínimo que no se puede olvidar:
 
-1. **Sin spoilers a Angi.** Solo lee `Novela/Capitulos/`. Al terminar, dile qué capítulos y
-   cuántas palabras, nada de trama.
-2. **La prosa la escribes tú**, nunca `agy`. El resto (revisiones, buscar menciones, crear
-   fichas) va en **workflows** siempre que se pueda repartir por capítulos.
+1. **Sin spoilers en el resumen.** Quien lee la novela lee solo `Novela/Capitulos/`; las fichas y
+   la escaleta tienen spoilers. Al terminar, di qué capítulos y cuántas palabras, nada de trama,
+   salvo que te pidan lo contrario.
+2. **La prosa la escribe el agente principal**, no se delega en otro modelo ni herramienta. El
+   resto (revisiones, buscar menciones, crear fichas) se reparte en subagentes, uno por capítulo
+   o pareja de capítulos, siempre que se pueda.
 3. **Todo lo nombrado tiene ficha o sección de menores, y lleva enlace cada vez que aparece**
    en un capítulo. Reglas, ambigüedades resueltas y anti-bucles: §9 del LEEME.
-4. Un capítulo por turno (Angi, 11-dic). Tras cada capítulo, desde la raíz del vault:
+4. Un capítulo por turno. Tras cada capítulo, desde la raíz del vault:
    ```
    python3 Novela/enlazar.py --caps --dry   # revisa la lista
    python3 Novela/enlazar.py --caps && python3 Novela/enlazar.py --novela && python3 Novela/enlazar.py
