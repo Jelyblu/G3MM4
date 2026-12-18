@@ -25,7 +25,7 @@ Este directorio contiene **toda la documentación viva** del proyecto: diseño d
 | [`Systems/model-download.md`](Systems/model-download.md) | Descarga del modelo al primer arranque en Android: reanudación por Range, SHA-256, ventana del Lobby y puerta de los casos | Al cambiar de modelo, la URL o la ventana de descarga |
 | [`Systems/mobile-sim.md`](Systems/mobile-sim.md) | Simulador móvil del escritorio: teclado en pantalla en español y ratón como dedo | Al tocar campos de texto o UI que el teclado del teléfono pueda tapar |
 | [`Systems/interrogation.md`](Systems/interrogation.md) | Duelo dialectal contra NPC vía LLM | Al añadir un arco de NPC o afinar prompts |
-| [`Systems/speech.md`](Systems/speech.md) | Voz del sistema que lee en inglés el texto del mundo (botón «Escuchar») | Al tocar «Escuchar», el binder de texto o las voces por plataforma |
+| [`Systems/speech.md`](Systems/speech.md) | Voz que lee en inglés el texto del mundo (botón «Escuchar»): Flite con efectos por personaje, voces del sistema de respaldo | Al tocar «Escuchar», las voces o buses de un personaje, la librería de Flite o las voces por plataforma |
 | [`Systems/translation.md`](Systems/translation.md) | Minijuego de traducción con Tracer y distractores | Al modificar generación de puzzles o UI drag&drop |
 | [`Systems/reconstruction.md`](Systems/reconstruction.md) | Modo Simulación: ordenar palabras para reconstruir la escena | Al añadir puzzles o tocar la evaluación |
 | [`Systems/cases.md`](Systems/cases.md) | Orquestador de estado de caso (Start → Discover → Interrogate → Decide) | Al añadir un caso nuevo o tipo de objetivo |

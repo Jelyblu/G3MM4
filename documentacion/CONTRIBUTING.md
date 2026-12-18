@@ -25,7 +25,7 @@ Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`T
 
 1. **Crear el `NPCProfile`** en `godot/Data/NPCs/` (o `NPCs/CaseNN/`): *Crear nuevo > Recurso… > NPCProfile*, guardado como `<Nombre>.tres`.
 2. **Rellenar el recurso** (Inspector):
-   - Grupo *Identity*: `NpcId` único (`kaito`, `aegis_7`, `eidolon_404`), `DisplayName` («Kaito»), `Role`, `FactionTag`, `Portrait` (opcional), `Voice` (opcional: un `VoiceProfile` de `godot/Data/Speech/` para que «Escuchar» lea sus líneas con su voz; duplica `Aegis7Voice.tres` y cambia tono y velocidad. Vacío = voz por defecto. Ver [[Systems/speech]]).
+   - Grupo *Identity*: `NpcId` único (`kaito`, `aegis_7`, `eidolon_404`), `DisplayName` («Kaito»), `Role`, `FactionTag`, `Portrait` (opcional), `Voice` (opcional: un `VoiceProfile` de `godot/Data/Speech/` para que «Escuchar» lea sus líneas con su voz; duplica `Aegis7Voice.tres` y cambia la voz de Flite, el tono, el estiramiento y el bus (un bus nuevo se añade en el panel Audio, que guarda `default_bus_layout.tres`). Vacío = voz por defecto. Ver [[Systems/speech]]).
    - Grupo *Interrogation*: `Disposition`, `BaseTension`, `StartingCooperation`, `GrammarFocus` (opcional: «past simple», «conditional»…).
    - `ShortBio`: 2-3 líneas de contexto que el LLM verá.
    - `RewardShards`: los `RuneShard` que el NPC entrega al ser convencido.
