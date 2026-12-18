@@ -7,7 +7,7 @@ summary: Cómo añadir contenido y código nuevo al proyecto Godot respetando la
 
 # Contribuir a G3MM4
 
-Esta guía consolida los **patrones establecidos** para añadir contenido y código al juego en Godot 4.8 .NET (rama `godot`, carpeta `godot/`). Antes de improvisar un enfoque nuevo, comprueba si tu caso encaja aquí. La regla general: **contenido nuevo = un `.tres` editable, no código nuevo**.
+Esta guía consolida los **patrones establecidos** para añadir contenido y código al juego en Godot 4.8 .NET (rama `main`, carpeta `godot/`). Antes de improvisar un enfoque nuevo, comprueba si tu caso encaja aquí. La regla general: **contenido nuevo = un `.tres` editable, no código nuevo**.
 
 Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`TDD.md`](TDD.md), el `Systems/*.md` del sistema que vas a tocar y, para entender de dónde viene cada pieza, [`godot/PORTING.md`](../godot/PORTING.md). El proyecto Unity se quitó del repositorio el 16-dic-2026 y queda solo en el historial de git.
 

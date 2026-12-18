@@ -9,7 +9,7 @@ summary: Punto de entrada a toda la documentación del proyecto — diseño, arq
 
 Este directorio contiene **toda la documentación viva** del proyecto: diseño de juego, arquitectura técnica, lore de mundo y estado de cada sistema. Está organizada para que cualquier colaborador (humano o agente) pueda orientarse sin releer todo el código.
 
-**El juego está en Godot 4.8 .NET (C#)**, en la carpeta `godot/` de la rama `godot`. Es un port 1:1 del proyecto Unity, que se quitó del repositorio el 16-dic-2026 (commit `b339a14`) y queda solo en el historial de git; ya no es la referencia. Las fichas de `Systems/` describen el código de Godot; sus listas de diferencias con Unity son historia del port. El detalle de cada pieza portada está en [`godot/PORTING-STATUS.md`](../godot/PORTING-STATUS.md) y las convenciones del port en [`godot/PORTING.md`](../godot/PORTING.md). Cómo compilar y probar: `CLAUDE.md` en la raíz.
+**El juego está en Godot 4.8 .NET (C#)**, en la carpeta `godot/` de la rama `main`. Es un port 1:1 del proyecto Unity, que se quitó del repositorio el 16-dic-2026 (commit `b339a14`) y queda solo en el historial de git; ya no es la referencia. Las fichas de `Systems/` describen el código de Godot; sus listas de diferencias con Unity son historia del port. El detalle de cada pieza portada está en [`godot/PORTING-STATUS.md`](../godot/PORTING-STATUS.md) y las convenciones del port en [`godot/PORTING.md`](../godot/PORTING.md). Cómo compilar y probar: `CLAUDE.md` en la raíz.
 
 ## Mapa
 

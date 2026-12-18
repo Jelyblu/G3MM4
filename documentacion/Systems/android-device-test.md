@@ -13,7 +13,7 @@ Saber, en un teléfono real, si Gemma 4 E2B carga con LiteRT-LM, cuánto tarda e
 
 ## Qué hay en el repo
 
-Todo en el proyecto Godot (`godot/`, rama `godot`):
+Todo en el proyecto Godot (`godot/`, rama `main`):
 
 - `Game/Inference/GemmaEngine` (+ `Scenes/System/GemmaEngine.tscn`) — motor del juego. Fuera de Android es un `OllamaEngine`; en Android (`OS.HasFeature("android")`) usa `OnDeviceEngineCore` sobre `AndroidLlmPluginClient`, que llama al plugin `G3MM4LiteRtLm` (`android/plugins/litertlm/…/LiteRtLmPlugin.kt`).
 - `Game/Inference/Diagnostics/InferenceSmokeTest` — usa un `GemmaEngine`, mide la carga y tres respuestas en streaming (saludo corto en inglés, una línea de interrogatorio de Aegis-7 y una pista en español neutro) y muestra el reporte en pantalla, con nodos `Control` reales.

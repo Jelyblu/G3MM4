@@ -1,6 +1,6 @@
 # Documento Base para Agentes de Programación en G3MM4 (Godot)
 
-> Reglas de comportamiento para agentes de IA (Claude Code u otros) que trabajen en el port de G3MM4 a **Godot 4.8 .NET (C#)**, en la rama `godot`. Nació como adaptación de las reglas del proyecto Unity, que se quitó del repositorio el 16-dic-2026 y queda solo en el historial de git. Las convenciones del port (mapa Unity → Godot, escala del mundo, acceso a la inferencia) están en [`godot/PORTING.md`](../godot/PORTING.md).
+> Reglas de comportamiento para agentes de IA (Claude Code u otros) que trabajen en el port de G3MM4 a **Godot 4.8 .NET (C#)**, en la rama `main`. Nació como adaptación de las reglas del proyecto Unity, que se quitó del repositorio el 16-dic-2026 y queda solo en el historial de git. Las convenciones del port (mapa Unity → Godot, escala del mundo, acceso a la inferencia) están en [`godot/PORTING.md`](../godot/PORTING.md).
 
 > **La versión de Unity no es la referencia de cómo debe funcionar el juego** (Angi, 16-dic-2026). Estaba muy incompleta y mal hecha; el port ya está terminado y ahora se arregla el juego. «En Unity era así» nunca justifica dejar algo igual ni llamarlo comportamiento esperado: se decide por el diseño (GDD, lore) y por lo que se juega bien. Unity (en el historial de git) se consulta solo para ver qué se pretendía.
 

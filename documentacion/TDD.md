@@ -1,6 +1,6 @@
 # G3MM4 - Technical Design Document
 
-> **Nota (16-dic-2026):** este TDD se escribió para Unity. El juego ahora es un proyecto Godot 4.8 .NET (`godot/`, rama `godot`) portado 1:1, y el proyecto Unity se quitó del repositorio ese mismo día (queda en el historial de git). La arquitectura de módulos sigue valiendo, pero las rutas y tipos de Unity de abajo son historia: su equivalente está en [`godot/PORTING-STATUS.md`](../godot/PORTING-STATUS.md), y el estado actual de cada sistema en `Systems/`. Para la estructura de hoy, `CLAUDE.md` («Layout»).
+> **Nota (16-dic-2026):** este TDD se escribió para Unity. El juego ahora es un proyecto Godot 4.8 .NET (`godot/`, rama `main`) portado 1:1, y el proyecto Unity se quitó del repositorio ese mismo día (queda en el historial de git). La arquitectura de módulos sigue valiendo, pero las rutas y tipos de Unity de abajo son historia: su equivalente está en [`godot/PORTING-STATUS.md`](../godot/PORTING-STATUS.md), y el estado actual de cada sistema en `Systems/`. Para la estructura de hoy, `CLAUDE.md` («Layout»).
 
 > Estado: borrador inicial  
 > Proyecto Unity: `Gemma/`  
