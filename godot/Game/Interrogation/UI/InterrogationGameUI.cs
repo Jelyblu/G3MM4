@@ -176,7 +176,7 @@ namespace G3MM4.Game.Interrogation.UI
             if (NpcProfile == null) return;
             _cooperationLevel = Math.Clamp(NpcProfile.StartingCooperation + _loadoutEffects.StartingBonus, 0f, 1f);
             string modules = _loadoutEffects.StartMessage();
-            if (!string.IsNullOrEmpty(modules)) _chatView.Add(ChatBubble.Role.Grammar, modules);
+            if (!string.IsNullOrEmpty(modules)) _chatView.Add(ChatBubble.Role.Grammar, modules, playerLanguage: true);
         }
 
         private void RefreshInteraction() =>

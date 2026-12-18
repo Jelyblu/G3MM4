@@ -50,11 +50,11 @@ namespace G3MM4.Game.Interrogation.UI
             ActivateInputField();
         }
 
-        private void ReportSendBlocked(string message)
+        private void ReportSendBlocked(string message, bool playerLanguage = false)
         {
             GD.PushWarning($"[InterrogationGameUI] {message}");
             _statusPresenter.SetStatusText(message);
-            _chatView?.Add(ChatBubble.Role.Grammar, message);
+            _chatView?.Add(ChatBubble.Role.Grammar, message, playerLanguage);
             ActivateInputField();
         }
 
