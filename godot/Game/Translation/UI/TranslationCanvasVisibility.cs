@@ -2,6 +2,7 @@ using System;
 using Godot;
 using G3MM4.Game.Shared;
 using G3MM4.Game.Shared.UI;
+using G3MM4.Game.Speech.UI;
 
 namespace G3MM4.Game.Translation.UI
 {
@@ -50,9 +51,9 @@ namespace G3MM4.Game.Translation.UI
             string name = node.Name;
             if (Array.IndexOf(SelfManagedChildren, name) >= 0) return;
             if (name.EndsWith("_Template", StringComparison.Ordinal)) return;
-            // Tiles hide themselves while dragged, translate buttons while not hovered, and the
-            // waiting line shows only while a request runs.
-            if (node is WordTile || node is TranslatableTextButton || node is ThinkingIndicator) return;
+            // Tiles hide themselves while dragged, translate and listen buttons while not hovered or
+            // not available, and the waiting line shows only while a request runs.
+            if (node is WordTile || node is TranslatableTextButton || node is SpeakTextButton || node is ThinkingIndicator) return;
             if (node is CanvasItem item && !item.Visible) item.Visible = true;
             foreach (Node child in NodeChildren.Of(node))
                 ActivateBranch(child);

@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Speech/Diagnostics/SpeechCheck.cs" id="1_check"]
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/ChatBubble.tscn" id="3_bubble"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/PrototypeUI/TranslationUI.tscn" id="4_decoder"]
+[ext_resource type="Script" path="res://Game/Inference/StubEngine.cs" id="5_stub"]
+
+[node name="SpeechCheck" type="Node"]
+
+[node name="World" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Background" type="ColorRect" parent="World"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.07, 0.1, 1)
+
+[node name="NpcBubble" parent="World" instance=ExtResource("3_bubble")]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 140.0
+offset_right = 1100.0
+offset_bottom = 240.0
+
+[node name="Sign" type="RichTextLabel" parent="World"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 320.0
+offset_right = 1100.0
+offset_bottom = 380.0
+bbcode_enabled = true
+text = "[b]NO ENTRY[/b]   beyond   this point."
+fit_content = true
+
+[node name="SpanishPanel" type="Control" parent="World" groups=["player_language"]]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 460.0
+offset_right = 1100.0
+offset_bottom = 520.0
+
+[node name="SpanishLine" type="Label" parent="World/SpanishPanel"]
+layout_mode = 0
+offset_right = 940.0
+offset_bottom = 60.0
+text = "Pensamiento de G3MM4: esto ya está en español."
+
+[node name="StubEngine" type="Node" parent="."]
+script = ExtResource("5_stub")
+TokenDelayMs = 0
+
+[node name="DecoderUI" parent="." node_paths=PackedStringArray("InferenceEngine") instance=ExtResource("4_decoder")]
+InferenceEngine = NodePath("../StubEngine")
+HideCanvasOnReady = true
+
+[node name="Runner" type="Node" parent="." node_paths=PackedStringArray("NpcBubble", "Sign", "SpanishLine", "World", "Decoder")]
+script = ExtResource("1_check")
+NpcBubble = NodePath("../World/NpcBubble")
+Sign = NodePath("../World/Sign")
+SpanishLine = NodePath("../World/SpanishPanel/SpanishLine")
+World = NodePath("../World")
+Decoder = NodePath("../DecoderUI")

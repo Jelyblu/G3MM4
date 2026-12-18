@@ -1,0 +1,116 @@
+using G3MM4.Speech;
+using G3MM4.Tests.Support;
+using NUnit.Framework;
+
+namespace G3MM4.Tests.Speech
+{
+    public class SpeechControllerTests
+    {
+        private FakeTextToSpeech _tts;
+        private SpeechController _speech;
+        private int _changes;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _tts = new FakeTextToSpeech();
+            _tts.Voices.Add(new SpeechVoice("es", "Spanish", "es_ES"));
+            _tts.Voices.Add(new SpeechVoice("us", "English", "en_US"));
+            _speech = new SpeechController(_tts) { Rate = 0.9f, Volume = 70 };
+            _speech.Changed += () => _changes++;
+            _speech.RefreshVoice();
+            _changes = 0;
+        }
+
+        [TearDown]
+        public void TearDown() => _speech.Dispose();
+
+        [Test]
+        public void Speak_SendsCleanedTextWithTheEnglishVoiceAndSettings()
+        {
+            Assert.IsTrue(_speech.Speak("[b]Hello[/b]   there"));
+            var spoken = _tts.Spoken[0];
+            Assert.AreEqual("Hello there", spoken.Text);
+            Assert.AreEqual("us", spoken.Voice);
+            Assert.AreEqual(70, spoken.Volume);
+            Assert.AreEqual(0.9f, spoken.Rate);
+            Assert.AreEqual("Hello there", _speech.SpeakingText);
+            Assert.AreEqual(1, _changes);
+        }
+
+        [Test]
+        public void Toggle_SameTextStopsIt()
+        {
+            _speech.Toggle("Hello there");
+            Assert.IsFalse(_speech.Toggle("Hello   there"));
+            Assert.IsFalse(_speech.IsSpeaking);
+            Assert.AreEqual(1, _tts.StopCount);
+            Assert.AreEqual(1, _tts.Spoken.Count);
+        }
+
+        [Test]
+        public void Toggle_OtherTextReplacesTheCurrentOne()
+        {
+            _speech.Toggle("First line");
+            Assert.IsTrue(_speech.Toggle("Second line"));
+            Assert.AreEqual("Second line", _speech.SpeakingText);
+            Assert.AreEqual(2, _tts.Spoken.Count);
+            Assert.IsTrue(_speech.IsSpeakingText("Second line"));
+            Assert.IsFalse(_speech.IsSpeakingText("First line"));
+        }
+
+        [Test]
+        public void EndOfTheUtterance_ClearsTheState()
+        {
+            _speech.Speak("Hello there");
+            _tts.Finish();
+            Assert.IsFalse(_speech.IsSpeaking);
+            Assert.AreEqual(2, _changes);
+        }
+
+        [Test]
+        public void LateEndOfAReplacedUtterance_IsIgnored()
+        {
+            _speech.Speak("First line");
+            int firstId = _tts.Spoken[0].Id;
+            _speech.Speak("Second line");
+            _tts.RaiseEnded(firstId);
+            Assert.AreEqual("Second line", _speech.SpeakingText);
+        }
+
+        [Test]
+        public void NoEnglishVoice_IsUnavailableAndSpeaksNothing()
+        {
+            _tts.Voices.RemoveAt(1);
+            _speech.RefreshVoice();
+            Assert.IsFalse(_speech.IsAvailable);
+            Assert.IsFalse(_speech.Speak("Hello there"));
+            Assert.AreEqual(0, _tts.Spoken.Count);
+        }
+
+        [Test]
+        public void LosingTheVoiceWhileSpeaking_StopsIt()
+        {
+            _speech.Speak("Hello there");
+            _tts.Voices.Clear();
+            _speech.RefreshVoice();
+            Assert.IsFalse(_speech.IsSpeaking);
+            Assert.AreEqual(1, _tts.StopCount);
+        }
+
+        [Test]
+        public void EmptyText_SpeaksNothing()
+        {
+            Assert.IsFalse(_speech.Speak("[i] [/i]"));
+            Assert.AreEqual(0, _tts.Spoken.Count);
+        }
+
+        [Test]
+        public void Stop_WhenSilent_DoesNothing()
+        {
+            _speech.Stop();
+            Assert.AreEqual(0, _tts.StopCount);
+            Assert.AreEqual(0, _changes);
+        }
+    }
+}

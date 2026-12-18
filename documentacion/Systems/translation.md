@@ -19,7 +19,7 @@ Mecánica de "comunicaciones interceptadas" del GDD §5.4: G3MM4 recibe texto en
 - **`TranslationPrefill`** — Core ([`TranslationPrefill.cs`](../../godot/Core/Translation/TranslationPrefill.cs), tests en `TranslationPrefillTests`): cuántas casillas empiezan llenas según la dificultad y cuáles (al azar). `TranslationPuzzleBoard.Prefill` las llena y fija como la pista.
 - **`TranslationTimeBudget`** — Core ([`TranslationTimeBudget.cs`](../../godot/Core/Translation/TranslationTimeBudget.cs), tests en `TranslationTimeBudgetTests`): los segundos del rastreo para un puzzle y una dificultad (ver «Decisiones vivas»).
 - **`TranslationPuzzle`** — DTO plano (`source_text`, `correct_words[]`, `distractor_words[]`, `difficulty`, `topic_tag`). Ver [`TranslationPuzzle.cs`](../../godot/Core/Translation/TranslationPuzzle.cs).
-- **`TranslatableTextBinder`** — nodo hijo de la UI de traducción; escanea los `Label`/`RichTextLabel` visibles cada 0.5 s y les instancia un botón "Traducir" (`Scenes/UI/TranslateButton.tscn`) al hacer hover. Frontera del sistema con el resto del UI del juego. Se salta todo lo que cuelga de un nodo del grupo `player_language` (la UI en español de G3MM4: no tiene sentido traducir el idioma que el jugador ya habla).
+- **`TranslatableTextBinder`** — nodo hijo de la UI de traducción; escanea los `Label`/`RichTextLabel` visibles cada 0.5 s y les instancia un botón "Traducir" (`Scenes/UI/TranslateButton.tscn`) al hacer hover, y, si hay voz inglesa, un botón «Escuchar» (`SpeakButtonScene`, `Scenes/UI/SpeakButton.tscn`; ver [[speech]]). Frontera del sistema con el resto del UI del juego. Se salta todo lo que cuelga de un nodo del grupo `player_language` (la UI en español de G3MM4: no tiene sentido traducir el idioma que el jugador ya habla).
 
 ## Arquitectura interna
 
@@ -96,6 +96,8 @@ TranslationGameUI (+ Generation, Exports, Wiring)    TranslationPromptBuilder (s
 
 - **2026-12-18** — **Casillas que empiezan llenas según la dificultad.** Al empezar cada ronda (también al reintentar) el decodificador coloca y fija en verde, como la pista, una parte de la traducción en casillas elegidas al azar: Fácil 75 %, Media 50 %, Difícil 25 % de las casillas, al entero más cercano (un empate redondea hacia abajo) y dejando siempre al menos una vacía. Con 4 palabras: 3 / 2 / 1; con 2 en Difícil, 0; con 1 palabra, ninguna. Las fichas colocadas salen del banco. Los porcentajes son exports de `TranslationGameUI` (grupo *Prefilled Words*). El tiempo del rastreo no cambia con el relleno: cuenta la frase entera, así que las rondas fáciles quedan más holgadas.
 
+- **2026-12-18** — «Escuchar» junto a «Traducir» en el texto del mundo, y fijo sobre la señal interceptada mientras sea inglesa (EN→ES): el decodificador lo permite en `TranslationDecoderView.SetSource` y lo calla al cambiar de señal o al cerrar. Lo hace [[speech]].
+
 ## Detalles de comportamiento
 
 - La UI es una escena (`TranslationUI.tscn`). La barra de tiempo es un `ProgressBar`, los contornos son bordes de `StyleBoxFlat`, espaciado y cursiva son `FontVariation`. Se muestra y oculta con `CanvasLayer.Visible`.
@@ -150,4 +152,5 @@ TranslationGameUI (+ Generation, Exports, Wiring)    TranslationPromptBuilder (s
 - Código: [`godot/Game/Translation/`](../../godot/Game/Translation/), [`godot/Core/Translation/`](../../godot/Core/Translation/); tests en `godot/Tests/Translation/`
 - Diseño: [[GDD]] §5.4 (Translation Puzzle — comunicaciones interceptadas)
 - Contrato LLM: [[inference]]
+- Voz del texto en inglés: [[speech]]
 - Reglas de agentes: [[AGENTS-godot-base]] §3.3 (≤200 líneas), §2.2 (UI editable por diseñadores)

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Speech/SpeechService.cs" id="1_script"]
+
+[node name="SpeechService" type="Node"]
+script = ExtResource("1_script")
+Enabled = true
+Rate = 0.9
+Volume = 80
+PreferredLocale = "en-US"
+MaxCharacters = 600

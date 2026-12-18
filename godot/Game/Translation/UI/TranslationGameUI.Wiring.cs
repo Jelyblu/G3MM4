@@ -7,6 +7,7 @@ namespace G3MM4.Game.Translation.UI
     public partial class TranslationGameUI
     {
         private const string TranslateButtonScenePath = "res://Scenes/UI/TranslateButton.tscn";
+        private const string SpeakButtonScenePath = "res://Scenes/UI/SpeakButton.tscn";
 
         /// <summary>
         /// Hides the decoder and drops what it was doing: a request still running is orphaned (its
@@ -22,6 +23,7 @@ namespace G3MM4.Game.Translation.UI
             _board?.Clear();
             if (_board != null) _board.Interactive = false;
             _view?.Reset();
+            SourceSpeakButton?.StopIfSpeaking();
             SetVisible(false);
         }
 
@@ -75,6 +77,7 @@ namespace G3MM4.Game.Translation.UI
                 {
                     Name = nameof(TranslatableTextBinder),
                     TranslateButtonScene = GD.Load<PackedScene>(TranslateButtonScenePath),
+                    SpeakButtonScene = GD.Load<PackedScene>(SpeakButtonScenePath),
                 };
                 AddChild(binder);
             }

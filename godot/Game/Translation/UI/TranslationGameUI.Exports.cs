@@ -1,6 +1,7 @@
 using G3MM4.Game.Inference;
 using G3MM4.Game.Prompts;
 using G3MM4.Game.Shared.UI;
+using G3MM4.Game.Speech.UI;
 using G3MM4.Translation;
 using Godot;
 
@@ -28,6 +29,8 @@ namespace G3MM4.Game.Translation.UI
         [ExportGroup("UI References")]
         [Export] public Label TitleLabel { get; set; }
         [Export] public Label SourceLabel { get; set; }
+        /// <summary>«Escuchar» on the signal: allowed only while it shows an English source (EN→ES).</summary>
+        [Export] public SpeakTextButton SourceSpeakButton { get; set; }
         /// <summary>Caption over the source: an intercepted signal, or the player's own sentence on HACK.</summary>
         [Export] public Label SourceCaption { get; set; }
         /// <summary>Shrinks the board for long signals; refitted on every new puzzle.</summary>
