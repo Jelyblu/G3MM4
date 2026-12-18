@@ -38,7 +38,7 @@ namespace G3MM4.Game.Cases.UI
         [ExportGroup("Speech")]
         /// <summary>G3MM4 reading her own scan: title, badge, info and status.</summary>
         [Export] public VoiceProfile ScanVoice { get; set; }
-        /// <summary>Marius, who writes the comment.</summary>
+        /// <summary>Marius's voice: the comment is the only place he speaks English aloud, so it lives here and not on Marius.tres.</summary>
         [Export] public VoiceProfile DetectiveVoice { get; set; }
 
         [ExportGroup("Audio")]

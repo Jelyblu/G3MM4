@@ -43,7 +43,7 @@ Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree
 
 ## Avisos
 
-- **emisor sin resolver**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:33` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
+- **emisor sin resolver**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:34` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
 - **emisor sin resolver**: KeyboardAvoider → `OnScreenKeyboard.Changed` en `godot/Game/Shared/UI/KeyboardAvoider.cs:28` — revisado: evento estático de la clase `OnScreenKeyboard`; el `-=` está en `_ExitTree`
 - **lambda**: ButtonClickAudioBus → `(expr).Timeout` en `godot/Game/Shared/UI/ButtonClickAudioBus.cs:67` — revisado: `SceneTreeTimer` de un solo uso: el motor lo libera después de emitir
 - **lambda**: CaseDebugPanel → `button.Pressed` en `godot/Game/Cases/UI/CaseDebugPanel.Rows.cs:31` — revisado: botón de una fila que el panel instancia y libera al redibujar
@@ -56,7 +56,7 @@ Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationSucceeded` en `godot/Game/Cases/UI/Room404EntranceButton.cs:83` — revisado: `_subscribedUi` guarda la UI suscrita
 - **sin -=**: AndroidSetupChecker → `dialog.Canceled` en `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:26` — revisado: el diálogo se libera a sí mismo con ese manejador
 - **sin -=**: AndroidSetupChecker → `dialog.Confirmed` en `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:25` — revisado: el diálogo se libera a sí mismo con ese manejador
-- **sin -=**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:33` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
+- **sin -=**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:34` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
 
 ## Eventos del proyecto
 
@@ -248,7 +248,7 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Controls.cs:45`
 
 Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:72` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:189`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:190`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -258,7 +258,7 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:189`
 
 Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:71` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:188`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:189`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -269,7 +269,7 @@ Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:188`
 
 Declarado en `godot/Game/Interrogation/UI/InterrogationGameUI.Settings.cs:77` · sistema [[interrogation]]
 
-Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:78`
+Se lanza en: `godot/Game/Interrogation/UI/InterrogationGameUI.Turn.cs:79`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
@@ -466,7 +466,7 @@ Se lanza en: `godot/Game/Translation/UI/WordTile.Drag.cs:81`
 
 | Señal | Emisor | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|---|---|
-| `Changed` | ? | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:33` | — | sin -= |
+| `Changed` | ? | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:34` | — | sin -= |
 | `Changed` | ? | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:28` | `godot/Game/Shared/UI/KeyboardAvoider.cs:39` | ok |
 
 ## Señales del motor conectadas desde código

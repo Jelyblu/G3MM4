@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Game/Interrogation/Data/NPCProfile.cs" id="1_NPCProfile"]
 [ext_resource type="Resource" path="res://Data/Prompts/Interrogation/npc_eidolon_default.tres" id="2_npc_eidolon_default"]
 [ext_resource type="Script" path="res://Game/Shards/Data/RuneShard.cs" id="3_RuneShard"]
+[ext_resource type="Resource" path="res://Data/Speech/Eidolon404Voice.tres" id="9_voice"]
 
 [resource]
 script = ExtResource("1_NPCProfile")
@@ -10,6 +11,7 @@ NpcId = "eidolon_404"
 DisplayName = "Eidolon-404"
 Role = 4
 FactionTag = "Illegal Companion AI"
+Voice = ExtResource("9_voice")
 Disposition = 0
 BaseTension = 0.65
 StartingCooperation = 0.65

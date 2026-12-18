@@ -52,7 +52,7 @@ godot/
                       Case02Test, Case03Test; Cases/Parts/ holds the InterestObject and GuardTarget templates),
                       UI/ (reusable UI scenes; UI/Interrogation/ = assist area and HACK button of InterrogationUI.tscn),
                       System/ (autoload, engines), Characters/, Test/
-  Data/<Kind>/        .tres content: Cases, NPCs, RuneShards, Prompts, HelpTokens, Lobby, Shards, Reconstruction, Detective
+  Data/<Kind>/        .tres content: Cases, NPCs, RuneShards, Prompts, HelpTokens, Lobby, Shards, Reconstruction, Detective, Speech
   Art/ Audio/ Fonts/  imported assets; UI/G3MM4Theme.tres is the shared theme
   Tests/<System>/     NUnit tests of Core (G3MM4.Core.Tests.csproj), fakes in Tests/Support
   Tools/              ValidateData, Screenshot, event_map.py

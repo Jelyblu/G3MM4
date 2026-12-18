@@ -39,6 +39,7 @@ namespace G3MM4.Game.Speech.Diagnostics
         [Export] public TranslationGameUI Decoder { get; set; }
 
         private bool _ok = true;
+        private string _npcVoiceId;
         private readonly ScriptedTextToSpeech _tts = new();
         private SpeechService _speech;
 
@@ -57,16 +58,16 @@ namespace G3MM4.Game.Speech.Diagnostics
         {
             _speech = SpeechService.Resolve(this);
             if (!Check(_speech != null, "the SpeechService autoload is there")) return;
+            var npcVoice = Npc?.Voice;
+            if (!Check(npcVoice != null && G3mm4Voice != null && npcVoice != G3mm4Voice, "the NPC and G3MM4 have their own voices")) return;
             _tts.Voices.Add(new SpeechVoice("es", "Spanish", "es_ES"));
             _tts.Voices.Add(new SpeechVoice("gb", "English", "en_GB"));
-            // The NPC's first preferred id; generic "en" so the default pick stays "gb".
-            _tts.Voices.Add(new SpeechVoice("en-us-x-tpd-local", "English (male)", "en"));
+            // The NPC's first preferred id, read from the data so retuning it keeps the check; generic
+            // "en" so the default pick stays "gb".
+            _npcVoiceId = npcVoice.ToStyle().PreferredVoiceIds.FirstOrDefault() ?? "gb";
+            if (_npcVoiceId != "gb") _tts.Voices.Add(new SpeechVoice(_npcVoiceId, "English (NPC)", "en"));
             _speech.UseForDiagnostics(_tts);
             Check(_speech.IsAvailable, "an English voice makes speech available");
-
-            var npcVoice = Npc?.Voice;
-            Check(npcVoice != null && G3mm4Voice != null && npcVoice != G3mm4Voice, "the NPC and G3MM4 have their own voices");
-            if (npcVoice == null || G3mm4Voice == null) return;
             NpcBubble.Setup(ChatBubble.Role.Npc, NpcLine, npcVoice);
             PlayerBubble.Setup(ChatBubble.Role.Player, PlayerLine, G3mm4Voice);
             await Seconds(1.2);
@@ -84,7 +85,7 @@ namespace G3MM4.Game.Speech.Diagnostics
 
             Tap(npc);
             var last = _tts.Spoken.LastOrDefault();
-            Check(last.Text == NpcLine && last.Voice == "en-us-x-tpd-local" && Mathf.IsEqualApprox(last.Pitch, npcVoice.Pitch)
+            Check(last.Text == NpcLine && last.Voice == _npcVoiceId && Mathf.IsEqualApprox(last.Pitch, npcVoice.ToStyle().Pitch)
                 && Mathf.IsEqualApprox(last.Rate, _speech.Rate * npcVoice.RateScale),
                 $"a tap speaks the NPC's line in its voice ({last.Text}|{last.Voice}|{last.Pitch}|{last.Rate})");
             Check(npc.Caption.Text == npc.StopText, "while it speaks the button reads «Detener»");
@@ -134,11 +135,13 @@ namespace G3MM4.Game.Speech.Diagnostics
             Hover(PlayerBubble.Label);
             Tap(player);
             var line = _tts.Spoken.Last();
-            Check(line.Text == PlayerLine && line.Voice == "gb" && Mathf.IsEqualApprox(line.Pitch, G3mm4Voice.Pitch)
+            // Her ids are not on the fake speaker unless she shares the NPC's first one: then the fallback is moot.
+            string expected = G3mm4Voice.ToStyle().PreferredVoiceIds.Contains(_npcVoiceId) ? _npcVoiceId : "gb";
+            Check(line.Text == PlayerLine && line.Voice == expected && Mathf.IsEqualApprox(line.Pitch, G3mm4Voice.ToStyle().Pitch)
                 && Mathf.IsEqualApprox(line.Rate, _speech.Rate * G3mm4Voice.RateScale),
-                $"G3MM4's line: her preferred voices are missing, so the default voice with her pitch ({line.Voice}|{line.Pitch}|{line.Rate})");
-            Check(line.Voice != "en-us-x-tpd-local" && !Mathf.IsEqualApprox(line.Pitch, npcVoice.Pitch)
-                && !Mathf.IsEqualApprox(line.Rate, _speech.Rate * npcVoice.RateScale), "…and she does not sound like the NPC");
+                $"G3MM4's line: a missing preferred voice falls back to the default one, with her pitch ({line.Voice}|{line.Pitch}|{line.Rate})");
+            Check(line.Voice != _npcVoiceId || !Mathf.IsEqualApprox(line.Pitch, npcVoice.ToStyle().Pitch),
+                "…and she does not sound like the NPC (another voice or pitch)");
             _tts.Finish();
         }
 
