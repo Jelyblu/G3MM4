@@ -17,7 +17,7 @@ namespace G3MM4.Game.Lobby
         [Export] public CaseController CaseController { get; set; }
 
         [ExportGroup("Return")]
-        /// <summary>Scene loaded after the case ends (Unity's scene name "Lobby"). Empty disables the return.</summary>
+        /// <summary>Scene loaded after the case ends. Empty disables the return.</summary>
         [Export(PropertyHint.File, "*.tscn")] public string LobbyScenePath { get; set; } = "res://Scenes/Lobby.tscn";
         /// <summary>Seconds before the Lobby loads, so the ending panel can be read.</summary>
         [Export(PropertyHint.Range, "0,30,0.1,or_greater")] public float ReturnDelaySeconds { get; set; } = 4f;

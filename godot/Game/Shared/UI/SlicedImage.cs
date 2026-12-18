@@ -3,11 +3,11 @@ using Godot;
 namespace G3MM4.Game.Shared.UI
 {
     /// <summary>
-    /// Unity's sliced (9-slice) Image: a sprite region drawn with fixed corners and stretched
+    /// Sliced (9-slice) image: a sprite region drawn with fixed corners and stretched
     /// edges, with the corners scaled by 1 / <see cref="PixelsPerUnitMultiplier"/> and shrunk when
-    /// they would not fit, as Unity does. Godot's StyleBoxTexture and NinePatchRect cannot scale
+    /// they would not fit. Godot's StyleBoxTexture and NinePatchRect cannot scale
     /// their corners, and the game's frame sheets have ~100 px ornaments drawn at a fraction of that.
-    /// Tint with <c>SelfModulate</c> (Unity's Image.color).
+    /// Tint with <c>SelfModulate</c>.
     /// </summary>
     [Tool]
     [GlobalClass]
@@ -29,7 +29,7 @@ namespace G3MM4.Game.Shared.UI
         public float PixelsPerUnitMultiplier { get => _multiplier; set { _multiplier = Mathf.Max(0.01f, value); QueueRedraw(); } }
         [Export] public bool FillCenter { get => _fillCenter; set { _fillCenter = value; QueueRedraw(); } }
         /// <summary>
-        /// Unity's <c>Image.preserveAspect</c> on a simple (unsliced) image: the region keeps its
+        /// On a simple (unsliced) image: the region keeps its
         /// ratio and is fitted inside the rect, centred. Ignored while <see cref="Border"/> is set.
         /// </summary>
         [Export] public bool PreserveAspect { get => _preserveAspect; set { _preserveAspect = value; QueueRedraw(); } }

@@ -4,7 +4,7 @@ using NUnit.Framework.Legacy;
 
 namespace G3MM4.Tests
 {
-    /// <summary>Scoring rules split out of Unity's <c>TranslationAnswerEvaluator</c>.</summary>
+    /// <summary>Scoring rules of a translation answer.</summary>
     public class TranslationAnswerCheckTests
     {
         private static readonly string[] Correct = { "El", "corredor", "hackeó", "el", "servidor" };

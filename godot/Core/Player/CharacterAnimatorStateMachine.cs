@@ -3,9 +3,9 @@ namespace G3MM4.Player
     public enum CharacterAnimationState { Idle, Walk, Dance }
 
     /// <summary>
-    /// The G3MM4 AnimatorController (G3MM4.controller) without the engine: Idle is the default
+    /// G3MM4's animation state machine without the engine: Idle is the default
     /// state, an IsMoving bool switches Idle and Walk, a Dance trigger enters Dance from any state
-    /// (itself included) and Dance returns to Idle after one full loop. As in Unity, a trigger
+    /// (itself included) and Dance returns to Idle after one full loop. A trigger
     /// stays armed until a transition consumes it, and any-state transitions are checked first.
     /// </summary>
     public sealed class CharacterAnimatorStateMachine
@@ -18,7 +18,7 @@ namespace G3MM4.Player
 
         /// <summary>
         /// Evaluate the transitions once per frame. <paramref name="loopCompleted"/> is whether the
-        /// current state's clip has played through at least once (Unity's exit time 1).
+        /// current state's clip has played through at least once.
         /// Returns true when it entered a state, which then has to start playing.
         /// </summary>
         public bool Update(bool isMoving, bool loopCompleted)

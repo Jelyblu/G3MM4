@@ -5,10 +5,10 @@ using Godot;
 namespace G3MM4.Game.Player
 {
     /// <summary>
-    /// Plays the G3MM4 AnimatorController on an AnimatedSprite2D: the state logic is
-    /// <see cref="CharacterAnimatorStateMachine"/>, the animations are the controller's states in the
-    /// converted SpriteFrames (state speed already baked into their fps). A state with a cycle offset
-    /// (Walk, 0.26) starts mid-clip like Unity's AnimatorState.cycleOffset.
+    /// Plays G3MM4's animation states on an AnimatedSprite2D: the state logic is
+    /// <see cref="CharacterAnimatorStateMachine"/>, the animations are its states in the
+    /// SpriteFrames (state speed already baked into their fps). A state with a cycle offset
+    /// (Walk, 0.26) starts mid-clip.
     /// </summary>
     [GlobalClass]
     public partial class CharacterAnimator : Node
@@ -35,7 +35,7 @@ namespace G3MM4.Game.Player
 
         public override void _Ready()
         {
-            // Unity's Animator evaluates after every script's Update; run after the controller.
+            // Run after the controller, so the state reflects this frame's movement.
             ProcessPriority = 10;
             if (Sprite != null) Play(_machine.State);
         }
@@ -62,7 +62,7 @@ namespace G3MM4.Game.Player
             string name = state.ToString();
             if (frames == null || !frames.HasAnimation(name)) return;
 
-            // Play() alone would carry on when re-entering the same animation (Dance → Dance); Unity restarts it.
+            // Play() alone would carry on when re-entering the same animation (Dance → Dance); it must restart.
             Sprite.Play(name);
             float offset = CycleOffset(frames, name);
             if (offset <= 0f)

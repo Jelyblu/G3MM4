@@ -3,9 +3,8 @@ using G3MM4.Inference;
 namespace G3MM4.Interrogation
 {
     /// <summary>
-    /// The status line under the cooperation bar. Unity composed it inside
-    /// <c>InterrogationStatusPresenter</c>; it reads no UI, so it lives in
-    /// Core where it can be tested.
+    /// The status line under the cooperation bar. It reads no UI, so it lives
+    /// in Core where it can be tested.
     /// </summary>
     public static class InterrogationStatusText
     {

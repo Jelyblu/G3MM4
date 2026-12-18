@@ -9,9 +9,8 @@ namespace G3MM4.Tests
     /// <summary>
     /// Keeps the Case03 data consistent with itself: unique shard ids,
     /// required shards drawn from the available set, one red-thread Epic
-    /// shard, and every NPC wired to an existing prompt. Unity checked the
-    /// seeder's C# tables; in Godot that content is the converted .tres
-    /// files, so these tests read them.
+    /// shard, and every NPC wired to an existing prompt. The content is the
+    /// .tres files, so these tests read them.
     /// </summary>
     public sealed class Case03DesignDataTests
     {

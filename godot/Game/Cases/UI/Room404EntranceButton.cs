@@ -29,7 +29,6 @@ namespace G3MM4.Game.Cases.UI
         [Export] public bool HideUntilAvailable { get; set; } = true;
 
         [ExportGroup("Scene")]
-        /// <summary>Unity loaded the scene by name; Godot needs the file.</summary>
         [Export(PropertyHint.File, "*.tscn")] public string TargetScenePath { get; set; } = "res://Scenes/Cases/Case01Room404.tscn";
         [Export] public string ButtonText { get; set; } = "Enter Room 404";
 

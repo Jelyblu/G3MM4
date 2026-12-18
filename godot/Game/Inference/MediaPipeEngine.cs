@@ -7,7 +7,7 @@ namespace G3MM4.Game.Inference
 {
     /// <summary>
     /// MediaPipe LLM Inference on Android through the optional G3MM4MediaPipe plugin. Kept only
-    /// to compare with LiteRT-LM, as in Unity; no scene uses it. Every request opens a fresh
+    /// to compare with LiteRT-LM; no scene uses it. Every request opens a fresh
     /// session because the game always sends the full prompt.
     /// </summary>
     [GlobalClass]
@@ -20,7 +20,7 @@ namespace G3MM4.Game.Inference
             return new OnDeviceEngineCore(client);
         }
 
-        /// <summary>Fails the load off-device with the same message as Unity's MediaPipeEngine.</summary>
+        /// <summary>Fails the load off-device, where MediaPipe does not run.</summary>
         private sealed class UnsupportedCore : InferenceEngineCore
         {
             protected override void LoadModelNative(string absoluteModelPath, InferenceConfig config) =>

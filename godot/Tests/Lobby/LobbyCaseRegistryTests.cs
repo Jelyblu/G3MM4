@@ -6,7 +6,7 @@ namespace G3MM4.Tests
 {
     /// <summary>
     /// Behavior tests for <c>LobbyCaseRules.Evaluate</c> and
-    /// <c>DescribeMissingPrerequisites</c>, on fake cases. Ported from Unity.
+    /// <c>DescribeMissingPrerequisites</c>, on fake cases.
     /// </summary>
     public class LobbyCaseRegistryTests
     {

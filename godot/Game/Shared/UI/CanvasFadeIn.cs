@@ -6,8 +6,7 @@ namespace G3MM4.Game.Shared.UI
     /// <summary>
     /// Fades a screen in when it loads instead of popping in at full brightness. Put it as the last,
     /// full-rect child of the screen's root Control: it fades its parent and, being on top, swallows
-    /// clicks until the fade ends so a stray click can't land mid-transition (Unity's CanvasGroup
-    /// blocksRaycasts, which Godot has no equivalent of).
+    /// clicks until the fade ends so a stray click can't land mid-transition.
     /// </summary>
     [GlobalClass]
     public partial class CanvasFadeIn : Control
@@ -22,7 +21,7 @@ namespace G3MM4.Game.Shared.UI
         {
             _target = GetParent() as CanvasItem;
             MouseFilter = MouseFilterEnum.Stop;
-            // A paused tree must not freeze the fade (Unity used unscaled time).
+            // A paused tree must not freeze the fade.
             ProcessMode = ProcessModeEnum.Always;
             _clock.Tick();
             SetAlpha(0f);

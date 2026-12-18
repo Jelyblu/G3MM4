@@ -4,10 +4,9 @@ using Godot;
 namespace G3MM4.Game.Cases.UI
 {
     /// <summary>
-    /// The decision panel's frame. Unity's scene builders baked a case-specific header
-    /// ("Decide the Loom's fate" in Case02, "Decide what happens to the furnace" in Case03)
-    /// into each scene; here the panel is one reusable scene, so each case scene sets
-    /// <see cref="HeaderText"/> on its instance.
+    /// The decision panel's frame. The header is case-specific ("Decide the Loom's fate" in
+    /// Case02, "Decide what happens to the furnace" in Case03) and the panel is one reusable
+    /// scene, so each case scene sets <see cref="HeaderText"/> on its instance.
     /// </summary>
     [Tool]
     [GlobalClass]

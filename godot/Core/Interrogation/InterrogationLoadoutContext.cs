@@ -15,7 +15,7 @@ namespace G3MM4.Interrogation
         {
             if (loadout == null || loadout.IsEmpty) return "";
 
-            // "\n" spelled out: Unity's AppendLine wrote it on its targets (Android, Linux).
+            // "\n" spelled out, not AppendLine, so the prompt is the same on every platform.
             var sb = new StringBuilder();
             sb.Append("G3MM4's installed language modules (chosen before the case):").Append('\n');
             foreach (IRuneShard shard in loadout.Equipped)

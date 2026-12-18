@@ -12,13 +12,12 @@ namespace G3MM4.Game.Cases.UI
     /// Streams the "detective commentary" from the LLM into a <see cref="Label"/>
     /// while a <see cref="TypingAudioLoop"/> plays a typing sound. Cancels any
     /// in-flight request when <see cref="RequestStreaming"/> is called again.
-    /// Unity left the text empty when the engine was busy. A case's first scan
-    /// starts the case, and Marius' briefing then holds the one engine, so the
-    /// inspection card's comment never came; here the request waits for the
-    /// engine to go idle instead (cancelled like any other request).
+    /// A case's first scan starts the case, and Marius' briefing then holds the
+    /// one engine, so the request waits for the engine to go idle instead of
+    /// leaving the card empty (cancelled like any other request).
     /// The request also starts one main-thread turn later: the last scan of a case shows the
-    /// card and then, in the same call, the gate's message, which cancels it. Unity sent that
-    /// request and cancelled it about 1 ms in; deferring it sends nothing to Ollama at all.
+    /// card and then, in the same call, the gate's message, which cancels it; deferring the
+    /// request means nothing is sent to Ollama at all.
     /// While nothing has arrived yet (waiting for the engine, then for the first token) the optional
     /// <see cref="ThinkingIndicator"/> shows Marius's link working; any token, the end, an error or
     /// a cancel hides it. Callbacks of a cancelled request leave it alone, since a newer one may own it.

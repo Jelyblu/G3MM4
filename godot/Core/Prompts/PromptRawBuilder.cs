@@ -9,7 +9,7 @@ namespace G3MM4.Prompts
         /// Combines the few-shot blocks (trimmed, blank ones skipped, each
         /// followed by an empty line) with the template, ready for
         /// <see cref="PromptTemplateRenderer"/>. Lines end in '\n' on every
-        /// platform, matching what Unity produced on Linux and Android.
+        /// platform, so the prompt does not change with the OS.
         /// </summary>
         public static string Build(string template, IReadOnlyList<string> fewShots)
         {

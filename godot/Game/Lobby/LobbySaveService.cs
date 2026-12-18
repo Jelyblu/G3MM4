@@ -4,8 +4,8 @@ using Godot;
 namespace G3MM4.Game.Lobby
 {
     /// <summary>
-    /// JSON persistence for <see cref="LobbyState"/> under <c>user://</c> (Unity's
-    /// persistentDataPath): same file names and schema, atomic writes, fail-soft reads.
+    /// JSON persistence for <see cref="LobbyState"/> under <c>user://</c>: atomic writes,
+    /// fail-soft reads.
     /// The file handling is <see cref="LobbySaveStore"/> in Core.
     /// </summary>
     public static class LobbySaveService

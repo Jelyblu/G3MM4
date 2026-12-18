@@ -4,9 +4,8 @@ using G3MM4.Interrogation;
 namespace G3MM4.Lobby
 {
     /// <summary>
-    /// JSON form of <see cref="LobbyState"/>, matching what Unity's
-    /// JsonUtility read and wrote: field names as keys, enums as numbers,
-    /// missing keys keep their defaults.
+    /// JSON form of <see cref="LobbyState"/>, the save file's schema:
+    /// field names as keys, enums as numbers, missing keys keep their defaults.
     /// </summary>
     public static class LobbyStateJson
     {

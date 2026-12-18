@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace G3MM4.Tests
 {
-    /// <summary>The communicator's offline briefing (<c>ICaseData.BriefingForCommunicator</c>). Ported from Unity.</summary>
+    /// <summary>The communicator's offline briefing (<c>ICaseData.BriefingForCommunicator</c>).</summary>
     public class CaseDataBriefingTests
     {
         [Test]

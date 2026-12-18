@@ -6,7 +6,7 @@ namespace G3MM4.Game.Shared.UI
     /// <summary>
     /// Grows the Control it is a child of slightly under the pointer and presses it in on click, so
     /// buttons answer before their action runs. Disabled buttons stay still. Scales around the
-    /// control's centre, where Unity's button pivot sat.
+    /// control's centre.
     /// </summary>
     [GlobalClass]
     public partial class UIHoverScale : Node
@@ -85,7 +85,7 @@ namespace G3MM4.Game.Shared.UI
             else _target = _hovered && Interactable ? HoverScale : 1f;
         }
 
-        // Unity's OnDisable: a hidden control comes back at rest.
+        // A hidden control comes back at rest.
         private void OnVisibilityChanged()
         {
             if (_control.IsVisibleInTree()) return;

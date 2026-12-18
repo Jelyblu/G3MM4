@@ -4,8 +4,8 @@ using System.Text.Json.Serialization;
 namespace G3MM4.Inference
 {
     /// <summary>
-    /// Replaces Unity's <c>JsonUtility.FromJson</c> for structured LLM output. Keeps its leniency:
-    /// public fields are read (DTOs ported from Unity keep their <c>npc_dialogue</c>-style fields),
+    /// Lenient JSON parsing for structured LLM output, since a small model's JSON is often off:
+    /// public fields are read (DTOs use the <c>npc_dialogue</c>-style names the prompts ask for),
     /// names match case-sensitively, unknown members are ignored, missing members keep their
     /// default or initializer value, enums take any integer without validation, and a value of the
     /// wrong JSON type leaves the member at its type's default (see <see cref="LenientJsonConverters"/>).

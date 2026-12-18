@@ -7,9 +7,9 @@ namespace G3MM4.Game.Cases.UI
     /// the audio pitch inside a configurable range on each start so
     /// repeated inspections don't feel identical. Plain class — owned by
     /// UI nodes as a plain field.
-    /// Unity set <c>AudioSource.loop</c> on the player. Godot keeps the loop flag on the
-    /// stream, which every player of the clip shares, so the clip is imported with
-    /// <c>loop=true</c> instead of being changed here (the typing clip loops wherever Unity used it).
+    /// Godot keeps the loop flag on the stream, which every player of the clip shares, so
+    /// the clip is imported with <c>loop=true</c> instead of being changed here (the typing
+    /// clip loops everywhere it is used).
     /// </summary>
     public sealed class TypingAudioLoop
     {

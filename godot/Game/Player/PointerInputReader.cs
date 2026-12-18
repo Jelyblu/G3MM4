@@ -3,10 +3,10 @@ using Godot;
 namespace G3MM4.Game.Player
 {
     /// <summary>
-    /// The pointer press that click-to-move and clickable world objects react to. Unity polled
-    /// Mouse/Touchscreen every frame; here a node hands its input events in. The <see cref="PressAction"/>
+    /// The pointer press that click-to-move and clickable world objects react to. A node hands its
+    /// input events in. The <see cref="PressAction"/>
     /// action is bound to the left mouse button, and touch reaches it through Godot's default
-    /// touch-to-mouse emulation, so one binding covers both like the Unity version did.
+    /// touch-to-mouse emulation, so one binding covers both.
     /// </summary>
     public static class PointerInputReader
     {
@@ -25,7 +25,7 @@ namespace G3MM4.Game.Player
         }
 
         /// <summary>
-        /// Unity's combined hover + click read: true for any pointer event that carries a position
+        /// Combined hover + click read: true for any pointer event that carries a position
         /// (motion or button), with <paramref name="wasPressed"/> set only for a press. Touch arrives as
         /// emulated mouse events, so a tap is a press at its position.
         /// </summary>
@@ -50,19 +50,19 @@ namespace G3MM4.Game.Player
 
         /// <summary>
         /// The pointer's last viewport position, for hover checks that must also run when only the camera
-        /// moved (Unity read it every frame).
+        /// moved.
         /// </summary>
         public static Vector2 GetPointerPosition(Viewport viewport) => viewport.GetMousePosition();
 
         /// <summary>
-        /// Unity's "is there a pointer at all": a mouse (desktop) or a finger on the screen. On a
+        /// Whether there is a pointer at all: a mouse (desktop) or a finger on the screen. On a
         /// phone the last tap position lingers in Godot, so hover must not be read once it lifts.
         /// Touch reaches here as the emulated left button.
         /// </summary>
         public static bool HasPointer() =>
             !OS.HasFeature("mobile") || Input.IsMouseButtonPressed(MouseButton.Left);
 
-        /// <summary>True when a Control that takes mouse input is under the pointer (Unity's EventSystem check).</summary>
+        /// <summary>True when a Control that takes mouse input is under the pointer.</summary>
         public static bool IsPointerOverUi(Viewport viewport) => viewport?.GuiGetHoveredControl() != null;
 
         /// <summary>World position under a viewport position, through the active Camera2D.</summary>

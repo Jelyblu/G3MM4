@@ -7,9 +7,9 @@ namespace G3MM4.Tests.Shared
     public class SharedMathTests
     {
         [Test]
-        public void SmoothDamp_FirstStepMatchesUnityFormula()
+        public void SmoothDamp_FirstStepMatchesFormula()
         {
-            // Worked by hand from Unity's published Mathf.SmoothDamp: omega = 2 / 0.45, x = omega / 60,
+            // Worked by hand from the critically damped spring formula: omega = 2 / 0.45, x = omega / 60,
             // exp = 1 / (1 + x + 0.48x² + 0.235x³) = 0.928679, output = 1 - (1 + omega / 60) * exp.
             float v = 0f;
             float x = SmoothDamp.Step(0f, 1f, ref v, 0.45f, 1f / 60f);

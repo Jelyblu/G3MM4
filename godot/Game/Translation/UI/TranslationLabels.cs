@@ -2,7 +2,7 @@ using Godot;
 
 namespace G3MM4.Game.Translation.UI
 {
-    /// <summary>Label helpers and Unity's named colours (Godot's differ: Unity yellow is not pure yellow).</summary>
+    /// <summary>Label helpers and the game's named colours (not Godot's: this yellow is not pure yellow).</summary>
     public static class TranslationLabels
     {
         public static readonly Color Yellow = new(1f, 0.92156863f, 0.015686275f);

@@ -14,7 +14,7 @@ namespace G3MM4.Interrogation
         public static InterrogationDifficulty Resolve(InterrogationDifficulty fallback) =>
             Current ?? fallback;
 
-        /// <summary>Forget the Lobby choice (Unity cleared it on every Play Mode start).</summary>
+        /// <summary>Forget the Lobby choice.</summary>
         public static void Clear() => Current = null;
     }
 }

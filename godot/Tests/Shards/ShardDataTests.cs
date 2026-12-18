@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace G3MM4.Tests
 {
-    /// <summary>Catalog lookup and the clamps the Unity <c>ShardSynergy</c> getters applied.</summary>
+    /// <summary>Catalog lookup and the clamps of the <c>ShardSynergy</c> getters.</summary>
     public class ShardDataTests
     {
         private readonly ShardTestFactory _factory = new();

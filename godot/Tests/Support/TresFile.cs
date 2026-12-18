@@ -8,7 +8,7 @@ using NUnit.Framework;
 namespace G3MM4.Tests.Support
 {
     /// <summary>
-    /// Minimal reader of the converted .tres files, enough to check content
+    /// Minimal reader of the .tres files, enough to check content
     /// without the engine: the [resource] properties as strings, integers,
     /// ext-resource paths and arrays of ext-resource paths.
     /// </summary>

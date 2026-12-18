@@ -8,15 +8,14 @@ using Godot;
 namespace G3MM4.Game.Inference
 {
     /// <summary>
-    /// Node face of an inference engine: the Godot port of Unity's <c>InferenceEngineBase</c>
-    /// component. Holds the designer settings, owns an engine-free <see cref="InferenceEngineCore"/>
+    /// Node face of an inference engine. Holds the designer settings, owns an engine-free <see cref="InferenceEngineCore"/>
     /// and forwards <see cref="IInferenceEngine"/> to it. Consumers reach it through an exported
-    /// reference, an ancestor, or <see cref="Active"/> (see "Inference access" in PORTING.md).
+    /// reference, an ancestor, or <see cref="Active"/>.
     /// </summary>
     public abstract partial class InferenceEngineBase : Node, IInferenceEngine
     {
-        // Engines in the tree, oldest first. Unity's FindFirstObjectByType returned any remaining
-        // engine, so when the newest one leaves, the previous one becomes Active again.
+        // Engines in the tree, oldest first, so when the newest one leaves, the previous one
+        // becomes Active again.
         private static readonly List<InferenceEngineBase> InTree = new List<InferenceEngineBase>();
 
         private CancellationTokenSource _exitCts;
@@ -106,7 +105,7 @@ namespace G3MM4.Game.Inference
             InTree.Remove(this);
         }
 
-        // Unity unloaded in OnDestroy, not on disable: reparenting the engine across a scene
+        // Unloaded on predelete, not on exit: reparenting the engine across a scene
         // change (exit + enter tree) must keep the model loaded.
         public override void _Notification(int what)
         {
@@ -118,7 +117,7 @@ namespace G3MM4.Game.Inference
         }
 
         /// <summary>
-        /// <see cref="IInferenceEngine"/>'s Dispose, as in Unity: cancels the auto-load and unloads the
+        /// <see cref="IInferenceEngine"/>'s Dispose: cancels the auto-load and unloads the
         /// model, but leaves the node usable. Without this the interface would map to
         /// GodotObject.Dispose and release the managed wrapper of a node still in the tree.
         /// </summary>
@@ -137,8 +136,7 @@ namespace G3MM4.Game.Inference
 
         /// <summary>
         /// The engine a consumer should use: its exported reference if set, else the nearest
-        /// ancestor engine, else <see cref="Active"/>. Mirrors Unity's GetComponent →
-        /// GetComponentInParent → FindFirstObjectByType chain.
+        /// ancestor engine, else <see cref="Active"/>.
         /// </summary>
         public static InferenceEngineBase Find(Node from, InferenceEngineBase exported = null)
         {

@@ -9,8 +9,7 @@ namespace G3MM4.Game.Interrogation.UI
     public partial class InterrogationGameUI
     {
         /// <summary>
-        /// Unity's <c>TMP_InputField.ActivateInputField</c> with <c>onFocusSelectAll</c>: an
-        /// unfocused field gains focus with its whole text selected, so the next key replaces it;
+        /// An unfocused field gains focus with its whole text selected, so the next key replaces it;
         /// a field that already had focus keeps its caret.
         /// </summary>
         public void ActivateInputField()

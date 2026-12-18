@@ -9,7 +9,7 @@ namespace G3MM4.Game.Inference
     {
         private int _tokenDelayMs = 45;
 
-        /// <summary>Simulated delay in ms between tokens. Reaches the live core, as Unity read it per request.</summary>
+        /// <summary>Simulated delay in ms between tokens. Reaches the live core, so a change applies to the next request.</summary>
         [ExportGroup("Stub Settings")]
         [Export]
         public int TokenDelayMs

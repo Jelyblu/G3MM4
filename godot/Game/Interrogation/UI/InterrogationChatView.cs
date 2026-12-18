@@ -8,8 +8,7 @@ namespace G3MM4.Game.Interrogation.UI
     /// Owns the chat bubble stream inside the interrogation UI.
     /// Coordinates instantiation and scroll-to-bottom. Not a node — driven by
     /// <see cref="InterrogationGameUI"/>, which supplies the references.
-    /// Unity rebuilt the layout and scrolled now and again next frame; here the
-    /// scroll waits for the scroll bar to learn the new content height.
+    /// The scroll waits for the scroll bar to learn the new content height.
     /// The pending-reply indicator is a node of the content wired in the scene; it is moved below
     /// the last bubble while the NPC's answer is generated and is never freed by <see cref="Clear"/>.
     /// </summary>

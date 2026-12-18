@@ -5,9 +5,8 @@ using G3MM4.Interrogation;
 namespace G3MM4.Lobby
 {
     /// <summary>
-    /// Persistent player progress across cases, saved as JSON. Public fields
-    /// with the Unity names keep the save schema of the Unity build, so old
-    /// save files load unchanged.
+    /// Persistent player progress across cases, saved as JSON. The public
+    /// field names are the save file's keys: renaming one breaks old saves.
     /// </summary>
     public class LobbyState
     {
@@ -17,7 +16,7 @@ namespace G3MM4.Lobby
         /// <summary>
         /// The ending picked per finished case, index-matched with
         /// <see cref="completedCaseIds"/>. A parallel list rather than a
-        /// dictionary because that is the schema Unity's JsonUtility wrote.
+        /// dictionary because that is the save file's schema.
         /// </summary>
         [JsonInclude] public List<string> selectedEndingIdsByCase = new List<string>();
 

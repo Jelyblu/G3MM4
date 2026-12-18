@@ -3,8 +3,8 @@ using System;
 namespace G3MM4.Shared
 {
     /// <summary>
-    /// Unity's Mathf.SmoothDamp, step for step: CameraFollow2D's easing has to land on the same
-    /// curve, and Godot has no spring-damper with this exact shape.
+    /// Critically damped spring smoothing (the Game Programming Gems 4 formula) for
+    /// CameraFollow2D's easing; Godot has no spring-damper with this shape.
     /// </summary>
     public static class SmoothDamp
     {

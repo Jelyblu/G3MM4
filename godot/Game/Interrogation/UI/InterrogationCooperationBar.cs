@@ -31,7 +31,7 @@ namespace G3MM4.Game.Interrogation.UI
             level = Math.Clamp(level, 0f, 1f);
             if (_bar != null) _bar.Value = level;
 
-            // The fill is white; its self-modulate plays the role of uGUI's Image.color.
+            // The fill is white, so its self-modulate is its colour.
             if (_fill != null)
             {
                 _fill.SelfModulate = level < 0.4f

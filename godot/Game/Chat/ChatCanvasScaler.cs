@@ -3,10 +3,9 @@ using Godot;
 namespace G3MM4.Game.Chat
 {
     /// <summary>
-    /// Stands in for Unity's CanvasScaler (Scale With Screen Size, 1080x1920 reference, match
-    /// width) on the chat canvas: scales this Control so the visible width is
+    /// Scales the chat canvas (designed at 1080x1920, matching width) so the visible width is
     /// <see cref="ReferenceWidth"/> design units, and sizes it to fill the screen at that scale.
-    /// The chat's font and bar sizes are Unity's numbers in those units.
+    /// The chat's font and bar sizes are in those units.
     /// </summary>
     public partial class ChatCanvasScaler : Control
     {

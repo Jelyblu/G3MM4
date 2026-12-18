@@ -15,9 +15,8 @@ namespace G3MM4.Game.Interrogation.UI
     /// Applies the Lobby difficulty to an interrogation: Easy shows three
     /// model-written lines to pick from, Medium a clickable word bank, Hard
     /// leaves free typing untouched. Sits in the interrogation UI and
-    /// listens to <see cref="InterrogationGameUI"/> turn events. Unity's
-    /// OnEnable/OnDisable followed the Canvas being shown or hidden; here
-    /// that is this node becoming visible in the tree.
+    /// listens to <see cref="InterrogationGameUI"/> turn events. It is enabled
+    /// while this node is visible in the tree.
     /// </summary>
     [GlobalClass]
     public partial class InterrogationAssistController : Control
@@ -82,8 +81,8 @@ namespace G3MM4.Game.Interrogation.UI
                 if (PhraseButtons[i] != null) PhraseButtons[i].Pressed += handler;
             }
             VisibilityChanged += SyncEnabled;
-            // _ExitTree disabled the assist; Unity's reparenting never ran OnDisable, so a visible
-            // panel comes back enabled. On the first entry _Ready does this.
+            // _ExitTree disabled the assist; after a reparent a visible panel comes back enabled.
+            // On the first entry _Ready does this.
             if (IsNodeReady()) SyncEnabled();
         }
 
@@ -131,7 +130,7 @@ namespace G3MM4.Game.Interrogation.UI
             bool assisted = _difficulty != InterrogationDifficulty.Hard;
             if (AssistStatusLabel != null) AssistStatusLabel.Visible = assisted;
             if (PanelBackground != null) PanelBackground.Visible = assisted;
-            // Unity's offsetMin.y counts up from the bottom anchor; Godot's offset_bottom counts down.
+            // offset_bottom counts down from the bottom anchor, so the gap above it is negated.
             if (ChatArea != null) ChatArea.OffsetBottom = -(assisted ? ChatBottomWithAssist : ChatBottomWithoutAssist);
             Interrogation.InputReadOnly = _difficulty != InterrogationDifficulty.Hard;
         }

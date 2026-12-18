@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace G3MM4.Inference
 {
     /// <summary>
-    /// Engine-free port of Unity's <c>InferenceEngineBase</c>: model loading, background
+    /// Engine-free half of <c>InferenceEngineBase</c>: model loading, background
     /// dispatch, main-thread marshalling of streaming callbacks and the prompt + parse + retry
     /// structured-output fallback. Concrete engines only implement the native bridge. The Godot
     /// node <c>G3MM4.Game.Inference.InferenceEngineBase</c> owns one of these and forwards to it.

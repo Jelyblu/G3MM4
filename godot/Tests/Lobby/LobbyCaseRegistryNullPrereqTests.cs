@@ -8,7 +8,7 @@ namespace G3MM4.Tests
     /// <summary>
     /// A null entry inside a case's prerequisites is an unsatisfied gate
     /// (Locked), never "auto-completed", so a broken reference can't unlock
-    /// a case early. Ported from Unity.
+    /// a case early.
     /// </summary>
     public class LobbyCaseRegistryNullPrereqTests
     {

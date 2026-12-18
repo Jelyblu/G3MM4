@@ -8,13 +8,10 @@ using NUnit.Framework;
 namespace G3MM4.Tests
 {
     /// <summary>
-    /// Renders fixed <see cref="InterrogationTurnContext"/>s through the Godot
-    /// builder and compares them byte for byte with what Unity's
-    /// <c>InterrogationPromptBuilder</c> produces for the same inputs. The
-    /// expected strings were written by hand from the Unity source
-    /// (<c>Assets/G3MM4/Gameplay/Interrogation/Runtime/InterrogationPromptBuilder.cs</c>,
-    /// <c>EidolonNarrativeDirectives.cs</c>, <c>InterrogationLoadoutContext.cs</c>),
-    /// section by section, with Unity's <c>AppendLine</c> as "\n" (Android, Linux).
+    /// Renders fixed <see cref="InterrogationTurnContext"/>s through the
+    /// builder and compares them byte for byte with hand-written expected
+    /// prompts, section by section, with "\n" line ends. A failure here means
+    /// the prompt the model sees changed.
     /// </summary>
     public class InterrogationPromptGoldenTests
     {
@@ -37,7 +34,7 @@ namespace G3MM4.Tests
             "speak about Vesper in third person unless quoting her.\n";
 
         [Test]
-        public void GuardWithCaseHistoryAndLoadout_MatchesUnity()
+        public void GuardWithCaseHistoryAndLoadout_MatchesGolden()
         {
             var room = Shard("room", "ROOM", "", "habitación", "A booked space");
             var keyCard = Shard("key_card", "", "Key Card", "", "");
@@ -109,7 +106,7 @@ namespace G3MM4.Tests
         }
 
         [Test]
-        public void EidolonSucceededThreat_MatchesUnity()
+        public void EidolonSucceededThreat_MatchesGolden()
         {
             var caseData = new FakeCaseData { Title = "Room 404", Truth = "T." };
             var profile = new FakeNpcProfile
@@ -147,7 +144,7 @@ namespace G3MM4.Tests
         }
 
         [Test]
-        public void EidolonGreeting_MatchesUnity()
+        public void EidolonGreeting_MatchesGolden()
         {
             var profile = new FakeNpcProfile
             {
@@ -179,7 +176,7 @@ namespace G3MM4.Tests
         }
 
         [Test]
-        public void NoProfileFullCooperation_MatchesUnity()
+        public void NoProfileFullCooperation_MatchesGolden()
         {
             string prompt = InterrogationPromptBuilder.Build(new InterrogationTurnContext(
                 null, "Kaito", "You are {NPC}, an informant.", new List<string>(), null, null, null,

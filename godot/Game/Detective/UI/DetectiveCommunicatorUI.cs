@@ -42,8 +42,8 @@ namespace G3MM4.Game.Detective.UI
         [Export] public BaseButton AcknowledgeButton { get; set; }
         /// <summary>
         /// Full-screen catcher behind the window, shown while the briefing waits for ENTENDIDO,
-        /// so the scene cannot be clicked before the player has heard the case (a deliberate change
-        /// from Unity, where an inspection card could open over the unread briefing).
+        /// so the scene cannot be clicked before the player has heard the case (otherwise an
+        /// inspection card could open over the unread briefing).
         /// </summary>
         [Export] public Control BriefingBlocker { get; set; }
         [Export] public Godot.Collections.Array<BaseButton> QuickButtons { get; set; } = new();
@@ -92,7 +92,7 @@ namespace G3MM4.Game.Detective.UI
             _narrator?.Cancel();
         }
 
-        // Unity's Start coroutine: the case controller may live in a scene that finishes loading after us.
+        // The case controller may live in a scene that finishes loading after us.
         private async void BindWhenCaseExists()
         {
             if (!IsInsideTree() || _budget == null) return;

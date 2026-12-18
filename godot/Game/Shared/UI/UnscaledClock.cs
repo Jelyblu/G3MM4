@@ -3,7 +3,7 @@ using Godot;
 namespace G3MM4.Game.Shared.UI
 {
     /// <summary>
-    /// Seconds between calls, ignoring Engine.TimeScale: Unity's Time.unscaledDeltaTime, so menus keep
+    /// Seconds between calls, ignoring Engine.TimeScale, so menus keep
     /// animating while gameplay is paused or slowed. The first call returns 0.
     /// </summary>
     public struct UnscaledClock

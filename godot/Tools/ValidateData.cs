@@ -16,7 +16,7 @@ namespace G3MM4.Tools
     /// </summary>
     public partial class ValidateData : Node
     {
-        // References a case may leave empty, as in Unity.
+        // References a case may leave empty.
         private static readonly HashSet<string> OptionalReferences = new()
         {
             "Portrait", "CoverArt", "SystemPromptAsset", "ReconstructionPuzzle",
@@ -93,7 +93,7 @@ namespace G3MM4.Tools
             }
         }
 
-        // The registry must open the game the way Unity did: the first case
+        // The registry must open the game with the first case
         // free, every later one locked behind its prerequisite.
         private void CheckLobbyRules()
         {

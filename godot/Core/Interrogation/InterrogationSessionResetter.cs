@@ -7,7 +7,7 @@ namespace G3MM4.Interrogation
     /// Wraps the "clear the model's conversation state at the start of a new
     /// encounter" flow with all the guardrails: skip when disabled, only run
     /// once per encounter, respect engine load/generation state, and
-    /// distinguish silent deferrals (Awake, before the engine finished loading)
+    /// distinguish silent deferrals (on open, before the engine finished loading)
     /// from user-facing failures (send button pressed but reset couldn't run).
     /// </summary>
     public sealed class InterrogationSessionResetter
@@ -34,8 +34,8 @@ namespace G3MM4.Interrogation
         }
 
         /// <summary>
-        /// Attempt the reset silently — used from Awake / OnBegin. Unity logged
-        /// through Debug.LogWarning; the caller passes its warning sink.
+        /// Attempt the reset silently, when an interrogation opens. The caller
+        /// passes its warning sink so Core stays free of Godot.
         /// </summary>
         public void TryResetSilently(IInferenceEngine engine, Action<string> logWarning, string ownerContext = "InterrogationGameUI")
         {

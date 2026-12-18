@@ -14,8 +14,8 @@ namespace G3MM4.Game.Inference
         private string _ollamaModel = "gemma4:e2b";
         private int _timeoutSeconds = 120;
 
-        // Setters reach the live core: Unity read these fields on every request (URL, model) or
-        // load (timeout), so a change after entering the tree must still take effect.
+        // Setters reach the live core: the URL and model are read on every request and the
+        // timeout on load, so a change after entering the tree must still take effect.
 
         /// <summary>Base URL of the local Ollama server.</summary>
         [ExportGroup("Ollama Settings")]

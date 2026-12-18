@@ -28,7 +28,7 @@ namespace G3MM4.Game.Lobby.UI
         [Export] public Control LockIcon { get; set; }
         [Export] public Control CompletedIcon { get; set; }
         [Export] public Control SelectedHighlight { get; set; }
-        /// <summary>The card's plate: Unity's root Image, dimmed for a locked case.</summary>
+        /// <summary>The card's plate, dimmed for a locked case.</summary>
         [Export] public CanvasItem Plate { get; set; }
 
         [ExportGroup("Colors")]
@@ -58,7 +58,7 @@ namespace G3MM4.Game.Lobby.UI
             TitleLabel?.AddThemeColorOverride("font_color", tint);
 
             // A locked card is still clickable (teaser), so it reads as dormant through a dimmed plate.
-            // Through the tint, so hover and press multiply the dim as Unity's Image.color does.
+            // Through the tint, so hover and press multiply the dim instead of replacing it.
             Shared.UI.ButtonColorTint.SetImageColor(Plate, locked ? new Color(0.55f, 0.55f, 0.65f, 1f) : Colors.White);
             if (LockIcon != null) LockIcon.Visible = locked;
             if (CompletedIcon != null) CompletedIcon.Visible = completed;

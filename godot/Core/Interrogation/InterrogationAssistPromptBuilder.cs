@@ -53,7 +53,7 @@ namespace G3MM4.Interrogation
             if (history == null || history.Count == 0)
                 return "(nothing yet: this is G3MM4's opening line)";
 
-            // "\n" spelled out: Unity's AppendLine wrote it on its targets (Android, Linux).
+            // "\n" spelled out, not AppendLine, so the prompt is the same on every platform.
             var sb = new StringBuilder();
             int start = history.Count > MaxHistoryLines ? history.Count - MaxHistoryLines : 0;
             for (int i = start; i < history.Count; i++)

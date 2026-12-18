@@ -4,7 +4,7 @@ using System.Threading;
 namespace G3MM4.Inference
 {
     /// <summary>
-    /// Engine over an <see cref="IOnDeviceLlm"/>: the Android half of Unity's <c>GemmaEngine</c>
+    /// Engine over an <see cref="IOnDeviceLlm"/>: the Android half of <c>GemmaEngine</c>
     /// (LiteRT-LM) and <c>MediaPipeEngine</c>. No grammar-constrained decoding on the phone, so
     /// structured output uses the base prompt + parse + retry path.
     /// </summary>

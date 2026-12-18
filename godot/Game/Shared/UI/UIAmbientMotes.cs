@@ -4,8 +4,7 @@ namespace G3MM4.Game.Shared.UI
 {
     /// <summary>
     /// Faint motes of light drifting upwards across its rect: ambient life for menu screens without a
-    /// particle system. Unity spawned an Image per mote; here they are drawn directly, which is the
-    /// same picture without generating UI nodes at runtime.
+    /// particle system. The motes are drawn directly, so no UI nodes are generated at runtime.
     /// </summary>
     [GlobalClass]
     public partial class UIAmbientMotes : Control
@@ -39,7 +38,7 @@ namespace G3MM4.Game.Shared.UI
             _clock.Tick();
         }
 
-        // heightFraction 0 is the bottom edge: Godot's Y grows downwards, Unity's upwards.
+        // heightFraction 0 is the bottom edge, and Godot's Y grows downwards.
         private void Respawn(int i, float heightFraction)
         {
             _sizes[i] = _random.RandfRange(SizeRange.X, SizeRange.Y);

@@ -6,8 +6,7 @@ namespace G3MM4.Detective
     /// <summary>
     /// Reads the live case (title, briefing, current objective and decoded
     /// shards) into a <see cref="DetectivePromptContext"/>. Kept apart from
-    /// the UI so the communicator stays a thin view. Unity took the
-    /// CaseController; here its CaseData, State and Inventory are passed.
+    /// the UI so the communicator stays a thin view.
     /// </summary>
     public static class DetectiveContextCollector
     {

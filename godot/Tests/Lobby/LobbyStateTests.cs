@@ -7,8 +7,8 @@ namespace G3MM4.Tests
     /// <summary>
     /// Behavior tests for <c>LobbyState</c>, the persistent player-progress
     /// model: mark-completed idempotency, ending lookup, shard dedupe,
-    /// defaults and save migration. Ported from Unity; the migration tests
-    /// parse with <see cref="LobbyStateJson"/> instead of JsonUtility.
+    /// defaults and save migration; the migration tests parse with
+    /// <see cref="LobbyStateJson"/>.
     /// </summary>
     public class LobbyStateTests
     {

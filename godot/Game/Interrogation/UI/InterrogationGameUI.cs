@@ -16,8 +16,7 @@ namespace G3MM4.Game.Interrogation.UI
     /// Main controller for the interrogation minigame UI. Coordinates the
     /// send loop, session state, and result signaling. Prompt building,
     /// chat rendering, cooperation display, session reset, and status
-    /// presentation are delegated to focused helpers. Unity kept it on the
-    /// engine GameObject next to the Canvas; here it is the root of the
+    /// presentation are delegated to focused helpers. It is the root of the
     /// <c>InterrogationUI</c> scene and shows or hides <see cref="UiRoot"/>.
     /// Split by responsibility: lifecycle (this), settings, the turn loop, controls and the wiring.
     /// </summary>

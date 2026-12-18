@@ -5,7 +5,7 @@ namespace G3MM4.Lobby
     /// <summary>
     /// The Spanish texts of the Lobby case card and case file, by availability. G3MM4's internal
     /// UI (GDD §3); case titles and briefings stay English because they are world text. Rich text
-    /// is BBCode, the Godot form of the TMP tags Unity used.
+    /// is BBCode.
     /// </summary>
     public static class LobbyCaseFileText
     {

@@ -3,9 +3,9 @@ using Godot;
 namespace G3MM4.Game.Interrogation.UI
 {
     /// <summary>
-    /// Read-only stand-in for the uGUI Slider under the cooperation bar: the
-    /// fill rect stretches from the left to the value and the handle sits on it,
-    /// moved through anchors as Unity's Slider did.
+    /// Read-only slider under the cooperation bar: the fill rect stretches from
+    /// the left to the value and the handle sits on it, both moved through anchors
+    /// so they follow the bar's size.
     /// </summary>
     [GlobalClass]
     public partial class CooperationSlider : Range

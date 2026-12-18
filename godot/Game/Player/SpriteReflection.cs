@@ -13,7 +13,7 @@ namespace G3MM4.Game.Player
 
         public override void _Ready()
         {
-            // Unity ran this in LateUpdate, after the Animator picked the frame.
+            // After CharacterAnimator has picked this frame's sprite.
             ProcessPriority = 100;
         }
 

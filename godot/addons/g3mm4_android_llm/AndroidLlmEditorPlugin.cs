@@ -5,7 +5,7 @@ namespace G3MM4.Addons.AndroidLlm
 {
     /// <summary>
     /// Registers the export plugin that packs the G3MM4 Android LLM plugins into Gradle builds
-    /// (Unity: mainTemplate.gradle) and the "Check Android Setup" tool menu.
+    /// and the "Check Android Setup" tool menu.
     /// </summary>
     [Tool]
     public partial class AndroidLlmEditorPlugin : EditorPlugin
@@ -37,8 +37,7 @@ namespace G3MM4.Addons.AndroidLlm
         public const string IncludeMediaPipeOption = "g3mm4/include_mediapipe";
 
         /// <summary>
-        /// MediaPipe is opt-in, like the commented-out line in Unity's mainTemplate.gradle: it is
-        /// a comparison runtime, not the game's. It goes in only when the preset ticks the option
+        /// MediaPipe is opt-in: it is a comparison runtime, not the game's. It goes in only when the preset ticks the option
         /// and its AAR was built.
         /// </summary>
         private bool IncludeMediaPipe =>

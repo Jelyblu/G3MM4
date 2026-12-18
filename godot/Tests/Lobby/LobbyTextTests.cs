@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace G3MM4.Tests
 {
-    /// <summary>The Lobby view texts (CaseSelectionButton, LobbyCaseFileView, LobbyStatsPanel), moved to Core with the Godot port.</summary>
+    /// <summary>The Lobby view texts (CaseSelectionButton, LobbyCaseFileView, LobbyStatsPanel), which live in Core.</summary>
     public class LobbyTextTests
     {
         [TestCase(CaseAvailability.Locked, "BLOQUEADO")]

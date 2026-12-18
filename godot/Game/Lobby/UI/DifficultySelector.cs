@@ -22,7 +22,7 @@ namespace G3MM4.Game.Lobby.UI
         [Export] public string HardDescription { get; set; } = "DIFÍCIL — Chat libre: escribes tú todo en inglés.";
 
         [ExportGroup("Frames")]
-        /// <summary>Each button's frame image (Unity's Button.targetGraphic), repainted on selection.</summary>
+        /// <summary>Each button's frame image, repainted on selection.</summary>
         [Export] public Shared.UI.SlicedImage EasyFrame { get; set; }
         [Export] public Shared.UI.SlicedImage MediumFrame { get; set; }
         [Export] public Shared.UI.SlicedImage HardFrame { get; set; }

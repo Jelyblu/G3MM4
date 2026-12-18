@@ -44,7 +44,6 @@ namespace G3MM4.Cases
         {
             var subs = BuildDetectiveSubstitutions(displayName, isUseful, rewardShard, shardWasNew, inspectionInfo);
 
-            // Same as Unity's PromptTemplateRenderer.Render(PromptAsset, …): few-shots + template.
             if (optionalPromptOverride != null && !string.IsNullOrWhiteSpace(optionalPromptOverride.Template))
                 return PromptTemplateRenderer.Render(optionalPromptOverride.BuildRaw(), subs);
 

@@ -8,7 +8,7 @@ namespace G3MM4.Tests
     /// <summary>
     /// The renderer is deliberately tolerant of malformed input so the LLM
     /// still sees something useful when a substitution is missing; these
-    /// tests encode that tolerance as a contract. Ported from Unity.
+    /// tests encode that tolerance as a contract.
     /// </summary>
     public class PromptTemplateRendererTests
     {

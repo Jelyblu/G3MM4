@@ -1,9 +1,9 @@
 namespace G3MM4.Lobby
 {
     /// <summary>
-    /// Where a case's world scene lives. Unity loaded a case by scene name (<c>CaseData.WorldSceneName</c>,
-    /// or the name format applied to the case id) from Build Settings; Godot loads by path, so the name
-    /// goes through a path format: "Case01Test" → "res://Scenes/Cases/Case01Test.tscn".
+    /// Where a case's world scene lives. A case names its scene (<c>CaseData.WorldSceneName</c>, or the
+    /// name format applied to the case id); Godot loads by path, so the name goes through a path format:
+    /// "Case01Test" → "res://Scenes/Cases/Case01Test.tscn".
     /// </summary>
     public static class LobbyCaseScenes
     {

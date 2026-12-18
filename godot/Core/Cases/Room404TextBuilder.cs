@@ -5,8 +5,8 @@ namespace G3MM4.Cases
     /// <summary>
     /// Pure text renderers for the Room 404 scene UI, kept apart from the
     /// scene controller so the presentation strings can be tested and tweaked.
-    /// Unity passed the CaseController; here its <c>State</c> and
-    /// <c>Inventory</c> are passed, which is all these read.
+    /// They take the case's <c>State</c> and <c>Inventory</c>, not the controller node,
+    /// so Core stays free of Godot.
     /// </summary>
     public static class Room404TextBuilder
     {
@@ -42,7 +42,7 @@ namespace G3MM4.Cases
             if (caseState == null || !caseState.IsStarted || caseData == null)
                 return "No persistent case context was found. Enter Room 404 from the Aegis-7 scene to preserve investigation state.";
 
-            // AppendLine writes "\n" here; Unity's used the OS newline, which is "\n" on Android and Linux.
+            // '\n' spelled out, not AppendLine, so the text is the same on every platform.
             var sb = new StringBuilder();
             sb.Append(caseData.Title).Append('\n');
             sb.Append("Silas suspects Vesper. The room evidence points to a private companion link.\n");

@@ -41,7 +41,7 @@ namespace G3MM4.Game.Cases.UI
         [Export] public bool CompleteCaseAfterDecision { get; set; } = true;
 
         [ExportGroup("Scene")]
-        /// <summary>Unity loaded the scene by name; Godot needs the file. Empty: just hide the solution panel.</summary>
+        /// <summary>Empty: just hide the solution panel.</summary>
         [Export(PropertyHint.File, "*.tscn")] public string ReturnScenePath { get; set; } = "res://Scenes/Cases/Case01Test.tscn";
 
         private Room404EidolonSession _eidolonSession;
@@ -55,7 +55,7 @@ namespace G3MM4.Game.Cases.UI
             if (ExposeButton != null) ExposeButton.Pressed += ChooseExpose;
             if (ProtectButton != null) ProtectButton.Pressed += ChooseProtect;
             _eidolonSession.ConversationCompleted += Refresh;
-            // Unity subscribed in OnEnable, so a reparent must not lose the close handler.
+            // In _EnterTree, so a reparent does not lose the close handler.
             SubscribeEidolonSession();
         }
 

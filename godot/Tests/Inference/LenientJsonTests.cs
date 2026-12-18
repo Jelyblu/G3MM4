@@ -6,7 +6,7 @@ using NUnit.Framework.Legacy;
 namespace G3MM4.Tests.Inference
 {
     /// <summary>
-    /// Locks the JsonUtility semantics the structured-output DTOs rely on: Unity-style public
+    /// Locks the lenient semantics the structured-output DTOs rely on: public
     /// fields, missing members keep defaults, unknown members and enum values pass through.
     /// </summary>
     public class LenientJsonTests
@@ -46,7 +46,7 @@ namespace G3MM4.Tests.Inference
         }
 
         [Test]
-        public void FromJson_IsCaseSensitiveLikeJsonUtility()
+        public void FromJson_IsCaseSensitive()
         {
             var dto = LenientJson.FromJson<FieldDto>("{\"NPC_DIALOGUE\":\"ignored\"}");
             Assert.IsNull(dto.npc_dialogue);
@@ -72,7 +72,7 @@ namespace G3MM4.Tests.Inference
             Assert.Throws<JsonException>(() => LenientJson.FromJson<FieldDto>("{\"npc_dialogue\": "));
         }
 
-        // JsonUtility did not validate types: a mistyped member keeps the type's default
+        // Types are not validated: a mistyped member keeps the type's default
         // instead of failing the parse (and costing a retry on the phone).
         [TestCase("{\"tension_level\":null}")]
         [TestCase("{\"tension_level\":\"high\"}")]

@@ -5,7 +5,7 @@ namespace G3MM4.Lobby
 {
     /// <summary>
     /// JSON persistence for <see cref="LobbyState"/>: one file per slot
-    /// (<c>g3mm4_lobby_slot{N}.json</c>, the Unity name) in a directory. Fail-soft: a file that
+    /// (<c>g3mm4_lobby_slot{N}.json</c>) in a directory. Fail-soft: a file that
     /// can't be read is kept as <c>.corrupted</c> and a fresh state comes back, so the next save
     /// never overwrites it. Writes are atomic: a temp file replaces the save, keeping a <c>.bak</c>.
     /// </summary>

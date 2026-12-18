@@ -34,7 +34,7 @@ namespace G3MM4.Game.Translation.UI
             MouseExited += OnPointerExit;
             if (_label != null)
             {
-                // Unity set raycastTarget so the label receives hover.
+                // So the label receives hover too.
                 if (_label.MouseFilter == MouseFilterEnum.Ignore) _label.MouseFilter = MouseFilterEnum.Pass;
                 _label.MouseEntered += OnPointerEnter;
                 _label.MouseExited += OnPointerExit;

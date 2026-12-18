@@ -37,7 +37,7 @@ namespace G3MM4.Game.Cases
         [Export] public bool RequireShardInActiveCase { get; set; } = true;
 
         [ExportGroup("Inspection")]
-        /// <summary>Unity's _displayName. Empty = derived from the node name.</summary>
+        /// <summary>Empty = derived from the node name.</summary>
         [Export] public string DisplayNameRaw { get; set; } = "";
         [Export(PropertyHint.MultilineText)] public string CaseInformation { get; set; } = "";
         [Export(PropertyHint.MultilineText)] public string IrrelevantInformation { get; set; } = "";
@@ -72,7 +72,7 @@ namespace G3MM4.Game.Cases
         {
             CaseController = CaseController.Resolve(this, CaseController);
             RequiredWire.Check(this, InspectionUi, nameof(InspectionUi));
-            // Unity's OnMouse* callbacks never fired (Input System only); CaseInterestInput2D drives hover and clicks.
+            // CaseInterestInput2D drives hover and clicks, so the area must not pick input itself.
             InputPickable = false;
             Highlighter.Cache();
             if (Kind == CaseInterestObjectKind.Useful && RewardShard == null)

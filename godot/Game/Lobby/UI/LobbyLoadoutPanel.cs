@@ -19,7 +19,7 @@ namespace G3MM4.Game.Lobby.UI
 
         [ExportGroup("List")]
         [Export] public Container RowContainer { get; set; }
-        /// <summary>res://Scenes/UI/Lobby/ShardLoadoutRow.tscn (Unity's row prefab).</summary>
+        /// <summary>res://Scenes/UI/Lobby/ShardLoadoutRow.tscn.</summary>
         [Export] public PackedScene RowScene { get; set; }
         [Export] public Control EmptyLabel { get; set; }
 
@@ -103,7 +103,6 @@ namespace G3MM4.Game.Lobby.UI
             if (SynergyLabel != null) SynergyLabel.Text = ShardSynergyEffectText.DescribeAll(LoadoutController.ActiveSynergies);
         }
 
-        // Rows are instances of the row scene, the way Unity instantiated its prefab.
         private void EnsureRows(int count)
         {
             if (RowScene == null || RowContainer == null) return;

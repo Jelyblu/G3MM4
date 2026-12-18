@@ -4,7 +4,7 @@ namespace G3MM4.Shared
 {
     /// <summary>
     /// ParallaxLayer2D's math. Units are whatever the caller uses consistently (Godot pixels in
-    /// the game); <c>edgeMargin</c> is Unity's 0.2 world units of slack, 20 px at 100 px per unit.
+    /// the game); <c>edgeMargin</c> is the slack past the view edge.
     /// </summary>
     public static class ParallaxMath
     {

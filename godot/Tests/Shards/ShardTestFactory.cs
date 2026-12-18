@@ -5,9 +5,8 @@ using G3MM4.Tests.Support;
 namespace G3MM4.Tests
 {
     /// <summary>
-    /// Builds throwaway shards for loadout tests. Unity needed reflection and
-    /// cleanup; here a plain fake is enough, so <see cref="DestroyAll"/> is a no-op
-    /// kept for ported tests that still call it in TearDown.
+    /// Builds throwaway shards for loadout tests. A plain fake needs no cleanup,
+    /// so <see cref="DestroyAll"/> is a no-op for the tests that call it in TearDown.
     /// </summary>
     internal sealed class ShardTestFactory
     {

@@ -6,8 +6,7 @@ namespace G3MM4.Game.Translation.UI
     /// <summary>
     /// Draggable word tile for the Translation and Reconstruction minigames.
     /// Uses Godot's built-in drag and drop: the tile hides from its zone while
-    /// dragged (Unity lifted it to the canvas root) and comes back if the drop
-    /// misses, like Unity's ReturnToSaved. The root ColorRect is the border.
+    /// dragged and comes back if the drop misses. The root ColorRect is the border.
     /// A press and release without a drag is a tap (<see cref="Tapped"/>): the board that
     /// spawned the tile decides where it goes, so touch players never need a precise drag.
     /// </summary>
@@ -139,7 +138,7 @@ namespace G3MM4.Game.Translation.UI
             MouseFilter = MouseFilterEnum.Pass;
         }
 
-        // TMP auto-size (10–25.3 pt): the largest size whose line fits the label's authored
+        // Auto-size (10–25.3 pt): the largest size whose line fits the label's authored
         // rect. The label's own size can't be used: a Label grows to fit its font.
         private void FitFont()
         {

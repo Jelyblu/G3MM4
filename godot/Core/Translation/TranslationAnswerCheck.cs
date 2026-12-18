@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace G3MM4.Translation
 {
     /// <summary>
-    /// Case-insensitive scoring of a translation answer, split out of Unity's
-    /// <c>TranslationAnswerEvaluator</c> so the rules are testable without nodes.
+    /// Case-insensitive scoring of a translation answer, kept in Core so the
+    /// rules are testable without nodes.
     /// </summary>
     public static class TranslationAnswerCheck
     {

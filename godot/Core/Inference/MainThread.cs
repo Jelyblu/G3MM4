@@ -9,7 +9,7 @@ namespace G3MM4.Inference
         /// <summary>
         /// Queues <paramref name="action"/> on <paramref name="context"/>. Without a context
         /// (plain unit tests, no engine loop) it runs inline on the calling thread instead of
-        /// throwing, which is the only behavior Unity's version did not have.
+        /// throwing.
         /// </summary>
         public static void Post(SynchronizationContext context, Action action)
         {

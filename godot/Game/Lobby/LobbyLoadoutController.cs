@@ -12,7 +12,7 @@ namespace G3MM4.Game.Lobby
     /// Lobby side of the shard loadout (GDD §5.5): turns discovered shard ids into shards, lets the
     /// player install them within the RAM limit, saves the choice through <see cref="LobbyController"/>
     /// and hands a snapshot to <see cref="ShardLoadoutSession"/> when a case starts. A node of the Lobby
-    /// scene, not of the autoload, so it is rebuilt with the scene like in Unity.
+    /// scene, not of the autoload, so it is rebuilt with the scene.
     /// </summary>
     [GlobalClass]
     public partial class LobbyLoadoutController : Node
@@ -43,7 +43,7 @@ namespace G3MM4.Game.Lobby
                 SetProcess(false);
                 return;
             }
-            // The LobbyController autoload is normally there already; Unity waited for it, and so do we.
+            // The LobbyController autoload is normally there already; if not, wait for it.
             SetProcess(!TryBind());
         }
 

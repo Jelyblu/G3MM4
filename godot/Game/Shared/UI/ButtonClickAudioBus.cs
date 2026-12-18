@@ -5,8 +5,7 @@ namespace G3MM4.Game.Shared.UI
 {
     /// <summary>
     /// One shared player for UI clicks, so a sound survives its button being hidden or freed by the
-    /// click itself. Plays one-shots that overlap, each with its own volume and pitch, like Unity's
-    /// AudioSource.PlayOneShot.
+    /// click itself. Plays one-shots that overlap, each with its own volume and pitch.
     /// </summary>
     [GlobalClass]
     public partial class ButtonClickAudioBus : AudioStreamPlayer

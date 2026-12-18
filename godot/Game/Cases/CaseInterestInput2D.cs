@@ -9,18 +9,17 @@ namespace G3MM4.Game.Cases
     /// Hover and click for every <see cref="CaseInterestObject2D"/> in the scene (the members of
     /// <see cref="CaseInterestObject2D.Group"/>; seeing all of them is the design, so the scene
     /// lists none, and a new object works without rewiring): the object
-    /// under the pointer is highlighted, and a press scans it. Unity polled the pointer each
-    /// frame through the camera; here the hover follows the viewport's mouse position through
-    /// the canvas transform and the press arrives as an unhandled input event, so a click that
-    /// a Control already took never reaches the world.
-    /// On a touchscreen Unity had a pointer only while a finger was down, so an object is lit only
+    /// under the pointer is highlighted, and a press scans it. The hover follows the viewport's
+    /// mouse position through the canvas transform and the press arrives as an unhandled input
+    /// event, so a click that a Control already took never reaches the world.
+    /// On a touchscreen there is a pointer only while a finger is down, so an object is lit only
     /// while it is touched. Godot's touch-to-mouse emulation leaves the mouse position at the last
     /// tap, so touches are tracked here and hover is dropped once the finger lifts.
     /// </summary>
     [GlobalClass]
     public partial class CaseInterestInput2D : Node
     {
-        /// <summary>Physics layers whose objects can be scanned (Unity's layer mask, same bits).</summary>
+        /// <summary>Physics layers whose objects can be scanned.</summary>
         [Export(PropertyHint.Layers2DPhysics)] public uint InterestMask { get; set; } = uint.MaxValue;
         [Export] public bool IgnoreClicksOverUi { get; set; } = true;
 
@@ -46,8 +45,7 @@ namespace G3MM4.Game.Cases
         }
 
         // With IgnoreClicksOverUi a Control under the pointer takes the press before
-        // _UnhandledInput, which is Unity's EventSystem check. Without it the press is read in
-        // _Input so an object under UI still scans, as in Unity.
+        // _UnhandledInput. Without it the press is read in _Input so an object under UI still scans.
         public override void _UnhandledInput(InputEvent inputEvent)
         {
             if (IgnoreClicksOverUi) ReadPress(inputEvent);
@@ -89,8 +87,8 @@ namespace G3MM4.Game.Cases
             _guards = SceneGroup.Members<CaseGuardInterrogationTarget2D>(GetTree(), CaseGuardInterrogationTarget2D.Group);
         }
 
-        // Unity polled guards and objects separately, so a press on Aegis-7 over the WINE glass did
-        // both in an undefined order and the card could cover the interrogation. The guard wins here.
+        // A press on Aegis-7 over the WINE glass would otherwise do both in an undefined order and
+        // the card could cover the interrogation. The guard wins.
         private bool GuardTakesPress(Vector2 screenPosition)
         {
             if (_guards == null) RefreshObjects();

@@ -9,16 +9,15 @@ using Godot;
 namespace G3MM4.Game.Inference
 {
     /// <summary>
-    /// C# side of the G3MM4 Android LLM plugins (godot/android/plugins): the Godot port of
-    /// Unity's <c>LiteRtLmClient</c> + <c>MediaPipeJni</c>. Both plugins share one protocol:
+    /// C# side of the G3MM4 Android LLM plugins (godot/android/plugins). Both plugins share one protocol:
     /// <c>load</c> answers with the <c>load_finished</c> signal; <c>generate</c> answers with
     /// <c>generation_token</c>* then <c>generation_done</c> or <c>generation_failed</c>.
     ///
     /// The engine core calls this from worker threads, but Godot singletons are only called from
-    /// the main thread: every plugin call is posted there and the worker waits, as Unity's worker
-    /// waited on the JNI listener. The plugins emit their signals on Godot's main thread.
+    /// the main thread: every plugin call is posted there and the worker waits for its answer.
+    /// The plugins emit their signals on Godot's main thread.
     ///
-    /// Each plugin holds one native model, where Unity gave every engine its own bridge: only one
+    /// Each plugin holds one native model: only one
     /// client per plugin may have a model loaded at a time, and a second load fails until the first
     /// client is disposed. The game keeps one client for the whole run (<see cref="OnDeviceModel"/>).
     /// </summary>
