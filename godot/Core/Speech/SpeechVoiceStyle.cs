@@ -10,7 +10,8 @@ namespace G3MM4.Speech
     /// </summary>
     public sealed class SpeechVoiceStyle
     {
-        public const float MinPitch = 0f;
+        // Android's setPitch rejects 0 and below; a floor of 0.5 is still very deep.
+        public const float MinPitch = 0.5f;
         public const float MaxPitch = 2f;
 
         /// <summary>The platform's voice, pitch 1, the service's rate: how every line sounded before speakers had voices.</summary>
@@ -30,7 +31,7 @@ namespace G3MM4.Speech
         /// <summary>In order of preference; empty means the platform's best English voice.</summary>
         public IReadOnlyList<string> PreferredVoiceIds { get; }
 
-        /// <summary>0–2, 1 is the voice's own pitch.</summary>
+        /// <summary>0.5–2, 1 is the voice's own pitch.</summary>
         public float Pitch { get; }
 
         /// <summary>Multiplies the service's rate; 1 keeps it.</summary>

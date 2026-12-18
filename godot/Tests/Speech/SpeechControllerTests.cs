@@ -137,10 +137,16 @@ namespace G3MM4.Tests.Speech
         [Test]
         public void Toggle_SameTextInAnotherStyle_StillStops()
         {
-            var style = new SpeechVoiceStyle(null, 1.2f);
-            _speech.Toggle("Hello there", style);
-            Assert.IsFalse(_speech.Toggle("Hello there", style));
+            _speech.Toggle("Hello there", new SpeechVoiceStyle(null, 1.2f));
+            Assert.IsFalse(_speech.Toggle("Hello there", new SpeechVoiceStyle(null, 0.7f)));
             Assert.IsFalse(_speech.IsSpeaking);
+        }
+
+        [Test]
+        public void Speak_ALargeRateScale_IsClampedToThePlatformMaximum()
+        {
+            Assert.IsTrue(_speech.Speak("Hello there", new SpeechVoiceStyle(null, 1f, 50f)));
+            Assert.AreEqual(10f, _tts.Spoken[0].Rate);
         }
     }
 }

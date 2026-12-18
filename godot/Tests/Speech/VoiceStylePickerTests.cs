@@ -59,7 +59,7 @@ namespace G3MM4.Tests.Speech
             Assert.AreEqual(1f, style.RateScale);
             Assert.AreEqual(1, style.PreferredVoiceIds.Count);
             Assert.AreEqual("a", style.PreferredVoiceIds[0]);
-            Assert.AreEqual(0f, new SpeechVoiceStyle(null, -1f).Pitch);
+            Assert.AreEqual(SpeechVoiceStyle.MinPitch, new SpeechVoiceStyle(null, -1f).Pitch);
             Assert.AreEqual(1f, new SpeechVoiceStyle(null, float.NaN).Pitch);
         }
     }

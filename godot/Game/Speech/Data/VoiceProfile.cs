@@ -16,7 +16,7 @@ namespace G3MM4.Game.Speech.Data
         [Export] public string[] PreferredVoiceIds { get; set; } = System.Array.Empty<string>();
 
         /// <summary>1 is the voice's own pitch.</summary>
-        [Export(PropertyHint.Range, "0,2,0.05")] public float Pitch { get; set; } = 1f;
+        [Export(PropertyHint.Range, "0.5,2,0.05")] public float Pitch { get; set; } = 1f;
 
         /// <summary>Multiplies the SpeechService rate; 1 keeps it.</summary>
         [Export(PropertyHint.Range, "0.5,2,0.05")] public float RateScale { get; set; } = 1f;
