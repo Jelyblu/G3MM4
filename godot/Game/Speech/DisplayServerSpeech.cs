@@ -1,0 +1,68 @@
+using System;
+using System.Collections.Generic;
+using G3MM4.Speech;
+using Godot;
+
+namespace G3MM4.Game.Speech
+{
+    /// <summary>
+    /// The OS voices through Godot's DisplayServer TTS (Android TextToSpeech, SAPI, AVSpeech,
+    /// speech-dispatcher). Needs <c>audio/general/text_to_speech</c> on in project.godot.
+    /// </summary>
+    public sealed class DisplayServerSpeech : ITextToSpeech, IDisposable
+    {
+        public event Action<int> UtteranceEnded;
+
+        private readonly Callable _onEnded;
+
+        public DisplayServerSpeech()
+        {
+            _onEnded = Callable.From<int>(OnEnded);
+            if (!IsSupported) return;
+            DisplayServer.TtsSetUtteranceCallback(DisplayServer.TtsUtteranceEvent.Ended, _onEnded);
+            DisplayServer.TtsSetUtteranceCallback(DisplayServer.TtsUtteranceEvent.Canceled, _onEnded);
+        }
+
+        public static bool IsSupported => DisplayServer.HasFeature(DisplayServer.Feature.TextToSpeech);
+
+        public IReadOnlyList<SpeechVoice> GetVoices()
+        {
+            var list = new List<SpeechVoice>();
+            if (!IsSupported) return list;
+            // Disposed here: an undisposed result is released by a finalizer that can run after engine shutdown.
+            var voices = DisplayServer.TtsGetVoices();
+            using var native = (Godot.Collections.Array)voices;
+            foreach (var voice in voices)
+            {
+                using (voice)
+                    list.Add(new SpeechVoice(Read(voice, "id"), Read(voice, "name"), Read(voice, "language")));
+            }
+            return list;
+        }
+
+        // interrupt: true is the platform's own "a new request stops the current one".
+        public void Speak(string text, string voiceId, int volume, float rate, int utteranceId)
+        {
+            if (IsSupported) DisplayServer.TtsSpeak(text, voiceId, volume, 1f, rate, utteranceId, true);
+        }
+
+        public void Stop()
+        {
+            if (IsSupported) DisplayServer.TtsStop();
+        }
+
+        public void Dispose()
+        {
+            if (!IsSupported) return;
+            DisplayServer.TtsSetUtteranceCallback(DisplayServer.TtsUtteranceEvent.Ended, default);
+            DisplayServer.TtsSetUtteranceCallback(DisplayServer.TtsUtteranceEvent.Canceled, default);
+        }
+
+        private static string Read(Godot.Collections.Dictionary voice, string key) =>
+            voice.TryGetValue(key, out var value) ? value.AsString() : "";
+
+        // The platform's speech thread raises these; Godot posts them deferred, and deferring again
+        // keeps them on the main thread even on a platform that does not.
+        private void OnEnded(int id) => Callable.From(() => UtteranceEnded?.Invoke(id)).CallDeferred();
+    }
+}
