@@ -23,3 +23,10 @@
 *.jar binary
 *.apk binary
 *.litertlm binary
+*.gif binary
+*.mp4 binary
+*.webm binary
+*.so binary
+*.task binary
+*.res binary
+*.scn binary

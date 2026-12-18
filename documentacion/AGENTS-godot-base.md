@@ -186,7 +186,7 @@ godot --headless --path godot res://Tools/ValidateData.tscn             # todos 
 - Los `.tscn` y `.tres` son texto: se pueden revisar con `grep` y `git diff` sin abrirlos.
 - Cuidado con los `*.uid` y los `uid://` de las escenas: mover o renombrar un recurso fuera del editor puede romper referencias. Mover recursos desde el FileSystem del editor, que actualiza las referencias, o comprobar después con `ValidateData` y una carga headless.
 - **Renombrar es peligroso:** un `[Export]` renombrado pierde su valor en todos los `.tres`/`.tscn` que lo guardaban, y las rutas `NodePath` a un nodo renombrado se rompen en silencio. Buscar el nombre viejo antes de renombrar.
-- Nunca *force-push*, borrar ramas ni pisar trabajo ajeno sin confirmación.
+- Nunca *force-push*, borrar ramas ni pisar trabajo ajeno sin confirmación. Las excepciones son tu propia rama de PR (`git push --force-with-lease` tras un rebase) y borrar tu rama ya fusionada; el flujo completo está en [`CONTRIBUTING.md`](CONTRIBUTING.md), «Flujo de git».
 
 ---
 
