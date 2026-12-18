@@ -35,7 +35,7 @@ namespace G3MM4.Addons.AndroidLlm
             if (FileAccess.FileExists(model))
             {
                 using var file = FileAccess.Open(model, FileAccess.ModeFlags.Read);
-                lines.Add($"REVISAR: el modelo está en res:// ({file.GetLength() / (1024 * 1024)} MB) y entra al APK; es más rápido pasarlo con adb (ver documentacion/Systems/android-device-test.md, «En el port a Godot»)");
+                lines.Add($"REVISAR: el modelo está en res:// ({file.GetLength() / (1024 * 1024)} MB) y entra al APK; es más rápido pasarlo con adb (ver documentacion/Systems/android-device-test.md, «Pasos», paso 6)");
             }
             else
             {
