@@ -109,6 +109,7 @@ godot/
   - G3MM4's internal UI is Spanish: menus, inventory, system logs, thoughts, detective comms.
   - World text is English: NPC dialogue, signage, terminals.
   - Docs are Spanish. Code, identifiers, comments and commit messages are English. Commits use conventional style, e.g. `feat(lobby): …`, `fix(cases): …`.
+- **Git: one branch per change, never commit on `main`.** Branch from an up-to-date `main` as `feat/`, `fix/`, `docs/`, `refactor/`, `chore/` or `test/` + a short slug; unrelated fixes get their own branch. Small commits that each build and pass tests (so any one cherry-picks cleanly), with their test and doc. Rebase on `origin/main`, open a PR (`gh pr create`), get an independent review, then `gh pr merge --squash --delete-branch`: every feature lands on `main` as one commit, easy to cherry-pick or revert. Agents work in their own worktree and branch. Regenerate `eventos.md` instead of resolving conflicts in it. Avoid two branches editing the same `.tscn`. Tag every APK build (`v0.x.y`). Full text: `documentacion/CONTRIBUTING.md`, «Flujo de git».
 
 ## Godot rules and learned anti-patterns (details in `documentacion/CONTRIBUTING.md`)
 
