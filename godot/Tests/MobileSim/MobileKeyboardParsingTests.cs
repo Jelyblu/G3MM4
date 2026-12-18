@@ -63,6 +63,20 @@ namespace G3MM4.Tests.MobileSim
         }
 
         [Test]
+        public void LaunchedScene_ResolvesUidAndRelativePathsBeforeTheTestSceneCheck()
+        {
+            string Resolve(string p) => p == "uid://flowtest" ? "res://Scenes/Test/Case01FlowTest.tscn"
+                : p.StartsWith("res://") ? p : "res://" + p;
+            string fromUid = MobileSimGate.LaunchedScene(new[] { "uid://flowtest" }, "res://Scenes/Lobby.tscn", Resolve);
+            string fromRelative = MobileSimGate.LaunchedScene(new[] { "Tools/Screenshot.tscn" }, "res://Scenes/Lobby.tscn", Resolve);
+            string mainAsUid = MobileSimGate.LaunchedScene(new string[0], "uid://flowtest", Resolve);
+            Assert.IsTrue(MobileSimGate.IsTestOrToolScene(fromUid));
+            Assert.IsTrue(MobileSimGate.IsTestOrToolScene(fromRelative));
+            Assert.IsTrue(MobileSimGate.IsTestOrToolScene(mainAsUid));
+            Assert.IsFalse(MobileSimGate.ShouldRun(true, false, false, false, true, fromUid));
+        }
+
+        [Test]
         public void LaunchedScene_IsTheSceneArgumentBeforeUserArgs()
         {
             Assert.AreEqual("res://Tools/Screenshot.tscn", MobileSimGate.LaunchedScene(

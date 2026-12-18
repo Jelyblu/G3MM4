@@ -308,7 +308,7 @@ Se lanza en: `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:71`, `god
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| MobileSim | `SetKeyboardHeight` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:74` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:86` | ok |
+| MobileSim | `SetKeyboardHeight` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:86` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:98` | ok |
 
 ### `MobileKeyboard.HideRequested`
 
@@ -318,13 +318,13 @@ Se lanza en: `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:112`
 
 | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|
-| MobileSim | `OnHideRequested` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:73` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:85` | ok |
+| MobileSim | `OnHideRequested` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:85` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:97` | ok |
 
 ### `MobileSim.KeyboardHeightChanged`
 
 Declarado en `godot/addons/g3mm4_mobile_sim/MobileSim.cs:26` · sistema [[mobile-sim]]
 
-Se lanza en: `godot/addons/g3mm4_mobile_sim/MobileSim.cs:106`
+Se lanza en: `godot/addons/g3mm4_mobile_sim/MobileSim.cs:119`
 
 Sin suscriptores desde código.
 
@@ -429,7 +429,7 @@ Se lanza en: `godot/Game/Translation/UI/WordTile.Drag.cs:81`
 | Señal | Emisor | Suscriptor | Manejador | `+=` | `-=` | Estado |
 |---|---|---|---|---|---|---|
 | `Changed` | ? | InterrogationChatView | `OnScrollRangeChanged` | `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` | — | sin -= |
-| `Changed` | ? | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:28` | `godot/Game/Shared/UI/KeyboardAvoider.cs:38` | ok |
+| `Changed` | ? | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:28` | `godot/Game/Shared/UI/KeyboardAvoider.cs:39` | ok |
 
 ## Señales del motor conectadas desde código
 
@@ -500,8 +500,8 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `Timeout` | — | ButtonClickAudioBus | `() =>` | `godot/Game/Shared/UI/ButtonClickAudioBus.cs:67` | — | lambda |
 | `Draw` | BaseButton | ButtonColorTint | `OnButtonDraw` | `godot/Game/Shared/UI/ButtonColorTint.cs:77` | `godot/Game/Shared/UI/ButtonColorTint.cs:87` | ok |
 | `VisibilityChanged` | BaseButton | ButtonColorTint | `OnButtonVisibilityChanged` | `godot/Game/Shared/UI/ButtonColorTint.cs:80` | `godot/Game/Shared/UI/ButtonColorTint.cs:88` | ok |
-| `FocusEntered` | Control | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:31` | `godot/Game/Shared/UI/KeyboardAvoider.cs:41` | ok |
-| `FocusExited` | Control | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:32` | `godot/Game/Shared/UI/KeyboardAvoider.cs:42` | ok |
+| `FocusEntered` | Control | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:31` | `godot/Game/Shared/UI/KeyboardAvoider.cs:42` | ok |
+| `FocusExited` | Control | KeyboardAvoider | `OnKeyboardChanged` | `godot/Game/Shared/UI/KeyboardAvoider.cs:32` | `godot/Game/Shared/UI/KeyboardAvoider.cs:43` | ok |
 | `SizeChanged` | Viewport | ReferenceCanvasScaler | `Fit` | `godot/Game/Shared/UI/ReferenceCanvasScaler.cs:18` | `godot/Game/Shared/UI/ReferenceCanvasScaler.cs:20` | ok |
 | `Resized` | HBoxContainer | ThinkingIndicator | `FitCaption` | `godot/Game/Shared/UI/ThinkingIndicator.cs:27` | `godot/Game/Shared/UI/ThinkingIndicator.cs:29` | ok |
 | `MouseEntered` | Control | UIHoverScale | `OnEnter` | `godot/Game/Shared/UI/UIHoverScale.cs:30` | `godot/Game/Shared/UI/UIHoverScale.cs:52` | ok |
@@ -535,7 +535,7 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `TreeExiting` | Control | MobileSim | `OnTargetFocusExited` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:22` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:35` | ok |
 | `GuiInput` | Control | MobileSim | `OnTargetGuiInput` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:23` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:36` | ok |
 | `EditingToggled` | LineEdit | MobileSim | `OnTargetEditingToggled` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:24` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:37` | ok |
-| `GuiFocusChanged` | Viewport | MobileSim | `OnGuiFocusChanged` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:75` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:84` | ok |
+| `GuiFocusChanged` | Viewport | MobileSim | `OnGuiFocusChanged` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:87` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:96` | ok |
 | `IdPressed` | PopupMenu | MobileSimEditorPlugin | `OnMenuIdPressed` | `godot/addons/g3mm4_mobile_sim/MobileSimEditorPlugin.cs:31` | `godot/addons/g3mm4_mobile_sim/MobileSimEditorPlugin.cs:40` | ok |
 
 ## Conexiones hechas en el editor

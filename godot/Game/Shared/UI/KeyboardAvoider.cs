@@ -35,6 +35,7 @@ namespace G3MM4.Game.Shared.UI
 
         public override void _ExitTree()
         {
+            Drop();
             OnScreenKeyboard.Changed -= OnKeyboardChanged;
             if (Field != null && IsInstanceValid(Field))
             {
@@ -53,7 +54,7 @@ namespace G3MM4.Game.Shared.UI
 
         public override void _Process(double delta)
         {
-            if (Field == null || (!Field.HasFocus() && _goal == 0f)) return;
+            if (Field == null || !IsInstanceValid(Field) || (!Field.HasFocus() && _goal == 0f)) return;
             float height = OnScreenKeyboard.Height(GetViewport());
             if (!Mathf.IsEqualApprox(height, _lastHeight)) Recompute();
         }
@@ -63,7 +64,7 @@ namespace G3MM4.Game.Shared.UI
 
         private void Recompute()
         {
-            if (!IsInstanceValid(this) || Target == null || Field == null || !IsInstanceValid(Field)) return;
+            if (!IsInsideTree() || Target == null || Field == null || !IsInstanceValid(Field)) return;
             float height = OnScreenKeyboard.Height(GetViewport());
             _lastHeight = height;
             float goal = 0f;
@@ -76,9 +77,35 @@ namespace G3MM4.Game.Shared.UI
             if (Mathf.IsEqualApprox(goal, _goal)) return;
             _goal = goal;
             _tween?.Kill();
+            // The phone reports a new height every frame while its keyboard slides in: follow it
+            // directly, as a tween restarted each frame would trail behind.
+            if (OnScreenKeyboard.IsDeviceKeyboard) { ApplyLift(goal); return; }
             _tween = CreateTween();
             _tween.TweenMethod(Callable.From<float>(ApplyLift), CurrentLift, goal, AnimationSeconds)
                 .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+        }
+
+        /// <summary>
+        /// Godot only refreshes the phone keyboard's height while it is on screen or animating, so
+        /// after the app goes to the background the last height can stick and leave the panel up.
+        /// Leaving the app drops the field's focus (which closes the keyboard) and the lift.
+        /// </summary>
+        public override void _Notification(int what)
+        {
+            bool leftApp = what == NotificationApplicationPaused
+                           || (what == NotificationApplicationFocusOut && OnScreenKeyboard.IsDeviceKeyboard);
+            if (!leftApp) return;
+            if (Field != null && IsInstanceValid(Field) && Field.HasFocus()) Field.ReleaseFocus();
+            Drop();
+        }
+
+        private void Drop()
+        {
+            _tween?.Kill();
+            _tween = null;
+            ApplyLift(0f);
+            _goal = 0f;
+            _lastHeight = 0f;
         }
 
         private void ApplyLift(float lift)

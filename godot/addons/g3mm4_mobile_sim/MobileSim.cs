@@ -40,9 +40,9 @@ namespace G3MM4.Addons.MobileSim
         }
 
         /// <summary>
-        /// The menu's setting needs a game run from the editor (feature "editor"), so a desktop
-        /// export never loads the keyboard scene on its own; --mobile-sim still turns it on in any
-        /// desktop run, including a game the editor launches with that argument.
+        /// The menu's setting needs the editor binary (feature "editor": any run of it, from the
+        /// editor or the shell), so a desktop export never loads the keyboard scene on its own;
+        /// --mobile-sim still turns it on in any desktop run.
         /// </summary>
         public override void _Ready()
         {
@@ -54,8 +54,20 @@ namespace G3MM4.Addons.MobileSim
             // The settings file is only read where it can count.
             bool setting = editorRun && MobileSimSettings.IsEnabled();
             string scene = MobileSimGate.LaunchedScene(OS.GetCmdlineArgs(),
-                ProjectSettings.GetSetting("application/run/main_scene").AsString());
+                ProjectSettings.GetSetting("application/run/main_scene").AsString(), ToResPath);
             if (MobileSimGate.ShouldRun(setting, flag, isMobile, headless, editorRun, scene)) Activate();
+        }
+
+        /// <summary>uid:// and relative scene paths as res://, so the test/tool scene check sees them.</summary>
+        private static string ToResPath(string path)
+        {
+            if (path.StartsWith("uid://"))
+            {
+                long id = ResourceUid.TextToId(path);
+                return ResourceUid.HasId(id) ? ResourceUid.GetIdPath(id) : path;
+            }
+            if (path.StartsWith("res://")) return path;
+            return System.IO.Path.IsPathRooted(path) ? ProjectSettings.LocalizePath(path) : "res://" + path.TrimStart('.', '/');
         }
 
         /// <summary>Turns the simulator on in a headless check, where <see cref="_Ready"/> leaves it off.</summary>
@@ -90,8 +102,9 @@ namespace G3MM4.Addons.MobileSim
             SetKeyboardHeight(0f);
         }
 
-        // _Input, not _UnhandledInput: a focused TextEdit or a scene's own _Input would take Escape
-        // first, while on the phone the back gesture closes the keyboard before the game sees it.
+        // _Input, not _UnhandledInput: a focused TextEdit takes Escape in its GUI input, which runs
+        // after every _Input. Scene nodes' _Input still run before this autoload's (the tree is
+        // walked from the last child of the root), so a scene that handles ui_cancel there wins.
         public override void _Input(InputEvent @event)
         {
             if (!IsActive || !Keyboard.IsShown || !@event.IsActionPressed("ui_cancel")) return;

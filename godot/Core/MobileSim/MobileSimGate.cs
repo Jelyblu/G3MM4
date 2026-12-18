@@ -23,13 +23,20 @@ namespace G3MM4.MobileSim
             !string.IsNullOrEmpty(scenePath)
             && (scenePath.StartsWith("res://Scenes/Test/") || scenePath.StartsWith("res://Tools/"));
 
-        /// <summary>The scene a run starts with: the first .tscn/.scn on the command line, else the project's main scene.</summary>
-        public static string LaunchedScene(string[] commandLineArgs, string mainScene)
+        /// <summary>
+        /// The scene a run starts with, as a res:// path: the first scene on the command line, else
+        /// the project's main scene. <paramref name="toResPath"/> turns uid:// and relative or
+        /// absolute paths into res:// ones (it needs the engine); without it they pass unchanged.
+        /// </summary>
+        public static string LaunchedScene(string[] commandLineArgs, string mainScene, System.Func<string, string> toResPath = null)
         {
+            string found = mainScene;
             foreach (string arg in commandLineArgs ?? System.Array.Empty<string>())
+            {
                 if (arg == "--") break;
-                else if (arg.EndsWith(".tscn") || arg.EndsWith(".scn")) return arg;
-            return mainScene;
+                if (arg.EndsWith(".tscn") || arg.EndsWith(".scn") || arg.StartsWith("uid://")) { found = arg; break; }
+            }
+            return string.IsNullOrEmpty(found) || toResPath == null ? found : toResPath(found);
         }
     }
 }
