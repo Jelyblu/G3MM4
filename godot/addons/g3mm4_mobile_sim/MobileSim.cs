@@ -39,18 +39,29 @@ namespace G3MM4.Addons.MobileSim
             if (s_instance == this) s_instance = null;
         }
 
+        /// <summary>
+        /// The menu's setting needs a game run from the editor (feature "editor"), so a desktop
+        /// export never loads the keyboard scene on its own; --mobile-sim still turns it on in any
+        /// desktop run, including a game the editor launches with that argument.
+        /// </summary>
         public override void _Ready()
         {
             bool isMobile = OS.HasFeature("mobile") || OS.HasFeature("android") || OS.HasFeature("ios");
             bool headless = DisplayServer.GetName() == "headless";
+            if (isMobile || headless) return;
             bool flag = OS.GetCmdlineUserArgs().Contains(MobileSimGate.CommandLineFlag);
-            // The settings file is only read where the simulator could run at all.
-            if (!isMobile && !headless && MobileSimGate.ShouldRun(MobileSimSettings.IsEnabled(), flag, false, false))
-                Activate();
+            bool editorRun = OS.HasFeature("editor");
+            // The settings file is only read where it can count.
+            bool setting = editorRun && MobileSimSettings.IsEnabled();
+            string scene = MobileSimGate.LaunchedScene(OS.GetCmdlineArgs(),
+                ProjectSettings.GetSetting("application/run/main_scene").AsString());
+            if (MobileSimGate.ShouldRun(setting, flag, isMobile, headless, editorRun, scene)) Activate();
         }
 
         /// <summary>Turns the simulator on in a headless check, where <see cref="_Ready"/> leaves it off.</summary>
         public void ActivateForDiagnostics() => Activate();
+
+        private bool _touchEmulationBefore;
 
         private void Activate()
         {
@@ -60,10 +71,10 @@ namespace G3MM4.Addons.MobileSim
             Keyboard = scene.Instantiate<MobileKeyboard>();
             AddChild(Keyboard);
             Keyboard.HideRequested += OnHideRequested;
-            Keyboard.ShownChanged += OnKeyboardShownChanged;
+            Keyboard.CoveredHeightChanged += SetKeyboardHeight;
             GetViewport().GuiFocusChanged += OnGuiFocusChanged;
+            _touchEmulationBefore = Input.EmulateTouchFromMouse;
             Input.EmulateTouchFromMouse = true;
-            GD.Print("[MobileSim] Active: mouse as touch, on-screen keyboard on text fields.");
         }
 
         private void Deactivate()
@@ -72,19 +83,21 @@ namespace G3MM4.Addons.MobileSim
             Untrack();
             GetViewport().GuiFocusChanged -= OnGuiFocusChanged;
             Keyboard.HideRequested -= OnHideRequested;
-            Keyboard.ShownChanged -= OnKeyboardShownChanged;
+            Keyboard.CoveredHeightChanged -= SetKeyboardHeight;
+            if (IsInstanceValid(Keyboard)) Keyboard.QueueFree();
             Keyboard = null;
+            Input.EmulateTouchFromMouse = _touchEmulationBefore;
             SetKeyboardHeight(0f);
         }
 
-        public override void _UnhandledInput(InputEvent @event)
+        // _Input, not _UnhandledInput: a focused TextEdit or a scene's own _Input would take Escape
+        // first, while on the phone the back gesture closes the keyboard before the game sees it.
+        public override void _Input(InputEvent @event)
         {
             if (!IsActive || !Keyboard.IsShown || !@event.IsActionPressed("ui_cancel")) return;
             GetViewport().SetInputAsHandled();
             OnHideRequested();
         }
-
-        private void OnKeyboardShownChanged(bool shown) => SetKeyboardHeight(shown ? Keyboard.CoveredHeight : 0f);
 
         private static void SetKeyboardHeight(float height)
         {

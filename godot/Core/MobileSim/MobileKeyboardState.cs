@@ -68,16 +68,16 @@ namespace G3MM4.MobileSim
             _ => false
         };
 
-        public string LabelFor(MobileKey key) => key.Kind switch
+        public string LabelFor(MobileKey key, MobileKeyLabels labels) => key.Kind switch
         {
             MobileKeyKind.Character => ApplyCase(key.Text),
-            MobileKeyKind.Space => "espacio",
-            MobileKeyKind.Backspace => "Borrar",
-            MobileKeyKind.Enter => "Intro",
-            MobileKeyKind.Shift => Shift == MobileShiftMode.Locked ? "MAYÚS" : "Mayús",
-            MobileKeyKind.Layer => Layer == MobileKeyboardLayer.Letters ? "?123" : "ABC",
+            MobileKeyKind.Space => labels.Space,
+            MobileKeyKind.Backspace => labels.Backspace,
+            MobileKeyKind.Enter => labels.Enter,
+            MobileKeyKind.Shift => Shift == MobileShiftMode.Locked ? labels.ShiftLocked : labels.Shift,
+            MobileKeyKind.Layer => Layer == MobileKeyboardLayer.Letters ? labels.ToSymbols : labels.ToLetters,
             MobileKeyKind.Accent => Accent == MobileAccentMode.Diaeresis ? "¨" : "´",
-            MobileKeyKind.Hide => "Ocultar",
+            MobileKeyKind.Hide => labels.Hide,
             _ => key.Text
         };
 

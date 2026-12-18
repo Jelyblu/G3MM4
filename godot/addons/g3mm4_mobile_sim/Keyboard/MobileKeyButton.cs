@@ -31,9 +31,9 @@ namespace G3MM4.Addons.MobileSim.Keyboard
             Name = key.Kind == MobileKeyKind.Character ? $"Key_{(int)key.Text[0]:X}" : $"Key_{key.Kind}";
         }
 
-        public void Refresh(MobileKeyboardState state)
+        public void Refresh(MobileKeyboardState state, MobileKeyLabels labels)
         {
-            Text = state.LabelFor(Key);
+            Text = state.LabelFor(Key, labels);
             StyleBox style = state.IsEngaged(Key) ? EngagedStyle
                 : Key.Kind != MobileKeyKind.Character && Key.Kind != MobileKeyKind.Space ? SpecialStyle
                 : _normalStyle;

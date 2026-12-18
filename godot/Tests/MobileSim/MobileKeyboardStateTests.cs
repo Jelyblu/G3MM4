@@ -10,6 +10,7 @@ namespace G3MM4.Tests.MobileSim
         private static readonly MobileKey Layer = new MobileKey(MobileKeyKind.Layer);
         private static readonly MobileKey Space = new MobileKey(MobileKeyKind.Space);
         private static readonly MobileKey Backspace = new MobileKey(MobileKeyKind.Backspace);
+        private static readonly MobileKeyLabels L = new MobileKeyLabels { Shift = "Mayús", ShiftLocked = "MAYÚS", ToSymbols = "?123", ToLetters = "ABC" };
 
         private static string Type(MobileKeyboardState s, params MobileKey[] keys)
         {
@@ -157,19 +158,19 @@ namespace G3MM4.Tests.MobileSim
         public void Labels_FollowShiftLayerAndAccent()
         {
             var s = new MobileKeyboardState();
-            Assert.AreEqual("ñ", s.LabelFor(C("ñ")));
-            Assert.AreEqual("?123", s.LabelFor(Layer));
+            Assert.AreEqual("ñ", s.LabelFor(C("ñ"), L));
+            Assert.AreEqual("?123", s.LabelFor(Layer, L));
             s.Press(Shift, 0);
-            Assert.AreEqual("Ñ", s.LabelFor(C("ñ")));
+            Assert.AreEqual("Ñ", s.LabelFor(C("ñ"), L));
             Assert.IsTrue(s.IsEngaged(Shift));
             s.Press(Shift, 0.1);
-            Assert.AreEqual("MAYÚS", s.LabelFor(Shift));
+            Assert.AreEqual("MAYÚS", s.LabelFor(Shift, L));
             s.Press(Accent, 1);
             s.Press(Accent, 2);
-            Assert.AreEqual("¨", s.LabelFor(Accent));
+            Assert.AreEqual("¨", s.LabelFor(Accent, L));
             s.Press(Layer, 3);
-            Assert.AreEqual("ABC", s.LabelFor(Layer));
-            Assert.AreEqual("1", s.LabelFor(C("1")));
+            Assert.AreEqual("ABC", s.LabelFor(Layer, L));
+            Assert.AreEqual("1", s.LabelFor(C("1"), L));
         }
 
         [Test]

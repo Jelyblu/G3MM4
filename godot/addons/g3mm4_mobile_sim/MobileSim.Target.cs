@@ -16,13 +16,14 @@ namespace G3MM4.Addons.MobileSim
         {
             if (focused == _target) return;
             Untrack();
-            if (!WantsKeyboard(focused)) { Keyboard.SetShown(false); return; }
+            if (!WantsKeyboard(focused)) { HideUnlessRefocused(); return; }
             _target = focused;
             _target.FocusExited += OnTargetFocusExited;
             _target.TreeExiting += OnTargetFocusExited;
             _target.GuiInput += OnTargetGuiInput;
             if (_target is LineEdit line) line.EditingToggled += OnTargetEditingToggled;
-            Keyboard.SetShown(ShowsOnFocus(_target));
+            if (ShowsOnFocus(_target)) Show();
+            else HideUnlessRefocused();
         }
 
         private void Untrack()
@@ -55,23 +56,52 @@ namespace G3MM4.Addons.MobileSim
         private void OnTargetFocusExited()
         {
             Untrack();
-            if (IsInstanceValid(Keyboard)) Keyboard.SetShown(false);
+            HideUnlessRefocused();
         }
 
         private void OnTargetEditingToggled(bool editing)
         {
-            if (IsInstanceValid(Keyboard)) Keyboard.SetShown(editing);
+            if (editing) Show();
+            else HideUnlessRefocused();
+        }
+
+        private bool _hidePending;
+
+        private void Show()
+        {
+            _hidePending = false;
+            if (IsInstanceValid(Keyboard)) Keyboard.SetShown(true);
+        }
+
+        /// <summary>
+        /// Waits until the end of the frame: moving from one field to another first takes focus
+        /// from the old one, and hiding right away would drop the keyboard (and report height 0)
+        /// only to raise it again for the new field.
+        /// </summary>
+        private void HideUnlessRefocused()
+        {
+            if (_hidePending) return;
+            _hidePending = true;
+            CallDeferred(MethodName.ApplyPendingHide);
+        }
+
+        private void ApplyPendingHide()
+        {
+            if (!_hidePending) return;
+            _hidePending = false;
+            if (IsInstanceValid(Keyboard)) Keyboard.SetShown(false);
         }
 
         private void OnTargetGuiInput(InputEvent @event)
         {
             bool tap = @event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }
                        || @event is InputEventScreenTouch { Pressed: true };
-            if (tap && IsInstanceValid(Keyboard)) Keyboard.SetShown(true);
+            if (tap) Show();
         }
 
         private void OnHideRequested()
         {
+            _hidePending = false;
             if (_target is LineEdit line && IsInstanceValid(line) && line.IsEditing()) line.Unedit();
             if (IsInstanceValid(Keyboard)) Keyboard.SetShown(false);
         }

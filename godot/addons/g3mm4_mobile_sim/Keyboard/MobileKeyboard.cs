@@ -24,13 +24,22 @@ namespace G3MM4.Addons.MobileSim.Keyboard
         [Export(PropertyHint.Range, "0.2,0.7,0.01")] public float HeightFraction { get; set; } = 0.45f;
 
         public event Action HideRequested;
-        public event Action<bool> ShownChanged;
+        /// <summary>Height the keyboard covers, in viewport units: on show, on hide (0) and when it resizes while up.</summary>
+        public event Action<float> CoveredHeightChanged;
 
         public MobileKeyboardState State { get; } = new MobileKeyboardState();
         public bool IsShown => Panel != null && Panel.Visible;
-        public float CoveredHeight => Panel != null ? Panel.Size.Y : 0f;
+        public float CoveredHeight => IsShown ? Panel.Size.Y : 0f;
 
         private readonly List<MobileKeyButton> _keys = new();
+        private MobileKeyLabels _labels = new MobileKeyLabels();
+
+        public override void _EnterTree()
+        {
+            foreach (var key in _keys)
+                if (IsInstanceValid(key)) key.Tapped += OnKeyTapped;
+            if (Panel != null) Panel.Resized += OnPanelResized;
+        }
 
         public override void _Ready()
         {
@@ -39,6 +48,7 @@ namespace G3MM4.Addons.MobileSim.Keyboard
             if (Panel == null || Layout == null) return;
             Panel.AnchorTop = 1f - HeightFraction;
             Panel.OffsetTop = 0f;
+            _labels = Layout.Labels();
             BuildRows(LetterRows, Layout.LetterRows);
             BuildRows(SymbolRows, Layout.SymbolRows);
             Panel.Visible = false;
@@ -49,7 +59,7 @@ namespace G3MM4.Addons.MobileSim.Keyboard
         {
             foreach (var key in _keys)
                 if (IsInstanceValid(key)) key.Tapped -= OnKeyTapped;
-            _keys.Clear();
+            if (Panel != null && IsInstanceValid(Panel)) Panel.Resized -= OnPanelResized;
         }
 
         public void SetShown(bool shown)
@@ -58,7 +68,12 @@ namespace G3MM4.Addons.MobileSim.Keyboard
             if (shown) State.Reset();
             Panel.Visible = shown;
             RefreshKeys();
-            ShownChanged?.Invoke(shown);
+            CoveredHeightChanged?.Invoke(CoveredHeight);
+        }
+
+        private void OnPanelResized()
+        {
+            if (IsShown) CoveredHeightChanged?.Invoke(CoveredHeight);
         }
 
         /// <summary>The key button that types <paramref name="text"/> or is of <paramref name="kind"/>, on the visible layer.</summary>
@@ -103,7 +118,7 @@ namespace G3MM4.Addons.MobileSim.Keyboard
         {
             if (LetterRows != null) LetterRows.Visible = State.Layer == MobileKeyboardLayer.Letters;
             if (SymbolRows != null) SymbolRows.Visible = State.Layer == MobileKeyboardLayer.Symbols;
-            foreach (var key in _keys) key.Refresh(State);
+            foreach (var key in _keys) key.Refresh(State, _labels);
         }
     }
 }

@@ -31,6 +31,13 @@ namespace G3MM4.Addons.MobileSim.Diagnostics
             }
         }
 
+        private async Task PressEscape()
+        {
+            Input.ParseInputEvent(new InputEventKey { Keycode = Godot.Key.Escape, Pressed = true });
+            Input.ParseInputEvent(new InputEventKey { Keycode = Godot.Key.Escape, Pressed = false });
+            await Frames(2);
+        }
+
         private static Vector2 Center(Control control) => control.GetGlobalRect().GetCenter();
 
         /// <summary>A left click as the window would deliver it, so the GUI's own focus rules apply.</summary>

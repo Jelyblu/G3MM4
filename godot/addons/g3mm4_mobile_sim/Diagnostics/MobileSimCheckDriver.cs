@@ -115,9 +115,7 @@ namespace G3MM4.Addons.MobileSim.Diagnostics
             if (!Check(!_keyboard.IsShown, "the hide key lowers it")) return false;
             await ClickAt(Center(NameField));
             Check(_keyboard.IsShown, "a tap brings it back");
-            Input.ParseInputEvent(new InputEventKey { Keycode = Godot.Key.Escape, Pressed = true });
-            Input.ParseInputEvent(new InputEventKey { Keycode = Godot.Key.Escape, Pressed = false });
-            await Frames(2);
+            await PressEscape();
             if (!Check(!_keyboard.IsShown, "ui_cancel (Escape) lowers it")) return false;
             await ClickAt(Center(NameField));
             GetViewport().GuiReleaseFocus();
@@ -133,9 +131,16 @@ namespace G3MM4.Addons.MobileSim.Diagnostics
             await Keys(Shift, C("a"), Enter, C("b"));
             if (!Check(NotesField.Text == "A\nb", $"Enter is a new line in a TextEdit: '{NotesField.Text.Replace("\n", "\\n")}'")) return false;
             Check(_keyboard.IsShown, "and the keyboard stays up");
+            await PressEscape();
+            Check(!_keyboard.IsShown && NotesField.HasFocus(), "Escape in a TextEdit lowers the keyboard and keeps the field");
+            await ClickAt(Center(NotesField));
+            int drops = 0;
+            Action<float> onHeight = h => { if (h == 0f) drops++; };
+            MobileSim.KeyboardHeightChanged += onHeight;
             NameField.GrabFocus();
             await Frames(2);
-            Check(_keyboard.IsShown && _keyboard.State.Shift == MobileShiftMode.Off, "moving to another field keeps it up, reset to lower case");
+            MobileSim.KeyboardHeightChanged -= onHeight;
+            Check(_keyboard.IsShown && drops == 0, $"moving to another field keeps it up without a height bounce ({drops} drops)");
             NameField.Editable = false;
             GetViewport().GuiReleaseFocus();
             NameField.GrabFocus();

@@ -48,14 +48,27 @@ namespace G3MM4.Tests.MobileSim
 
     public class MobileSimGateTests
     {
-        [TestCase(false, false, false, false, false)]
-        [TestCase(true, false, false, false, true)]
-        [TestCase(false, true, false, false, true)]
-        [TestCase(true, true, true, false, false)]
-        [TestCase(true, true, false, true, false)]
-        public void ShouldRun_OnlyOnADesktopWithAScreenWhenAsked(bool setting, bool flag, bool mobile, bool headless, bool expected)
+        [TestCase(false, false, false, false, true, null, false)]
+        [TestCase(true, false, false, false, true, "res://Scenes/Lobby.tscn", true)]
+        [TestCase(true, false, false, false, false, "res://Scenes/Lobby.tscn", false)]
+        [TestCase(true, false, false, false, true, "res://Scenes/Test/Case01FlowTest.tscn", false)]
+        [TestCase(true, false, false, false, true, "res://Tools/Screenshot.tscn", false)]
+        [TestCase(false, true, false, false, false, "res://Tools/Screenshot.tscn", true)]
+        [TestCase(true, true, true, false, true, null, false)]
+        [TestCase(true, true, false, true, true, null, false)]
+        public void ShouldRun_SettingOnlyInEditorRunsOfGameScenes_FlagAnywhereWithAScreen(
+            bool setting, bool flag, bool mobile, bool headless, bool editor, string scene, bool expected)
         {
-            Assert.AreEqual(expected, MobileSimGate.ShouldRun(setting, flag, mobile, headless));
+            Assert.AreEqual(expected, MobileSimGate.ShouldRun(setting, flag, mobile, headless, editor, scene));
+        }
+
+        [Test]
+        public void LaunchedScene_IsTheSceneArgumentBeforeUserArgs()
+        {
+            Assert.AreEqual("res://Tools/Screenshot.tscn", MobileSimGate.LaunchedScene(
+                new[] { "--path", "godot", "res://Tools/Screenshot.tscn", "--", "--scene=res://Scenes/Lobby.tscn" }, "res://Scenes/Lobby.tscn"));
+            Assert.AreEqual("res://Scenes/Lobby.tscn", MobileSimGate.LaunchedScene(
+                new[] { "--", "--scene=res://x.tscn" }, "res://Scenes/Lobby.tscn"));
         }
     }
 

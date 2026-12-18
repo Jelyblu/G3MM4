@@ -13,8 +13,8 @@ Probar en el PC lo que el teléfono hace distinto, sobre todo el **teclado en pa
 
 ## Cómo se activa
 
-- **Para todas tus ejecuciones:** en el editor, **Proyecto > Herramientas > G3MM4: Simulador móvil > Activar al ejecutar el juego**. La marca se guarda en `user://mobile_sim.cfg`, que es de cada desarrolladora y no entra en git.
-- **Para una sola ejecución:** `godot --path godot -- --mobile-sim`.
+- **Para todas tus ejecuciones:** en el editor, **Proyecto > Herramientas > G3MM4: Simulador móvil > Activar al ejecutar el juego**. La marca se guarda en `user://mobile_sim.cfg`, que es de cada desarrolladora y no entra en git. Solo cuenta cuando el juego lo lanza el editor (feature `editor`) y **nunca** si la escena de arranque está bajo `res://Scenes/Test/` o `res://Tools/`: ese archivo lo comparten todas las copias del proyecto en el PC (los worktrees también), y sin esa regla se colaba en las pruebas de flujo con ventana y en las capturas de `Tools/Screenshot.tscn`.
+- **Para una sola ejecución:** `godot --path godot -- --mobile-sim`. El argumento vale en cualquier ejecución de escritorio con ventana, también en escenas de prueba y en un juego lanzado desde el editor con ese argumento.
 - **A resolución de teléfono:** añade `--resolution 2340x1080` (o la del teléfono que quieras imitar). Con `stretch/aspect = expand` el juego se ensancha como en un teléfono de 19,5:9. El simulador no cambia el tamaño de la ventana.
 
 Por qué un archivo en `user://` y no un ajuste del proyecto: `project.godot` se comparte por git, y activar el teclado para una prueba propia lo activaría también en las ejecuciones de Ana y saldría en cada diff. Los ajustes del editor no sirven, porque el juego corre en otro proceso y no los ve. El editor y el juego usan la misma carpeta `user://` del proyecto, así que lo que marca el menú lo lee la siguiente ejecución.
@@ -24,7 +24,7 @@ Por qué un archivo en `user://` y no un ajuste del proyecto: `project.godot` se
 - **El ratón como dedo:** `Input.EmulateTouchFromMouse = true`.
 - **El teclado en pantalla**, en una `CanvasLayer` 2048 (por encima de todas las del juego; la más alta es el panel de depuración, 1000). Ocupa el 45 % inferior de la pantalla (`MobileKeyboard.HeightFraction`) y se superpone sin redimensionar nada.
   - **Sube** al enfocar un `LineEdit` editable con `VirtualKeyboardEnabled` (si está editando o tiene `VirtualKeyboardShowOnFocus`), al enfocar un `TextEdit` editable con `VirtualKeyboardEnabled` y `VirtualKeyboardShowOnFocus`, y otra vez al tocar el campo.
-  - **Baja** al perder el foco, cuando un `LineEdit` sale de edición (Intro lo envía y sale, salvo `KeepEditingOnTextSubmit`), con la tecla «Ocultar» o con `ui_cancel` (Escape).
+  - **Baja** al perder el foco, cuando un `LineEdit` sale de edición (Intro lo envía y sale, salvo `KeepEditingOnTextSubmit`), con la tecla «Ocultar» o con `ui_cancel` (Escape), que el simulador atiende en `_Input` antes que el campo o la escena, como el gesto atrás de Android cierra el teclado antes de que el juego lo vea. Pasar de un campo a otro no lo baja: la bajada espera al final del frame y se cancela si otro campo toma el foco.
   - **Teclas:** distribución española (con ñ), «Mayús» de un solo uso y bloqueo con doble toque, tecla de tilde (una vez `´` para á é í ó ú, dos veces `¨` para ü, tres la quita; seguida de espacio escribe la marca sola), capa «?123» con dígitos, `@`, `¿ ?`, `¡ !` y puntuación, «Borrar», «Intro» y «Ocultar».
   - **Cada tecla llega como un `InputEventKey` real** (Unicode y keycode, pulsada y soltada) por `Input.ParseInputEvent`, así que el campo ejecuta su propio manejo: `text_changed`, `text_submitted`, cursor, longitud máxima y los `_Input` del juego (el interrogatorio envía con Intro así).
   - Las teclas no aceptan foco y el panel para los clics (`mouse_filter = Stop`): tocar el teclado no le quita el foco al campo ni llega al mundo de debajo.
@@ -38,12 +38,14 @@ Por qué un archivo en `user://` y no un ajuste del proyecto: `project.godot` se
 - **El tacto real:** latencia, multitáctil, gestos, la zona muerta de los bordes y el tamaño del dedo. Un clic de ratón es más preciso que un pulgar.
 - **La tecla atrás de Android**, las barras del sistema y los recortes de la cámara.
 - **Mantener pulsado** (borrar en ráfaga, acentos en menú emergente).
+- **Que el juego deje de ver un ratón.** Los eventos de ratón siguen llegando con `device` 0 además de los toques emulados, así que lo que distingue ratón de dedo (como `CaseInterestInput2D` y su resaltado al pasar por encima) sigue viendo un ratón: el hover no desaparece como en el teléfono.
+- **Campos dentro de otra `Window`** (un `Window`/`Popup` propio, no incrustado en el viewport principal): el simulador solo escucha el foco del viewport principal y ahí no sale teclado.
 
 ## Contrato público
 
-- `godot/addons/g3mm4_mobile_sim/MobileSim.cs` — autoload `MobileSim` (`MobileSim.tscn`). `KeyboardHeight`, `KeyboardHeightChanged`, `IsActive`, `Keyboard`; `RunningForDiagnostics` y `ActivateForDiagnostics()` solo para las escenas de prueba.
+- `godot/addons/g3mm4_mobile_sim/MobileSim.cs` — autoload `MobileSim` (`MobileSim.tscn`). `KeyboardHeight`, `KeyboardHeightChanged`, `IsActive`, `Keyboard`; al desactivarse libera el teclado y devuelve `EmulateTouchFromMouse` a su valor anterior; `RunningForDiagnostics` y `ActivateForDiagnostics()` solo para las escenas de prueba.
 - `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboardLayout.cs` — `[GlobalClass]` con las filas de cada capa como texto (`SpanishLayout.tres`). Una fila: teclas separadas por espacios, las especiales entre llaves con ancho opcional (`{shift:1.5}`; `space`, `backspace`, `enter`, `shift`, `layer`, `accent`, `hide`).
-- `godot/Core/MobileSim/` — la lógica sin motor: `MobileKeyboardState` (mayúsculas, capa, tilde, qué emite cada tecla, etiquetas), `MobileKeyboardLayoutParser`, `MobileKeyCodes` (keycode de cada carácter) y `MobileSimGate` (cuándo puede correr).
+- `godot/Core/MobileSim/` — la lógica sin motor: `MobileKeyboardState` (mayúsculas, capa, tilde, qué emite cada tecla, qué etiqueta lleva; las palabras de las teclas especiales vienen de `SpanishLayout.tres`, grupo «Key labels»), `MobileKeyboardLayoutParser`, `MobileKeyCodes` (keycode de cada carácter) y `MobileSimGate` (cuándo puede correr y qué escena arrancó).
 
 ## Arquitectura interna
 
@@ -68,7 +70,7 @@ La escena del teclado no se carga hasta que el simulador se activa, así que en 
 
 ## Android: por qué no le afecta
 
-- `MobileSim._Ready` mira `OS.HasFeature("mobile"/"android"/"ios")` antes que nada: en el teléfono no lee `user://mobile_sim.cfg`, no carga el teclado ni toca `EmulateTouchFromMouse`. Tampoco con `--mobile-sim`.
+- `MobileSim._Ready` mira `OS.HasFeature("mobile"/"android"/"ios")` antes que nada (y una exportación de escritorio sin `--mobile-sim` tampoco lo activa: el ajuste del menú exige la feature `editor`): en el teléfono no lee `user://mobile_sim.cfg`, no carga el teclado ni toca `EmulateTouchFromMouse`. Tampoco con `--mobile-sim`.
 - El preset `Android` excluye `addons/g3mm4_mobile_sim/Keyboard/*.tscn`, `Keyboard/*.tres` y `Scenes/Test/MobileSimCheck.tscn`. El autoload referencia el teclado por ruta en texto (`KeyboardScenePath`), no como recurso, así que nada exportado depende de lo excluido.
 - El plugin de editor va entre `#if TOOLS` y no existe en la exportación.
 - Razonado sobre el código, no comprobado con un APK.
@@ -91,6 +93,7 @@ La escena del teclado no se carga hasta que el simulador se activa, así que en 
 
 ## Decisiones vivas
 
+- **2026-12-17** — El ajuste del menú no cuenta en escenas de `Scenes/Test/` ni `Tools/`, ni fuera del editor; `--mobile-sim` sí. Revisión independiente: el archivo se colaba en las pruebas con ventana.
 - **2026-12-17** — El interruptor vive en `user://mobile_sim.cfg` y no en `project.godot`, para que activarlo no afecte a nadie más (ver «Cómo se activa»).
 - **2026-12-17** — Las teclas se inyectan como eventos y no escribiendo en `Text`: así se prueba el manejo real de cada campo (incluido el `_Input` del interrogatorio que envía con Intro).
 - **2026-12-17** — Superponer sin redimensionar, como hace Godot en Android: lo que el simulador quiere enseñar es justamente lo que queda tapado.
