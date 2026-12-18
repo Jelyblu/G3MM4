@@ -23,8 +23,12 @@ namespace G3MM4.Speech
             int bestRank = int.MaxValue;
             foreach (var voice in voices)
             {
+                if (string.IsNullOrEmpty(voice.Id)) continue;
+                // A network voice needs a connection and may not answer offline; ties break by id so the pick never depends on list order.
                 int rank = Rank(Normalize(voice.Language), preferred, other);
-                if (rank < bestRank && !string.IsNullOrEmpty(voice.Id))
+                if (rank == int.MaxValue) continue;
+                rank = rank * 2 + (IsNetworkVoice(voice.Id) ? 1 : 0);
+                if (rank < bestRank || (rank == bestRank && string.CompareOrdinal(voice.Id, best) < 0))
                 {
                     best = voice.Id;
                     bestRank = rank;
@@ -42,6 +46,10 @@ namespace G3MM4.Speech
             string l = Normalize(language);
             return l == "en" || l.StartsWith("en-", StringComparison.Ordinal);
         }
+
+        /// <summary>Android names its online voices "…-network" (e.g. "en-us-x-sfg-network").</summary>
+        public static bool IsNetworkVoice(string id) =>
+            (id ?? "").IndexOf("network", StringComparison.OrdinalIgnoreCase) >= 0;
 
         private static int Rank(string language, string preferred, string other)
         {

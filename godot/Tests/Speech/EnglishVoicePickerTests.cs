@@ -24,9 +24,24 @@ namespace G3MM4.Tests.Speech
         }
 
         [Test]
-        public void Pick_KeepsTheFirstOfEqualVoices()
+        public void Pick_EqualVoicesBreakByIdNotListOrder()
         {
+            Assert.AreEqual("a", EnglishVoicePicker.Pick(new[] { V("b", "en_US"), V("a", "en_US") }));
             Assert.AreEqual("a", EnglishVoicePicker.Pick(new[] { V("a", "en_US"), V("b", "en_US") }));
+        }
+
+        [Test]
+        public void Pick_PrefersALocalVoiceWithinTheSameLocale()
+        {
+            var voices = new[] { V("en-us-x-iob-network", "en_US"), V("en-us-x-sfg-local", "en_US") };
+            Assert.AreEqual("en-us-x-sfg-local", EnglishVoicePicker.Pick(voices));
+        }
+
+        [Test]
+        public void Pick_LocaleStillBeatsLocalVoice()
+        {
+            var voices = new[] { V("en-gb-x-local", "en_GB"), V("en-us-x-network", "en_US") };
+            Assert.AreEqual("en-us-x-network", EnglishVoicePicker.Pick(voices, "en-US"));
         }
 
         [Test]
