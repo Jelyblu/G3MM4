@@ -64,23 +64,22 @@ El evaluador compara contra la frase objetivo y cada variante, elige la coincide
 - **2026-12-10** — Puzzles de autoría en vez de LLM. La gramática tiene una respuesta correcta y `gemma4:e2b` agrupa palabras de forma inconsistente (ver post-mortem de [[translation]]); el LLM queda para generar variantes más adelante.
 - **2026-12-10** — En Case02 la reconstrucción va después de los interrogatorios y antes de la decisión. Antes de ellos, `CaseRelevantObjectGate` la saltaría al avanzar hasta `InterrogateNpc`.
 
-## Historia del port (diferencias con Unity)
+## Detalles de comportamiento
 
-- Los menús de siembra, prefab y escena de prueba no existen: los puzzles se convirtieron desde el seeder y la UI y la escena de prueba son `.tscn`.
-- Una zona de respuesta vacía conserva su altura de diseño como mínimo. En Unity el ContentSizeFitter la colapsaba a 0 px y no se podía soltar la primera ficha. Efecto secundario: el banco es una caja fija con las fichas centradas en vertical.
-- Escape: Unity sondeaba el teclado en `Update`, así que una pulsación cerraba todos los paneles abiertos; con `_UnhandledInput` cierra uno solo, y un `Control` con foco que consuma la tecla lo bloquea.
+- Los puzzles son `.tres` y la UI y la escena de prueba son `.tscn`.
+- Una zona de respuesta vacía conserva su altura de diseño como mínimo, para que siempre se pueda soltar la primera ficha. Efecto secundario: el banco es una caja fija con las fichas centradas en vertical.
+- Escape (`_UnhandledInput`) cierra un solo panel, y un `Control` con foco que consuma la tecla lo bloquea.
 - La ficha arrastrada es una vista previa al 75 % de opacidad; la original se oculta y reaparece si se suelta fuera.
-- El `ReopenButton` de Case02 («Abrir simulación») se conecta en la escena a `OpenCurrentPuzzle`, como el listener persistente que añadía el builder de Unity.
+- El `ReopenButton` de Case02 («Abrir simulación») se conecta en la escena a `OpenCurrentPuzzle`.
 
 ## Post-mortems
 
 > [!bug] Intercambio con tuplas en el barajado
 > Mono `mcs` compiló mal `(a[i], a[j]) = (a[j], a[i])` en la verificación local y duplicó palabras.
-> Se usa una variable temporal. Unity (Roslyn) no tiene ese fallo, pero así el código es igual en ambos.
+> Se usa una variable temporal, que compila bien con cualquier compilador.
 
 ## Referencias
 
 - Código: `godot/Game/Reconstruction/`, `godot/Core/Reconstruction/`; tests en `godot/Tests/Reconstruction/`
-- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Reconstruction/`
 - Diseño (GDD): [[GDD]]#5.3
 - Caso: [[Case02/design]]

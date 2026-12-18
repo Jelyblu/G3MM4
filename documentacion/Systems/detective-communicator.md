@@ -23,7 +23,7 @@ Es la única línea de G3MM4 con Marius ([[GDD]] §2). Al empezar un caso abre e
   ```
 - **`DetectiveCommunicatorConfig`** (Resource, `godot/Data/Detective/DetectiveCommunicatorConfig.tres`; Core lee `IDetectiveCommunicatorConfig`) — consultas por caso (3), persona de Marius en inglés, líneas locales en español (sin consultas, modelo apagado, ocupado) y botones rápidos.
 - **`DetectiveQuestionKind`** — `NextStep`, `Vocabulary`, `Grammar`, `Free`.
-- **`DetectivePromptBuilder`** (Core) — clase estática pura, texto idéntico al de Unity. `BuildQuestion(ctx)` (`[DetectiveHint]`) y `BuildBriefing(ctx)` (`[MissionBriefing]`).
+- **`DetectivePromptBuilder`** (Core) — clase estática pura. `BuildQuestion(ctx)` (`[DetectiveHint]`) y `BuildBriefing(ctx)` (`[MissionBriefing]`).
 - **`DetectiveHintBudget`** (Core) — clase pura: `Remaining`, `Capacity`, `TryConsume()`, `Reset(capacity)`.
 
 ## Arquitectura interna
@@ -70,15 +70,14 @@ Ya está en `Case01Test.tscn`, `Case02Test.tscn`, `Case03Test.tscn` y `Scenes/Te
 | Audio de tecleo | ⏳ | La escena trae su `AudioStreamPlayer` sin clip |
 | Costo en créditos o reputación | ⏳ | Hoy solo hay un límite de consultas |
 
-## Historia del port (diferencias con Unity)
+## Detalles de comportamiento
 
-- Los menús *Seed Detective Communicator*, *Build Detective Communicator Prefab* y *Add Detective Communicator to Open Scene* no existen: el recurso y la escena ya están hechos y se instancian a mano.
-- El inicio por corrutina pasa a una espera async diferida de `CaseController.Resolve` (ver [[cases]], «Cómo llega cada nodo a su `CaseController`»).
+- El recurso y la escena ya están hechos y se instancian a mano; Case01, Case02 y Case03 lo traen puesto.
+- El inicio espera, diferido, a `CaseController.Resolve` (ver [[cases]], «Cómo llega cada nodo a su `CaseController`»).
 - Entrada de texto: `LineEdit` (el placeholder no va en cursiva: un `LineEdit` tiene una sola fuente).
-- **Rediseño (2026-12-16, pedido por Angi):** la ventana usa la misma estética que el Lobby: marco dorado de `ContenedoresDeColores.png` con sombra interior, título «COMUNICADOR» en Cinzel, la pregunta en cursiva cian (como la línea de Marius del Lobby), ENTENDIDO y MARIUS con el botón dorado de `Botones.png`, las preguntas rápidas en cian y ENVIAR y la X en morado, todos con `UIHoverScale` y sonido de clic. Los textos se autoajustan con `AutoSizeLabel`.
+- **Estética (2026-12-16):** la ventana usa la misma estética que el Lobby: marco dorado de `ContenedoresDeColores.png` con sombra interior, título «COMUNICADOR» en Cinzel, la pregunta en cursiva cian (como la línea de Marius del Lobby), ENTENDIDO y MARIUS con el botón dorado de `Botones.png`, las preguntas rápidas en cian y ENVIAR y la X en morado, todos con `UIHoverScale` y sonido de clic. Los textos se autoajustan con `AutoSizeLabel`.
 - `DetectiveContextCollector` recibe caso, estado, inventario y config en vez del controlador, así que tiene tests.
-- Case01, Case02 y Case03 lo traen puesto en la escena (en Unity dependía del menú de instalación).
-- **Cambio de diseño (2026-12-16, pedido por Angi):** mientras el informe del caso espera a ENTENDIDO, un `BriefingBlocker` (ColorRect a pantalla completa con `mouse_filter = Stop`, detrás de la ventana) oscurece y bloquea el escenario, y se oculta la X. En Unity se podía investigar con el informe abierto y sin leer, y la tarjeta del objeto salía encima del comunicador. Preguntar a Marius durante el informe ya no quita ENTENDIDO, que sería la única salida. Si el objetivo de informe se completa por otra vía (panel de depuración, la puerta de objetos relevantes), el bloqueo se quita. Para que el informe salga antes que nada, Case01 arranca el caso al cargar (`StartOnAwake`), como Case02 y Case03; en Unity arrancaba con el primer objeto escaneado, y entonces el informe y la tarjeta salían juntos.
+- **El informe bloquea el escenario (2026-12-16):** mientras el informe del caso espera a ENTENDIDO, un `BriefingBlocker` (ColorRect a pantalla completa con `mouse_filter = Stop`, detrás de la ventana) oscurece y bloquea el escenario, y se oculta la X: así no se investiga con el informe sin leer, ni sale la tarjeta de un objeto encima del comunicador. Preguntar a Marius durante el informe no quita ENTENDIDO, que es la única salida. Si el objetivo de informe se completa por otra vía (panel de depuración, la puerta de objetos relevantes), el bloqueo se quita. Para que el informe salga antes que nada, los tres casos arrancan al cargar (`StartOnAwake`).
 
 ## Decisiones vivas
 
@@ -91,5 +90,4 @@ Ya está en `Case01Test.tscn`, `Case02Test.tscn`, `Case03Test.tscn` y `Scenes/Te
 
 - Código: `godot/Game/Detective/`, `godot/Core/Detective/`, escena `godot/Scenes/UI/DetectiveCommunicatorUI.tscn`
 - Tests: `godot/Tests/Detective/` (`DetectiveHintBudgetTests`, `DetectivePromptBuilderTests`, `DetectiveContextCollectorTests`)
-- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Detective/`
 - Diseño: [[GDD]] §2, §3, §4 paso 1, §7

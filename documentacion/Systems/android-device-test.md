@@ -51,35 +51,35 @@ El modelo lo carga **una vez** el autoload `OnDeviceModel` al arrancar la app, y
 
 ## Exportar a Android
 
-APK de depuración del juego en Godot, sin abrir el editor. Probado el 16-dic-2026 en el PC de Angi: la exportación sale bien, pero **no se ha probado en un teléfono ni en un emulador** (ver abajo).
+APK de depuración del juego en Godot, sin abrir el editor. La exportación se probó el 16-dic-2026, y el APK se instaló y arrancó en un Samsung S24 Ultra el 17-dic-2026 (ver los post-mortems de abajo).
 
-**Herramientas** (todas en el home, sin sudo):
+**Herramientas:**
 
-| Qué | Dónde |
+| Qué | Notas |
 |---|---|
-| Plantillas de exportación 4.8 .NET (`Godot_v4.8-stable_mono_export_templates.tpz`, comprobado con `SHA512-SUMS.txt` del release) | `~/.local/share/godot/export_templates/4.8.stable.mono/` |
-| JDK 17 (Temurin, por mise; el java del sistema es 27 y Gradle 8 no lo acepta) | `~/.local/share/mise/installs/java/temurin-17.0.21.1+2` |
-| Gradle 8.11.1, solo para compilar el plugin | `~/.local/share/mise/installs/gradle/8.11.1/gradle-8.11.1/bin/gradle` |
-| Android SDK: `platform-tools`, `platforms;android-35/36`, `build-tools;36.0.0` (plugin) y `36.1.0` (plantilla de Godot), `cmdline-tools;latest` (Godot lo exige) | `~/Android/Sdk` |
-| Keystore de depuración (`androiddebugkey` / `android`) | `~/.android/debug.keystore` |
+| Plantillas de exportación de Godot 4.8 .NET (`Godot_v4.8-stable_mono_export_templates.tpz`; comprueba el archivo con `SHA512-SUMS.txt` del release) | Se instalan desde el editor (*Editor > Gestionar plantillas de exportación*) o se descomprimen en la carpeta de plantillas de Godot (`export_templates/4.8.stable.mono/`). |
+| JDK 17 | Gradle 8 no acepta versiones de Java más nuevas que 21. |
+| Gradle 8.11, solo para compilar el plugin | |
+| Android SDK: `platform-tools`, `platforms;android-35/36`, `build-tools;36.0.0` (plugin) y `36.1.0` (plantilla de Godot), `cmdline-tools;latest` (Godot lo exige) | |
+| Keystore de depuración (`androiddebugkey` / `android`) | La que crea el SDK en `~/.android/debug.keystore` sirve. |
 
-En `~/.config/godot/editor_settings-4.8.tres` van `export/android/android_sdk_path`, `java_sdk_path`, `debug_keystore` y `debug_keystore_user` apuntando ahí. El preset no lleva claves.
+En la configuración del editor (*Editor > Configuración del editor > Exportar > Android*) van `android_sdk_path`, `java_sdk_path`, `debug_keystore` y `debug_keystore_user` apuntando ahí. El preset no lleva claves.
 
-**El preset** `godot/export_presets.cfg` (se versiona) se llama `Android` y sale de los Player Settings de Unity:
+**El preset** `godot/export_presets.cfg` (se versiona) se llama `Android`:
 
 - Gradle build activado: así entra el plugin `G3MM4LiteRtLm` (lo añade el export plugin del addon `g3mm4_android_llm`, que ya está activado en `project.godot`). MediaPipe queda fuera (`g3mm4/include_mediapipe=false`).
-- Solo `arm64-v8a`, SDK mínimo 26, SDK objetivo por defecto de Godot (36; Unity tenía «el más alto instalado»), versión 1 / `1.0`, permiso `INTERNET`.
-- Solo horizontal (`display/window/handheld/orientation=4`, «Sensor Landscape», `userLandscape` en el manifest, comprobado con `aapt`): gira entre los dos horizontales, nunca a vertical. La UI está pensada para 1920x1080 apaisado (decisión de Angi, 2026-12-17; antes era orientación libre, heredada de Unity).
-- Pantalla completa inmersiva y de borde a borde (`screen/immersive_mode` y `screen/edge_to_edge`), como `androidStartInFullscreen` y `androidRenderOutsideSafeArea` de Unity: el juego dibuja también bajo el recorte de la cámara. Sin probar en un teléfono con muesca.
-- Paquete `com.g3mm4.game`. **Es una decisión nuestra:** Unity no tenía id de Android, solo el de escritorio `com.DefaultCompany.2D-URP`, que no es válido en Android por el guion.
-- Sin icono propio: Unity no tenía iconos asignados, así que sale el de Godot.
+- Solo `arm64-v8a`, SDK mínimo 26, SDK objetivo por defecto de Godot (36), versión 1 / `1.0`, permiso `INTERNET`.
+- Solo horizontal (`display/window/handheld/orientation=4`, «Sensor Landscape», `userLandscape` en el manifest, comprobado con `aapt`): gira entre los dos horizontales, nunca a vertical. La UI está pensada para 1920x1080 apaisado.
+- Pantalla completa inmersiva y de borde a borde (`screen/immersive_mode` y `screen/edge_to_edge`): el juego dibuja también bajo el recorte de la cámara. Sin probar en un teléfono con muesca.
+- Paquete `com.g3mm4.game`.
+- Sin icono propio: sale el de Godot.
 - Godot exige importar texturas ETC2/ASTC para Android: `rendering/textures/vram_compression/import_etc2_astc=true`.
 - Fuera del APK (`exclude_filter`): `Tests/`, `Tools/`, `Core/obj/` y las escenas de `Scenes/Test/` (también `ModelDownloadCheck.tscn`) salvo `AndroidInferenceTest.tscn`, que es la prueba en el dispositivo. Los scripts C# de diagnóstico van igual dentro de `G3MM4.dll`. Una escena de prueba nueva se añade a esa lista.
 
 **El AAR del plugin y su protocolo.** `copyAarsToAddon` lee el número de `protocolVersion()` en `LiteRtLmPlugin.kt` y lo pone en el nombre: `G3MM4LiteRtLm-p3-debug.aar`. El export plugin (`addons/g3mm4_android_llm/PluginAarCheck.cs`) pide el AAR del protocolo que espera el C# (`AndroidLlmPluginClient.ProtocolVersion`) y comprueba que sea más nuevo que todo `android/plugins/litertlm/src`. Si falta o está viejo, escribe `Export stopped: …` y la exportación falla en Gradle; **Proyecto > Herramientas > G3MM4: Check Android Setup** dice lo mismo. Al cambiar el Kotlin hay que recompilar el AAR antes de exportar; al cambiar la firma de un método o señal, subir el protocolo en los dos lados. La carpeta `bin/` no se versiona: una worktree o un clon nuevo tienen que compilarlo.
 
 > [!bug] Un APK con el plugin viejo llegó al teléfono (2026-12-17)
-> **Síntoma:** en el S24 Ultra de Angi la carga fallaba en 0,1 s, en GPU y en CPU: «The G3MM4LiteRtLm Android plugin speaks protocol 1, this build expects 3». El juego además marcó «GPU off on this phone».
+> **Síntoma:** en un Samsung S24 Ultra la carga fallaba en 0,1 s, en GPU y en CPU: «The G3MM4LiteRtLm Android plugin speaks protocol 1, this build expects 3». El juego además marcó «GPU off on this phone».
 > **Causa raíz:** el AAR se recompiló en la worktree del agente que subió el protocolo, pero `bin/` no está en git, así que el árbol principal exportó el AAR de las 13:47 (protocolo 1). Nada comparaba el AAR con el protocolo esperado antes de exportar. La marca de GPU salía de tratar cualquier fallo de carga en GPU como un fallo de la GPU.
 > **Arreglo:** el protocolo va en el nombre del AAR y la exportación falla si no coincide o si el AAR es más viejo que el Kotlin (probado: con el AAR viejo, `Export stopped` y exit 1). `OnDeviceSettings.BlockGpu` no apaga la GPU por errores del build («speaks protocol», plugin ausente), y al arrancar `ForgetBuildProblemBlock` quita una marca así que dejó un APK anterior, para que el teléfono vuelva a probar la GPU solo. Tests en `OnDeviceBuildProblemTests`.
 > **Verificado:** con `dexdump`, el APK nuevo trae `LiteRtLmPlugin.protocolVersion()` → `const/4 v0, #int 3`, y `shareText`. **Sin verificar:** la carga real en el teléfono con el AAR nuevo.
@@ -94,14 +94,14 @@ En `~/.config/godot/editor_settings-4.8.tres` van `export/android/android_sdk_pa
 
 ```
 # 1. Plugin LiteRT-LM (una vez, o cuando cambie el Kotlin)
-JAVA_HOME=~/.local/share/mise/installs/java/temurin-17.0.21.1+2 ANDROID_HOME=~/Android/Sdk \
-  ~/.local/share/mise/installs/gradle/8.11.1/gradle-8.11.1/bin/gradle -p godot/android/plugins :litertlm:copyAarsToAddon
+JAVA_HOME=<ruta del JDK 17> ANDROID_HOME=<ruta del Android SDK> \
+  gradle -p godot/android/plugins :litertlm:copyAarsToAddon
 
 # 2. APK de depuración (la primera vez instala la plantilla en godot/android/build, que no se versiona)
 godot --headless --path godot --install-android-build-template --export-debug "Android" /ruta/G3MM4-debug.apk
 
 # 3. Comprobar
-~/Android/Sdk/build-tools/36.1.0/aapt dump badging /ruta/G3MM4-debug.apk | head -3
+$ANDROID_HOME/build-tools/36.1.0/aapt dump badging /ruta/G3MM4-debug.apk | head -3
 ```
 
 `--install-android-build-template` solo funciona junto a `--export-debug`/`--export-release`; solo no hace nada. La línea `ERROR: EditorSettings not instantiated yet … shutdown_adb_on_exit` al final es ruido del modo headless; lo que cuenta es el código de salida 0.
@@ -112,14 +112,13 @@ El APK pesa unos 166 MB (70 MB son `libgodot_android.so` y 22 MB `liblitertlm_jn
 
 **Sin verificar:**
 
-- Que arranque en un dispositivo. No hay teléfono, y el emulador no se pudo usar: el PC no tiene `/dev/kvm` cargado (la CPU sí soporta virtualización, pero cargar el módulo pide sudo), y sin aceleración el emulador x86_64 no arranca, menos aún traduciendo un APK arm64.
-- Que la exportación de C#/.NET a Android funcione en tiempo de ejecución: Godot la marca como experimental.
-- Cómo queda la UI bajo la muesca con `edge_to_edge` (ningún canvas respeta el área segura, igual que en Unity).
-- La carga del modelo con LiteRT-LM (en GPU y en CPU), el menú de compartir y el archivo `user://logs/godot.log` en el teléfono, la orientación en vertical (la UI está pensada para 1920x1080 apaisado) y la exportación release (necesita un keystore propio).
+- En otros teléfonos que el S24 Ultra, ni en un emulador. La exportación de C#/.NET a Android es experimental en Godot.
+- Cómo queda la UI bajo la muesca con `edge_to_edge` (ningún canvas respeta el área segura).
+- La carga del modelo con LiteRT-LM 0.21.0 (en GPU y en CPU), el menú de compartir y el archivo `user://logs/godot.log` en el teléfono, la orientación en vertical (la UI está pensada para 1920x1080 apaisado) y la exportación release (necesita un keystore propio).
 
 ## Si el build de Gradle falla
 
-- **El plugin no compila:** comprueba `JAVA_HOME` (JDK 17; el java del sistema, 27, no lo acepta Gradle 8) y `ANDROID_HOME`. Las dependencias del plugin están en `godot/android/plugins/litertlm/build.gradle`.
+- **El plugin no compila:** comprueba `JAVA_HOME` (JDK 17; Gradle 8 no acepta versiones de Java más nuevas que 21) y `ANDROID_HOME`. Las dependencias del plugin están en `godot/android/plugins/litertlm/build.gradle`.
 - **La exportación falla:** borra `godot/android/build/` (no se versiona) y exporta otra vez con `--install-android-build-template`. Revisa que el preset siga con **Use Gradle Build** activado: sin él el plugin no entra.
 
 ## Leer el registro del enlace
@@ -148,7 +147,7 @@ Todo lo que pasa con el modelo en el teléfono deja líneas con la etiqueta `[G3
 
 **Con cable:** `adb logcat -s godot G3MM4LiteRtLm` (o solo `-s godot`, donde salen también las líneas `native:`).
 
-**Sin cable (lo normal para Angi):** las mismas líneas van al archivo de log de Godot, que está activado también en el teléfono (`debug/file_logging/enable_file_logging=true` y `application/run/flush_stdout_on_print=true` en `project.godot`; Godot guarda `user://logs/godot.log` y rota los 5 últimos). Para mandarlas: la tarjeta «ENLACE DE MARIUS» (Lobby, o un caso mientras carga) tiene **COMPARTIR**, que abre el menú de compartir de Android (WhatsApp, correo…) con un informe de texto, y **COPIAR**, que lo deja en el portapapeles (también en el PC). El informe (`LlmReport`, máximo 48 000 caracteres, bajo el límite de un mensaje de WhatsApp) lleva una cabecera (versión, teléfono, Android, procesador, modelo y su tamaño, backend, etapa, error, ajustes del enlace), las últimas 240 líneas `[G3MM4 LLM]` (si no caben, se pierden las más viejas, nunca la cabecera) y el final de `godot.log` sin esas líneas repetidas. Si el arranque anterior murió cargando, añade también el final de su log rotado, que es donde está el fallo. Si COMPARTIR no logra abrir el menú, copia el informe y lo dice. La tarjeta tiene además **USAR CPU / PROBAR GPU** para cambiar de backend sin reinstalar (se guarda en `user://llm/settings.cfg`). En el Lobby la tarjeta se queda tras cargar («Enlace listo … (GPU, 0:42)»), así que también se puede compartir después de la primera respuesta.
+**Sin cable (lo normal con un teléfono de prueba):** las mismas líneas van al archivo de log de Godot, que está activado también en el teléfono (`debug/file_logging/enable_file_logging=true` y `application/run/flush_stdout_on_print=true` en `project.godot`; Godot guarda `user://logs/godot.log` y rota los 5 últimos). Para mandarlas: la tarjeta «ENLACE DE MARIUS» (Lobby, o un caso mientras carga) tiene **COMPARTIR**, que abre el menú de compartir de Android (WhatsApp, correo…) con un informe de texto, y **COPIAR**, que lo deja en el portapapeles (también en el PC). El informe (`LlmReport`, máximo 48 000 caracteres, bajo el límite de un mensaje de WhatsApp) lleva una cabecera (versión, teléfono, Android, procesador, modelo y su tamaño, backend, etapa, error, ajustes del enlace), las últimas 240 líneas `[G3MM4 LLM]` (si no caben, se pierden las más viejas, nunca la cabecera) y el final de `godot.log` sin esas líneas repetidas. Si el arranque anterior murió cargando, añade también el final de su log rotado, que es donde está el fallo. Si COMPARTIR no logra abrir el menú, copia el informe y lo dice. La tarjeta tiene además **USAR CPU / PROBAR GPU** para cambiar de backend sin reinstalar (se guarda en `user://llm/settings.cfg`). En el Lobby la tarjeta se queda tras cargar («Enlace listo … (GPU, 0:42)»), así que también se puede compartir después de la primera respuesta.
 
 ## Cómo leer el reporte
 
@@ -164,14 +163,6 @@ Todo lo que pasa con el modelo en el teléfono deja líneas con la etiqueta `[G3
 
 - Medir en el teléfono GPU frente a CPU (las líneas `ready on …` y `first reply …`). Por defecto prueba GPU y cae a CPU; el manifest del plugin ya declara las librerías de OpenCL ([[inference]], «Decisiones vivas»).
 - MediaPipe (`MediaPipeEngine`) queda en el repo como alternativa, sin uso en las escenas.
-
-## Historia del port (diferencias con Unity)
-
-- El puente Java `Assets/Plugins/Android/LiteRtLmBridge.java` y `mainTemplate.gradle` → plugin de Godot v2 en Kotlin (`godot/android/plugins/`), con sus dependencias declaradas por el export plugin del addon. Hace falta Gradle build.
-- Los menús de Unity *G3MM4 > Test > Build Android Inference Test Scene* y *G3MM4 > Android > Check Android Setup* → la escena `AndroidInferenceTest.tscn` ya hecha y el menú *Proyecto > Herramientas > G3MM4: Check Android Setup*. IL2CPP no tiene equivalente.
-- Build Profiles → el preset `Android` de `export_presets.cfg` (versionado). El paquete pasó a `com.g3mm4.game` porque Unity no tenía id de Android válido.
-- `adb logcat -s Unity` → `adb logcat -s godot`.
-- Un solo modelo on-device cargado a la vez (en Unity, un puente por motor).
 
 ## Referencias
 

@@ -1,8 +1,8 @@
 # Case03 · El Robo en el Distrito de Vapor / The Steam District Heist
 
 > Documento pineado del diseño del tercer caso: narrativa, shards y NPCs.
-> Es la fuente de verdad del `Case03Seeder`. Cualquier ajuste creativo pasa
-> por aquí antes de tocar los `.asset`.
+> Es la fuente de verdad de los datos del caso. Cualquier ajuste creativo pasa
+> por aquí antes de tocar los `.tres` de `godot/Data/`.
 >
 > Sale de la fase **Sospecha** de [[Historia_Principal_Gemma]]: "Logs de
 > transacciones de 'Chasis de Descarte' hacia un comprador fantasma. Alguien
@@ -17,7 +17,7 @@
 - **location_id**: `steam_district_seven_cauldrons`
 - **faction_tag**: `forjadores_de_vapor`
 - **dificultad sugerida**: Medium
-- **prerrequisito**: Case02 (`Case02_EcosEnLaCarne.asset`)
+- **prerrequisito**: Case02 (`Case02_EcosEnLaCarne.tres`)
 - **escena**: `Case03Test`
 
 ## Briefing
@@ -183,16 +183,12 @@ manifiesto sellado (SHATTER MANIFEST). Como en Case02, el resto de los shards
 quedan en `AvailableShards` para el prompt de interrogatorio y para futuras
 escenas.
 
-## Cómo probarlo en Unity
+## Cómo probarlo
 
-1. `G3MM4/Data/Seed Case02 (full)` si Case02 no existe todavía (es
-   prerrequisito y el seeder de Case03 se niega a seguir sin él).
-2. `G3MM4/Data/Seed Case03 (full)`: crea 14 shards, 3 prompts, 3 NPCs y
-   `Case03_RoboDistritoVapor.asset`.
-3. `G3MM4/Data/Seed Lobby Case Registry`: agrega Case03 al Lobby.
-4. `G3MM4/Scenes/Build Case03Test (safe)`: construye la escena y la agrega a
-   la lista de escenas del build.
-5. Play desde `Lobby.unity`. Case03 aparece bloqueado hasta completar Case02.
+Los datos están en `godot/Data/Cases/Case03_RoboDistritoVapor.tres` (con sus shards, prompts y NPCs en `godot/Data/`), el caso está registrado en `godot/Data/Lobby/LobbyCaseRegistry.tres` y la escena es `godot/Scenes/Cases/Case03Test.tscn`.
+
+1. Jugar desde el Lobby (`godot --path godot`). Case03 aparece bloqueado hasta completar Case02.
+2. Recorrido automático: `godot --headless --path godot res://Scenes/Test/Case03FlowTest.tscn -- --quit-when-done` (contra Ollama; sale con 0).
 
 ## Pendiente
 

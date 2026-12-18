@@ -1,8 +1,8 @@
 # Documento Base para Agentes de Programación en G3MM4 (Godot)
 
-> Reglas de comportamiento para agentes de IA (Claude Code u otros) que trabajen en el port de G3MM4 a **Godot 4.8 .NET (C#)**, en la rama `main`. Nació como adaptación de las reglas del proyecto Unity, que se quitó del repositorio el 16-dic-2026 y queda solo en el historial de git. Las convenciones del port (mapa Unity → Godot, escala del mundo, acceso a la inferencia) están en [`godot/PORTING.md`](../godot/PORTING.md).
+> Reglas de comportamiento para agentes de IA (Claude Code u otros) que trabajen en G3MM4, un proyecto de **Godot 4.8 .NET (C#)** en la rama `main`. Las convenciones del motor (escala del mundo, sprites, capas de física, interpolación) están en [[CONTRIBUTING]], «Convenciones del motor».
 
-> **La versión de Unity no es la referencia de cómo debe funcionar el juego** (Angi, 16-dic-2026). Estaba muy incompleta y mal hecha; el port ya está terminado y ahora se arregla el juego. «En Unity era así» nunca justifica dejar algo igual ni llamarlo comportamiento esperado: se decide por el diseño (GDD, lore) y por lo que se juega bien. Unity (en el historial de git) se consulta solo para ver qué se pretendía.
+> **El diseño es la referencia.** Se decide por el diseño ([[GDD]], el lore) y por lo que se juega bien: lo que lo contradiga o se juegue mal se arregla, no se conserva.
 
 ---
 
@@ -50,7 +50,7 @@ Hay diseñadoras y artistas que **no programan y no usan IA** — solo abren el 
 
 ### 2.4 Comunicación desacoplada
 
-- Entre sistemas, **eventos de C#** (`event Action<T>`), con los mismos nombres que en Unity. `[Signal]` solo donde una diseñadora lo conectaría en el editor. Quién lanza y quién escucha cada uno está en [[eventos]], generado por `godot/Tools/event_map.py`.
+- Entre sistemas, **eventos de C#** (`event Action<T>`), `[Signal]` solo donde una diseñadora lo conectaría en el editor. Quién lanza y quién escucha cada uno está en [[eventos]], generado por `godot/Tools/event_map.py`.
 - Singletons mínimos: `LobbyController` es el único autoload; no hay `GameManager`.
 - **Las dependencias se exportan y se cablean** (2026-12-16). Un nodo que usa el caso tiene `[Export] public CaseController CaseController` apuntado en la escena; nunca lee un estático global. La única búsqueda es una función por singleton: `CaseController.Resolve(this, CaseController)`, `LobbyController.Resolve(this)` e `InferenceEngineBase.Find(this, InferenceEngine)`. `Active` es privado; los drivers de `Diagnostics/` usan `RunningForDiagnostics`, y como `internal` no protege nada dentro del ensamblado, la regla es que `grep -rn RunningForDiagnostics godot/Game` solo salga en `Diagnostics/`.
   - El fallback de `CaseController.Resolve` solo es de diseño en la Habitación 404 y en `Case01Test` recargado desde ella (su controlador es una copia descartada), que comparten el controlador persistido del Caso 01. En la escena del propio caso, un nodo sin cablear emite `GD.PushWarning` una vez: cabléalo en el `.tscn`, no silencies el aviso.
@@ -125,7 +125,6 @@ summary: Una línea que resume de qué trata el documento
 - `maintained` se actualiza **en el mismo turno** que el código que describe.
 - Enlazar con `[[nombre-del-doc]]`.
 - Bugs no triviales: callout `> [!bug]` con causa raíz, arreglo y qué se verificó y qué no.
-- Las listas «Diferencias con Unity» de las fichas son historia del port: se conservan bajo el título «Historia del port» y no hace falta añadirles entradas nuevas.
 
 ### 4.4 Documentar al tocar el código, no después
 
@@ -154,7 +153,7 @@ No duplicar en memoria lo que ya está en el código o en la bóveda.
 
 ### 6.1 Compilar y probar sin abrir el editor
 
-Desde la raíz del repo (Godot 4.8 .NET en `~/.local/bin/godot`, .NET 10 vía mise):
+Desde la raíz del repo (Godot 4.8 .NET como `godot` en el `PATH`, .NET 10 SDK):
 
 ```bash
 dotnet test godot/Tests                                   # tests de Core, sin motor
@@ -169,14 +168,14 @@ godot --headless --path godot res://Tools/ValidateData.tscn             # todos 
 
 ### 6.2 Ciclo de vida de los nodos
 
-- Conectar señales y eventos de C# en `_EnterTree` y desconectarlos en `_ExitTree` (la simetría OnEnable/OnDisable de Unity). La preparación de una sola vez va en `_Ready`. Conectar en `_Ready` pierde los handlers tras un reparent.
+- Conectar señales y eventos de C# en `_EnterTree` y desconectarlos en `_ExitTree` La preparación de una sola vez va en `_Ready`. Conectar en `_Ready` pierde los handlers tras un reparent.
 - Tras cada `await`, y en cada callback de streaming, comprobar `IsInstanceValid(this)`: el nodo puede haberse liberado mientras corría la petición.
 - Cambiar el color de un gráfico que tiene `ButtonColorTint` siempre con `ButtonColorTint.SetImageColor(graphic, c)`; escribir `SelfModulate` directamente se pierde en el siguiente hover.
 
 ### 6.3 Limitaciones de las pruebas automatizadas
 
 - Los eventos de input inyectados no son hardware real. Declarar lo que no se pudo probar de extremo a extremo.
-- Headless no dibuja: las capturas necesitan la pantalla del escritorio. Y en un gestor de ventanas en mosaico (Hyprland) la ventana toma el tamaño que le den (ver `CLAUDE.md`).
+- Headless no dibuja: las capturas necesitan la pantalla del escritorio. Y en un gestor de ventanas en mosaico la ventana toma el tamaño que le den (ver `CLAUDE.md`).
 - Android: el camino on-device compila pero no se ha probado en un dispositivo; no darlo por verificado.
 
 ---
@@ -193,8 +192,8 @@ godot --headless --path godot res://Tools/ValidateData.tscn             # todos 
 
 ## 8. Buenas prácticas específicas de Godot
 
-- **Capas de física:** la capa N de Unity es la N + 1 de Godot (mismo bit). `Ground` es la capa 9, máscara 256. Comprobar los nombres en `project.godot` (`[layer_names]`).
-- **Escala:** 1 unidad de Unity = 100 px, Y hacia abajo. Los cuerpos físicos no se escalan: la escala va en un hijo `Rig`.
+- **Capas de física:** `Ground` es la capa 9, máscara 256. Comprobar los nombres en `project.godot` (`[layer_names]`).
+- **Escala:** distancias en px, Y hacia abajo; una unidad de mundo son 100 px. Los cuerpos físicos no se escalan: la escala va en un hijo `Rig`.
 - **Interpolación física activada en todo el proyecto:** lo que se mueve en `_Process` (cámara, parallax, UI) pone `PhysicsInterpolationMode = Off`; lo que se teletransporta llama `ResetPhysicsInterpolation()`.
 - **Input:** solo acciones del `InputMap` (`pointer_press`, `ui_cancel`, `translation_new_puzzle`, `debug_toggle_case_panel`) leídas en `_UnhandledInput`/`_GuiInput`. Nada de sondear teclas crudas.
 - **Clics y UI:** `_UnhandledInput` solo lo bloquean los `Control` con `mouse_filter = Stop`; un panel que debe tapar clics al mundo lo necesita.
