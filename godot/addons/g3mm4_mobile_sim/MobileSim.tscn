@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/g3mm4_mobile_sim/MobileSim.cs" id="1_sim"]
+
+[node name="MobileSim" type="Node"]
+process_mode = 3
+script = ExtResource("1_sim")

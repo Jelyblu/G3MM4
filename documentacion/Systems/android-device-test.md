@@ -22,6 +22,8 @@ Todo en el proyecto Godot (`godot/`, rama `main`):
 - Escena `res://Scenes/Test/AndroidInferenceTest.tscn`.
 - Addon `addons/g3mm4_android_llm` (ya activado en `project.godot`): el export plugin que mete los AAR en el APK y el menú **Proyecto > Herramientas > G3MM4: Check Android Setup**, que revisa modelo, AAR compilado, preset de exportación (Gradle build, arm64, SDK mínimo) y que exista la escena. Solo lee, no cambia nada.
 
+Antes de exportar, el teclado en pantalla y lo que tapa se pueden ver en el PC con el simulador móvil ([[mobile-sim]]).
+
 ## Pasos
 
 1. **Modelo.** El juego lo descarga solo al primer arranque ([[model-download]]): no hace falta hacer nada. Solo si quieres ahorrarte la descarga en el teléfono (o para esta prueba, ver paso 6), bájalo al PC: `gemma-4-E2B-it.litertlm` (2,5 GB) de Hugging Face, repo `litert-community/gemma-4-E2B-it-litert-lm`. Es Apache-2.0 y no pide aceptar licencia. **No lo pongas dentro de `godot/`**: todo lo que esté ahí entra al APK. `.gitignore` ya ignora `*.task` y `*.litertlm`.
@@ -167,3 +169,4 @@ Todo lo que pasa con el modelo en el teléfono deja líneas con la etiqueta `[G3
 ## Referencias
 
 - [[inference]] · [[model-download]] · [[TDD]] Hito 5
+- [[mobile-sim]]: el teclado en pantalla y el ratón como dedo, simulados en el PC antes de exportar

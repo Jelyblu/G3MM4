@@ -4,6 +4,7 @@ SYSTEM_DOCS = {
     "Cases": "cases", "Detective": "detective-communicator", "Inference": "inference",
     "Interrogation": "interrogation", "Lobby": "lobby", "Player": "player", "Prompts": "prompts",
     "Reconstruction": "reconstruction", "Shards": "shards", "Translation": "translation",
+    "g3mm4_mobile_sim": "mobile-sim", "g3mm4_android_llm": "android-device-test",
 }
 
 # Warnings a person already reviewed: (subscriber class, receiver, member) -> why it is fine.
@@ -22,6 +23,9 @@ KNOWN = {
     ("LobbyUI", "button", "SelectionRequested"): "cada botón va a `_spawned`, y el `-=` recorre esa lista",
     ("Room404EntranceButton", "InterrogationUI", "InterrogationClosed"): "`_subscribedUi` guarda la UI suscrita",
     ("Room404EntranceButton", "InterrogationUI", "InterrogationSucceeded"): "`_subscribedUi` guarda la UI suscrita",
+    ("AndroidSetupChecker", "dialog", "Confirmed"): "el diálogo se libera a sí mismo con ese manejador",
+    ("AndroidSetupChecker", "dialog", "Canceled"): "el diálogo se libera a sí mismo con ese manejador",
+    ("MobileKeyboard", "button", "Tapped"): "cada tecla va a `_keys`, y el `-=` recorre esa lista",
 }
 
 HEADER = """---
@@ -50,7 +54,7 @@ revisar, no una garantía:
 - Solo ve lanzamientos con `Nombre?.Invoke(` / `Nombre.Invoke(` y `EmitSignal(SignalName.Nombre`.
   Los ganchos estáticos que no son `event` (`InferenceLog.Warning`/`Error`, asignados en
   `InferenceEngineBase`) no salen.
-- Escanea `godot/Game` y `godot/Core`; quedan fuera `addons/` y los conductores de prueba de
+- Escanea `godot/Game`, `godot/Core` y `godot/addons`; quedan fuera los conductores de prueba de
   `Diagnostics/` y `Scenes/Test/` (`--include-diagnostics --out <archivo>` los incluye).
 
 Estado de cada suscripción:

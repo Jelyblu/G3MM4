@@ -1,5 +1,5 @@
 """Regex scanner behind event_map.py: finds C# events, [Signal] delegates, their raises
-and the +=/-=/Connect subscriptions in godot/Game and godot/Core.
+and the +=/-=/Connect subscriptions in godot/Game, godot/Core and godot/addons.
 
 It is a heuristic, not a C# parser. Receivers are typed from declarations anywhere in
 the same class, so a name reused for different types in two methods can resolve to the
@@ -17,8 +17,8 @@ from event_cs import call_args, class_spans, element_type, join_continuations, s
 # than dropped, so a new `BodyEntered +=` shows up as a warning until it is listed here.
 GODOT_SIGNALS = {
     "AnimationFinished", "AnimationLooped", "AreaEntered", "AreaExited", "BodyEntered",
-    "BodyExited", "Canceled", "Changed", "Confirmed", "Draw", "Finished", "FocusEntered",
-    "FocusExited", "GuiInput", "InputEvent", "ItemActivated", "ItemRectChanged", "ItemSelected",
+    "BodyExited", "Canceled", "Changed", "Confirmed", "Draw", "EditingToggled", "Finished", "FocusEntered",
+    "FocusExited", "GuiFocusChanged", "GuiInput", "IdPressed", "InputEvent", "ItemActivated", "ItemRectChanged", "ItemSelected",
     "MinimumSizeChanged", "MouseEntered", "MouseExited", "Pressed", "Ready", "Resized", "SizeChanged", "SortChildren",
     "TextChanged", "TextSubmitted", "Timeout", "Toggled", "TreeEntered", "TreeExited",
     "TreeExiting", "ValueChanged", "VisibilityChanged",

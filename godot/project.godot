@@ -20,6 +20,7 @@ config/features=PackedStringArray("4.8", "C#", "Mobile")
 
 OnDeviceModel="*res://Scenes/System/OnDeviceModel.tscn"
 LobbyController="*res://Scenes/System/LobbyController.tscn"
+MobileSim="*res://addons/g3mm4_mobile_sim/MobileSim.tscn"
 
 [debug]
 
@@ -40,7 +41,7 @@ project/assembly_name="G3MM4"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/g3mm4_android_llm/plugin.cfg")
+enabled=PackedStringArray("res://addons/g3mm4_android_llm/plugin.cfg", "res://addons/g3mm4_mobile_sim/plugin.cfg")
 
 [gui]
 

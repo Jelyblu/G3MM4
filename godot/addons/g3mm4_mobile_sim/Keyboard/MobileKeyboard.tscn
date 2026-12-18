@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs" id="1_kb"]
+[ext_resource type="Resource" path="res://addons/g3mm4_mobile_sim/Keyboard/SpanishLayout.tres" id="2_layout"]
+[ext_resource type="PackedScene" path="res://addons/g3mm4_mobile_sim/Keyboard/MobileKeyRow.tscn" id="3_row"]
+[ext_resource type="PackedScene" path="res://addons/g3mm4_mobile_sim/Keyboard/MobileKey.tscn" id="4_key"]
+[ext_resource type="Theme" path="res://UI/G3MM4Theme.tres" id="5_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.015, 0.025, 0.05, 0.97)
+border_width_top = 2
+border_color = Color(0.45, 0.9, 1, 0.55)
+
+[node name="MobileKeyboard" type="CanvasLayer" node_paths=PackedStringArray("Panel", "LetterRows", "SymbolRows")]
+layer = 2048
+script = ExtResource("1_kb")
+Layout = ExtResource("2_layout")
+RowScene = ExtResource("3_row")
+KeyScene = ExtResource("4_key")
+Panel = NodePath("Root/Panel")
+LetterRows = NodePath("Root/Panel/Margin/LetterRows")
+SymbolRows = NodePath("Root/Panel/Margin/SymbolRows")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("5_theme")
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 0.55
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="LetterRows" type="VBoxContainer" parent="Root/Panel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="SymbolRows" type="VBoxContainer" parent="Root/Panel/Margin"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10

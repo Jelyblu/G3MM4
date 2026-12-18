@@ -24,7 +24,7 @@ revisar, no una garantía:
 - Solo ve lanzamientos con `Nombre?.Invoke(` / `Nombre.Invoke(` y `EmitSignal(SignalName.Nombre`.
   Los ganchos estáticos que no son `event` (`InferenceLog.Warning`/`Error`, asignados en
   `InferenceEngineBase`) no salen.
-- Escanea `godot/Game` y `godot/Core`; quedan fuera `addons/` y los conductores de prueba de
+- Escanea `godot/Game`, `godot/Core` y `godot/addons`; quedan fuera los conductores de prueba de
   `Diagnostics/` y `Scenes/Test/` (`--include-diagnostics --out <archivo>` los incluye).
 
 Estado de cada suscripción:
@@ -49,8 +49,11 @@ Las reglas de ciclo de vida (conectar en `_EnterTree`, desconectar en `_ExitTree
 - **ok ≈**: InterrogationAssistController → `PhraseButtons[i].Pressed` en `godot/Game/Interrogation/UI/InterrogationAssistController.cs:81` — revisado: el manejador se guarda en `_phraseHandlers[i]` y ese es el que se quita
 - **ok ≈**: InterrogationHackButton → `Decoder.PuzzleChecked` en `godot/Game/Interrogation/UI/InterrogationHackButton.cs:55` — revisado: `_subscribedDecoder` guarda el `Decoder` suscrito
 - **ok ≈**: LobbyUI → `button.SelectionRequested` en `godot/Game/Lobby/UI/LobbyUI.cs:110` — revisado: cada botón va a `_spawned`, y el `-=` recorre esa lista
+- **ok ≈**: MobileKeyboard → `button.Tapped` en `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:87` — revisado: cada tecla va a `_keys`, y el `-=` recorre esa lista
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationClosed` en `godot/Game/Cases/UI/Room404EntranceButton.cs:84` — revisado: `_subscribedUi` guarda la UI suscrita
 - **ok ≈**: Room404EntranceButton → `InterrogationUI.InterrogationSucceeded` en `godot/Game/Cases/UI/Room404EntranceButton.cs:83` — revisado: `_subscribedUi` guarda la UI suscrita
+- **sin -=**: AndroidSetupChecker → `dialog.Canceled` en `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:26` — revisado: el diálogo se libera a sí mismo con ese manejador
+- **sin -=**: AndroidSetupChecker → `dialog.Confirmed` en `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:25` — revisado: el diálogo se libera a sí mismo con ese manejador
 - **sin -=**: InterrogationChatView → `_scroll.GetVScrollBar().Changed` en `godot/Game/Interrogation/UI/InterrogationChatView.cs:31` — revisado: la barra es hija de la UI que crea y conserva esta vista; mueren juntas
 
 ## Eventos del proyecto
@@ -284,6 +287,44 @@ Se lanza en: `godot/Game/Lobby/LobbyLoadoutController.cs:128`
 |---|---|---|---|---|
 | LobbyLoadoutPanel | `Render` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:38` | `godot/Game/Lobby/UI/LobbyLoadoutPanel.cs:47` | ok |
 
+### `MobileKeyButton.Tapped`
+
+Declarado en `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:16` · sistema [[mobile-sim]]
+
+Se lanza en: `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:41`
+
+| Suscriptor | Manejador | `+=` | `-=` | Estado |
+|---|---|---|---|---|
+| MobileKeyboard | `OnKeyTapped` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:87` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:51` | ok ≈ |
+
+### `MobileKeyboard.HideRequested`
+
+Declarado en `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:26` · sistema [[mobile-sim]]
+
+Se lanza en: `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:97`
+
+| Suscriptor | Manejador | `+=` | `-=` | Estado |
+|---|---|---|---|---|
+| MobileSim | `OnHideRequested` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:62` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:74` | ok |
+
+### `MobileKeyboard.ShownChanged`
+
+Declarado en `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:27` · sistema [[mobile-sim]]
+
+Se lanza en: `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyboard.cs:61`
+
+| Suscriptor | Manejador | `+=` | `-=` | Estado |
+|---|---|---|---|---|
+| MobileSim | `OnKeyboardShownChanged` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:63` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:75` | ok |
+
+### `MobileSim.KeyboardHeightChanged`
+
+Declarado en `godot/addons/g3mm4_mobile_sim/MobileSim.cs:26` · sistema [[mobile-sim]]
+
+Se lanza en: `godot/addons/g3mm4_mobile_sim/MobileSim.cs:93`
+
+Sin suscriptores desde código.
+
 ### `ReconstructionGameUI.ReconstructionFailed`
 
 Declarado en `godot/Game/Reconstruction/UI/ReconstructionGameUI.cs:19` · sistema [[reconstruction]]
@@ -467,6 +508,15 @@ Señales de clases de Godot (`Pressed`, `Resized`…) y señales por nombre de p
 | `MouseEntered` | ColorRect | WordTile | `OnPointerEnter` | `godot/Game/Translation/UI/WordTile.cs:58` | `godot/Game/Translation/UI/WordTile.cs:65` | ok |
 | `MouseExited` | ColorRect | WordTile | `OnPointerExit` | `godot/Game/Translation/UI/WordTile.cs:59` | `godot/Game/Translation/UI/WordTile.cs:66` | ok |
 | `Resized` | ColorRect | WordTile | `FitFont` | `godot/Game/Translation/UI/WordTile.cs:60` | `godot/Game/Translation/UI/WordTile.cs:67` | ok |
+| `Confirmed` | AcceptDialog | AndroidSetupChecker | `dialog.QueueFree` | `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:25` | — | sin -= |
+| `Canceled` | AcceptDialog | AndroidSetupChecker | `dialog.QueueFree` | `godot/addons/g3mm4_android_llm/AndroidSetupChecker.cs:26` | — | sin -= |
+| `Pressed` | Button | MobileKeyButton | `OnPressed` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:20` | `godot/addons/g3mm4_mobile_sim/Keyboard/MobileKeyButton.cs:22` | ok |
+| `FocusExited` | Control | MobileSim | `OnTargetFocusExited` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:21` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:33` | ok |
+| `TreeExiting` | Control | MobileSim | `OnTargetFocusExited` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:22` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:34` | ok |
+| `GuiInput` | Control | MobileSim | `OnTargetGuiInput` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:23` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:35` | ok |
+| `EditingToggled` | LineEdit | MobileSim | `OnTargetEditingToggled` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:24` | `godot/addons/g3mm4_mobile_sim/MobileSim.Target.cs:36` | ok |
+| `GuiFocusChanged` | Viewport | MobileSim | `OnGuiFocusChanged` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:64` | `godot/addons/g3mm4_mobile_sim/MobileSim.cs:73` | ok |
+| `IdPressed` | PopupMenu | MobileSimEditorPlugin | `OnMenuIdPressed` | `godot/addons/g3mm4_mobile_sim/MobileSimEditorPlugin.cs:31` | `godot/addons/g3mm4_mobile_sim/MobileSimEditorPlugin.cs:40` | ok |
 
 ## Conexiones hechas en el editor
 
