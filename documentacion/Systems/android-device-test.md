@@ -114,6 +114,7 @@ El APK pesa unos 166 MB (70 MB son `libgodot_android.so` y 22 MB `liblitertlm_jn
 
 **Sin verificar:**
 
+- La voz en inglés del botón «Escuchar» ([[speech]]): usa el `TextToSpeech` del teléfono y necesita un motor con voz inglesa (normalmente el de Google). Nunca se ha oído en un dispositivo.
 - En otros teléfonos que el S24 Ultra, ni en un emulador. La exportación de C#/.NET a Android es experimental en Godot.
 - Cómo queda la UI bajo la muesca con `edge_to_edge` (ningún canvas respeta el área segura).
 - La carga del modelo con LiteRT-LM 0.21.0 (en GPU y en CPU), el menú de compartir y el archivo `user://logs/godot.log` en el teléfono, la orientación en vertical (la UI está pensada para 1920x1080 apaisado) y la exportación release (necesita un keystore propio).
@@ -169,4 +170,5 @@ Todo lo que pasa con el modelo en el teléfono deja líneas con la etiqueta `[G3
 ## Referencias
 
 - [[inference]] · [[model-download]] · [[TDD]] Hito 5
+- [[speech]]: la voz del sistema que lee el texto en inglés
 - [[mobile-sim]]: el teclado en pantalla y el ratón como dedo, simulados en el PC antes de exportar
