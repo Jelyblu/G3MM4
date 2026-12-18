@@ -5,8 +5,8 @@ description: Escribir, revisar o enlazar la novela de G3MM4 y su wiki de Obsidia
 
 # Novela de G3MM4
 
-Todo el método está en `documentacion/G3mm4 world/Novela/LEEME_Agentes.md`. Léelo entero antes
-de tocar nada; manda sobre esta skill si discrepan.
+Si existe `documentacion/G3mm4 world/Novela/LEEME_Agentes.md` (las reglas propias de la autora; es
+local y no se sube a git), léelo entero antes de tocar nada: manda sobre esta skill si discrepan.
 
 Lo mínimo que no se puede olvidar:
 
@@ -17,7 +17,7 @@ Lo mínimo que no se puede olvidar:
    resto (revisiones, buscar menciones, crear fichas) se reparte en subagentes, uno por capítulo
    o pareja de capítulos, siempre que se pueda.
 3. **Todo lo nombrado tiene ficha o sección de menores, y lleva enlace cada vez que aparece**
-   en un capítulo. Reglas, ambigüedades resueltas y anti-bucles: §9 del LEEME.
+   en un capítulo. Si tienes el LEEME local, sus reglas, ambigüedades resueltas y anti-bucles están en su §9.
 4. Un capítulo por turno. Tras cada capítulo, desde la raíz del vault:
    ```
    python3 Novela/enlazar.py --caps --dry   # revisa la lista

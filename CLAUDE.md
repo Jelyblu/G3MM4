@@ -10,7 +10,7 @@ Judge behavior by the design (`documentacion/GDD.md`, the lore) and by what play
 
 The maintained documentation lives in `documentacion/` (Spanish). Start from `documentacion/README.md`, and read `documentacion/Systems/<system>.md` before touching a system. `documentacion/CONTRIBUTING.md` has step-by-step recipes (new NPC / shard / case / prompt / runtime script / test) and the engine conventions (world scale, sprites, physics layers, canvas scaling). `documentacion/AGENTS-godot-base.md` holds the team's agent rules, summarized below. The docs can lag the code, so check claims against the source.
 
-The world lore is an Obsidian vault at `documentacion/G3mm4 world/`. A companion novel (Spanish, in progress) lives in its `Novela/` folder. Before writing or continuing the novel, read `Novela/LEEME_Agentes.md`; it holds the workflow and conventions.
+The world lore is an Obsidian vault at `documentacion/G3mm4 world/`. A companion novel (Spanish, in progress) lives in its `Novela/` folder. The novel skill (`.claude/skills/novela-g3mm4`) holds the workflow; the author may keep personal rules in a local, untracked `Novela/LEEME_Agentes.md`, which wins when present.
 
 ## Build and test
 

@@ -22,3 +22,6 @@ Tools/WanAnimate/.venv/
 
 # Obsidian per-user layout
 documentacion/G3mm4 world/.obsidian/workspace*.json
+
+# Personal novel-writing rules of the author; kept local, never published.
+documentacion/G3mm4 world/Novela/LEEME_Agentes.md
