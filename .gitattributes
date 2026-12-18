@@ -1,0 +1,32 @@
+# Text files are stored with LF everywhere, so a commit from Windows doesn't rewrite every line.
+* text=auto eol=lf
+
+# Godot's text resources: keep them diffable, never let git treat them as binary.
+*.tscn text eol=lf
+*.tres text eol=lf
+*.godot text eol=lf
+*.import text eol=lf
+*.uid text eol=lf
+*.gdshader text eol=lf
+
+# Binary assets: no line-ending conversion and no textual diff or merge.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.ttf binary
+*.otf binary
+*.aar binary
+*.jar binary
+*.apk binary
+*.litertlm binary
+*.gif binary
+*.mp4 binary
+*.webm binary
+*.so binary
+*.task binary
+*.res binary
+*.scn binary

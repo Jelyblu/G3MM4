@@ -172,6 +172,59 @@ Hoy solo Marius está cableado (`CaseInterestTextBuilder` en Core, disparado por
 
 ---
 
+## Flujo de git: una rama por cambio
+
+`main` siempre compila y pasa las pruebas: es lo que se exporta al teléfono. Nadie (persona o agente) trabaja directamente sobre ella.
+
+**1. Una rama por cambio, desde `main` al día.**
+
+```
+git fetch origin
+git switch -c feat/decodificador-relleno --no-track origin/main
+```
+
+(Así funciona también dentro de un worktree, donde `main` está ocupada por el checkout principal.) Una rama ya fusionada no se reutiliza: tras el squash su historia ya no coincide con `main`. El siguiente cambio empieza en una rama nueva.
+
+Prefijos: `feat/` (algo nuevo para el jugador), `fix/` (un fallo), `docs/`, `refactor/` (mismo comportamiento), `chore/` (herramientas, build), `test/`. El nombre dice el cambio en pocas palabras, en minúsculas con guiones. Un cambio = una rama: si a mitad de camino aparece otro arreglo que no tiene que ver, va en su propia rama, aunque sea de una línea. Eso es lo que permite llevarse luego uno sin el otro.
+
+**2. Commits pequeños y que se sostienen solos.** Cada commit compila, pasa `dotnet test godot/Tests` y hace una sola cosa, con su test y su documentación en el mismo commit. Así un `git cherry-pick` de ese commit funciona en otra rama sin arrastrar nada. Mensajes en inglés con el estilo convencional (`feat(translation): …`, `fix(android): …`): la primera línea dice qué cambia para quien juega o mantiene; el cuerpo, por qué.
+
+- Nada de commits «wip» o «arreglos» en `main`: se ordenan antes de abrir el PR (`git rebase -i` o se aplasta al fusionar).
+- Lo generado se regenera, no se edita a mano ni se resuelve un conflicto en él: `documentacion/Systems/eventos.md` con `python3 godot/Tools/event_map.py`. Si un cherry-pick choca ahí, acepta cualquier lado y vuelve a generarlo.
+- Los `.import` y `.uid` que escribe Godot van en el mismo commit que el archivo al que acompañan.
+
+**3. Al terminar: ponerse al día y abrir un PR.**
+
+```
+git fetch origin && git rebase origin/main      # la rama queda encima de main, sin commits de merge
+git push -u origin feat/decodificador-relleno
+gh pr create --fill --base main
+```
+
+Si después de abrir el PR hay arreglos de la revisión y vuelves a hacer rebase, el `git push` normal falla porque reescribiste la rama: usa `git push --force-with-lease`. Es la única historia que se reescribe, y solo en **tu** rama de PR; en una rama que comparte otra persona, en vez de rebase haz `git merge origin/main`.
+
+El PR dice qué se verificó (tests, pruebas de flujo, capturas) y qué no (teléfono, tacto), como en «Antes de cerrar cualquier PR / turno». Antes de fusionar lo revisa alguien que no lo escribió: otra persona o un agente revisor independiente.
+
+**4. Fusionar aplastando (squash).** Cada PR entra en `main` como **un solo commit** con el título del PR. Así cada funcionalidad es un commit: para llevarla a otra rama (una versión publicada, una rama de pruebas) basta `git cherry-pick <ese commit>`, y para deshacerla, `git revert <ese commit>`. La rama se borra al fusionar.
+
+```
+gh pr merge <número> --squash
+git branch -D feat/decodificador-relleno       # y git worktree remove <ruta> si trabajabas en uno
+```
+
+GitHub borra la rama remota al fusionar y solo permite fusionar aplastando. (`--delete-branch` no hace falta, y desde un worktree falla al intentar volver a `main`.)
+
+**5. Versiones.** Cada APK que sale del equipo lleva una etiqueta sobre el commit del que salió (`git tag -a v0.3.0 -m "…"` y `git push origin v0.3.0`), así un informe de fallo de un teléfono se reproduce con el código exacto. La etiqueta coincide con `version/name` del preset de Android en `godot/export_presets.cfg` (y `version/code` sube en cada APK que se instala encima de otro). Un arreglo urgente para una versión ya publicada se hace en `main` y se lleva con `git cherry-pick -x <commit>` (el `-x` anota de dónde vino) a una rama `release/v0.3` creada desde la etiqueta.
+
+**Para agentes.** Cada agente trabaja en su propio worktree y su propia rama con los prefijos de arriba (nunca en el checkout principal de otro, nunca en `main`), con el mismo criterio de un cambio por rama. No hace `push --force` a `main` ni reescribe historia publicada salvo su propia rama de PR (`--force-with-lease`, ver arriba), no fusiona su propio PR sin revisión y no hace commits de archivos que no ha leído. Si dos agentes tocan el mismo `.tscn` a la vez, uno espera: las escenas se fusionan mal (ver abajo).
+
+**Particularidades de un juego.**
+
+- **Escenas y recursos (`.tscn`, `.tres`).** Son texto, pero un conflicto en ellos se resuelve mal a mano (ids `ExtResource`, `uid`, `load_steps`). Evita que dos ramas editen la misma escena a la vez; si pasa, quédate con una versión y rehaz el otro cambio en el editor. Un guardado del editor reescribe el archivo entero: haz commit solo de las escenas que tu cambio necesitaba tocar.
+- **Binarios (arte, audio, fuentes).** Están marcados como binarios en `.gitattributes`: git no intenta fusionarlos. Un binario cambiado en dos ramas es un conflicto que solo se resuelve eligiendo uno. Una hoja de sprites nueva va en su propio commit (o PR), separada del código que la usa, para que se pueda revisar y revertir sola.
+- **Lo que no va en git:** la carpeta `.godot/`, las exportaciones (APK, AAR compilados), los modelos (`*.litertlm`, se descargan), los worktrees de agentes (`.claude/worktrees/`), los secretos (`.env*`, keystores de firma `*.keystore`/`*.jks`) y los archivos personales. Ya lo cubre `.gitignore`; si añades un tipo nuevo de artefacto, añádelo ahí.
+- **Archivos grandes.** Hoy el repositorio pesa ~95 MB y no usa Git LFS. Si se empiezan a versionar binarios grandes que cambian a menudo (vídeo, audio largo, hojas de animación de muchos MB), conviene pasar esos tipos a LFS antes de que el historial crezca: después cuesta reescribirlo.
+
 ## Antes de cerrar cualquier PR / turno
 
 Checklist obligatorio (AGENTS §9):
