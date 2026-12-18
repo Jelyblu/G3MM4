@@ -176,9 +176,9 @@ Se lanza en: `godot/Game/Lobby/UI/CaseSelectionButton.cs:73`
 
 ### `DisplayServerSpeech.UtteranceEnded`
 
-Declarado en `godot/Game/Speech/DisplayServerSpeech.cs:14` · sistema —
+Declarado en `godot/Game/Speech/DisplayServerSpeech.cs:15` · sistema —
 
-Se lanza en: `godot/Game/Speech/DisplayServerSpeech.cs:66`
+Se lanza en: `godot/Game/Speech/DisplayServerSpeech.cs:76`
 
 Sin suscriptores desde código.
 

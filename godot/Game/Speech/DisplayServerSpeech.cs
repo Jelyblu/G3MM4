@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using G3MM4.Speech;
 using Godot;
 
@@ -23,7 +24,16 @@ namespace G3MM4.Game.Speech
             DisplayServer.TtsSetUtteranceCallback(DisplayServer.TtsUtteranceEvent.Canceled, _onEnded);
         }
 
-        public static bool IsSupported => DisplayServer.HasFeature(DisplayServer.Feature.TextToSpeech);
+        public static bool IsSupported =>
+            DisplayServer.HasFeature(DisplayServer.Feature.TextToSpeech) && (OS.GetName() != "Linux" || LinuxDispatcherFound.Value);
+
+        // Without the speech-dispatcher daemon (a running socket, or the program to autospawn) Godot
+        // keeps no synth and every TTS call logs `Parameter "synth" is null`. Arch ships the client
+        // library apart from the daemon, so the library alone proves nothing.
+        private static readonly Lazy<bool> LinuxDispatcherFound = new(() =>
+            File.Exists("/usr/bin/speech-dispatcher") || File.Exists("/usr/local/bin/speech-dispatcher")
+            || File.Exists(Path.Combine(System.Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") ?? "/nonexistent",
+                "speech-dispatcher", "speechd.sock")));
 
         public IReadOnlyList<SpeechVoice> GetVoices()
         {
