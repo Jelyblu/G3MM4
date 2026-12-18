@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://Game/Shared/UI/UIHoverScale.cs" id="19_HoverScale"]
 [ext_resource type="Script" path="res://Game/Translation/UI/DecoderLayoutFrame.cs" id="20_LayoutFrame"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/ThinkingIndicator.tscn" id="21_Thinking"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/SpeakButton.tscn" id="22_Speak"]
 
 [sub_resource type="FontVariation" id="FontVariation_display_sp1"]
 base_font = ExtResource("8_Cinzel-Bold")
@@ -81,13 +82,14 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="TranslationUI" type="CanvasLayer" node_paths=PackedStringArray("InferenceEngine", "TitleLabel", "SourceLabel", "SourceCaption", "LayoutFrame", "StatusLabel", "ResultLabel", "SolutionLabel", "HintLabel", "BankZone", "AnswerSlotsZone", "CheckBtn", "NewBtn", "CloseBtn", "RetryBtn", "ResultNewBtn", "ResultCloseBtn", "ResultPanel", "SignalWaiting", "WaitingDimmed", "TracerBar")]
+[node name="TranslationUI" type="CanvasLayer" node_paths=PackedStringArray("InferenceEngine", "TitleLabel", "SourceLabel", "SourceSpeakButton", "SourceCaption", "LayoutFrame", "StatusLabel", "ResultLabel", "SolutionLabel", "HintLabel", "BankZone", "AnswerSlotsZone", "CheckBtn", "NewBtn", "CloseBtn", "RetryBtn", "ResultNewBtn", "ResultCloseBtn", "ResultPanel", "SignalWaiting", "WaitingDimmed", "TracerBar")]
 layer = 250
 script = ExtResource("1_TranslationG")
 Topic = 4
 InferenceEngine = NodePath("GemmaEngine")
 TitleLabel = NodePath("MainPanel/Title")
 SourceLabel = NodePath("MainPanel/LayoutFrame/Layout/SourceArea/SourceText")
+SourceSpeakButton = NodePath("MainPanel/LayoutFrame/Layout/SourceArea/SpeakButton")
 SourceCaption = NodePath("MainPanel/LayoutFrame/Layout/InterceptLabel")
 LayoutFrame = NodePath("MainPanel/LayoutFrame")
 StatusLabel = NodePath("MainPanel/Status")
@@ -117,6 +119,7 @@ TimerDangerColor = Color(1, 0.3, 0.36, 1)
 script = ExtResource("5_Translatable")
 TranslationUi = NodePath("..")
 TranslateButtonScene = ExtResource("6_TranslateBut")
+SpeakButtonScene = ExtResource("22_Speak")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 3
@@ -296,6 +299,15 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 Caption = "El cuervo desarma la señal en fragmentos"
+
+[node name="SpeakButton" parent="MainPanel/LayoutFrame/Layout/SourceArea" node_paths=PackedStringArray("Source") instance=ExtResource("22_Speak")]
+visible = false
+offset_left = -128.0
+offset_top = 10.0
+offset_right = -14.0
+offset_bottom = 42.0
+Source = NodePath("../SourceText")
+ShowOnHover = false
 
 [node name="AssembleLabel" type="Label" parent="MainPanel/LayoutFrame/Layout"]
 layout_mode = 2

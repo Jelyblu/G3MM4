@@ -27,7 +27,7 @@ namespace G3MM4.Game.Translation.UI
             SetResultVisible(false);
             SetCheckEnabled(false);
             SetNewEnabled(true);
-            SetSource("SIN SEÑAL");
+            SetSource("SIN SEÑAL", false);
             SetCaption(TranslationDirection.EnglishToSpanish);
             SetStatus("Pulsa NUEVA SEÑAL para interceptar una transmisión", TranslationLabels.Cyan);
             SetHint("", Tip);
@@ -40,7 +40,7 @@ namespace G3MM4.Game.Translation.UI
             SetCheckEnabled(false);
             SetNewEnabled(false);
             // The waiting line in the signal box tells the wait; the header only names the state, so the two don't say it twice.
-            SetSource(string.Empty);
+            SetSource(string.Empty, false);
             SetStatus("Señal entrante", TranslationLabels.Cyan);
             SetHint("", Tip);
             if (_ui.TracerBar != null) _ui.TracerBar.Value = 1f;
@@ -54,7 +54,7 @@ namespace G3MM4.Game.Translation.UI
             SetResultVisible(false);
             SetCheckEnabled(false);
             SetNewEnabled(true);
-            SetSource("SIN SEÑAL");
+            SetSource("SIN SEÑAL", false);
             SetStatus(message, TranslationLabels.Yellow);
         }
 
@@ -63,7 +63,7 @@ namespace G3MM4.Game.Translation.UI
             SetWaiting(false);
             SetResultVisible(false);
             SetNewEnabled(true);
-            SetSource(puzzle.source_text ?? "???");
+            SetSource(puzzle.source_text ?? "???", direction == TranslationDirection.EnglishToSpanish);
             SetCaption(direction);
             SetStatus((direction == TranslationDirection.SpanishToEnglish
                 ? "Arma la frase en inglés antes de que te rastreen · "
@@ -144,9 +144,14 @@ namespace G3MM4.Game.Translation.UI
             _ui.SourceCaption.Text = direction == TranslationDirection.SpanishToEnglish ? "TU FRASE" : "SEÑAL INTERCEPTADA";
         }
 
-        private void SetSource(string text)
+        // A new signal silences the old one; only an English signal can be listened to (the voice is English, speech.md).
+        private void SetSource(string text, bool english)
         {
+            var speak = _ui.SourceSpeakButton;
+            bool hasSpeak = speak != null && GodotObject.IsInstanceValid(speak);
+            if (hasSpeak && _ui.SourceLabel?.Text != text) speak.StopIfSpeaking();
             if (_ui.SourceLabel != null) _ui.SourceLabel.Text = text;
+            if (hasSpeak) speak.Allowed = english;
         }
 
         private void SetResultVisible(bool visible)

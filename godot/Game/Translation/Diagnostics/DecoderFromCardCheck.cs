@@ -68,6 +68,7 @@ namespace G3MM4.Game.Translation.Diagnostics
             Check(Decoder.Visible && Decoder.Layer > Card.Layer, $"the decoder (layer {Decoder.Layer}) opens above the card (layer {Card.Layer})");
             Check(Decoder.GetNode<Control>("Background").MouseFilter == Control.MouseFilterEnum.Stop, "the decoder's backdrop blocks clicks to the card");
             await Shot("decoder_from_card.png");
+            Check(Decoder.SourceSpeakButton?.Allowed == true, "an English signal can be listened to (speech.md)");
             PrefillMatchesDifficulty();
 
             if (!await RetryAndResults()) return;
