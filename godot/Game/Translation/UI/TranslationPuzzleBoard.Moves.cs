@@ -36,6 +36,16 @@ namespace G3MM4.Game.Translation.UI
                 Reveal(_slots[check.RevealIndex], correct[check.RevealIndex]);
         }
 
+        /// <summary>
+        /// Before the player starts: puts the right word in each given slot and locks it, as the hint
+        /// does, so the easier the round the more of the answer is already in place.
+        /// </summary>
+        public void Prefill(IReadOnlyList<int> slots, IReadOnlyList<string> correct)
+        {
+            foreach (int i in slots)
+                if (i >= 0 && i < _slots.Count && i < correct.Count) Reveal(_slots[i], correct[i]);
+        }
+
         private void Reveal(WordSlot slot, string word)
         {
             var bank = _bankZone?.GetTiles() ?? new List<WordTile>();

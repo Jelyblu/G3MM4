@@ -114,6 +114,15 @@ namespace G3MM4.Game.Translation.UI
             _view.ShowLoadFailed("No se pudo interceptar la señal. Prueba con NUEVA SEÑAL.");
         }
 
+        private static readonly Random PrefillRng = new();
+
+        private void PrefillBoard(TranslationPuzzle puzzle)
+        {
+            var correct = puzzle.correct_words ?? Array.Empty<string>();
+            var prefill = new TranslationPrefill { Easy = PrefillEasy, Medium = PrefillMedium, Hard = PrefillHard };
+            _board.Prefill(prefill.PickSlots(correct.Length, Difficulty, PrefillRng), correct);
+        }
+
         private void ShowPuzzle(TranslationPuzzle puzzle)
         {
             _board.Clear();
@@ -123,6 +132,7 @@ namespace G3MM4.Game.Translation.UI
             TimeLimit = TimeBudget().SecondsFor(puzzle, Difficulty);
             _tracer.StartCountdown(TimeLimit);
             _board.Show(puzzle);
+            PrefillBoard(puzzle);
             _board.Interactive = true;
             LayoutFrame?.Refit();
             _view.SetCheckEnabled(true);

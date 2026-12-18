@@ -66,6 +66,12 @@ namespace G3MM4.Game.Translation.UI
         /// <summary>From this wrong attempt on, the hint also puts one right word in place.</summary>
         [Export(PropertyHint.Range, "1,10,1")] public int RevealFromWrongAttempt { get; set; } = 2;
 
+        [ExportGroup("Prefilled Words")]
+        /// <summary>Share of the answer slots already filled and locked when a round starts; one slot always stays empty.</summary>
+        [Export(PropertyHint.Range, "0,1,0.05")] public float PrefillEasy { get; set; } = 0.75f;
+        [Export(PropertyHint.Range, "0,1,0.05")] public float PrefillMedium { get; set; } = 0.5f;
+        [Export(PropertyHint.Range, "0,1,0.05")] public float PrefillHard { get; set; } = 0.25f;
+
         [ExportGroup("Tracer Mechanic")]
         [Export] public ProgressBar TracerBar { get; set; }
         [Export] public Color TimerSafeColor { get; set; } = new(0f, 1f, 1f);

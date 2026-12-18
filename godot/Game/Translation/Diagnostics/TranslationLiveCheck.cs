@@ -98,14 +98,18 @@ namespace G3MM4.Game.Translation.Diagnostics
             }
 
             int placed = RunToCompletion ? p.correct_words.Length : p.correct_words.Length - 1;
+            bool dragged = false;
             for (int i = 0; i < placed; i++)
             {
+                // Slots the difficulty prefilled already hold their word and are locked.
+                var slot = TranslationUi.AnswerSlots[i];
+                if (slot.Locked) continue;
                 string word = p.correct_words[i];
                 var tile = TranslationUi.BankZone.GetTiles().Find(t => string.Equals(t.Word, word, StringComparison.OrdinalIgnoreCase));
                 if (tile == null) { GD.PrintErr($"[TranslationLiveCheck] {label}: no tile for \"{word}\""); return 1; }
-                // The first word goes through a real mouse drag so _GetDragData/_DropData are exercised.
-                var slot = TranslationUi.AnswerSlots[i];
-                if (i > 0) { tile.AcceptDrop(slot); continue; }
+                // The first word placed goes through a real mouse drag so _GetDragData/_DropData are exercised.
+                if (dragged) { tile.AcceptDrop(slot); continue; }
+                dragged = true;
                 await MouseDrag(tile, slot);
                 if (!IsInstanceValid(this)) return 1;
                 if (tile.GetParent() != slot || !tile.Visible)
