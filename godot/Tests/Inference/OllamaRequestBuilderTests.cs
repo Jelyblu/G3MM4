@@ -5,11 +5,11 @@ using NUnit.Framework.Legacy;
 
 namespace G3MM4.Tests.Inference
 {
-    /// <summary>The request bodies must stay byte-identical to the Unity build's.</summary>
+    /// <summary>The request bodies are pinned byte for byte.</summary>
     public class OllamaRequestBuilderTests
     {
         [Test]
-        public void BuildGenerate_MatchesUnityBody()
+        public void BuildGenerate_MatchesPinnedBody()
         {
             string body = OllamaRequestBuilder.BuildGenerate("gemma4:e2b", "Hi \"there\"", stream: true, InferenceConfig.Default);
             Assert.AreEqual(

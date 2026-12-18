@@ -24,7 +24,6 @@ namespace G3MM4.Cases
         /// <summary>
         /// True when either the current-session flag was raised (via a
         /// success event) or the case state itself says the room is unlocked.
-        /// Unity took the CaseController; its <c>State</c> is all this reads.
         /// </summary>
         public bool IsUnlocked(CaseRuntimeState caseState, bool interrogationSucceededThisSession)
         {

@@ -6,8 +6,8 @@ namespace G3MM4.Game.Shared
     /// <summary>
     /// Eases the camera after a target along X, inside fixed limits. The limits are what parallax
     /// layers size themselves against, so the backdrop never runs out at the edges. Distances are
-    /// pixels (Unity units x100). <see cref="OrthographicSize"/> stands in for the Unity camera's
-    /// orthographic size: the view always shows 2 x size x 100 px of world vertically.
+    /// pixels. <see cref="OrthographicSize"/> fixes the zoom by world height: the view always
+    /// shows 2 x size x 100 px of world vertically.
     /// </summary>
     [GlobalClass]
     public partial class CameraFollow2D : Camera2D
@@ -19,7 +19,7 @@ namespace G3MM4.Game.Shared
         /// <summary>Leftmost and rightmost camera X. Keep them close: a long pan makes the backdrop drift too far.</summary>
         [Export] public float MinX { get; set; } = -250f;
         [Export] public float MaxX { get; set; } = 100f;
-        /// <summary>Half the visible height in Unity units; 0 leaves Zoom as set.</summary>
+        /// <summary>Half the visible height in world units of 100 px; 0 leaves Zoom as set.</summary>
         [Export] public float OrthographicSize { get; set; } = 5f;
 
         private float _velocity;
@@ -32,7 +32,7 @@ namespace G3MM4.Game.Shared
 
         public CameraFollow2D()
         {
-            // It eases every rendered frame itself, like Unity's LateUpdate. Set before entering the
+            // It eases every rendered frame itself. Set before entering the
             // tree: an interpolated Camera2D switches itself to physics-tick updates on enter.
             PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
         }
@@ -47,7 +47,7 @@ namespace G3MM4.Game.Shared
 
         public override void _Ready()
         {
-            // Unity's LateUpdate: after the target moved this frame.
+            // After the target moved this frame.
             ProcessPriority = 100;
             ApplyOrthographicSize();
             if (Target != null) SnapTo(Target.GlobalPosition.X);
@@ -81,8 +81,7 @@ namespace G3MM4.Game.Shared
         }
 
         /// <summary>
-        /// The X a physics-interpolated target is drawn at this frame. Unity's camera read the
-        /// interpolated Rigidbody2D transform in LateUpdate; Godot 2D has no interpolated getter, so
+        /// The X a physics-interpolated target is drawn at this frame. Godot 2D has no interpolated getter, so
         /// this keeps the last two tick positions and blends them by the interpolation fraction.
         /// </summary>
         private struct InterpolatedX

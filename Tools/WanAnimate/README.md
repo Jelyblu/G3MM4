@@ -23,15 +23,25 @@ mismo resultado con las mismas versiones (`versions.md`) y la misma gráfica.
 
 ## Instalación (una vez)
 
-1. ComfyUI en la carpeta que diga la variable `COMFYUI_DIR` (si no existe, `~/ComfyUI`), con un venv de Python 3.12 y torch cu128 (RTX 5070, 12 GB). Nodos en
+Requisitos: Linux, una gráfica NVIDIA con al menos 12 GB de VRAM y CUDA 12.8 (probado con una RTX 5070 de
+12 GB), 32 GB de RAM (8 GB libres al montar la hoja, el paso de `pack.py`), unos 40 GB de disco (31 GB de modelos más ComfyUI y torch),
+[`uv`](https://docs.astral.sh/uv/) y `git`. `uv run wananimate.py revisar` comprueba la máquina contra
+`versiones.toml`, y `uv run wananimate.py montar-entorno` instala ComfyUI, los nodos y los modelos fijados.
+
+A mano:
+
+1. ComfyUI en la carpeta que diga la variable `COMFYUI_DIR` (si no existe, `~/ComfyUI`), con un venv de Python 3.12 y torch cu128. Nodos en
    `custom_nodes/`: ComfyUI-WanVideoWrapper, ComfyUI-GGUF, comfyui_controlnet_aux, ComfyUI-VideoHelperSuite y
    ComfyUI-KJNodes. Las versiones usadas están en `versions.md`.
 2. `$COMFYUI_DIR/.venv/bin/pip install -r Tools/WanAnimate/requirements.txt`
-3. Modelos (~20 GB): `$COMFYUI_DIR/.venv/bin/python Tools/WanAnimate/download_models.py`
-4. Arrancarlo: `cd $COMFYUI_DIR && .venv/bin/python main.py --port 8188`
+3. Modelos (~31 GB): `$COMFYUI_DIR/.venv/bin/python Tools/WanAnimate/download_models.py`
 
 Todos los scripts se ejecutan con `$COMFYUI_DIR/.venv/bin/python`. Wan entra en 12 GB porque `animate.py`
 pasa sus 40 bloques a la RAM y codifica el texto en la CPU: unos 4 minutos por animación.
+
+### Arrancar ComfyUI
+
+`cd $COMFYUI_DIR && .venv/bin/python main.py --port 8188`, y déjalo abierto mientras generas.
 
 ## La receta, paso a paso
 
@@ -57,7 +67,7 @@ pasa sus 40 bloques a la RAM y codifica el texto en la CPU: unos 4 minutos por a
 2. **Quita de la referencia lo que no debe moverse con la mano.** La pistola de la pintura original
    aparecía en la mano al andar; se repintó la mano vacía. Una placa del muslo cambiaba de tono en cada paso;
    también se quitó.
-3. **Pide un juez independiente.** Un subagente con el modelo Fable, con las hojas de antes y después como «A» y «B» sin decirle cuál crees que está bien, que mida y escriba un informe con números (así se encontraron los saltos del caminar y se validó `plantfeet.py`).
+3. **Pide un juez independiente** (sección «Juez independiente», abajo).
 4. **Mira el esqueleto antes de generar** (las imágenes de la carpeta de poses). Si el esqueleto tiene un
    fallo, el vídeo también lo tendrá. Generar cuesta 4 minutos; mirar, segundos.
 5. **Para un ciclo de pasos, parte de `gaitcycle.py`.** Para otros movimientos (baile, golpe) el paso 4 no
@@ -71,6 +81,14 @@ pasa sus 40 bloques a la RAM y codifica el texto en la CPU: unos 4 minutos por a
    rehacer.
 8. **Al instalar la hoja,** recalcula el pivote (cabeza sobre la del reposo) y la velocidad del caminar (lo que
    retrocede el pie apoyado por sprite × sprites por segundo). Detalle en `cases.md` y en «Instalar en Godot».
+
+## Juez independiente
+
+Antes de reemplazar una hoja instalada, alguien que no haya visto tu razonamiento (otra persona, o un agente
+nuevo sin tu conversación) recibe las hojas de antes y después como «A» y «B», sin decirle cuál crees que está
+bien, mide y escribe un informe con números (`medir`, `preview.py`). Así se encontraron los saltos del caminar
+y se validó `plantfeet.py`. Abre después un PR con las tiras, el GIF y el informe para que se revise antes de
+fusionar.
 
 ## Instalar en Godot
 
@@ -112,4 +130,17 @@ Comprobado el 16-dic-2026: instalar las tres hojas actuales sobre una copia de `
   guardaron. Para rehacerlo hay que partir de la hoja pixel `Tools/PaintedAnimation/pixel/GemmaIdle0.png`.
 - Los fotogramas guía del caminar salieron de una pintura fotograma a fotograma que ya no existe; se guardan
   los fotogramas, que es lo que hace falta.
-- Ruta de ComfyUI: los scripts la leen de `COMFYUI_DIR` (`paths.py`); no escribas rutas de tu PC en ellos.
+
+## Variables y opciones
+
+| qué | dónde | por defecto |
+|---|---|---|
+| `COMFYUI_DIR` | carpeta de ComfyUI, para todos los scripts (`paths.py`) y `rehacer_caminar.sh` | `~/ComfyUI` |
+| `PY` | Python con el que `rehacer_caminar.sh` ejecuta los pasos | `$COMFYUI_DIR/.venv/bin/python` |
+| `NEG_EXTRA` | añadido al negativo de `animate.py` | el de `animate.py` |
+| `MIRROR_ARM=1` | `fixposes.py` refleja el brazo cercano (caminar) | apagado |
+| `--trabajo DIR` | carpeta de trabajo de `hacer` e `instalar-hoja` | `$COMFYUI_DIR/output/wananimate/<nombre>` |
+| `--godot DIR` | proyecto de Godot de `instalar-hoja` | `godot/` del repo |
+
+ComfyUI se espera en `127.0.0.1:8188`, su puerto por defecto. No escribas rutas de tu máquina en los scripts:
+añade una variable o una opción.

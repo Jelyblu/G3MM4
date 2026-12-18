@@ -5,9 +5,9 @@ using System.Text;
 namespace G3MM4.Inference
 {
     /// <summary>
-    /// Hand-rolled JSON helpers for Ollama's HTTP protocol, ported byte for
-    /// byte from Unity so the request bodies and the tolerant field reader
-    /// behave exactly as before (System.Text.Json is only used for DTOs).
+    /// Hand-rolled JSON helpers for Ollama's HTTP protocol, so the request bodies
+    /// stay byte-stable (tests pin them) and the field reader stays tolerant
+    /// (System.Text.Json is only used for DTOs).
     /// </summary>
     public static class OllamaJson
     {

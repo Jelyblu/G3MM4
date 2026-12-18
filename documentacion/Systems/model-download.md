@@ -80,10 +80,10 @@ Un corte después de recibir datos reinicia la cuenta de fallos; tras 8 reintent
 
 ## Decisiones vivas
 
-- **2026-12-17** — La app descarga el modelo al primer arranque (Angi). `adb push` queda como atajo para desarrollo ([[android-device-test]]).
+- **2026-12-17** — La app descarga el modelo al primer arranque. `adb push` queda como atajo para desarrollo ([[android-device-test]]).
 - **2026-12-17** — HTTPClient de Godot y no `System.Net.Http.HttpClient`. El de Godot trae su TLS (mbedTLS) y sus certificados, el mismo código en el editor y en el APK, y se probó contra Hugging Face desde Godot. El TLS de .NET en Android usa otra pila (la nativa de .NET sobre los proveedores de Android), que la plantilla Gradle sí carga pero que nadie ha probado aquí; con el de Godot, lo probado en el PC es lo mismo que corre en el teléfono. El cuerpo llega en trozos de 256 KB que se escriben directo a disco.
-- **2026-12-17** — **Abierto, para Angi:** un `.part` sin marca de pausa reanuda solo al abrir el juego, también con datos móviles (por ejemplo si Android mató la app en segundo plano). La alternativa es mostrar siempre «En pausa» con REANUDAR tras un cierre. Hoy reanuda solo.
-- **2026-12-17** — Textos: «el cuervo», sin nombre, y el cuervo lleva la lengua (no el cristal), como decidió [[thinking-indicator]]. Propuesta; Angi puede cambiarlos en el `.tres`.
+- **2026-12-17** — **Abierto:** un `.part` sin marca de pausa reanuda solo al abrir el juego, también con datos móviles (por ejemplo si Android mató la app en segundo plano). La alternativa es mostrar siempre «En pausa» con REANUDAR tras un cierre. Hoy reanuda solo.
+- **2026-12-17** — Textos: «el cuervo», sin nombre, y el cuervo lleva la lengua (no el cristal), como decidió [[thinking-indicator]]. Propuesta; se cambian en el `.tres`.
 - **2026-12-17** — Instalado se decide por tamaño, sin marcador: el hash se comprueba antes del rename, y así un `adb push` también cuenta.
 
 ## Pruebas
@@ -109,9 +109,9 @@ Un corte después de recibir datos reinicia la cuenta de fallos; tras 8 reintent
 | Core (descarga, reglas, flujo) | ✅ | 55 tests |
 | Panel y puerta del Lobby | ✅ | capturas a 1920×1080 en el PC |
 | HTTPClient de Godot contra Hugging Face | ✅ | 3 MB por Range en el PC, iguales byte a byte a los de `curl` |
-| En un teléfono | ⏳ | sin probar: no hay teléfono ni emulador ([[android-device-test]]) |
+| En un teléfono | 🟡 | en un Samsung S24 Ultra (17-dic-2026) el juego descargó el modelo entero; el resto de casos de Android, sin probar ([[android-device-test]]) |
 
-**Sin verificar:** todo en Android (TLS de Godot en el teléfono, la carpeta externa, el espacio libre que da `DirAccess.GetSpaceLeft`, que la descarga siga con la app en segundo plano o con la pantalla bloqueada, que el SHA-256 de .NET funcione en el teléfono —si no, la autoprueba lo dice en pantalla antes de descargar— y lo que tarde con 2,5 GB), el toque en los botones y la ventana en vertical. La descarga completa de 2,5 GB no se hizo nunca. No hay servicio en primer plano: si Android mata la app en segundo plano, la descarga sigue en el siguiente arranque.
+**Sin verificar** en Android, aparte de esa descarga en el S24 Ultra: el espacio libre que da `DirAccess.GetSpaceLeft`, que la descarga siga con la app en segundo plano o con la pantalla bloqueada, que el SHA-256 de .NET funcione en el teléfono —si no, la autoprueba lo dice en pantalla antes de descargar—, lo que tarde con 2,5 GB en otras redes, otros teléfonos, el toque en los botones y la ventana en vertical. No hay servicio en primer plano: si Android mata la app en segundo plano, la descarga sigue en el siguiente arranque.
 
 ## Referencias
 

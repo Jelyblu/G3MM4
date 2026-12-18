@@ -7,9 +7,8 @@ namespace G3MM4.Game.Cases.UI
     /// Shows the assigned panel only when the case's current objective is
     /// <see cref="CaseObjectiveType.MakeDecision"/>. Hides it otherwise
     /// (including after the case completes). Subscribes to the controller's
-    /// events so it never polls. Unlike Unity, where a component on the
-    /// panel stopped listening once the panel was deactivated, a hidden
-    /// Godot node stays in the tree, so this can live on the panel itself.
+    /// events so it never polls. A hidden node stays in the tree and keeps
+    /// listening, so this can live on the panel itself.
     /// </summary>
     [GlobalClass]
     public partial class CaseDecisionPanelVisibility : Node

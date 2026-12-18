@@ -8,7 +8,7 @@ using Godot;
 namespace G3MM4.Game.Translation.Diagnostics
 {
     /// <summary>
-    /// The board as Angi played it: a tile dropped in the wrong slot must move with a real drag (to
+    /// The board as a playtester played it: a tile dropped in the wrong slot must move with a real drag (to
     /// another slot, swapping, or back to the bank) or a tap; a wrong DESCIFRAR gives a hint and keeps
     /// the round; the tracer's time follows the sentence.
     /// </summary>
@@ -38,7 +38,7 @@ namespace G3MM4.Game.Translation.Diagnostics
             if (words.Length < 2) { Check(false, "the puzzle needs two answer words to test moving tiles"); return false; }
             var slots = Decoder.AnswerSlots;
 
-            // Angi's mistake: the second word dropped in the first slot, then moved to its own.
+            // The playtester's mistake: the second word dropped in the first slot, then moved to its own.
             WordTile second = BankTile(words[1]);
             await MouseDrag(second, slots[0]);
             Check(second.GetParent() == slots[0], "a real drag drops a tile into an empty slot (the wrong one)");
@@ -82,7 +82,7 @@ namespace G3MM4.Game.Translation.Diagnostics
             Check(Decoder.Phase == TranslationDecoderPhase.Solving && Decoder.StatusLabel.Text.StartsWith("Falta"),
                   $"DESCIFRAR with empty slots spends nothing and says what is missing ({Decoder.StatusLabel.Text})");
 
-            // Angi's case: a distractor in the first slot and the first word one slot late.
+            // A playtest case: a distractor in the first slot and the first word one slot late.
             string distractor = puzzle.distractor_words?.FirstOrDefault(d => !words.Any(w => Same(w, d)));
             if (distractor == null || Same(words[0], words[1])) return await FinishByHand(puzzle, events);
             string[] wrong = words.Select((w, i) => i == 0 ? distractor : i == 1 ? words[0] : w).ToArray();

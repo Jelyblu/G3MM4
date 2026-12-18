@@ -26,7 +26,7 @@ namespace G3MM4.Game.Inference.Diagnostics
         [Export] public InferenceEngineBase InferenceEngine { get; set; }
         [Export] public float LoadTimeoutSeconds { get; set; } = 30f;
 
-        /// <summary>DTO in Unity's public-field style, to exercise the same parsing path as the game's.</summary>
+        /// <summary>DTO with public fields, like the game's, to exercise the same parsing path.</summary>
         public class SmokeAnswer
         {
             public string answer;

@@ -4,7 +4,7 @@ using NUnit.Framework.Legacy;
 
 namespace G3MM4.Tests
 {
-    /// <summary>The tracer's time grows with the sentence (Angi ran out of time on a 10-word signal at 30 s).</summary>
+    /// <summary>The tracer's time grows with the sentence (a playtester ran out of time on a 10-word signal at 30 s).</summary>
     public class TranslationTimeBudgetTests
     {
         private static TranslationPuzzle Shield() => new()

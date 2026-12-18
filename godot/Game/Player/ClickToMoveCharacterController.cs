@@ -7,12 +7,12 @@ namespace G3MM4.Game.Player
     /// <summary>
     /// Moves a 2D character to the clicked/tapped point, accepting only points on the Ground physics
     /// layer. Motion and facing come from <see cref="ClickToMoveMotion"/>; this node keeps the Godot
-    /// wiring (body, animator, footsteps) and orchestrates them. Distances are pixels (Unity units x100).
+    /// wiring (body, animator, footsteps) and orchestrates them. Distances are pixels.
     /// </summary>
     [GlobalClass]
     public partial class ClickToMoveCharacterController : RigidBody2D
     {
-        /// <summary>Unity layer 8 "Ground" is Godot physics layer 9: the same bit, 256.</summary>
+        /// <summary>Physics layer 9, "Ground" (bit 256).</summary>
         public const uint DefaultGroundMask = 1u << 8;
 
         [ExportGroup("Input")]
@@ -61,9 +61,8 @@ namespace G3MM4.Game.Player
             if (FootstepAudio != null && IsInstanceValid(FootstepAudio)) FootstepAudio.Finished -= OnFootstepFinished;
         }
 
-        // Clicks over UI never reach _UnhandledInput: the Control under the pointer takes them, which is
-        // what Unity's EventSystem.IsPointerOverGameObject check stood for. Taps update no hover state,
-        // so this is more reliable than asking the viewport what is hovered.
+        // Clicks over UI never reach _UnhandledInput: the Control under the pointer takes them.
+        // Taps update no hover state, so this is more reliable than asking the viewport what is hovered.
         public override void _UnhandledInput(InputEvent inputEvent)
         {
             if (IgnoreClicksOverUi) ReadDestination(inputEvent);
@@ -134,8 +133,7 @@ namespace G3MM4.Game.Player
 
         // ── Internals ────────────────────────────────────────────────────
 
-        // Unity's Awake fell back to GetComponentInChildren/GetComponent for unwired fields, so a
-        // character dropped in without wiring still flips, animates and makes footsteps.
+        // A character dropped in without wiring still flips, animates and makes footsteps.
         private void FindMissingParts()
         {
             Sprite ??= FindBelow<AnimatedSprite2D>(this);
@@ -166,7 +164,7 @@ namespace G3MM4.Game.Player
             else StopFootstepAudio();
         }
 
-        // Unity looped the AudioSource; looping here keeps the shared mp3 import untouched.
+        // Looping here keeps the shared mp3 import untouched.
         private void OnFootstepFinished()
         {
             if (_isMoving) FootstepAudio.Play();

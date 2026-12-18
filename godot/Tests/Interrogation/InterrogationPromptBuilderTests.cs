@@ -6,10 +6,8 @@ using NUnit.Framework.Legacy;
 namespace G3MM4.Tests
 {
     /// <summary>
-    /// Behavior tests for <c>InterrogationPromptBuilder.Build</c>, ported from
-    /// Unity. Unity built the context through reflection with a 9-argument
-    /// constructor whose case slot was a null CaseController; the Godot
-    /// context takes the case data, state and inventory instead, all null here.
+    /// Behavior tests for <c>InterrogationPromptBuilder.Build</c>. The case
+    /// data, state and inventory of the context are all null here.
     /// Byte-for-byte comparisons live in <see cref="InterrogationPromptGoldenTests"/>.
     /// </summary>
     public class InterrogationPromptBuilderTests

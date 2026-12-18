@@ -11,17 +11,17 @@ namespace G3MM4.Game.Shared
     [GlobalClass]
     public partial class ParallaxLayer2D : Sprite2D
     {
-        /// <summary>Unity's 0.2 world units of slack past the view edge.</summary>
+        /// <summary>Slack past the view edge: 0.2 world units.</summary>
         private const float EdgeMargin = 0.2f * CameraFollow2D.PixelsPerUnit;
 
         /// <summary>1 = glued to the camera (infinitely far), 0 = moves with the world, below 0 = in front of the action.</summary>
         [Export] public float Follow { get; set; }
         /// <summary>
-        /// Scale the art is laid out at, as Unity's localScale. It only grows past this on screens too
+        /// Scale the art is laid out at. It only grows past this on screens too
         /// wide for it, so props placed on the art stay put on ordinary screens.
         /// </summary>
         [Export] public float DesignScale { get; set; } = 1f;
-        /// <summary>The texture's Unity pixels per unit; the node scale is DesignScale x 100 / this.</summary>
+        /// <summary>The texture's pixels per world unit; the node scale is DesignScale x 100 / this.</summary>
         [Export] public float PixelsPerUnit { get; set; } = 100f;
         [Export] public Camera2D Camera { get; set; }
 
@@ -34,7 +34,7 @@ namespace G3MM4.Game.Shared
             ProcessPriority = 110;
             // Moved every rendered frame after the camera; tick interpolation would make it lag the camera.
             PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
-            // Deferred so the camera has applied its zoom and snapped to its target (Unity's Start order).
+            // Deferred so the camera has applied its zoom and snapped to its target.
             CallDeferred(MethodName.Setup);
         }
 

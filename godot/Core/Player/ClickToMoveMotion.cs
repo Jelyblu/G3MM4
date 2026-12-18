@@ -46,7 +46,7 @@ namespace G3MM4.Player
             _flipSpriteToDirection = flipSpriteToDirection;
         }
 
-        /// <summary>Unity's floor of 0.1 units/s, in pixels.</summary>
+        /// <summary>Floor for the move speed, in pixels per second.</summary>
         public const float MinMoveSpeed = 10f;
 
         public MovementMode Mode { get; }
@@ -91,8 +91,8 @@ namespace G3MM4.Player
 
             Vector2 direction = toTarget / distance;
             float step = Math.Min(_moveSpeed * deltaTime, distance - _stoppingDistance);
-            // Unity's MovePosition goes through the solver (it collides on the way); a velocity that
-            // covers the step in one tick does the same, where writing the transform would tunnel.
+            // A velocity that covers the step in one tick goes through the solver and collides on
+            // the way, where writing the transform would tunnel.
             Vector2 stepVelocity = deltaTime > 0f ? direction * (step / deltaTime) : Vector2.Zero;
             return new MotionStep(step > 0f, stepVelocity, position + direction * step, Facing(direction.X));
         }

@@ -25,9 +25,11 @@ Reglas que han costado caro aprenderlas:
    pivote y rejilla salen de ahí). No edites los `.tres` de animación a mano. La velocidad del caminar es
    `MoveSpeed` de `godot/Scenes/Characters/G3MM4.tscn`, en px/s. Pasos en el README, «Instalar en Godot».
 7. Generar ocupa la gráfica unos 4 minutos y necesita ComfyUI abierto (`curl -s localhost:8188/system_stats`), en la carpeta de `COMFYUI_DIR`.
-   Si el editor de Godot está abierto, avisa a Angi: compiten por la VRAM.
-8. **Antes de instalar, un juez independiente:** un subagente con `model: fable` que recibe las hojas de antes y
-   después como «A» y «B» (sin tu opinión), mide y escribe un informe con números. Pídele un resumen corto y el
-   informe en un archivo. Funcionó con los saltos del caminar y con los pies del reposo.
-9. Es trabajo creativo y visual: no se delega en `agy`. Revisa tú las tiras (`preview.py`) y enséñaselas a
-   Angi antes de instalar nada.
+   Requisitos de máquina en el README («Instalación»). Si el editor de Godot está abierto, compiten por la VRAM:
+   avisa a quien te lo pidió antes de generar.
+8. **Antes de instalar, un juez independiente:** un revisor que no haya visto tu razonamiento (otra persona o un
+   subagente nuevo) recibe las hojas de antes y después como «A» y «B», sin tu opinión, mide y escribe un informe
+   con números. Pídele un resumen corto y el informe en un archivo. Funcionó con los saltos del caminar y con los
+   pies del reposo. Detalle en el README, «Juez independiente».
+9. Es trabajo visual que se juzga a ojo: revisa tú las tiras (`preview.py`) y no reemplaces una hoja instalada
+   sin revisión. Abre un PR con las tiras, el GIF y el informe del juez, y espera el visto bueno.

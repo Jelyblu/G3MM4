@@ -70,8 +70,7 @@ namespace G3MM4.Game.Translation.UI
                 if (child is TranslatableTextBinder b) binder = b;
             if (binder == null)
             {
-                // Unity's AddComponent fallback worked because it built its button in code;
-                // here the button is a scene, so the fallback has to load it to do anything.
+                // The button is a scene, so the fallback has to load it to do anything.
                 binder = new TranslatableTextBinder
                 {
                     Name = nameof(TranslatableTextBinder),

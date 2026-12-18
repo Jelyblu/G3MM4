@@ -6,8 +6,8 @@ using Godot;
 namespace G3MM4.Game.Chat
 {
     /// <summary>
-    /// Minimal mobile-friendly chat UI. The layout lives in Scenes/UI/GemmaChat.tscn (Unity built
-    /// it from code); each message is an instance of <see cref="BubbleScene"/>.
+    /// Minimal mobile-friendly chat UI. The layout lives in Scenes/UI/GemmaChat.tscn; each
+    /// message is an instance of <see cref="BubbleScene"/>.
     /// </summary>
     public partial class GemmaChatUI : CanvasLayer
     {
@@ -113,7 +113,7 @@ namespace G3MM4.Game.Chat
 
         private void OnStopClicked() => OnStopRequested?.Invoke();
 
-        // The new text is laid out next frame; scroll after that, as Unity forced a canvas update first.
+        // The new text is laid out next frame; scroll after that.
         private void ScrollToBottom() => Callable.From(ScrollToEnd).CallDeferred();
 
         private void ScrollToEnd()

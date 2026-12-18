@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace G3MM4.Inference
 {
     /// <summary>
-    /// Converters that give <see cref="LenientJson"/> JsonUtility's tolerance of mistyped values:
+    /// Converters that make <see cref="LenientJson"/> tolerate mistyped values:
     /// a member whose JSON token does not fit its C# type (a string for a float, a number for a
     /// string, <c>null</c> for a float) gets the type's default instead of failing the parse. On
     /// the phone's prompt + retry path a throw would cost a full extra generation.

@@ -45,9 +45,8 @@ escena vuelve al Lobby automáticamente.
   ```
 
 - **`LobbyState`** ([`godot/Core/Lobby/LobbyState.cs`](../../godot/Core/Lobby/LobbyState.cs))
-  — clase de Core (no un Resource). Se serializa a JSON con `LobbyStateJson`, con
-  los mismos nombres de campo y esquema que Unity; los diccionarios siguen como
-  listas paralelas, así un save de Unity se lee igual.
+  — clase de Core (no un Resource). Se serializa a JSON con `LobbyStateJson`, en el que
+  los diccionarios se guardan como listas paralelas.
 
 - **`LobbyCaseRegistry`** ([`godot/Game/Lobby/Data/LobbyCaseRegistry.cs`](../../godot/Game/Lobby/Data/LobbyCaseRegistry.cs))
   — Resource `godot/Data/Lobby/LobbyCaseRegistry.tres`. Array `Cases` de
@@ -120,7 +119,7 @@ Una entrada `null` en `Prerequisites` bloquea el caso (y `ValidateData` la repor
 ## Persistencia
 
 - **Formato**: JSON vía `LobbyStateJson` (`System.Text.Json`) sobre `LobbyState`.
-- **Ruta**: `user://g3mm4_lobby_slot{N}.json` (en Linux, `~/.local/share/godot/app_userdata/G3MM4/`). Las pruebas usan las ranuras 90 (`LobbyRoundTripTest`) y 91 (flow tests de casos), nunca la 0 del jugador.
+- **Ruta**: `user://g3mm4_lobby_slot{N}.json` (en Linux, `~/.local/share/godot/app_userdata/G3MM4/`, la carpeta de datos de usuario estándar de Godot). Las pruebas usan las ranuras 90 (`LobbyRoundTripTest`) y 91 (flow tests de casos), nunca la 0 del jugador.
 - **Momentos de guardado**: cada `Report*`, cada `EnterCase` y cada cambio del loadout disparan `Persist()`.
 - **Esquema**: `schemaVersion = 3`. v2 añadió el loadout (`equippedShardIds`); v3 añade `interrogationDifficulty` (enum `InterrogationDifficulty`, guardado como número: 0 Fácil, 1 Medio, 2 Difícil). `MigrateIfNeeded` sube los saves antiguos y deja a quien ya jugaba en Difícil (chat libre), que era lo único que había. También repara listas nulas.
 - **Dificultad de interrogatorios**: la elige `DifficultySelector` (nodo en `DifficultyPanel`, tres botones) vía `LobbyController.SetInterrogationDifficulty`. Usa los marcos de `Botones.png` como el resto del Lobby: dorado el nivel elegido, cian los demás. Al entrar a un caso, `EnterCase` la pasa a `InterrogationDifficultySession` para que la lea la escena. Ver [[interrogation]].
@@ -132,7 +131,7 @@ Una entrada `null` en `Prerequisites` bloquea el caso (y `ValidateData` la repor
 
 ## Herramientas y pruebas
 
-En Godot no hay menús de editor para el Lobby: la escena `Scenes/Lobby.tscn` con sus paneles, las tarjetas (`Scenes/UI/Lobby/CaseSelectionButton.tscn`) y las filas del loadout (`ShardLoadoutRow.tscn`) son escenas hechas a mano con los valores de los builders de Unity, y los datos (`LobbyCaseRegistry.tres`, `MariusLobbyLines.tres`, `RuneShardCatalog.tres`, `ShardLoadoutConfig.tres`) ya están convertidos. Se editan en el editor de Godot.
+La escena `Scenes/Lobby.tscn` con sus paneles, las tarjetas (`Scenes/UI/Lobby/CaseSelectionButton.tscn`) y las filas del loadout (`ShardLoadoutRow.tscn`) son escenas normales, y los datos (`LobbyCaseRegistry.tres`, `MariusLobbyLines.tres`, `RuneShardCatalog.tres`, `ShardLoadoutConfig.tres`) son recursos. Todo se edita en el editor de Godot.
 
 - **Registrar un caso:** añadir una entrada al array `Cases` de `LobbyCaseRegistry.tres` (ver [CONTRIBUTING](../CONTRIBUTING.md), «Añadir un caso nuevo»).
 - **Comprobar datos:** `godot --headless --path godot res://Tools/ValidateData.tscn`, que también verifica las reglas del registro y que el catálogo cubra los shards de los casos registrados.
@@ -141,7 +140,7 @@ En Godot no hay menús de editor para el Lobby: la escena `Scenes/Lobby.tscn` co
 
 ## Estilo visual (2026-12-11)
 
-Todo el Lobby sale de una misma rejilla (en Unity, `Editor/Lobby/LobbyStyle.cs`; en Godot, ya horneada en `Scenes/Lobby.tscn` y sus paneles de `Scenes/UI/Lobby/`). En Unity el lienzo escalaba **por el alto** (`matchWidthOrHeight = 1`). En Godot el proyecto usa `canvas_items`/`expand` desde 1920×1080: igual en 16:9 y más panorámico, pero en 4:3 el lienzo mide 1920×1440 y la UI se ve un 25 % más pequeña (`keep_height` lo igualaría; es una decisión del proyecto entero, pendiente).
+Todo el Lobby sale de una misma rejilla, fijada en `Scenes/Lobby.tscn` y sus paneles de `Scenes/UI/Lobby/`. El proyecto usa `canvas_items`/`expand` desde 1920×1080: la UI conserva su tamaño en 16:9 y en pantallas más panorámicas, pero en 4:3 el lienzo mide 1920×1440 y la UI se ve un 25 % más pequeña (`keep_height` lo igualaría; es una decisión del proyecto entero, pendiente).
 
 - **Rejilla:** borde de 40, separación de 20 y dos bandas de 110 y 120 con el marco `ContenedorLargo1`. Arriba van el título, la frase de Marius y MÓDULOS; abajo, la dificultad.
 - **Columnas:** casos (28 % del ancho, marco cian), expediente (el resto, dorado) y Cristal de Memoria (24 %, morado). Cada marco lleva una placa oscura interior (`Shade`) para que el texto se lea sobre su relleno de color.
@@ -160,10 +159,10 @@ Todo el Lobby sale de una misma rejilla (en Unity, `Editor/Lobby/LobbyStyle.cs`;
 - **Ambiente:** motas de luz que suben despacio (`UIAmbientMotes`, por encima de los paneles y muy tenues), fundido de entrada (`CanvasFadeIn`) y «Above_The_Rain» en bucle.
 - **Botones:** crecen al pasar el puntero y se hunden al pulsar (`UIHoverScale`), y suenan con el clic del juego (`ButtonClickAudio`).
 - **Tipografía:** Cinzel Bold para títulos, cabeceras y botones; Rajdhani para el resto. Las dos son OFL, con su licencia en `godot/Fonts/OFL-*.txt`.
-  - En Godot las aplica el tema `godot/UI/G3MM4Theme.tres` (Rajdhani por defecto, Cinzel con las variaciones `TitleLabel`/`HeaderLabel`/`DisplayButton`); no hacen falta assets TMP ni el `GameFontApplier`.
+  - Las aplica el tema `godot/UI/G3MM4Theme.tres` (Rajdhani por defecto, Cinzel con las variaciones `TitleLabel`/`HeaderLabel`/`DisplayButton`).
   - En las fichas, la palabra nunca se parte: reduce la letra sin pasar del tamaño de diseño.
 - **Idioma:** el Lobby es menú interno de G3MM4, así que va en español (GDD §3). Los títulos y resúmenes de caso siguen en inglés porque son texto del mundo.
-- **Arte generado en local** con Z-Image Turbo (`omarchy models start z-image-turbo-sdcpp-cuda-x86`, API compatible con OpenAI en `127.0.0.1:11435`), eligiendo entre varias propuestas:
+- **Arte generado en local** con Z-Image Turbo (servido con una API compatible con OpenAI), eligiendo entre varias propuestas:
   - `godot/Art/Scenarios/LobbyMariusOffice.png`: el fondo, recortado para llenar la pantalla.
   - `godot/Art/Scenarios/Covers/Case0NCover.png`: las portadas, a 1536×448.
   - Portadas y textos de intriga se asignan a mano en el `CaseData`.
@@ -188,49 +187,25 @@ Para cambiar un panel se abre su escena; para moverlo en la pantalla, su instanc
 
 Para cambiar medidas o colores, edita esas escenas (o `CaseSelectionButton.tscn`) en el editor de Godot. Los botones tiñen con `ButtonColorTint`: un script que cambie el color de una placa lo hace con `ButtonColorTint.SetImageColor`.
 
-**Verificado en Play Mode (Unity):** a 2496×1011 y a 16:9 (1920×1080), con capturas. **En Godot:** `LobbyRoundTripTest` y capturas a 1920×1080 con `Tools/Screenshot.tscn`. Comprobados la selección del caso bloqueado, la transición, la música, la frase de Marius y el paso al Caso 01. **Sin verificar:** el rebote de los botones y el sonido de clic, que en las capturas no se ven ni se oyen, y el juego en un teléfono real.
+**Verificado:** `LobbyRoundTripTest` y capturas a 1920×1080 con `Tools/Screenshot.tscn`. Comprobados la selección del caso bloqueado, la transición, la música, la frase de Marius y el paso al Caso 01. **Sin verificar:** el rebote de los botones y el sonido de clic, que en las capturas no se ven ni se oyen, y el juego en un teléfono real.
 
 > [!bug] Halo verde alrededor de los sprites recortados (2026-12-11)
 > **Causa raíz:** el arte de UI, personajes y objetos se recortó sobre fondo verde, y los píxeles semitransparentes del borde conservaban ese verde. Se veía como un contorno verde en marcos, botones e iconos.
-> **Arreglo:** *despill* sobre los PNG de `Assets/Gemma/Graphics` (copiados así a `godot/Art/`): el verde de cada píxel se limita al mayor de rojo y azul, y el verde fuerte en bordes blandos se atenúa a la mitad. La paleta del juego no tiene verdes (el cian lleva el azul tan alto como el verde), así que solo cambia el halo. Se tocaron 27 archivos; tamaño, `.meta` y cortes de sprite siguen igual.
+> **Arreglo:** *despill* sobre los PNG de `godot/Art/`: el verde de cada píxel se limita al mayor de rojo y azul, y el verde fuerte en bordes blandos se atenúa a la mitad. La paleta del juego no tiene verdes (el cian lleva el azul tan alto como el verde), así que solo cambia el halo. Se tocaron 27 archivos; tamaño y cortes de sprite siguen igual.
 > **Verificado:** comparación visual antes y después de las hojas más tocadas (Items, Iconos) y capturas del Lobby. No se revisaron una a una las escenas de los casos.
 
-## Historia del port (diferencias con Unity)
+## Detalles de comportamiento
 
-Detalle en [`godot/PORTING-STATUS.md`](../../godot/PORTING-STATUS.md), filas de Lobby:
-
-- `DontDestroyOnLoad` → autoload. `_persistAcrossScenes` desaparece (un autoload siempre persiste).
+- `LobbyController` es un autoload: siempre persiste.
 - Nombre de escena → ruta: `res://Scenes/Cases/{0}.tscn`. No hay lista de escenas del build; un archivo que falta se rechaza con `GD.PushError` sin guardar nada, y si `ChangeSceneToPacked` falla se restaura `lastActiveCaseId` y el fundido se deshace.
-- `CaseEntered` se emite **antes** de cambiar de escena, porque Godot quita la escena saliente al momento (Unity cargaba un frame después).
-- `LobbyReturnBridge` libera el `CaseController` persistido al volver al Lobby (en Unity seguía vivo y `Active`, y al reentrar el caso nuevo se destruía a sí mismo). Arreglo deliberado.
-- `LobbyReturnBridge` recibe su `CaseController` por un export cableado; en Unity tomaba `CaseController.Active`, el que hubiera. Todo acceso al lobby pasa por `LobbyController.Resolve` (ver [Dependencias](#dependencias)).
-- `LobbyStatsPanel`: el truco de una sola etiqueta «nombre a la izquierda, valor a la derecha» (`<line-height=0>`) son dos `Label` por fila (`LobbyStatRow`); el valor empieza después del nombre y se corta con elipsis. Arreglo deliberado: en Unity «case02_ecos_en_la_carne» se dibujaba encima de «Último caso».
-- `LobbyStateJson` es más estricto que `JsonUtility`: un valor del tipo equivocado hace que el archivo pase a `.corrupted` y el progreso se reinicie. Unity nunca escribe un archivo así; solo afecta a saves editados a mano.
-- Las tarjetas oscurecen su placa con `ButtonColorTint.SetImageColor`, así hover y pulsado multiplican el oscurecido como en Unity. El título de la tarjeta es un `AutoSizeLabel` (21–25) para que «Crystal Vows and Neon Lies» quepa entero.
+- `CaseEntered` se emite **antes** de cambiar de escena, porque Godot quita la escena saliente al momento.
+- `LobbyReturnBridge` recibe su `CaseController` por un export cableado y lo libera al volver al Lobby, así que al reentrar el caso arranca con un controlador nuevo. Todo acceso al lobby pasa por `LobbyController.Resolve` (ver [Dependencias](#dependencias)).
+- `LobbyStatsPanel`: cada fila son dos `Label` (`LobbyStatRow`); el valor empieza después del nombre y se corta con elipsis, así un id largo («case02_ecos_en_la_carne») no se dibuja encima de «Último caso».
+- `LobbyStateJson` es estricto: un valor del tipo equivocado hace que el archivo pase a `.corrupted` y el progreso se reinicie. El juego nunca escribe un archivo así; solo afecta a saves editados a mano.
+- Las tarjetas oscurecen su placa con `ButtonColorTint.SetImageColor`, así hover y pulsado multiplican el oscurecido. El título de la tarjeta es un `AutoSizeLabel` (21–25) para que «Crystal Vows and Neon Lies» quepa entero.
 - La transición de entrada atenúa la música por `VolumeDb` y comprueba tras cada `await` que el nodo siga vivo.
-- El escalado de la UI difiere en 4:3 (ver *Estilo visual*).
-- Se eliminó el `translationPuzzlesSolved += 0` sin efecto de Unity.
 
 ## Post-mortems
-
-> [!bug] El Lobby se veía aplastado, a oscuras y sin lista de casos (2026-12-11)
-> **Causa raíz:** cuatro fallos que se sumaban.
-> 1. Las tres columnas (`CaseListPanel`, `BriefingPanel`, `StatsPanel`) se estiran en vertical, pero llevaban `y = 460-520`: el centro quedaba casi una pantalla más arriba y solo asomaba una franja bajo la cabecera.
-> 2. `Room404UIFactory.StretchWithPadding` pasaba los márgenes tal cual a `anchoredPosition`/`sizeDelta`, así que **desplazaba** el nodo en vez de dejar margen. Por eso el resumen del caso salía dentro de la cabecera. Afecta a todo lo construido con él: Habitación 404, comunicador del detective y panel de módulos.
-> 3. `Fondo.png` estaba teñido de `(0.05, 0.07, 0.1)`, casi negro, y el marco decorado no se veía. Además no había cámara, de ahí el aviso «No cameras rendering».
-> 4. Los iconos `lock.png` y `check.png` no existen: salía un cuadrado blanco.
->
-> **Arreglo:**
-> - Columnas entre la cabecera y el selector de dificultad (`ColumnTopInset`/`ColumnBottomInset` en `LobbyUIBuilder`).
-> - `StretchWithPadding` corregido.
-> - Lista de casos anclada arriba.
-> - Fondo sin teñir y cámara negra (`LobbySceneBuilder.BuildCamera`).
-> - Iconos tomados de `Iconos.png`: «?» cian para bloqueado y balanza dorada para resuelto.
-> - El modal de módulos pasa a opaco del todo; con 0.97 se leía el Lobby a través.
->
-> Ese mismo día, con el arreglo hecho, el Lobby seguía viéndose plano y descuadrado. Se rediseñó sobre una rejilla común (ver *Estilo visual*) y se regeneró la escena con el constructor. Así recuperó también el botón **MÓDULOS**, que faltaba porque la escena se había construido antes del loadout.
->
-> **Verificado:** Play Mode, con capturas del Lobby y del modal de módulos, y el paso Lobby → Caso 01. (Historia de Unity; en Godot la Habitación 404 y el comunicador son escenas propias, sin `StretchWithPadding`.)
 
 > [!bug] «2 resources still in use at exit» al cerrar el Lobby (2026-12-16)
 > **Síntoma:** `godot --headless --verbose --path godot --quit-after 30 res://Scenes/Lobby.tscn` termina con `WARNING: 4 ObjectDB instances were leaked` y `ERROR: 2 resources still in use at exit`: `Above_The_Rain.mp3`, el bucle de máquina de escribir de `TypingAudio` y sus dos `AudioStreamPlaybackMP3`. Con la música de `Case01Test` (`Ascent_to_the_Penthouse.mp3`) y de `Case01Room404` (`Above_The_Rain.mp3`) sale el par `2` + `1`. Es una carrera: el Lobby lo mostró en todos los arranques medidos (14 de 14), `Case01Test` en 9 de 10. `Case02Test` y `Case03Test`, sin música, salen limpios. Sin `--verbose` solo se ven las dos líneas con el número, no el `.mp3`.

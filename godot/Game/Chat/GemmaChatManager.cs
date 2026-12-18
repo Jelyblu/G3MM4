@@ -8,7 +8,7 @@ namespace G3MM4.Game.Chat
 {
     /// <summary>
     /// High-level chat manager that connects the inference engine with the UI. The engine is the
-    /// exported one, else the nearest ancestor engine (Unity: same GameObject), else the active one.
+    /// exported one, else the nearest ancestor engine, else the active one.
     /// </summary>
     public partial class GemmaChatManager : Node
     {
@@ -23,7 +23,7 @@ namespace G3MM4.Game.Chat
         private IInferenceEngine _engine;
         private CancellationTokenSource _genCts;
 
-        // Unity subscribed in OnEnable: a reparent (exit + enter tree) must keep the handlers.
+        // Subscribed in _EnterTree: a reparent (exit + enter tree) must keep the handlers.
         public override void _EnterTree()
         {
             if (ChatUI == null || !IsInstanceValid(ChatUI)) return;
@@ -55,7 +55,7 @@ namespace G3MM4.Game.Chat
             ChatUI.OnStopRequested -= HandleStop;
         }
 
-        // Unity cancelled in OnDestroy, not on disable, so a reparent keeps a running answer.
+        // Cancelled on predelete, not on exit, so a reparent keeps a running answer.
         public override void _Notification(int what)
         {
             if (what != NotificationPredelete) return;

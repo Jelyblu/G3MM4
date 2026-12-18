@@ -2,8 +2,8 @@
 
 > **Género:** RPG cyberpunk / detective / aventura narrativa educativa
 > **Plataforma:** Móvil (Android / iOS) con inferencia LLM on-device
-> **Motor:** Godot 4.8 .NET · C# (portado desde Unity 6.7 en dic-2026)
-> **Modelo:** Gemma (vía MediaPipe en dispositivo / Ollama en desarrollo)
+> **Motor:** Godot 4.8 .NET · C#
+> **Modelo:** Gemma (vía LiteRT-LM en dispositivo / Ollama en desarrollo)
 > **Idioma objetivo:** Inglés · **Idioma nativo del jugador:** Español
 > **Pilar de diseño:** *Aprender el idioma de la ciudad es calibrar tu software. No sabes inglés porque estás rota — y arreglarte es el juego.*
 
@@ -196,7 +196,7 @@ Cada DTO tiene un **JSON Schema** embebido como constante. El engine lo usa:
 
 ## 9. Roadmap
 
-**Fase 1 — Motor (en curso):** validar MediaPipe en dispositivo Android real.
+**Fase 1 — Motor (en curso):** validar la inferencia on-device (LiteRT-LM) en un Android real.
 
 **Fase 2 — Contenido editable:** `NPCProfile` y `CaseData` como recursos `.tres`, Prompt Library.
 

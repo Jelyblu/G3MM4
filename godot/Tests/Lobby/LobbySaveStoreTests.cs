@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace G3MM4.Tests
 {
-    /// <summary>LobbySaveService's file handling, which Unity had no EditMode test for (it wrote to persistentDataPath).</summary>
+    /// <summary>LobbySaveService's file handling, in a temporary directory.</summary>
     public class LobbySaveStoreTests
     {
         private string _dir;
@@ -28,7 +28,7 @@ namespace G3MM4.Tests
         }
 
         [Test]
-        public void FileName_KeepsTheUnitySchema() =>
+        public void FileName_KeepsTheSaveSchema() =>
             Assert.AreEqual("g3mm4_lobby_slot2.json", Path.GetFileName(_store.PathForSlot(2)));
 
         [Test]

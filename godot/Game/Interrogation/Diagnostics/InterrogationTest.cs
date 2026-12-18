@@ -11,8 +11,7 @@ namespace G3MM4.Game.Interrogation.Diagnostics
     /// Minimal end-to-end smoke test for the structured-output pipeline.
     /// Put it under (or point it at) an engine node (GemmaEngine), wait for
     /// the engine to report Ready, then press the trigger key. The NPC
-    /// response is printed to the output. Unity polled the key each frame;
-    /// here the key press arrives as an unhandled input event.
+    /// response is printed to the output.
     /// </summary>
     [GlobalClass]
     public partial class InterrogationTest : Node

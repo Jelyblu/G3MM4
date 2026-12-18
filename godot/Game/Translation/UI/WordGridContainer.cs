@@ -4,16 +4,15 @@ using G3MM4.Game.Shared;
 namespace G3MM4.Game.Translation.UI
 {
     /// <summary>
-    /// Unity's GridLayoutGroup (flexible columns, horizontal start axis) plus the
-    /// ContentSizeFitter and LayoutElement the word zones carried: every visible
+    /// Grid for the word zones (flexible columns, filled row by row): every visible
     /// child gets the same cell, the block is placed by <see cref="ChildAlignment"/>,
     /// and with <see cref="FitHeight"/> the zone grows to its rows (never below
-    /// <see cref="MinHeight"/>) in the direction set by grow_vertical, like Unity's pivot.
+    /// <see cref="MinHeight"/>) in the direction set by grow_vertical.
     /// </summary>
     [GlobalClass, Tool]
     public partial class WordGridContainer : Container
     {
-        /// <summary>Unity's TextAnchor order: Upper/Middle/Lower × Left/Center/Right.</summary>
+        /// <summary>Upper/Middle/Lower × Left/Center/Right. Scenes store the index: keep the order.</summary>
         public enum TextAnchor { UpperLeft, UpperCenter, UpperRight, MiddleLeft, MiddleCenter, MiddleRight, LowerLeft, LowerCenter, LowerRight }
 
         private Vector2 _cellSize = new(150, 50);
@@ -26,7 +25,7 @@ namespace G3MM4.Game.Translation.UI
 
         [Export] public Vector2 CellSize { get => _cellSize; set { _cellSize = value; Relayout(); } }
         [Export] public Vector2 Spacing { get => _spacing; set { _spacing = value; Relayout(); } }
-        /// <summary>Left, right, top, bottom, as in Unity's RectOffset.</summary>
+        /// <summary>Left, right, top, bottom.</summary>
         [Export] public Vector4I Padding { get => _padding; set { _padding = value; Relayout(); } }
         [Export] public TextAnchor ChildAlignment { get => _childAlignment; set { _childAlignment = value; Relayout(); } }
         [Export] public float MinHeight { get => _minHeight; set { _minHeight = value; Relayout(); } }

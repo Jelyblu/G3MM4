@@ -80,7 +80,7 @@ namespace G3MM4.Game.Translation.UI
             DisconnectButtons();
         }
 
-        // Unity cancelled on OnDestroy; _ExitTree also runs on a reparent, which must not drop the request.
+        // Cancelled on predelete: _ExitTree also runs on a reparent, which must not drop the request.
         public override void _Notification(int what)
         {
             if (what != NotificationPredelete) return;

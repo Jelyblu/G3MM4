@@ -3,7 +3,7 @@ using Godot;
 namespace G3MM4.Game.Shared
 {
     /// <summary>
-    /// Tree-wide lookup that stands in for Unity's FindFirstObjectByType. Only
+    /// Tree-wide lookup of the first node of a type. Only
     /// <c>CaseController.Resolve</c> uses it, for its designed fallback; every other node gets its
     /// collaborators wired as exports (<see cref="RequiredWire"/>) or joins a group (<see cref="SceneGroup"/>).
     /// </summary>

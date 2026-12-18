@@ -7,14 +7,13 @@ namespace G3MM4.Game.Cases.UI
     /// <summary>
     /// Developer panel over the running case: start it, read the current objective, discover
     /// shards, mark NPCs interrogated, pick endings and complete objectives. F2 toggles it.
-    /// Unity drew it with OnGUI every frame; here it is a node tree
-    /// (res://Scenes/UI/CaseDebugPanel.tscn) refreshed from the controller's events, with one
+    /// A node tree (res://Scenes/UI/CaseDebugPanel.tscn) refreshed from the controller's events, with one
     /// CaseDebugRow instance per shard, NPC and ending.
     /// </summary>
     [GlobalClass]
     public partial class CaseDebugPanel : CanvasLayer
     {
-        /// <summary>InputMap action bound to F2 in project.godot (Unity read Keyboard.current.f2Key).</summary>
+        /// <summary>InputMap action bound to F2 in project.godot.</summary>
         public const string ToggleAction = "debug_toggle_case_panel";
 
         [Export] public CaseController Controller { get; set; }
@@ -164,7 +163,7 @@ namespace G3MM4.Game.Cases.UI
                 var ending = caseData.Endings[i];
                 string endingId = ending?.EndingId;
                 bool selected = state.SelectedEndingId == endingId;
-                // Select stays enabled after picking, like Unity's panel.
+                // Select stays enabled after picking, so the ending can be re-picked.
                 AddRow(EndingRows, selected, ending?.Title ?? "", "Select", () => Controller.SelectEnding(index),
                     alwaysEnabled: true);
             }

@@ -26,7 +26,7 @@ namespace G3MM4.Tests
             (int)MariusGreetingPicker.Pick(completed, total, open);
     }
 
-    /// <summary>The save-reading half of MariusGreeting.PickLine, moved to Core with the Godot port.</summary>
+    /// <summary>The save-reading half of MariusGreeting.PickLine, which lives in Core.</summary>
     public class MariusGreetingPickerStateTests
     {
         [Test]

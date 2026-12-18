@@ -1,4 +1,4 @@
-# Reposo de Aegis. Instalado: semilla 7 (16-dic-2026). Fable prefería la 21; Angi eligió la 7.
+# Reposo de Aegis. Instalado: semilla 7 (16-dic-2026). El juez independiente prefería la 21; en la revisión se eligió la 7.
 #   uv run wananimate.py hacer inputs/aegis_idle/anim.toml
 nombre = "aegis_idle"
 referencia = "../../refs/aegis_ref.png"

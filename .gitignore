@@ -1,5 +1,4 @@
-# G3MM4 is a Godot project (godot/, which has its own .gitignore). The Unity project
-# was removed on 2026-12-16; it lives on in the git history.
+# G3MM4 is a Godot project (godot/, which has its own .gitignore).
 
 # Builds
 *.apk

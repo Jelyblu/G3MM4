@@ -5,7 +5,7 @@ using NUnit.Framework.Legacy;
 
 namespace G3MM4.Tests
 {
-    /// <summary>The save file keeps Unity's JsonUtility schema, so old saves still load.</summary>
+    /// <summary>The save file keeps its schema, so old saves still load.</summary>
     public class LobbyStateJsonTests
     {
         [Test]
@@ -30,7 +30,7 @@ namespace G3MM4.Tests
         }
 
         [Test]
-        public void ToJson_UsesUnityFieldNames_AndEnumNumbers()
+        public void ToJson_UsesFieldNames_AndEnumNumbers()
         {
             string json = LobbyStateJson.ToJson(new LobbyState());
             StringAssert.Contains("\"completedCaseIds\"", json);

@@ -6,7 +6,7 @@ namespace G3MM4.Tests
     /// <summary>
     /// Regression tests for <c>LobbyState.MarkCompleted</c>: the null/empty
     /// guard, null-ending normalization, and the parallel-list drift backfill
-    /// that would otherwise overwrite other cases' endings. Ported from Unity.
+    /// that would otherwise overwrite other cases' endings.
     /// </summary>
     public class LobbyStateMarkCompletedTests
     {

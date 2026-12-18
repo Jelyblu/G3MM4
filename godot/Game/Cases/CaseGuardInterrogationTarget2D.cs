@@ -11,10 +11,9 @@ namespace G3MM4.Game.Cases
     /// <summary>
     /// A 2D area that, when clicked/tapped, launches an interrogation
     /// against an NPC — gated by <see cref="CaseRelevantObjectGate"/>. Hover
-    /// paints the sprites cyan when unlocked, grey when locked. Unity polled
-    /// the pointer each frame; here hover follows the viewport mouse and the
-    /// press arrives as an unhandled input event, so a click a Control took
-    /// never reaches the guard.
+    /// paints the sprites cyan when unlocked, grey when locked. Hover follows
+    /// the viewport mouse and the press arrives as an unhandled input event, so
+    /// a click a Control took never reaches the guard.
     /// </summary>
     [GlobalClass]
     public partial class CaseGuardInterrogationTarget2D : Area2D
@@ -58,7 +57,7 @@ namespace G3MM4.Game.Cases
 
         public override void _Process(double delta)
         {
-            // Unity cleared the hover when no pointer was present (a touch released).
+            // No pointer (a touch released) clears the hover.
             if (!PointerInputReader.HasPointer() || ShouldIgnorePointer() || !IsVisibleInTree())
             {
                 SetHovered(false);

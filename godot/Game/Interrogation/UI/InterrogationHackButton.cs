@@ -43,7 +43,7 @@ namespace G3MM4.Game.Interrogation.UI
             _waiting = false;
         }
 
-        // Unity's OnDisable ran when the interrogation closed: a pending decode no longer fills the input.
+        // Once the interrogation closes, a pending decode no longer fills the input.
         private void OnVisibilityChanged()
         {
             if (!IsVisibleInTree()) _waiting = false;
@@ -84,7 +84,7 @@ namespace G3MM4.Game.Interrogation.UI
 
         private async void CloseDecoderSoon()
         {
-            // Realtime, as Unity's WaitForSecondsRealtime: ignores the time scale.
+            // Real seconds, like the other UI timers: the close must not depend on the world's pause or time scale.
             await ToSignal(GetTree().CreateTimer(CloseDelay, true, false, true), SceneTreeTimer.SignalName.Timeout);
             if (!IsInstanceValid(this)) return;
             if (Decoder != null && IsInstanceValid(Decoder)) Decoder.Close();

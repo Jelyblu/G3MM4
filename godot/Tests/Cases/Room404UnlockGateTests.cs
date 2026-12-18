@@ -6,8 +6,7 @@ namespace G3MM4.Tests.Cases
 {
     /// <summary>
     /// Behavior tests for <c>Room404UnlockGate.MatchesRequiredNpc</c>, plus
-    /// the <c>IsUnlocked</c> path that Unity could not cover without a live
-    /// CaseController: in Godot it reads the engine-free CaseRuntimeState.
+    /// the <c>IsUnlocked</c> path, which reads the engine-free CaseRuntimeState.
     /// </summary>
     public class Room404UnlockGateTests
     {
@@ -45,7 +44,7 @@ namespace G3MM4.Tests.Cases
             Assert.IsTrue(gate.MatchesRequiredNpc(Npc("anyone")));
         }
 
-        // ── IsUnlocked (new: needs no MonoBehaviour in Godot) ────────────
+        // ── IsUnlocked ────────────
 
         [Test]
         public void IsUnlocked_FalseWithoutStartedCase_UnlessSessionFlag()

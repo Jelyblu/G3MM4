@@ -8,8 +8,6 @@ namespace G3MM4.Tests
 {
     /// <summary>
     /// <c>InterrogationAssistParser</c> and <c>InterrogationAssistPromptBuilder</c>.
-    /// Unity called them through reflection and unwrapped TargetInvocationException;
-    /// here the FormatException is asserted directly.
     /// </summary>
     public class InterrogationAssistParserTests
     {

@@ -9,9 +9,8 @@ namespace G3MM4.Interrogation
     /// Immutable snapshot of everything the prompt builder needs to assemble
     /// one interrogation turn. Constructed by the UI at send-time so the
     /// builder itself stays a pure function of its inputs.
-    /// Unity carried the CaseController; the builder only read its case data
-    /// (<c>CaseData ?? State.Case</c>), <c>State</c> and <c>Inventory</c>, so
-    /// those three are carried instead and Core stays free of Godot nodes.
+    /// It carries the case's data, <c>State</c> and <c>Inventory</c> rather than
+    /// the controller node, so Core stays free of Godot.
     /// </summary>
     public readonly struct InterrogationTurnContext
     {
@@ -19,7 +18,7 @@ namespace G3MM4.Interrogation
         public readonly string FallbackNpcName;
         public readonly string FallbackSystemPrompt;
         public readonly IReadOnlyList<string> ConversationHistory;
-        /// <summary>The running case, already resolved as Unity's <c>CaseData ?? State.Case</c>; null without a case.</summary>
+        /// <summary>The running case, already resolved as <c>CaseData ?? State.Case</c>; null without a case.</summary>
         public readonly ICaseData CaseData;
         public readonly CaseRuntimeState CaseState;
         public readonly RuneShardInventory Inventory;

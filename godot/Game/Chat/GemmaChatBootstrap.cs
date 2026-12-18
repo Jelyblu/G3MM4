@@ -34,8 +34,7 @@ namespace G3MM4.Game.Chat
 
         public override void _Ready()
         {
-            // Typed settings before AddChild replace Unity's SetPrivateField: the engine reads
-            // them when it enters the tree.
+            // Set before AddChild: the engine reads them when it enters the tree.
             var engine = ChatScene.Instantiate<GemmaEngine>();
             engine.OllamaUrl = OllamaUrl;
             engine.OllamaModel = OllamaModel;

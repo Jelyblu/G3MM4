@@ -4,5 +4,4 @@
 
 [resource]
 _data = {&"BG": ExtResource("1")}
-metadata/unity_source = "Assets/Gemma/Graphics/Scenarios/Anim/LHBG_0.controller"
 metadata/default_animation = &"BG"

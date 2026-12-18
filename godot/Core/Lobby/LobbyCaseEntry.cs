@@ -4,7 +4,7 @@ namespace G3MM4.Lobby
 {
     /// <summary>
     /// One registry entry: a case plus an unlock override. A plain value;
-    /// <c>default</c> (null case) means "not found", as in Unity.
+    /// <c>default</c> (null case) means "not found".
     /// </summary>
     public readonly struct LobbyCaseEntry
     {

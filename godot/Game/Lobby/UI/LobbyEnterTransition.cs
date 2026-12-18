@@ -7,8 +7,8 @@ namespace G3MM4.Game.Lobby.UI
 {
     /// <summary>
     /// Fades the Lobby to black and names the case before the scene load, which blocks for a
-    /// moment: the wait reads as G3MM4 connecting instead of the game freezing. Unity faded a
-    /// CanvasGroup; here the overlay's own Modulate alpha, and its mouse filter blocks clicks.
+    /// moment: the wait reads as G3MM4 connecting instead of the game freezing. The overlay's
+    /// mouse filter blocks clicks meanwhile.
     /// </summary>
     [GlobalClass]
     public partial class LobbyEnterTransition : ColorRect

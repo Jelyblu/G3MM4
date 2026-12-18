@@ -32,7 +32,6 @@ namespace G3MM4.Game.Cases
         public event Action<CaseData> CaseCompleted;
 
         public CaseRuntimeState State { get; } = new CaseRuntimeState();
-        /// <summary>Unity's RuneShardInventory component; a plain object owned by the controller.</summary>
         public RuneShardInventory Inventory { get; } = new RuneShardInventory();
         public bool PersistsAcrossScenes => PersistAcrossScenes;
 
@@ -44,7 +43,7 @@ namespace G3MM4.Game.Cases
         private bool IsSuperseded => _discarded || (PersistAcrossScenes && s_activeController != null
             && IsInstanceValid(s_activeController) && s_activeController != this);
 
-        // Awake. _EnterTree runs again after the move to the root, so every step is idempotent.
+        // _EnterTree runs again after the move to the root, so every step is idempotent.
         public override void _EnterTree()
         {
             if (IsSuperseded)
@@ -76,7 +75,7 @@ namespace G3MM4.Game.Cases
             if (root != null && GetParent() != root) Reparent(root);
         }
 
-        // OnDestroy: only on free, not on the exit/enter of the move under the root.
+        // Only on free, not on the exit/enter of the move under the root.
         public override void _Notification(int what)
         {
             if (what == NotificationPredelete && s_activeController == this)

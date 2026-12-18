@@ -10,7 +10,7 @@ using NUnit.Framework.Legacy;
 namespace G3MM4.Tests
 {
     /// <summary>
-    /// New tests for Core pieces Unity left untested: the session resetter's
+    /// Core pieces: the session resetter's
     /// guardrails, the assist requester's retry, the status line, the
     /// difficulty session and the response DTO parsing.
     /// </summary>
@@ -109,7 +109,7 @@ namespace G3MM4.Tests
         }
 
         [Test]
-        public void Response_ParsesLeniently_LikeJsonUtility()
+        public void Response_ParsesLeniently()
         {
             var r = LenientJson.FromJson<InterrogationResponse>(
                 "{\"npc_dialogue\":\"Access denied.\",\"tension_level\":-0.4,\"extra\":1}");

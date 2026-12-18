@@ -41,7 +41,7 @@ namespace G3MM4.Game.Reconstruction.UI
             CurrentPuzzle = Puzzle;
             _board = new ReconstructionTileBoard(AnswerZone, BankZone, WordTileScene);
             SetPanelVisible(false);
-            // Unity opened in Start, after every Awake; defer so sibling nodes are ready too.
+            // Deferred so sibling nodes are ready too.
             if (OpenOnStart && Puzzle != null) Callable.From(() => Open(Puzzle)).CallDeferred();
         }
 

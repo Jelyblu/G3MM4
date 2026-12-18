@@ -3,12 +3,12 @@ using Godot;
 namespace G3MM4.Game.Shared.UI
 {
     /// <summary>
-    /// Unity's Button "Color Tint" transition: the target graphic shows its own colour
-    /// (<see cref="ImageColor"/>, Unity's Image.color) multiplied by the colour of the button's
-    /// current state, faded over <see cref="FadeDuration"/>. The Room 404 builders set the image
-    /// colour and the normal colour to the same value, so a resting button shows that colour squared.
+    /// Button colour-tint transition: the target graphic shows its own colour
+    /// (<see cref="ImageColor"/>) multiplied by the colour of the button's
+    /// current state, faded over <see cref="FadeDuration"/>. Scenes that set the image
+    /// colour and the normal colour to the same value get a resting button that shows that colour squared.
     /// Put it as a child of the Button; it owns <see cref="Target"/>'s SelfModulate.
-    /// Scripts that change the graphic's colour (Unity code writing Image.color) must go through
+    /// Scripts that change the graphic's colour must go through
     /// <see cref="SetImageColor"/>: a direct SelfModulate write is overwritten on the next state change.
     /// </summary>
     [GlobalClass]
@@ -25,7 +25,7 @@ namespace G3MM4.Game.Shared.UI
             {
                 if (_imageColor == value) return;
                 _imageColor = value;
-                // Unity applies Image.color at once; only the state colour fades.
+                // The image colour applies at once; only the state colour fades.
                 if (_ready) Snap();
             }
         }
@@ -42,7 +42,7 @@ namespace G3MM4.Game.Shared.UI
         private Color _shown;
 
         /// <summary>
-        /// Sets <paramref name="target"/>'s own colour (Unity's <c>Image.color = c</c>). When a tint
+        /// Sets <paramref name="target"/>'s own colour. When a tint
         /// sibling of the target drives it, the colour becomes that tint's <see cref="ImageColor"/>
         /// and keeps being multiplied by the button state; otherwise it is written to SelfModulate.
         /// </summary>

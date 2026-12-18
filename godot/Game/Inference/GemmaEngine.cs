@@ -11,7 +11,7 @@ namespace G3MM4.Game.Inference
     /// inherits from; on an Android device it runs Gemma 4 E2B on the phone with LiteRT-LM. There
     /// every GemmaEngine shares the one model the <see cref="OnDeviceModel"/> autoload loads at game
     /// start: this node neither loads nor unloads it, so a scene change keeps it loaded.
-    /// Inheriting keeps every scene's Ollama settings, as in Unity.
+    /// Inheriting keeps every scene's Ollama settings.
     /// </summary>
     [GlobalClass]
     public partial class GemmaEngine : OllamaEngine

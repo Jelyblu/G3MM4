@@ -4,9 +4,8 @@ namespace G3MM4.Game.Cases.UI
 {
     /// <summary>
     /// One ending button of the decision panel: a press runs
-    /// <see cref="CaseDecisionRunner.PickEnding"/>. Unity's scene builders baked the
-    /// ending title into the label and wired the click in code; here the button is
-    /// a reusable node, so it reads the title from the running case when asked to.
+    /// <see cref="CaseDecisionRunner.PickEnding"/>. The button is a reusable node, so it
+    /// reads the title from the running case when asked to.
     /// </summary>
     [GlobalClass]
     public partial class CaseDecisionButton : Node
@@ -40,8 +39,7 @@ namespace G3MM4.Game.Cases.UI
 
         private void HandleCaseStarted(CaseData _) => ApplyTitle();
 
-        // Unity's builders made one button per ending the case has, so a case with fewer
-        // endings than the panel has buttons hides the extra ones.
+        // A case with fewer endings than the panel has buttons hides the extra ones.
         private void ApplyTitle()
         {
             var endings = CaseController?.CaseData?.Endings;

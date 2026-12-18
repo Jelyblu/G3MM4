@@ -6,7 +6,7 @@ namespace G3MM4.Game.Shared.UI
     /// <summary>
     /// Slow push-in and drift on a still illustration, so a static cover feels like a shot. Meant for
     /// an image inside a clipping parent; it scales (around its centre) and pans the Control it is a
-    /// child of. Drift is in pixels with Godot's Y down: Unity's (14, 6) upward drift is (14, -6).
+    /// child of. Drift is in pixels with Godot's Y down: an upward drift has a negative Y.
     /// </summary>
     [GlobalClass]
     public partial class UIKenBurns : Node
@@ -56,8 +56,8 @@ namespace G3MM4.Game.Shared.UI
             _container = null;
         }
 
-        // Unity scaled around the RectTransform pivot and offset anchoredPosition, both of which follow
-        // the layout; read them again whenever the layout (not this script) moves or resizes the image.
+        // The pivot and base position follow the layout; read them again whenever the layout
+        // (not this script) moves or resizes the image.
         private void OnLayoutChanged()
         {
             if (_writing) return;
@@ -71,7 +71,7 @@ namespace G3MM4.Game.Shared.UI
             OnLayoutChanged();
         }
 
-        // Unity's OnEnable: every time the image is shown the shot starts over.
+        // Every time the image is shown the shot starts over.
         private void Restart()
         {
             _time = 0f;

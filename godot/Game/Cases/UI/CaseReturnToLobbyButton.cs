@@ -4,7 +4,7 @@ namespace G3MM4.Game.Cases.UI
 {
     /// <summary>
     /// The case header's "Return to Lobby" button: loads the Lobby scene without
-    /// reporting the case, as Unity's <c>SceneManager.LoadScene("Lobby")</c> did.
+    /// reporting the case.
     /// Sits as a child of the button it listens to.
     /// </summary>
     [GlobalClass]

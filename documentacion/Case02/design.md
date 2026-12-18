@@ -2,8 +2,8 @@
 
 > Documento pineado del diseño del segundo caso — narrativa, shards y NPCs.
 > Generado por el workflow paralelo de diseño y validado como fuente de verdad
-> para el `Case02Seeder`. Cualquier ajuste creativo debe pasar por aquí antes
-> de tocar los `.asset`.
+> de los datos del caso. Cualquier ajuste creativo debe pasar por aquí antes
+> de tocar los `.tres` de `godot/Data/`.
 
 ---
 

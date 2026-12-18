@@ -87,12 +87,11 @@ namespace G3MM4.Tests.Player
         }
 
         [Test]
-        public void SpeedAndStoppingDistance_AreClampedLikeUnity()
+        public void SpeedAndStoppingDistance_AreClamped()
         {
             var motion = new ClickToMoveMotion(MovementMode.HorizontalPlatform, 0f, -5f, true);
             bool hasTarget = true;
             var step = motion.Tick(ref hasTarget, Vector2.Zero, Vector2.Zero, new Vector2(100f, 0f), Dt);
-            // Unity's 0.1 units/s floor is 10 px/s.
             Assert.AreEqual(10f, step.Velocity.X, 1e-6f);
         }
     }

@@ -20,7 +20,7 @@ namespace G3MM4.Game.Interrogation.UI
             public LineEdit InputField;
         }
 
-        /// <summary>uGUI's default ColorTint "disabled" colour, multiplied into the field's Image.</summary>
+        /// <summary>The "disabled" tint, multiplied into the field's look.</summary>
         private static readonly Color DisabledTint = new Color(0.7843f, 0.7843f, 0.7843f, 0.502f);
 
         private readonly Refs _refs;
@@ -58,8 +58,8 @@ namespace G3MM4.Game.Interrogation.UI
         }
 
         /// <summary>
-        /// uGUI kept "interactable" and the assist's "readOnly" as two flags on
-        /// the input; LineEdit has only <c>Editable</c>, so both are combined here.
+        /// "Interactable" and the assist's "read-only" are two states of the input;
+        /// LineEdit has only <c>Editable</c>, so both are combined here.
         /// </summary>
         public void RefreshInteractionState(bool isGenerating, bool interrogationFailed, bool inputReadOnly)
         {
@@ -68,7 +68,7 @@ namespace G3MM4.Game.Interrogation.UI
                 _refs.SendButton.Disabled = !canSend;
             if (_refs.InputField == null) return;
             _refs.InputField.Editable = canSend && !inputReadOnly;
-            // uGUI faded a non-interactable field; a read-only one (Easy/Medium) kept its look.
+            // A non-interactable field fades; a read-only one (Easy/Medium) keeps its look.
             StyleBox look = !canSend && _disabledStyle != null ? _disabledStyle : _readOnlyStyle;
             if (look != null && _refs.InputField.GetThemeStylebox("read_only") != look)
                 _refs.InputField.AddThemeStyleboxOverride("read_only", look);

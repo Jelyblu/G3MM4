@@ -82,7 +82,7 @@ namespace G3MM4.Game.Lobby
         {
             if (caseData == null || !IsAvailable(caseData)) return false;
 
-            // Before the load, as Unity did: the case's interrogation assist reads it on entering.
+            // Before the load: the case's interrogation assist reads it on entering.
             LobbyDifficultyHandoff.Apply(State);
 
             // Load first, so a case whose scene is missing never becomes the save's active case.
@@ -93,7 +93,7 @@ namespace G3MM4.Game.Lobby
             State.lastActiveCaseId = caseData.CaseId;
             Persist();
             // Before the change: Godot takes the Lobby scene out of the tree at once, and its
-            // listeners (LobbyLoadoutController) must still hear this, as in Unity's deferred load.
+            // listeners (LobbyLoadoutController) must still hear this.
             CaseEntered?.Invoke(caseData);
             var error = GetTree().ChangeSceneToPacked(scene);
             if (error == Error.Ok) return true;
@@ -155,8 +155,8 @@ namespace G3MM4.Game.Lobby
         }
 
         /// <summary>
-        /// Switches to another save slot and loads it. Not in Unity, where the slot was fixed in the
-        /// scene; the autoload is created once, so diagnostics use this to keep off the player's save.
+        /// Switches to another save slot and loads it. The autoload is created once, so diagnostics
+        /// use this to keep off the player's save.
         /// </summary>
         public void UseSaveSlot(int slot)
         {

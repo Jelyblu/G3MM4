@@ -6,8 +6,8 @@ namespace G3MM4.Game.Interrogation.UI
     public partial class InterrogationGameUI
     {
         /// <summary>
-        /// Unity's Update sent on Enter (not keypad Enter) without Left Shift while the field had
-        /// focus, also when the assist made it read-only. A non-editable LineEdit never emits
+        /// Enter (not keypad Enter) without Left Shift sends while the field has focus, also when
+        /// the assist made it read-only. A non-editable LineEdit never emits
         /// <c>text_submitted</c>, so the key is caught here, before the field sees it.
         /// </summary>
         public override void _Input(InputEvent @event)

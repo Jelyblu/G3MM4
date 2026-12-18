@@ -82,13 +82,12 @@ namespace G3MM4.Interrogation
 
         private static string BuildCaseContext(InterrogationTurnContext ctx)
         {
-            // Unity read these three from the CaseController; the context carries them already resolved.
             ICaseData caseData = ctx.CaseData;
             CaseRuntimeState caseState = ctx.CaseState;
             RuneShardInventory inventory = ctx.Inventory;
             if (caseData == null) return "";
 
-            // Unity's AppendLine wrote "\n" on its targets (Android, Linux); written out so Windows matches.
+            // "\n" spelled out, not AppendLine, so Windows builds the same prompt.
             var sb = new StringBuilder();
             sb.Append("Case context:").Append('\n');
             sb.Append($"- Case: {caseData.Title}").Append('\n');

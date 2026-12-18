@@ -61,7 +61,6 @@ namespace G3MM4.Game.Cases.Diagnostics
             return ok;
         }
 
-        // Frees the live engine and points the UI at the cooperative one, as swapping the component in Unity.
         private async Task<bool> SwapToCooperativeEngine()
         {
             var ui = FindInScene<InterrogationGameUI>();

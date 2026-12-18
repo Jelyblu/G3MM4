@@ -9,7 +9,7 @@ namespace G3MM4.Game.Cases.UI
     /// to <see cref="CaseController.ObjectiveChanged"/> +
     /// <see cref="CaseController.CaseCompleted"/> so the text is always
     /// live without polling. The label is a RichTextLabel because the
-    /// texts carry colour tags (BBCode here, TMP rich text in Unity).
+    /// texts carry BBCode colour tags.
     /// </summary>
     [GlobalClass]
     public partial class CaseObjectiveBannerUpdater : Node
@@ -66,7 +66,7 @@ namespace G3MM4.Game.Cases.UI
                 return;
             }
             var current = CaseController.State.CurrentObjective;
-            // TMP showed '[' as text; in BBCode it opens a tag, so the title is escaped.
+            // In BBCode '[' opens a tag, so the title is escaped to show it as text.
             Label.Text = string.Format(ObjectiveFormat, (current.Title ?? "").Replace("[", "[lb]"));
         }
     }

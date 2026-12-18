@@ -4,32 +4,32 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-G3MM4 is a mobile narrative-detective game for learning English, built in **Godot 4.8 .NET (C#)** on the `main` branch (it was the `godot` branch until 2026-12-17). The player is a robot detective whose language module only understands Spanish, and progresses through LLM-driven interrogations, translation puzzles and collecting vocabulary "rune shards". LLM inference is Gemma: Ollama on desktop and in the editor, LiteRT-LM on-device on Android.
+G3MM4 is a mobile narrative-detective game for learning English, built in **Godot 4.8 .NET (C#)** on the `main` branch. The player is a robot detective whose language module only understands Spanish, and progresses through LLM-driven interrogations, translation puzzles and collecting vocabulary "rune shards". LLM inference is Gemma: Ollama on desktop and in the editor, LiteRT-LM on-device on Android.
 
-The game was ported 1:1 from Unity 6.7, and the port is finished. **The Unity version is not a spec** (Angi, 2026-12-16): it was very incomplete and badly built, and the work now is fixing the game, not preserving it. "Unity did it this way" is never a reason to keep a behavior or to call it expected; judge by the design (GDD, lore) and by what plays well, and fix what doesn't. The Unity project was removed from this branch on 2026-12-16 (commit `b339a14`); it lives only in git history (its last state is the tag `unity-final`), to look up what something was meant to do. `godot/PORTING.md` holds the port conventions (Unity → Godot mapping, world scale, inference access) and `godot/PORTING-STATUS.md` maps every Unity script, scene, prefab and asset to its Godot counterpart, with every deviation and deliberate bug fix; its Unity paths refer to that history.
+Judge behavior by the design (`documentacion/GDD.md`, the lore) and by what plays well: when something in the game contradicts them or plays badly, fix it rather than preserve it.
 
-The maintained documentation lives in `documentacion/` (Spanish). Start from `documentacion/README.md`, and read `documentacion/Systems/<system>.md` before touching a system; most end with a «Historia del port» list of what changed from Unity (history, no new entries needed). `documentacion/CONTRIBUTING.md` has step-by-step recipes (new NPC / shard / case / prompt / runtime script / test). `documentacion/AGENTS-godot-base.md` holds the team's agent rules, summarized below. The docs can lag the code, so check claims against the source.
+The maintained documentation lives in `documentacion/` (Spanish). Start from `documentacion/README.md`, and read `documentacion/Systems/<system>.md` before touching a system. `documentacion/CONTRIBUTING.md` has step-by-step recipes (new NPC / shard / case / prompt / runtime script / test) and the engine conventions (world scale, sprites, physics layers, canvas scaling). `documentacion/AGENTS-godot-base.md` holds the team's agent rules, summarized below. The docs can lag the code, so check claims against the source.
 
-The world lore is an Obsidian vault at `documentacion/G3mm4 world/`. A companion novel (Spanish, in progress) lives in its `Novela/` folder. Before writing or continuing the novel, read `Novela/LEEME_Agentes.md`; it holds the workflow, conventions and Angi's rules (no spoilers to her, no `agy` for prose).
+The world lore is an Obsidian vault at `documentacion/G3mm4 world/`. A companion novel (Spanish, in progress) lives in its `Novela/` folder. Before writing or continuing the novel, read `Novela/LEEME_Agentes.md`; it holds the workflow and conventions.
 
 ## Build and test
 
-Toolchain: Godot 4.8 .NET at `~/.local/bin/godot`, the .NET 10 SDK (`dotnet`) via mise. Everything runs from the shell; the editor is optional. Commands below run from the repo root.
+Toolchain: Godot 4.8 .NET (the C# build) on `PATH` as `godot`, and the .NET 10 SDK (`dotnet`). Everything runs from the shell; the editor is optional. Commands below run from the repo root.
 
-- Core tests (NUnit, no engine): `dotnet test godot/Tests` (466 on 2026-12-17). One class: add `--filter LobbyStateTests`.
+- Core tests (NUnit, no engine): `dotnet test godot/Tests`. One class: add `--filter LobbyStateTests`.
 - Game build: `dotnet build godot/G3MM4.csproj`. Must give 0 errors and 0 new warnings.
 - Import after adding or moving assets: `godot --headless --path godot --import`.
 - Smoke-run a scene: `godot --headless --path godot --quit-after 30 res://Scenes/Lobby.tscn`. The process must exit 0 (`echo $?`: a crash at exit prints no `ERROR` line) and print no `ERROR`/`SCRIPT ERROR` lines, with one known exception. A scene whose music is still playing at exit may end with a fixed pair: Lobby `WARNING: 4 ObjectDB instances were leaked` + `ERROR: 2 resources still in use at exit`; Case01Test and Case01Room404 `2` + `1`. It is a race, so some runs exit clean. Rerun with `--verbose` to check it: every `Leaked instance` must be `AudioStreamMP3` or `AudioStreamPlaybackMP3` and every `Resource still in use` a `res://Audio/…mp3`. Anything else, or a higher count, is a real leak. Cause: Godot 4.8's AudioServer (godotengine/godot#76745, fixed by PR #122742, not in 4.8-stable), not a C# reference; details in `documentacion/Systems/lobby.md`, «Post-mortems».
 - Event map: `python3 godot/Tools/event_map.py` regenerates `documentacion/Systems/eventos.md` (who declares, raises and subscribes to each C# event, `[Signal]` and Godot signal connection, with a heuristic check that each `+=` has a matching `-=`). Re-run it whenever you add, remove or change an `event`, a `[Signal]`, a `?.Invoke(` or a subscription, and read its «Avisos»; `--check` exits 1 if the map's structure is stale (shifted line numbers alone don't fail it). Its own tests: `python3 godot/Tools/event_map_test.py`.
 - Data check: `godot --headless --path godot res://Tools/ValidateData.tscn` loads every `.tres` under `Data/` and exits 1 on a missing reference, a resource without its script or a null where a reference is required.
-- Flow tests (headless, add `-- --quit-when-done`, exit 0 on success, save slots 90–93 so the player's slot 0 is untouched; pick 94+ for new probes):
+- Flow tests (headless, add `-- --quit-when-done`, exit 0 on success, save slots 90–93 so the player's slot 0 is untouched; ModelPreloadCheck uses 94, so pick 95+ for new probes):
   - `res://Scenes/Test/LobbyRoundTripTest.tscn`: Lobby → fake case → Lobby. Its two `ERROR: … Scene file not found` lines are expected (it checks the missing-scene path).
   - `res://Scenes/Test/Case01FlowTest.tscn`, `Case02FlowTest.tscn`, `Case03FlowTest.tscn`: a whole case from the Lobby and back, against live Ollama. Interrogations that do not reach full cooperation are forced through the binder's success path and print `FORCED`; Case01 takes `--force-interrogation` to skip the live turns. `--shots-dir=/abs/dir` saves screens (windowed runs only).
   - `res://Scenes/Test/CaseSystemsTest.tscn`, `InterrogationLiveCheck.tscn`, `TranslationLiveCheck.tscn`, `DecoderFromCardCheck.tscn` (the decoder opened from an inspection card: layering, retry, every way out, close while loading, a failed request, a 40-word signal; its one `ERROR: [TranslationGameUI] … TRANSLATION=` line is expected) check single systems the same way.
   - `res://Scenes/Test/ModelDownloadCheck.tscn`: the first-launch model download forced on desktop, against a local server you start (`python3 -I godot/Tools/model_download_test_server.py --file <~50 MB file> --port 18765 --log <log>`; stop it by its PID). Args `--server=http://127.0.0.1:18765 --size=<bytes> --sha=<hex> --log=<log>`; covers redirect, dropped connection and resume, app killed and relaunched, pause, a server ignoring Range and a wrong hash. Full command in `documentacion/Systems/model-download.md`, «Pruebas».
   - `res://Scenes/Test/ModelPreloadCheck.tscn`: the shared on-device model over a fake runtime (slow load, GPU → CPU, failure, timeout, REINTENTAR, USAR CPU / PROBAR GPU, an empty GPU reply, a hung GPU load, the crash markers of a new launch, Lobby → case → Room 404 → Lobby keeps it loaded, the shareable report). No Ollama needed; save slot 94 and `user://llm_check`; its `WARNING: [InferenceEngine] Load failed` lines are the failures it forces, and it may end with the Lobby's music leak pair. `--shots-dir=/abs/dir` in a window (it restores the clipboard).
 - Live inference: `godot --headless --path godot res://Scenes/Test/InferenceSmoke.tscn` runs a plain, a streamed and a structured request against Ollama and exits 0.
-- Screenshot (needs the desktop display, not `--headless`): `godot --path godot --resolution 1920x1080 res://Tools/Screenshot.tscn -- --scene=res://Scenes/Lobby.tscn --out=/abs/path.png --frames=60`. On Hyprland the window is tiled and the PNG comes out at the tile size: for the run, create an uncommitted `godot/override.cfg` with `[display]` / `window/size/resizable=false`, and delete it afterwards.
+- Screenshot (needs the desktop display, not `--headless`): `godot --path godot --resolution 1920x1080 res://Tools/Screenshot.tscn -- --scene=res://Scenes/Lobby.tscn --out=/abs/path.png --frames=60`. On a tiling window manager the window is tiled and the PNG comes out at the tile size: for the run, create an uncommitted `godot/override.cfg` with `[display]` / `window/size/resizable=false`, and delete it afterwards.
 - Open the editor: `godot --path godot -e`. Play: `godot --path godot` (main scene `Scenes/Lobby.tscn`).
 
 Anything the flow tests and screenshots don't cover (touch input, Android, most UI details) needs a manual run in the editor. Say what you verified and what you didn't. Live-Ollama flow tests can fail once on a slow model answer; rerun before blaming code.
@@ -37,7 +37,7 @@ Anything the flow tests and screenshots don't cover (touch input, Android, most 
 LLM setup:
 - Desktop: Ollama at `http://localhost:11434` with `ollama pull gemma4:e2b`. Every case and test scene instances `Scenes/System/GemmaEngine.tscn` (`GemmaEngine`: Ollama off-device, LiteRT-LM on Android).
 - To work on UI without a model, swap the engine node for `StubEngine` (canned responses).
-- Android: export preset `Android` in `godot/export_presets.cfg`, LiteRT-LM plugin in `godot/android/plugins/`. The phone downloads the model itself on first launch (a Lobby window, `ModelDownloadPanel`, that also keeps the player out of cases until it is installed; `documentacion/Systems/model-download.md`); `adb push` to the same folder is an optional shortcut. Steps and what is unverified (no device run yet): `documentacion/Systems/android-device-test.md`, «En el port a Godot» and «Exportar a Android». The editor menu **Project > Tools > G3MM4: Check Android Setup** lists what is missing.
+- Android: export preset `Android` in `godot/export_presets.cfg`, LiteRT-LM plugin in `godot/android/plugins/`. The phone downloads the model itself on first launch (a Lobby window, `ModelDownloadPanel`, that also keeps the player out of cases until it is installed; `documentacion/Systems/model-download.md`); `adb push` to the same folder is an optional shortcut. Build and device steps, and what has been verified on a phone: `documentacion/Systems/android-device-test.md`. The editor menu **Project > Tools > G3MM4: Check Android Setup** lists what is missing.
 
 ## Layout
 
@@ -56,10 +56,10 @@ godot/
   addons/g3mm4_android_llm/   editor + export plugin for the Android LLM runtimes
 ```
 
-- Systems keep Unity's names: Cases, Chat, Detective, Inference, Interrogation, Lobby, Player, Prompts, Reconstruction, Shards, Shared, Translation.
-- Tests call Core directly (no reflection, unlike Unity). Anything decidable without the engine goes in Core with a test.
+- Systems: Cases, Chat, Detective, Inference, Interrogation, Lobby, ModelDownload, Player, Prompts, Reconstruction, Shards, Shared, Translation.
+- Tests call Core directly. Anything decidable without the engine goes in Core with a test.
 - Commit the `*.import` and `*.uid` files Godot writes next to assets and scripts: they carry import settings and the stable ids scenes refer to.
-- The `.tres` under `Data/` and `Art/` are the source: edit them in Godot (or by hand). The Unity converters that first generated them were removed with the Unity project. Painted animation SpriteFrames are rewritten by `Tools/WanAnimate` (`instalar-hoja`).
+- The `.tres` under `Data/` and `Art/` are the source: edit them in Godot (or by hand). Painted animation SpriteFrames are rewritten by `Tools/WanAnimate` (`instalar-hoja`).
 - **Renames are dangerous.** An `[Export]` renamed in C# silently drops its value in every `.tres`/`.tscn`; a renamed node breaks `NodePath`s and `%Unique` lookups. Grep the old name in `godot/` (scripts, `.tscn`, `.tres`) before renaming.
 
 ## Architecture
@@ -67,7 +67,7 @@ godot/
 **Inference (`Core/Inference`, `Game/Inference`).** Gameplay talks only to `IInferenceEngine` (`GenerateResponseAsync`, `GenerateResponseStreaming`, `GenerateStructuredAsync<T>`, `ResetSession`), never to HTTP or a plugin. Core builders and requesters take `IInferenceEngine`; tests fake it.
 - The engine is a node in the scene (`InferenceEngineBase` subclasses: `GemmaEngine`, `OllamaEngine`, `StubEngine`, `MediaPipeEngine`). On the phone every `GemmaEngine` shares the one model of the autoload `Scenes/System/OnDeviceModel.tscn` (`OnDeviceModel.Resolve(this)`), which loads it at game start (or when the download finishes) and keeps it across scenes; the node never loads or unloads it (`CoreIsShared`). Off the phone that autoload does nothing. Load stages, timeout and GPU → CPU fallback live in Core (`OnDeviceModelLoader`), what the phone remembers (USAR CPU / PROBAR GPU, GPU off, crashed launches) in `OnDeviceSettings`, with crash markers in `user://llm/` (`documentacion/Systems/inference.md`); `ModelLoadStatus` shows them; a request made before the model is ready waits for it (`ModelWait`) and the `ThinkingIndicator` says so. Diagnostic lines are `GD.Print` with the `[G3MM4 LLM]` tag (`LlmLog`), shareable from the phone. Consumers export one and resolve it with `_engine = InferenceEngineBase.Find(this, InferenceEngine)`: the exported one, else the nearest ancestor engine, else `InferenceEngineBase.Active`.
 - Logic lives in `InferenceEngineCore` (engine-free, tested): callbacks marshalled to the main thread, model loading (`ModelPathResolver`), and the structured-output fallback (prompt, balanced-JSON extraction, up to 3 retries in `StructuredOutputRetryLoop`). Ollama overrides it with grammar-constrained `format: <schema>`.
-- DTOs are parsed with `LenientJson`, which mirrors `JsonUtility`: missing fields keep defaults, wrong types become defaults, no validation. Catch `Exception`, not a specific type.
+- DTOs are parsed with `LenientJson`, which is deliberately lenient: missing fields keep defaults, wrong types become defaults, unknown members are ignored, no validation. Catch `Exception`, not a specific type.
 - Translation deliberately avoids structured output: a plaintext `SOURCE=`/`TRANSLATION=`/`DISTRACTORS=` protocol parsed by `TranslationPuzzleTextParser`.
 
 **Resources and Core interfaces.** Content types are `[GlobalClass]` Resources in `Game/<System>/Data/` with `[Export]` properties (`CaseData`, `NPCProfile`, `RuneShard`, `PromptAsset`, `HelpToken`, `LobbyCaseRegistry`…). Each implements a Core interface (`ICaseData`, `INpcProfile`, `IRuneShard`, `IPromptAsset`…) that Core code takes; enums and value structs live in Core.
@@ -76,10 +76,10 @@ godot/
 - `PromptTemplateRenderer.Render` fills them and leaves unknown placeholders in place on purpose.
 - Consumers keep a hardcoded default template plus an optional `PromptAsset` override (e.g. `NPCProfile.SystemPromptAsset` over `LegacySystemPrompt`).
 - Some sub-prompts are code-only (`EidolonNarrativeDirectives`, the fixed interrogation instructions). A new placeholder needs a code change in the consuming builder.
-- Prompt builders are static functions of an immutable snapshot (`InterrogationTurnContext`), so they are tested. Prompt and world text were copied byte for byte from Unity.
+- Prompt builders are static functions of an immutable snapshot (`InterrogationTurnContext`), so they are tested.
 
 **Game flow and state.**
-- `LobbyController` is the autoload `Scenes/System/LobbyController.tscn`, reached only through `LobbyController.Resolve(this)` (no scene contains it, so none can wire it). It owns `LobbyState`, saved by `LobbySaveService` as JSON to `user://g3mm4_lobby_slot{N}.json` (same schema as Unity, atomic replace with `.bak`). It lists cases from `Data/Lobby/LobbyCaseRegistry.tres`, unlocks them via `CaseData.Prerequisites`, and `EnterCase` loads `res://Scenes/Cases/{WorldSceneName}.tscn`. A missing file is refused with `GD.PushError`; there is no build scene list.
+- `LobbyController` is the autoload `Scenes/System/LobbyController.tscn`, reached only through `LobbyController.Resolve(this)` (no scene contains it, so none can wire it). It owns `LobbyState`, saved by `LobbySaveService` as JSON to `user://g3mm4_lobby_slot{N}.json` (atomic replace with `.bak`). It lists cases from `Data/Lobby/LobbyCaseRegistry.tres`, unlocks them via `CaseData.Prerequisites`, and `EnterCase` loads `res://Scenes/Cases/{WorldSceneName}.tscn`. A missing file is refused with `GD.PushError`; there is no build scene list.
 - Each case scene has a `CaseController`. Its consumers get it through an `[Export] CaseController` wired in the `.tscn`, read via `CaseController.Resolve(this, CaseController)`. With `PersistAcrossScenes` it reparents under the tree root, so Case01's Room 404 scene shares it: that scene cannot wire it, and it and Case01Test reloaded from it (whose own controller is a discarded copy) are the only designed users of `Resolve`'s fallback. It advances through `CaseData.Objectives`, owns a `RuneShardInventory` (plain Core object) and raises C# events (`ShardDiscovered`, `NpcInterrogated`, `ObjectiveChanged`, `CaseCompleted`…) that scene nodes subscribe to:
   - `CaseInterestObject2D` (Area2D, an instance of `Scenes/Cases/Parts/InterestObject.tscn`), clicked through `CaseInterestInput2D` (which sees every object through the `case_interest_objects` group): `DiscoverShard`, then the inspection card streams Marius's comment via `DetectiveNarratorRequest`.
   - `CaseGuardInterrogationTarget2D`: opens `InterrogationGameUI` for an `NPCProfile`.
@@ -88,9 +88,9 @@ godot/
   - `LobbyReturnBridge`: reports completion and shards, returns to `Scenes/Lobby.tscn` and frees a persisted case controller.
 - Interrogation: `InterrogationPromptBuilder` combines the NPC profile, case context, discovered shards and the last 6 turns; `GenerateStructuredAsync<InterrogationResponse>` returns `npc_dialogue`, `tension_level` in [-1, 1] (drives the cooperation bar) and `grammar_feedback`, which passes through `InterrogationGrammarFilter`. The Eidolon-404 / Room 404 arc lives only in `EidolonNarrativeDirectives`.
 
-**UI.** Real `Control` scenes with nodes named as Unity's GameObjects, plus the shared theme `UI/G3MM4Theme.tres` (Rajdhani body, Cinzel via the `TitleLabel`/`HeaderLabel`/`DisplayButton` variations). TMP auto size is `AutoSizeLabel`/`AutoSizeRichText`, sliced sprites `SlicedImage`, uGUI ColorTint `ButtonColorTint`. Input is `InputMap` actions (`pointer_press`, `ui_cancel`, `translation_new_puzzle`, `debug_toggle_case_panel` = F2).
+**UI.** Real `Control` scenes with descriptively named nodes, plus the shared theme `UI/G3MM4Theme.tres` (Rajdhani body, Cinzel via the `TitleLabel`/`HeaderLabel`/`DisplayButton` variations). Auto-sized text is `AutoSizeLabel`/`AutoSizeRichText`, nine-slice sprites `SlicedImage`, button state tinting `ButtonColorTint`. Input is `InputMap` actions (`pointer_press`, `ui_cancel`, `translation_new_puzzle`, `debug_toggle_case_panel` = F2).
 
-**World.** 1 Unity unit = 100 px, Y down; physics bodies are never scaled (the scale lives on a `Rig` child); physics interpolation is on project-wide. Details in `godot/PORTING.md`, «World scale».
+**World.** Distances are pixels, Y down; one world unit is 100 px (`CameraFollow2D.OrthographicSize` and sprite scales count in it). Physics bodies are never scaled (the scale lives on a `Rig` child); physics interpolation is on project-wide. Details in `documentacion/CONTRIBUTING.md`, «Convenciones del motor».
 
 ## Team rules (mandatory; full text in `documentacion/AGENTS-godot-base.md` and `documentacion/CONTRIBUTING.md`)
 
@@ -108,12 +108,12 @@ godot/
   - World text is English: NPC dialogue, signage, terminals.
   - Docs are Spanish. Code, identifiers, comments and commit messages are English. Commits use conventional style, e.g. `feat(lobby): …`, `fix(cases): …`.
 
-## Godot rules and learned anti-patterns (details in `godot/PORTING.md` and `documentacion/CONTRIBUTING.md`)
+## Godot rules and learned anti-patterns (details in `documentacion/CONTRIBUTING.md`)
 
-- **Lifecycle.** Connect signals and C# events in `_EnterTree`, disconnect in `_ExitTree` (Unity's OnEnable/OnDisable). One-time setup stays in `_Ready`. Handlers connected in `_Ready` are lost after a reparent, which the case-controller persistence relies on.
+- **Lifecycle.** Connect signals and C# events in `_EnterTree`, disconnect in `_ExitTree`. One-time setup stays in `_Ready`. Handlers connected in `_Ready` are lost after a reparent, which the case-controller persistence relies on.
 - **`IsInstanceValid(this)` after every `await`** and in every streaming callback: the node may have been freed while the request ran.
 - **`ButtonColorTint.SetImageColor(graphic, c)`** to recolor a graphic under a tinted button. A direct `SelfModulate` write is lost on the next hover.
-- **Global vs local.** Where Unity worked in world space, read and write `GlobalPosition` together; never read global and write local.
+- **Global vs local.** World-space logic reads and writes `GlobalPosition` together; never read global and write local.
 - **Layout-dependent geometry** (pivots, base positions) is captured on `Resized` or after the first layout, not in `_Ready`.
 - **Physics interpolation.** Nodes moved in `_Process` set `PhysicsInterpolationMode = Off` (a `Camera2D` in its constructor); code that teleports a body calls `ResetPhysicsInterpolation()`.
 - **Lambda unsubscribe.** `event -= (a, b) => Handler(a, b, captured)` is a no-op and leaks the handler. Cache the delegate and unsubscribe it before resubscribing, or use method groups.

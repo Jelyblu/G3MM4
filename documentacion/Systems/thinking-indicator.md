@@ -9,7 +9,7 @@ summary: Línea animada «pensando / cargando» que se ve mientras un texto espe
 
 ## Propósito
 
-Mientras Gemma genera, los cuadros que esperan su texto se quedaban vacíos y parecía que el juego se había colgado. Angi (17-dic-2026): «en los textos donde el LLM esté pensando pon algo que haga entender que está pensando o cargando, pero que no se salga del lore». `ThinkingIndicator` es esa línea: tres barras de señal doradas que se encienden por turnos, un texto que dice qué está pasando dentro del mundo y unos puntos suspensivos que se escriben solos. Sale al pedir y se va con la primera palabra, con el resultado, con un error o al cancelar.
+Mientras Gemma genera, los cuadros que esperan su texto se quedaban vacíos y parecía que el juego se había colgado. Hacía falta algo que dijera que el modelo está pensando o cargando sin salirse del lore. `ThinkingIndicator` es esa línea: tres barras de señal doradas que se encienden por turnos, un texto que dice qué está pasando dentro del mundo y unos puntos suspensivos que se escriben solos. Sale al pedir y se va con la primera palabra, con el resultado, con un error o al cancelar.
 
 ## Contrato público
 
@@ -71,7 +71,7 @@ El lore (`documentacion/G3mm4 world/`): Marius casi no sale del laboratorio y ha
 ## Decisiones vivas
 
 - **2026-12-17** — Un solo componente con el texto como `[Export]`, en vez de un texto por código en cada sitio: así el diseño cambia las frases sin tocar C#.
-- **2026-12-17** — Tras la revisión: el NPC lo «escucha el cuervo», no «tu cristal», porque en el lore el cristal dañado no procesa la Lengua Ancestral y es el cuervo el que la lleva. Los textos siguen siendo propuesta para que Angi los cambie.
+- **2026-12-17** — Tras la revisión: el NPC lo «escucha el cuervo», no «tu cristal», porque en el lore el cristal dañado no procesa la Lengua Ancestral y es el cuervo el que la lleva. Los textos siguen siendo propuesta y se cambian en su `.tres`.
 - **2026-12-17** — Los textos son de G3MM4 (español) aunque esperen texto del mundo en inglés: lo que habla es su sistema, no el NPC.
 - **2026-12-17** — En el teléfono, la espera de la carga del modelo se dice aparte («el enlace aún se está estableciendo»): antes esas peticiones se tiraban en silencio ([[inference]], post-mortem del 17-dic).
 

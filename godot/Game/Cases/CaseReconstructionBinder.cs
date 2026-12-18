@@ -30,7 +30,6 @@ namespace G3MM4.Game.Cases
         private ReconstructionGameUI _subscribedUi;
         private CaseController _subscribedController;
 
-        // Awake + OnEnable.
         public override void _EnterTree()
         {
             CaseController = CaseController.Resolve(this, CaseController);

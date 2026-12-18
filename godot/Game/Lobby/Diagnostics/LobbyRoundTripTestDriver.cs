@@ -130,7 +130,7 @@ namespace G3MM4.Game.Lobby.Diagnostics
             if (!Check(row != null && row.Shard == shard, "the loadout lists the discovered shard")) return false;
             var rowImage = row.ActionButton.GetNodeOrNull<CanvasItem>("Image");
             if (!Check(rowImage != null && Near(rowImage.SelfModulate, new Color(0.04f, 0.2025f, 0.49f, 1f)),
-                $"the row's action button rests at image colour x normal colour, as Unity ({rowImage?.SelfModulate})")) return false;
+                $"the row's action button rests at image colour x normal colour ({rowImage?.SelfModulate})")) return false;
             row.ActionButton.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(10);
             if (!Check(LobbySaveService.Load(TestSaveSlot).IsEquipped(shard.RuneId), "installing it saves the loadout")) return false;
@@ -138,7 +138,7 @@ namespace G3MM4.Game.Lobby.Diagnostics
             return true;
         }
 
-        // The shared ButtonColorTint owns the plate's colour: the dim must survive a hover, as in Unity.
+        // The shared ButtonColorTint owns the plate's colour: the dim must survive a hover.
         private async Task<bool> CheckLockedCardKeepsDimAfterHover(CaseSelectionButton card)
         {
             var dim = new Color(0.55f, 0.55f, 0.65f, 1f);

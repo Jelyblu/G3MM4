@@ -59,22 +59,22 @@ InterrogationGameUI (5 partials, ≤187 l.)  InterrogationTurnContext (struct)
 | `InterrogationTurnContext` | ✅ | Struct inmutable. Constructor de 10 argumentos con `ShardLoadoutSnapshot Loadout`; el de 9 se mantiene (pasa `null`). |
 | `InterrogationLoadoutContext` | ✅ | Agrega al prompt los módulos instalados en el Lobby y las pistas de sinergias activas. Devuelve "" sin loadout, así que una escena abierta sola produce el mismo prompt que antes. Ver [[shards]]. |
 | `InterrogationLoadoutEffects` | ✅ | Números del loadout por encuentro: cooperación inicial + bono de sinergias de la facción del NPC, pérdidas suavizadas y bono por usar palabras equipadas (por rareza, una vez por shard, solo en turnos sin tensión negativa). Mensajes en español en el chat (`-- MÓDULOS ACTIVOS --`, `-- MÓDULO USADO --`). Sin loadout no cambia nada. |
-| `InterrogationPromptBuilder` | ✅ | Core, 198 líneas. Tests dorados (`InterrogationPromptGoldenTests`) con el texto esperado derivado a mano del código de Unity. |
+| `InterrogationPromptBuilder` | ✅ | Core, 198 líneas. Tests dorados (`InterrogationPromptGoldenTests`) con el texto esperado escrito a mano. |
 | `EidolonNarrativeDirectives` | ✅ | 170 líneas. Todo el arco Room 404 aislado aquí. |
 | `InterrogationGrammarFilter` | ✅ | 58 líneas. Meta-commentary detection. |
 | `InterrogationChatView` | ✅ | 90 líneas. Instancia burbujas, baja el scroll cuando la barra ya tiene su rango y mueve la línea de espera ([[thinking-indicator]]) bajo la última burbuja. |
 | Espera de la respuesta | ✅ | Mientras llega la respuesta estructurada del NPC, `ReplyWaiting` (un [[thinking-indicator]] dentro de `Content`) dice «{NAME} sopesa qué decirte · el cuervo escucha» bajo la última burbuja. `InterrogationChatView.ShowPending`/`HidePending`; se oculta también con STOP, al salir y en error. La ayuda (Fácil/Medio) muestra `AssistWaiting` en el sitio de las opciones: «Tu cristal de memoria rebusca en la Lengua Ancestral», ya desde que espera a que el motor quede libre; mientras tanto la cabecera dice solo «// AYUDA». Los textos de la cabecera son exports del `InterrogationAssistController` (grupo *Texts*). Los flow tests comprueban que la línea se va tras cada turno. |
-| `InterrogationCooperationBar` | ✅ | Tri-color ramp sobre `CooperationSlider` (sustituye al Slider de uGUI). |
+| `InterrogationCooperationBar` | ✅ | Tri-color ramp sobre `CooperationSlider`. |
 | `ChatBubble`, `HelpTokenTile` | ✅ | UI atómica reutilizable. |
 | Session reset con guardrails | ✅ | `InterrogationSessionResetter` (Core). |
 | Streaming token-a-token | ⏳ | Actualmente espera respuesta completa vía `GenerateStructuredAsync`. Podría usar `GenerateResponseStreaming` + parse incremental para respuestas más largas. |
 | Memoria conversacional persistente | ⏳ | Historia se limita a últimos 6 turnos (`RecentHistoryTurns`); no hay estado entre encuentros. |
 | Prompts como PromptAsset | ✅ | `NPCProfile.SystemPromptAsset` override el legacy `LegacySystemPrompt`. Aegis-7, Eidolon-404 y los NPCs de Case02/03 tienen prompt asignado (`godot/Data/Prompts/Interrogation/`). Sub-prompts (instrucciones fijas, cooperation lines, arc directives) siguen en código — ver [[prompts]]. |
 | Cleanup de suscripciones | ✅ | Señales y eventos conectados en `_EnterTree` y desconectados en `_ExitTree`. |
-| Niveles de dificultad (Fácil / Medio / Difícil) | ✅ | `InterrogationAssistController` en el `AssistPanel` del Canvas. Lee `InterrogationDifficultySession` (lo pone el Lobby al entrar al caso; sin Lobby usa `DifficultyWhenNoLobby`, por defecto Difícil). **Fácil**: tras cada turno pide a Gemma tres frases (`GOOD=`/`WRONG1=`/`WRONG2=`: una buena, una con un error gramatical y una con mala táctica), las baraja y al tocar una se envía. **Medio**: pide `WORDS=` (10 palabras) y les suma las básicas de `AlwaysIncludedWords`; el campo queda en solo lectura y se arma la frase tocando fichas, con BORRAR para quitar la última. **Difícil**: chat libre, igual que antes. Prompts en `InterrogationAssistPromptBuilder` (texto plano, no JSON, por la misma razón que la traducción), parser tolerante en `InterrogationAssistParser`, reintento en `InterrogationAssistRequester`. Si la ayuda falla, se desbloquea la escritura. En Difícil el panel se oculta y el chat recupera su altura (`ChatBottomWithoutAssist`), así que la sala queda como siempre. Estilo copiado de lo que ya hay en la sala (Angi, 11-dic: «que tenga el estilo del resto del juego»): etiqueta como `// AVAILABLE TOKENS`, panel como `TokensPanel`, frases con la receta de las fichas de ayuda (placa oscura y barra de color a la izquierda), BORRAR copiado de STOP y HACKEAR copiado de SEND con el marco morado de `Botones.png`. En Godot el `AssistArea` y el `HackButton` son subescenas instanciadas dentro de `InterrogationUI.tscn` (en Unity los construía `InterrogationAssistStyle` por menú). Fácil y Medio no se han ejecutado en vivo en Godot. |
+| Niveles de dificultad (Fácil / Medio / Difícil) | ✅ | `InterrogationAssistController` en el `AssistPanel` del Canvas. Lee `InterrogationDifficultySession` (lo pone el Lobby al entrar al caso; sin Lobby usa `DifficultyWhenNoLobby`, por defecto Difícil). **Fácil**: tras cada turno pide a Gemma tres frases (`GOOD=`/`WRONG1=`/`WRONG2=`: una buena, una con un error gramatical y una con mala táctica), las baraja y al tocar una se envía. **Medio**: pide `WORDS=` (10 palabras) y les suma las básicas de `AlwaysIncludedWords`; el campo queda en solo lectura y se arma la frase tocando fichas, con BORRAR para quitar la última. **Difícil**: chat libre, igual que antes. Prompts en `InterrogationAssistPromptBuilder` (texto plano, no JSON, por la misma razón que la traducción), parser tolerante en `InterrogationAssistParser`, reintento en `InterrogationAssistRequester`. Si la ayuda falla, se desbloquea la escritura. En Difícil el panel se oculta y el chat recupera su altura (`ChatBottomWithoutAssist`), así que la sala queda como siempre. Estilo copiado de lo que ya hay en la sala, para que tenga el del resto del juego: etiqueta como `// AVAILABLE TOKENS`, panel como `TokensPanel`, frases con la receta de las fichas de ayuda (placa oscura y barra de color a la izquierda), BORRAR copiado de STOP y HACKEAR copiado de SEND con el marco morado de `Botones.png`. El `AssistArea` y el `HackButton` son subescenas instanciadas dentro de `InterrogationUI.tscn`. Fácil y Medio no se han ejecutado en vivo. |
 | Hackeo ES→EN (botón HACKEAR) | ✅ | `InterrogationHackButton` en el `InputBar`. El jugador escribe en español, el botón abre el decodificador ([[translation]]) en dirección `SpanishToEnglish` y, si lo resuelve, deja la frase en inglés en el campo, lista para enviar. Gratis e ilimitado a propósito. Si falla, ve la solución y puede reintentar en el propio decodificador o volver a pulsar. EN→ES ya lo daba el botón «Traducir» al pasar sobre cualquier texto del mundo. |
 | Ganchos públicos de `InterrogationGameUI` | ✅ | `EncounterStarted`, `TurnFinished` (se lanza siempre al acabar un turno, haya respuesta o error), `SubmitPlayerLine`, `ConversationHistory`, `InputField`, `Engine`. Son lo único que usa la ayuda; no hay otra lógica nueva dentro de la clase. |
-| UI como escena, no código | ✅ | `InterrogationUI.tscn` es una escena real; la violación de `InterrogationUISetup` desapareció con el port. |
+| UI como escena, no código | ✅ | `InterrogationUI.tscn` es una escena real. |
 
 ## Decisiones vivas
 
@@ -82,24 +82,24 @@ InterrogationGameUI (5 partials, ≤187 l.)  InterrogationTurnContext (struct)
 - **2026-07-12** — Prompt builder es **static + snapshot-driven** (`InterrogationTurnContext`). Alternativa considerada: builder-como-clase-viva con estado mutable. Descartada porque el prompt es puro output de sus inputs y la testabilidad manda.
 - **2026-07-12** — `grammar_feedback` pasa por `InterrogationGrammarFilter.ForDisplay(...)` antes de mostrarse. Modelos pequeños (`gemma4:e2b`) a veces usan el campo para elogiar el tono del NPC en lugar de corregir gramática del jugador. El filtro busca vocabulario meta ("the response conveys", "character profile", etc.) y descarta.
 
-- **2026-12-11** — Dificultad global elegida en el Lobby (Angi). Fácil = elegir entre 3 frases generadas por Gemma, Medio = banco de palabras, Difícil = chat libre. La ayuda comparte el motor del interrogatorio y espera a que esté libre: así no hace falta una segunda conexión a Ollama. En Unity se montaba con **G3MM4/UI/Add Interrogation Assist + Hack (safe)**; en Godot ya viene en las escenas de caso.
+- **2026-12-11** — Dificultad global elegida en el Lobby. Fácil = elegir entre 3 frases generadas por Gemma, Medio = banco de palabras, Difícil = chat libre. La ayuda comparte el motor del interrogatorio y espera a que esté libre: así no hace falta una segunda conexión a Ollama. Ya viene en las escenas de caso.
 
-## Historia del port (diferencias con Unity)
+## Detalles de comportamiento
 
-- La UI es una escena (`InterrogationUI.tscn`, raíz `CanvasLayer`) reproducida del prefab generado; no hay `InterrogationUISetup` ni menús de montaje.
-- `TMP_InputField` → `LineEdit`: Enter envía por `text_submitted`; el modo solo lectura de la dificultad Medio es `Editable = false`.
+- La UI es una escena (`InterrogationUI.tscn`, raíz `CanvasLayer`).
+- El campo de texto es un `LineEdit`: Enter envía por `text_submitted`; el modo solo lectura de la dificultad Medio es `Editable = false`.
 - `InterrogationTurnContext` lleva `ICaseData`, `CaseRuntimeState` y `RuneShardInventory` en vez del `CaseController`, así que el builder se prueba sin motor.
-- `InterrogationAssistController` sigue la visibilidad del nodo en el árbol en lugar de `OnEnable`/`OnDisable`.
-- `InterrogationHackButton` recibe el decodificador por su export `Decoder`, cableado en cada escena; Unity lo buscaba en la escena. Si falta, avisa una vez (`RequiredWire`, ver [[cases]]).
-- `InterrogationDifficultySession.Clear()` sustituye al reset de `RuntimeInitializeOnLoadMethod`.
+- `InterrogationAssistController` sigue la visibilidad del nodo en el árbol.
+- `InterrogationHackButton` recibe el decodificador por su export `Decoder`, cableado en cada escena. Si falta, avisa una vez (`RequiredWire`, ver [[cases]]).
+- `InterrogationDifficultySession.Clear()` reinicia la dificultad de la sesión.
 - `InterrogationTest` (escena `Scenes/Test/InterrogationTest.tscn`) lee su tecla por `_UnhandledInput`, no sondeando.
-- Los prompts se escriben con `'\n'` como en Unity en Linux/Android.
+- Los saltos de línea de los prompts son `'\n'` en todas las plataformas.
 
 ## Post-mortems
 
 > [!bug] Room404EidolonSession.Subscribe leaked handlers cada "Talk to Eidolon" (2026-07-13)
 > **Causa raíz:** el refactor de `Room404SceneController` a `Room404EidolonSession` cambió una suscripción por *method-group* (`ui.InterrogationClosed += HandleClosed`) a una suscripción por *lambda con closure*. El código intentaba desuscribir con `-= (npc, ok) => HandleClosed(npc, caseController)` antes de reasignar `_cachedCloseHandler`, pero cada lambda es un closure fresco con Target distinto — la delegate equality falla y el `-=` es no-op. Al sobrescribir `_cachedCloseHandler` se orfanaba el handler previo sin manera de quitarlo.
-> **Manifestación:** Player entra a Room 404 → `OnEnable` Subscribe → H1 attached. Player click "Talk to Eidolon" → `BeginConversation` → Subscribe otra vez → H2 attached, H1 leaked. Al cerrar interrogatorio, `InterrogationClosed` dispara ambos: `Refresh()` corre 2×. Cada click adicional agrega otro handler leak que pinning `Room404EidolonSession` + `CaseController` hasta que el scene unload.
+> **Manifestación:** Player entra a Room 404 → `_EnterTree` Subscribe → H1 attached. Player click "Talk to Eidolon" → `BeginConversation` → Subscribe otra vez → H2 attached, H1 leaked. Al cerrar interrogatorio, `InterrogationClosed` dispara ambos: `Refresh()` corre 2×. Cada click adicional agrega otro handler leak que pinning `Room404EidolonSession` + `CaseController` hasta que el scene unload.
 > **Fix:** llamar `Unsubscribe()` al principio de `Subscribe` — usa el `_cachedCloseHandler` (única referencia estable) para hacer `-=` correctamente, luego crea el nuevo closure y suscribe. Ahora la re-suscripción es idempotente.
 > **Descubierto por:** workflow adversarial (w1us715v0) — detectado por dimensiones event-cleanup Y correctness independientemente, verificado por 2 refutadores distintos.
 > **Lección:** al refactorizar suscripción por method-group a lambda-con-closure, siempre mantener el handle cacheado y desuscribir explícitamente antes de reasignar. `-=` con closure fresh siempre es no-op.
@@ -107,7 +107,6 @@ InterrogationGameUI (5 partials, ≤187 l.)  InterrogationTurnContext (struct)
 ## Referencias
 
 - Código: [`godot/Game/Interrogation/`](../../godot/Game/Interrogation/), [`godot/Core/Interrogation/`](../../godot/Core/Interrogation/); tests en `godot/Tests/Interrogation/`
-- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Interrogation/`
 - Diseño: [[GDD]] §3.1 (Interrogatorios), §5.1 (duelo dialectal)
 - Contrato LLM: [[inference]]
 - Progresión de caso: [[cases]]

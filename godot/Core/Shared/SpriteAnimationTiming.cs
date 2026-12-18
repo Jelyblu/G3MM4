@@ -3,10 +3,9 @@ using System;
 namespace G3MM4.Shared
 {
     /// <summary>
-    /// Maps a Unity normalized time (0 = clip start, 1 = one full loop) onto a frame-by-frame
+    /// Maps a normalized time (0 = clip start, 1 = one full loop) onto a frame-by-frame
     /// animation with per-frame durations, as AnimatedSprite2D.SetFrameAndProgress expects.
-    /// Unity's AnimatorState.cycleOffset is a normalized time, so this is how a state that
-    /// enters mid-clip (G3MM4's Walk at 0.26) starts on the same sprite in Godot.
+    /// This is how a state that enters mid-clip (G3MM4's Walk at 0.26) starts on the right sprite.
     /// </summary>
     public static class SpriteAnimationTiming
     {

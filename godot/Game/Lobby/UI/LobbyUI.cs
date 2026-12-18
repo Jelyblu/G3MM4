@@ -18,7 +18,7 @@ namespace G3MM4.Game.Lobby.UI
         [ExportGroup("Case list")]
         /// <summary>Container the case cards are added to (a VBoxContainer).</summary>
         [Export] public Container CaseListContainer { get; set; }
-        /// <summary>res://Scenes/UI/Lobby/CaseSelectionButton.tscn (Unity's prefab).</summary>
+        /// <summary>res://Scenes/UI/Lobby/CaseSelectionButton.tscn.</summary>
         [Export] public PackedScene CaseButtonScene { get; set; }
 
         [ExportGroup("Case file")]
@@ -41,7 +41,7 @@ namespace G3MM4.Game.Lobby.UI
         private bool _bound;
         private bool _built;
 
-        // Unity bound in OnEnable; events follow the tree so a reparented canvas keeps working.
+        // Events follow the tree so a reparented canvas keeps working.
         public override void _EnterTree()
         {
             Subscribe();
@@ -50,7 +50,7 @@ namespace G3MM4.Game.Lobby.UI
 
         public override void _Ready()
         {
-            // The autoload is normally there; Unity waited a frame at a time for it, and so do we.
+            // The autoload is normally there; if not, wait a frame at a time for it.
             if (!_bound) { SetProcess(true); return; }
             SetProcess(false);
             Build();

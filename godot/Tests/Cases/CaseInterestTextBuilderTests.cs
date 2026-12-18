@@ -89,7 +89,7 @@ namespace G3MM4.Tests.Cases
             StringAssert.Contains("cyberpunk noir", result);
         }
 
-        // ── Beyond the Unity suite: shard rendering and the prompt override ──
+        // ── Shard rendering and the prompt override ──
 
         [Test]
         public void BuildInspection_UsefulWithShardListsItsFields()

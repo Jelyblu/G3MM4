@@ -15,8 +15,8 @@ namespace G3MM4.Game.Shared.UI
     {
         [Export] public int MinFontSize { get; set; } = 12;
         [Export] public int MaxFontSize { get; set; } = 24;
-        /// <summary>Also shrink until a single unwrapped line fits the width, as TMP's auto size does
-        /// before its ellipsis (case card titles). Off by default: wrapped labels only fit the height.</summary>
+        /// <summary>Also shrink until a single unwrapped line fits the width, before any ellipsis
+        /// (case card titles). Off by default: wrapped labels only fit the height.</summary>
         [Export] public bool FitWidth { get; set; }
 
         private string _fittedText;
@@ -55,7 +55,7 @@ namespace G3MM4.Game.Shared.UI
         }
 
         // Measured against the live size: a label whose height follows its font (a container child
-        // that shrinks to its minimum) grows with each trial size, as TMP's rect would not need to.
+        // that shrinks to its minimum) grows with each trial size.
         private bool Fits(int fontSize)
         {
             Vector2 size = Size;

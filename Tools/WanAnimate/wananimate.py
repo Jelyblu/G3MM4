@@ -3,7 +3,7 @@
   uv run wananimate.py hacer <anim.toml> [--desde PASO] [--hasta PASO] [--semillas 7,21] [--prueba] [--trabajo DIR]
   uv run wananimate.py instalar-hoja <anim.toml> (--semilla N [--trabajo DIR] | --hoja PNG) [--godot DIR]
   uv run wananimate.py medir <hoja.png> ...
-  uv run wananimate.py revisar            (is this PC ready? see entorno.py)
+  uv run wananimate.py revisar            (is this machine ready? see entorno.py)
   uv run wananimate.py montar-entorno     (installs ComfyUI, nodes and models at the pinned versions)
 
 Steps: poses, caras, generar, montar, limpiar, tiras. Each one checks what it needs and says what to do when
@@ -143,7 +143,7 @@ def paso_tiras(a, w, op):
         print('   ' + ' '.join(f'{k}={v}' for k, v in r.items() if k != 'sheet'))
         if a['comprobar'].get('brazos'):
             print('   ' + py('arm_identity.py', os.path.join(w, f'gen_s{s}') + '/', poses_finales(w) + '.smoothed.json').strip().splitlines()[-1])
-    print(f'\n   Tiras y GIF en {w}. Antes de instalar: enséñalas y pide el informe del juez (README, «Juez independiente»).')
+    print(f'\n   Tiras y GIF en {w}. Antes de instalar: pide el informe del juez y ábrelas a revisión en un PR (README, «Juez independiente»).')
 
 # --- commands ----------------------------------------------------------------------------------------
 

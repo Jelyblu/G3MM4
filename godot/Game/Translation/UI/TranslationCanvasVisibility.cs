@@ -7,9 +7,8 @@ namespace G3MM4.Game.Translation.UI
 {
     /// <summary>
     /// Owns show/hide for the translation UI. Hiding the CanvasLayer hides and
-    /// unblocks everything at once (Unity used a CanvasGroup for that). Showing
-    /// it also re-shows the content tree, because in Unity someone had turned
-    /// MainPanel off by hand and the decoder opened empty; children whose
+    /// unblocks everything at once. Showing it also re-shows the content tree,
+    /// so a MainPanel left hidden in the scene cannot open the decoder empty; children whose
     /// visibility is driven by code (ResultPanel, *_Template, the waiting line) are left alone.
     /// </summary>
     public sealed class TranslationCanvasVisibility

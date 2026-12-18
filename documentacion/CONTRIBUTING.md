@@ -9,13 +9,13 @@ summary: Cómo añadir contenido y código nuevo al proyecto Godot respetando la
 
 Esta guía consolida los **patrones establecidos** para añadir contenido y código al juego en Godot 4.8 .NET (rama `main`, carpeta `godot/`). Antes de improvisar un enfoque nuevo, comprueba si tu caso encaja aquí. La regla general: **contenido nuevo = un `.tres` editable, no código nuevo**.
 
-Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`TDD.md`](TDD.md), el `Systems/*.md` del sistema que vas a tocar y, para entender de dónde viene cada pieza, [`godot/PORTING.md`](../godot/PORTING.md). El proyecto Unity se quitó del repositorio el 16-dic-2026 y queda solo en el historial de git.
+Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`TDD.md`](TDD.md), el `Systems/*.md` del sistema que vas a tocar y las [convenciones del motor](#convenciones-del-motor) del final de esta guía.
 
 **Crear un recurso en el editor de Godot:** panel *FileSystem* (*Sistema de archivos*) → clic derecho en la carpeta → *Create New > Resource…* (*Crear nuevo > Recurso…*; abajo, «Recurso…») → busca el tipo (`NPCProfile`, `RuneShard`, `CaseData`, `PromptAsset`…; aparecen porque son `[GlobalClass]`) → guárdalo como `.tres`. También vale duplicar un `.tres` parecido (clic derecho → *Duplicate…*) y cambiar sus campos, que es lo más rápido. Los `.tres` son texto: se revisan con `git diff`.
 
 **Comprobar datos siempre que toques `Data/`:** `godot --headless --path godot res://Tools/ValidateData.tscn` (desde la raíz). Falla si un `.tres` apunta a un archivo que no existe, si un recurso perdió su script o si hay un `null` donde hace falta una referencia.
 
-> Los `.tres` de `godot/Data/` son la fuente: se editan en Godot (o a mano). Los conversores desde Unity que los generaron se retiraron con el proyecto Unity.
+> Los `.tres` de `godot/Data/` son la fuente: se editan en Godot (o a mano).
 
 ---
 
@@ -31,7 +31,7 @@ Prerrequisitos: haber leído [`AGENTS-godot-base.md`](AGENTS-godot-base.md), [`T
    - `RewardShards`: los `RuneShard` que el NPC entrega al ser convencido.
 3. **Prompt del NPC.** Dos opciones (preferir la primera):
    - **A) `PromptAsset` (recomendado):** crea `godot/Data/Prompts/Interrogation/npc_<id>_default.tres` (*Recurso… > PromptAsset*). Rellena `PromptId` (`interrogation.<id>`), `Template` con el placeholder `{NPC}`, y arrástralo al campo `SystemPromptAsset` del NPC. Ver [[Systems/prompts]].
-   - **B) `LegacySystemPrompt`:** el texto pegado en el propio NPC (era `_systemPrompt` en Unity). Solo para NPCs existentes.
+   - **B) `LegacySystemPrompt`:** el texto pegado en el propio NPC. Solo para NPCs existentes.
 4. **Añadirlo al caso:** abre `godot/Data/Cases/CaseNN_*.tres` y añade el NPC al array `Npcs`.
 5. **Colocarlo en la escena** del caso (`godot/Scenes/Cases/CaseNNTest.tscn`): instancia `Scenes/Cases/Parts/GuardTarget.tscn` bajo `World/Interrogation_Targets` (arrastrarla al árbol o *Instanciar escena hija*), llámala `Guard_<Nombre>` y activa **Hijos editables** (clic derecho sobre la instancia). Luego:
    - En la instancia: `NpcProfile` (el nuevo NPC), `InterrogationUI` (el `InterrogationGameUI` de la escena, dentro de la instancia de `Scenes/System/InferenceEngine.tscn`) e `InspectionUiToClose` (el `CaseInterestInspectionUI` de la escena). Son obligatorios: si faltan, la consola dice `has no InterrogationUI wired` y el guardia no abre nada.
@@ -166,8 +166,8 @@ Hoy solo Marius está cableado (`CaseInterestTextBuilder` en Core, disparado por
 
 1. **Ubicación:** `godot/Tests/<Sistema>/<TypeName>Tests.cs`, proyecto `godot/Tests/G3MM4.Core.Tests.csproj` (NUnit, referencia directa a Core).
 2. **Namespace:** `G3MM4.Tests`.
-3. **Patrón:** se llama a Core directamente, sin reflexión (en Unity hacía falta `TestTypeLookup`; ya no). Los datos se fingen con las clases de `Tests/Support/` (`FakeCaseData`, `FakeRuneShard`, `FakePromptAsset`, `FakeNpcProfile`); un motor de inferencia falso implementa `IInferenceEngine`. Para leer un `.tres` real, `Tests/Support/TresFile.cs` (ejemplo: `Case03DesignDataTests`).
-4. **Ejecutar:** `dotnet test godot/Tests` (todos; 366 el 16-dic-2026) o `dotnet test godot/Tests --filter <Clase>`.
+3. **Patrón:** se llama a Core directamente. Los datos se fingen con las clases de `Tests/Support/` (`FakeCaseData`, `FakeRuneShard`, `FakePromptAsset`, `FakeNpcProfile`); un motor de inferencia falso implementa `IInferenceEngine`. Para leer un `.tres` real, `Tests/Support/TresFile.cs` (ejemplo: `Case03DesignDataTests`).
+4. **Ejecutar:** `dotnet test godot/Tests` (todos) o `dotnet test godot/Tests --filter <Clase>`.
 5. Lo que solo existe con el motor (nodos, escenas, UI) no entra aquí: se cubre con una escena de prueba en `godot/Scenes/Test/` que se ejecuta headless con `-- --quit-when-done` y sale con 0 o 1, como `LobbyRoundTripTest.tscn` o los `CaseNNFlowTest.tscn`.
 
 ---
@@ -230,7 +230,7 @@ Descubierto por workflow adversarial (2026-07-13, `Room404EidolonSession.Subscri
 
 ### Suscribirse en `_Ready` — los handlers se pierden al reparentar
 
-`_Ready` corre una sola vez por nodo; `_EnterTree`/`_ExitTree` corren cada vez que entra o sale del árbol. Un `CaseController` con `PersistAcrossScenes` se mueve bajo la raíz del árbol para sobrevivir al cambio de escena (Case01 → Room 404): si sus oyentes se suscribieron en `_Ready` y se dieron de baja en `_ExitTree`, al volver a entrar ya no escuchan. Regla: **conectar en `_EnterTree`, desconectar en `_ExitTree`** (la simetría OnEnable/OnDisable de Unity).
+`_Ready` corre una sola vez por nodo; `_EnterTree`/`_ExitTree` corren cada vez que entra o sale del árbol. Un `CaseController` con `PersistAcrossScenes` se mueve bajo la raíz del árbol para sobrevivir al cambio de escena (Case01 → Room 404): si sus oyentes se suscribieron en `_Ready` y se dieron de baja en `_ExitTree`, al volver a entrar ya no escuchan. Regla: **conectar en `_EnterTree`, desconectar en `_ExitTree`**.
 
 ### Usar el nodo después de un `await` sin comprobarlo
 
@@ -238,15 +238,13 @@ Una petición al LLM tarda segundos; mientras tanto la escena puede cambiar y el
 
 ### Escribir `SelfModulate` en un gráfico con `ButtonColorTint`
 
-`ButtonColorTint` (hijo del `Button`) reproduce el ColorTint de uGUI: es dueño del `SelfModulate` de su gráfico y lo recalcula como `ImageColor × color del estado` en cada hover o pulsación. Un script que escribe `SelfModulate` directamente ve su color borrado al siguiente hover. Regla: **`ButtonColorTint.SetImageColor(graphic, c)`** (ejemplos: `CaseSelectionButton`, `DifficultySelector`).
+`ButtonColorTint` (hijo del `Button`) tiñe el gráfico de un botón según su estado: es dueño del `SelfModulate` de su gráfico y lo recalcula como `ImageColor × color del estado` en cada hover o pulsación. Un script que escribe `SelfModulate` directamente ve su color borrado al siguiente hover. Regla: **`ButtonColorTint.SetImageColor(graphic, c)`** (ejemplos: `CaseSelectionButton`, `DifficultySelector`).
 
 ### UI en nodos persistentes — el canvas muere, la UI no
 
 Si un script que referencia hijos de un canvas de escena (labels, botones) vive en el autoload `LobbyController` o en un `CaseController` persistido, al cambiar de escena el canvas se libera y el script se queda con referencias a nodos muertos. **Regla:** separar estado persistente de UI local de escena. En el Lobby:
 - `LobbyController` es el autoload (`Scenes/System/LobbyController.tscn`): solo estado.
 - `LobbyUI` vive en el `LobbyCanvas` de `Scenes/Lobby.tscn` y llega al autoload con `LobbyController.Resolve(this)`.
-
-Descubierto en Unity por review adversarial (2026-07-13), con `DontDestroyOnLoad`; en Godot el autoload tiene el mismo riesgo.
 
 ### Handlers de singletons persistentes: comprueba cada nodo
 
@@ -280,13 +278,31 @@ Si `CaseData.Prerequisites` contiene una entrada vacía, es tentador ignorarla (
 
 Godot guarda los valores por nombre de propiedad y las referencias por `NodePath`. Un `[Export]` renombrado pierde su valor en todos los `.tres`/`.tscn` sin error al compilar; un nodo renombrado rompe los `NodePath` que lo apuntaban. Antes de renombrar: `grep -rn "<NombreViejo>" godot/`, y después `ValidateData` más una carga headless de las escenas afectadas.
 
-## Rollback si algo se rompe
+## Convenciones del motor
 
-Cada paso del port vive en un commit. Para volver:
+Lo que hay que saber para colocar arte, física y cámaras sin sorpresas.
 
-```bash
-git log --oneline -20   # ver historial
-git reset --hard <sha>  # rollback duro (destructivo)
-```
+### Escala del mundo
 
-El proyecto Unity completo queda en el historial de git (se quitó en el commit `b339a14`, 16-dic-2026).
+- **Las distancias son píxeles y la Y apunta hacia abajo.** Una «unidad de mundo» son 100 px: es la medida en la que se expresan los tamaños de cámara (`CameraFollow2D.OrthographicSize`) y la escala de los sprites. Las velocidades van en px/s (G3MM4 camina a 196 px/s). La gravedad es la de Godot por defecto (980 px/s²).
+- **Tamaño de los sprites.** Un sprite pintado a una densidad de *N* píxeles por unidad se escala a `100 / N`: densidad 100 → escala 1, 200 (G3MM4, Aegis, objetos del hotel) → 0,5, 16 (`Ground_Sprite`, `InterestObject_Square`) → 6,25. Los `SpriteFrames` la llevan en `metadata/pixels_per_unit`.
+- **Pivote.** Los `Sprite2D` centrados se dibujan alrededor del centro de la textura. Los fotogramas de las animaciones están rellenados (`margin` del `AtlasTexture`) para que el pivote del personaje quede en el centro; un sprite suelto con otro pivote usa `offset`.
+- **Filtro.** El filtro es del nodo (`CanvasItem.texture_filter`), no de la importación. El del proyecto es lineal. El pixel art va con `texture_filter = 1` (Nearest) en su nodo: `EidolonIdle`, `Ground_Sprite`, `InterestObject_Square`, `Items01`, `Items03`, `LH3Layers`, `LHBG`, `LHFront`, `LHMID`. Los `SpriteFrames` lo llevan en `metadata/texture_filter`. Sin mipmaps.
+- **Orden de dibujo.** `z_index`; a igual valor, el orden del árbol.
+- **Capas de física.** `Ground` es la capa 9 (máscara 256), y la usa el click-to-move.
+
+### Cámara y pantalla
+
+- El juego dibuja a 1920×1080 con `stretch_mode = canvas_items` y `aspect = expand`. `CameraFollow2D.OrthographicSize` = *S* muestra 2·S·100 px de mundo en vertical (zoom = alto del viewport / (200·S); el 3,74 del Caso 01 da zoom 1,444 a 1080 p).
+- Un canvas diseñado a 1280×720 (superposiciones de los casos 02 y 03, Room 404) se escala con `Game/Shared/UI/ReferenceCanvasScaler.cs`, cuyo `Match` mezcla ancho (0) y alto (1).
+
+### Física
+
+- **Los cuerpos no se escalan.** La escala visual va en un hijo `Rig` con los gráficos, y las formas de colisión se dimensionan con la escala ya aplicada (G3MM4 usa 2,397).
+- **La interpolación de física está activa en todo el proyecto** (`physics/common/physics_interpolation`), para que los cuerpos se vean fluidos en pantallas de más de 60 Hz. Trae dos obligaciones:
+  - Un nodo que se mueve en cada fotograma desde `_Process` (cámara, parallax, movimiento de UI) pone `PhysicsInterpolationMode = Off`, o se dibuja a saltos del tick. Una `Camera2D` lo hace antes de entrar al árbol (en el constructor).
+  - El código que teletransporta un nodo interpolado (escribe su posición fuera del paso de física o lo reparenta) llama a `ResetPhysicsInterpolation()` justo después, o se dibuja deslizándose desde el sitio viejo durante un tick. Los cuerpos se mueven con velocidades, no escribiendo su transform.
+
+### Inferencia
+
+Los detalles de cómo un nodo encuentra su motor, los hilos de los callbacks y `LenientJson` están en [[Systems/inference]], «Contrato público» y «Detalles de comportamiento». Para ver el árbol de una escena sin abrir el editor: un `.tscn` es texto, así que `grep '^\[node' godot/Scenes/X.tscn` lista sus nodos; con el juego en marcha, la pestaña *Remote* del editor enseña el árbol vivo. `Scenes/Test/GemmaChatTest.tscn` es un chat listo con su motor, para probar el modelo a mano.

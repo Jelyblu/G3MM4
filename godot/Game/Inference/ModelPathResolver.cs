@@ -7,10 +7,10 @@ using Godot;
 namespace G3MM4.Game.Inference
 {
     /// <summary>
-    /// Port of Unity's <c>StreamingAssetsResolver</c>. Turns a relative model path into a real
+    /// Turns a relative model path into a real
     /// file the native runtime can open:
     /// <list type="number">
-    /// <item>on Android, the app's external files folder (Unity's persistentDataPath), where the
+    /// <item>on Android, the app's external files folder, where the
     /// first-launch download (ModelDownloadPanel) or <c>adb push</c> leaves it;</item>
     /// <item>user://&lt;path&gt; if present (a model already extracted);</item>
     /// <item>res://&lt;path&gt; on disk when running from the editor;</item>
@@ -51,7 +51,7 @@ namespace G3MM4.Game.Inference
             }
 
             string destPath = ProjectSettings.GlobalizePath(userPath);
-            // The worker copies; this thread polls its progress, as Unity polled the web request.
+            // The worker copies; this thread polls its progress.
             var copied = new CopyProgress();
             Task copy = Task.Run(() => Copy(resPath, destPath, copied, ct), ct);
             while (!copy.IsCompleted)
@@ -81,8 +81,7 @@ namespace G3MM4.Game.Inference
             return string.IsNullOrEmpty(filesDir) ? null : filesDir;
         }
 
-        // Off the main thread, like Unity's UnityWebRequest + DownloadHandlerFile, so a 2.6 GB
-        // model does not hitch hundreds of frames. Leaves no half-written model behind.
+        // Off the main thread, so a 2.5 GB model does not hitch hundreds of frames. Leaves no half-written model behind.
         private static void Copy(string resPath, string destPath, CopyProgress copied, CancellationToken ct)
         {
             string destDir = Path.GetDirectoryName(destPath);

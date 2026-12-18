@@ -22,7 +22,7 @@ namespace G3MM4.Game.Cases.UI
         [ExportGroup("View")]
         [Export] public Control Root { get; set; }
         [Export] public TextureRect PhotoImage { get; set; }
-        /// <summary>Tinted with the state colour (Unity's Image.color → SelfModulate).</summary>
+        /// <summary>Tinted with the state colour through SelfModulate.</summary>
         [Export] public CanvasItem BadgeImage { get; set; }
         [Export] public Label TitleLabel { get; set; }
         [Export] public Label BadgeLabel { get; set; }
@@ -56,8 +56,8 @@ namespace G3MM4.Game.Cases.UI
             Hide();
         }
 
-        // Unity's OnDisable only silenced the typing; the request was cancelled in OnDestroy. A
-        // reparent (exit + enter) therefore keeps the narration running, and only freeing cancels it.
+        // Leaving the tree only silences the typing: a reparent (exit + enter) keeps the narration
+        // running, and only freeing cancels it.
         public override void _ExitTree()
         {
             _typingAudio?.Stop();

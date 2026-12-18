@@ -75,14 +75,14 @@ TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 - **Hacia abajo**: [[inference]] `IInferenceEngine.GenerateResponseStreaming`; nodos `Label`, `TextureRect`/`SlicedImage`, `Button` y `AudioStreamPlayer` de Godot.
 - **Terceros**: ninguno.
 
-## Historia del port (diferencias con Unity)
+## Detalles de comportamiento
 
-- Prefab uGUI → escena `CaseInterestInspectionUI.tscn`: los layout groups son `VBoxContainer`/`HBoxContainer` con los mismos márgenes; los sprites 9-slice, `SlicedImage`; el auto-size de TMP, `AutoSizeLabel`; la cursiva, una `FontVariation` inclinada 0,35. El botón de cerrar tiñe con `ButtonColorTint`.
-- `Info` y `DetectiveComment` no recortan el texto (TMP estaba en modo Overflow).
-- La petición se cancela al liberar el nodo (el `OnDestroy` de Unity); salir del árbol solo detiene el tecleo (el `OnDisable`).
+- Escena `CaseInterestInspectionUI.tscn`: contenedores `VBoxContainer`/`HBoxContainer`; los sprites 9-slice son `SlicedImage`; el texto que se ajusta, `AutoSizeLabel`; la cursiva, una `FontVariation` inclinada 0,35. El botón de cerrar tiñe con `ButtonColorTint`.
+- `Info` y `DetectiveComment` no recortan el texto.
+- La petición se cancela al liberar el nodo; salir del árbol solo detiene el tecleo.
 - El loop del audio de tecleo vive en el stream importado (`loop=true`), no en el reproductor.
-- **2026-12-17, pedido por Angi:** el cuadro del comentario ya no se queda vacío mientras Gemma genera: muestra el [[thinking-indicator]] «Marius estudia la pieza por los ojos del cuervo».
-- Está en las tres escenas de caso. En Unity, Case02 y Case03 no la tenían (el builder pedía soltar el prefab a mano): se añadió para que los escaneos y el mensaje de la puerta de cada caso se vean.
+- **2026-12-17:** el cuadro del comentario no se queda vacío mientras Gemma genera: muestra el [[thinking-indicator]] «Marius estudia la pieza por los ojos del cuervo».
+- Está en las tres escenas de caso, para que los escaneos y el mensaje de la puerta de cada caso se vean.
 - Tras cada token y cada `await`, el narrador comprueba que el nodo siga vivo (`IsInstanceValid`).
 
 ## Decisiones vivas
@@ -95,6 +95,5 @@ TypingAudioLoop (46 lines) — owns AudioStreamPlayer + Vector2 pitch range
 
 - Código: [`godot/Game/Cases/UI/CaseInterestInspectionUI.cs`](../../godot/Game/Cases/UI/CaseInterestInspectionUI.cs), escena `godot/Scenes/UI/CaseInterestInspectionUI.tscn`
 - Prompt builder: [`CaseInterestTextBuilder.BuildDetectivePrompt`](../../godot/Core/Cases/CaseInterestTextBuilder.cs) (tests en `godot/Tests/Cases/`)
-- Unity (solo en el historial de git, hasta `b339a14`): `Assets/G3MM4/Gameplay/Cases/Runtime/UI/CaseInterestInspectionUI.cs`
 - Diseño: [[GDD]] §5.2 (Recolección de pistas) — el detective compañero como sistema de pistas integrado.
 - Sistemas: [[inference]], [[cases]], [[detective-communicator]] (reutiliza `DetectiveNarratorRequest`)

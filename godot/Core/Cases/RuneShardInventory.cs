@@ -6,8 +6,7 @@ namespace G3MM4.Cases
 {
     /// <summary>
     /// Shards discovered (and equipped) during the running case, keyed by rune id.
-    /// Unity kept it as a MonoBehaviour next to the CaseController; it holds no
-    /// scene state, so here the controller owns it as a plain object.
+    /// It holds no scene state, so the case controller owns it as a plain object.
     /// </summary>
     public class RuneShardInventory
     {

@@ -16,7 +16,7 @@ namespace G3MM4.Game.Detective.UI
             _bound = controller;
             _bound.CaseStarted += HandleCaseStarted;
             _bound.ObjectiveChanged += HandleObjectiveChanged;
-            // Unity bound once in Start. Re-entering the tree (a reparent) re-subscribes the
+            // Re-entering the tree (a reparent) re-subscribes the
             // events but must not refill the hint budget or reopen the briefing.
             if (_initialized == controller) return;
             _initialized = controller;

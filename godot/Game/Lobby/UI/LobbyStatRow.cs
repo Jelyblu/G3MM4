@@ -3,8 +3,7 @@ using Godot;
 namespace G3MM4.Game.Lobby.UI
 {
     /// <summary>
-    /// One line of the Lobby stats: name on the left, value on the right. Unity did it with one TMP
-    /// label and a zero-height line break; here they are two labels on the same row.
+    /// One line of the Lobby stats: name on the left, value on the right, as two labels on one row.
     /// </summary>
     [GlobalClass]
     public partial class LobbyStatRow : Control
@@ -21,7 +20,7 @@ namespace G3MM4.Game.Lobby.UI
             LimitValueToFreeSpace();
         }
 
-        // Deliberate fix: Unity drew a long value ("case02_ecos_en_la_carne") over the name.
+        // Otherwise a long value ("case02_ecos_en_la_carne") is drawn over the name.
         private void LimitValueToFreeSpace()
         {
             if (NameLabel == null || ValueLabel == null) return;

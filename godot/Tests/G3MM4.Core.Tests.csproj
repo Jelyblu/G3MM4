@@ -10,7 +10,7 @@
     <PackageReference Include="NUnit3TestAdapter" Version="5.2.0" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Lets the tests ported from Unity keep their Assert.AreEqual style. -->
+    <!-- Lets the tests use the classic Assert.AreEqual style. -->
     <Using Include="NUnit.Framework.Legacy.ClassicAssert" Alias="Assert" />
     <ProjectReference Include="../Core/G3MM4.Core.csproj" />
   </ItemGroup>
