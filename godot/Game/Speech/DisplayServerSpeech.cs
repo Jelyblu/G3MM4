@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using G3MM4.Speech;
 using Godot;
 
@@ -31,9 +32,14 @@ namespace G3MM4.Game.Speech
         // keeps no synth and every TTS call logs `Parameter "synth" is null`. Arch ships the client
         // library apart from the daemon, so the library alone proves nothing.
         private static readonly Lazy<bool> LinuxDispatcherFound = new(() =>
-            File.Exists("/usr/bin/speech-dispatcher") || File.Exists("/usr/local/bin/speech-dispatcher")
+            OnPath("speech-dispatcher")
             || File.Exists(Path.Combine(System.Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") ?? "/nonexistent",
                 "speech-dispatcher", "speechd.sock")));
+
+        private static bool OnPath(string program) =>
+            (System.Environment.GetEnvironmentVariable("PATH") ?? "/usr/bin:/usr/local/bin")
+                .Split(':', StringSplitOptions.RemoveEmptyEntries)
+                .Any(dir => File.Exists(Path.Combine(dir, program)));
 
         public IReadOnlyList<SpeechVoice> GetVoices()
         {

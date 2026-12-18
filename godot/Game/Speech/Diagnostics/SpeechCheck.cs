@@ -14,7 +14,7 @@ namespace G3MM4.Game.Speech.Diagnostics
     /// Headless check (Scenes/Test/SpeechCheck.tscn) of the «Escuchar» buttons over a silent
     /// <see cref="ScriptedTextToSpeech"/>: the binder puts them on English text and not on
     /// player_language UI, a tap speaks the cleaned text, a second tap stops it, a tap on another
-    /// text replaces it, the end of the line resets the button, the decoder's signal button stays
+    /// text replaces it, the end of the line resets the button, hiding the panel silences it, the decoder's signal button stays
     /// hidden without an English signal, and with no English voice no button shows or is added.
     /// User args: --quit-when-done, --shots-dir=/abs (windowed runs only).
     /// </summary>
@@ -86,6 +86,12 @@ namespace G3MM4.Game.Speech.Diagnostics
 
             _tts.Finish();
             Check(!_speech.IsSpeaking && sign.Caption.Text == sign.ListenText, "the end of the line resets the button");
+
+            Tap(npc);
+            int stops = _tts.StopCount;
+            NpcBubble.Visible = false;
+            Check(!_speech.IsSpeaking && _tts.StopCount == stops + 1, "hiding the panel around the line silences it");
+            NpcBubble.Visible = true;
 
             var signal = Decoder.SourceSpeakButton;
             Check(signal != null && !signal.Allowed && !signal.Visible, "the decoder's signal button stays hidden with no English signal");

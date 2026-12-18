@@ -33,6 +33,9 @@ namespace G3MM4.Speech
         public string SpeakingText { get; private set; }
         public bool IsSpeaking => SpeakingText != null;
 
+        /// <summary>The id of the utterance speaking now, 0 when silent; a button keeps the id it started to know the voice is its own.</summary>
+        public int CurrentUtterance => IsSpeaking ? _currentId : 0;
+
         /// <summary>Raised when the voice, or what is being spoken, changes.</summary>
         public event Action Changed;
 

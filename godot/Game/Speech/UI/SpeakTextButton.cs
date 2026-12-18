@@ -26,6 +26,7 @@ namespace G3MM4.Game.Speech.UI
         private Control _source;
         private bool _hovered;
         private bool _allowed = true;
+        private int _utterance;
 
         /// <summary>False hides it, e.g. when the text is not English.</summary>
         public bool Allowed
@@ -35,7 +36,7 @@ namespace G3MM4.Game.Speech.UI
         }
 
         /// <summary>True while this button's text is the one speaking.</summary>
-        public bool IsSpeakingThis => _speech != null && IsInstanceValid(_speech) && _speech.IsSpeakingText(TextOf(_source));
+        public bool IsSpeakingThis => _utterance != 0 && _speech != null && IsInstanceValid(_speech) && _speech.CurrentUtterance == _utterance;
 
         public static string TextOf(Control label) => label switch
         {
@@ -51,6 +52,7 @@ namespace G3MM4.Game.Speech.UI
             Pressed += OnPressed;
             MouseExited += OnPointerExit;
             if (_speech != null) _speech.Changed += Refresh;
+            if (_source != null) _source.VisibilityChanged += OnSourceVisibilityChanged;
             if (_source != null && ShowOnHover)
             {
                 // So the label receives hover too.
@@ -71,6 +73,7 @@ namespace G3MM4.Game.Speech.UI
                 // The line leaves with its text: a voice reading a closed bubble reads nothing on screen.
                 if (IsSpeakingThis) _speech.Stop();
             }
+            if (_source != null && IsInstanceValid(_source)) _source.VisibilityChanged -= OnSourceVisibilityChanged;
             if (_source != null && IsInstanceValid(_source) && ShowOnHover)
             {
                 _source.MouseEntered -= OnPointerEnter;
@@ -82,6 +85,12 @@ namespace G3MM4.Game.Speech.UI
         public void StopIfSpeaking()
         {
             if (IsSpeakingThis) _speech.Stop();
+        }
+
+        // Panels close by hiding (the interrogation, the inspection card): the voice goes with the text.
+        private void OnSourceVisibilityChanged()
+        {
+            if (_source != null && IsInstanceValid(_source) && !_source.IsVisibleInTree()) StopIfSpeaking();
         }
 
         private void OnPointerEnter()
@@ -101,7 +110,13 @@ namespace G3MM4.Game.Speech.UI
         private void OnPressed()
         {
             if (_speech == null || !IsInstanceValid(_speech) || _source == null || !IsInstanceValid(_source)) return;
-            _speech.Toggle(TextOf(_source));
+            if (IsSpeakingThis) _speech.Stop();
+            else
+            {
+                // The id is known only after Speak returns, so the Changed it raised saw the old one.
+                _utterance = _speech.Speak(TextOf(_source));
+                Refresh();
+            }
         }
 
         private void Refresh()
@@ -111,7 +126,7 @@ namespace G3MM4.Game.Speech.UI
             bool hasText = _source != null && IsInstanceValid(_source) && !string.IsNullOrWhiteSpace(TextOf(_source));
             bool speaking = available && hasText && IsSpeakingThis;
             Visible = available && _allowed && hasText && (!ShowOnHover || _hovered || speaking);
-            if (Caption != null) Caption.Text = speaking ? StopText : ListenText;
+            if (Caption != null && IsInstanceValid(Caption)) Caption.Text = speaking ? StopText : ListenText;
         }
     }
 }

@@ -15,14 +15,49 @@ namespace G3MM4.Game.Speech
     {
         private static SpeechService s_active;
 
-        /// <summary>The global switch for the «Escuchar» buttons.</summary>
-        [Export] public bool Enabled { get; set; } = true;
+        private bool _enabled = true;
+        private float _rate = 0.9f;
+        private int _volume = 80;
+
+        /// <summary>The global switch for the «Escuchar» buttons; turning it off silences the voice and hides them.</summary>
+        [Export]
+        public bool Enabled
+        {
+            get => _enabled;
+            set
+            {
+                if (_enabled == value) return;
+                _enabled = value;
+                if (!value) _controller?.Stop();
+                Changed?.Invoke();
+            }
+        }
+
         /// <summary>1 is the platform's normal speed; a learner follows a little slower better.</summary>
-        [Export(PropertyHint.Range, "0.5,1.5,0.05")] public float Rate { get; set; } = 0.9f;
-        [Export(PropertyHint.Range, "0,100,1")] public int Volume { get; set; } = 80;
+        [Export(PropertyHint.Range, "0.5,1.5,0.05")]
+        public float Rate
+        {
+            get => _rate;
+            set { _rate = value; if (_controller != null) _controller.Rate = value; }
+        }
+
+        [Export(PropertyHint.Range, "0,100,1")]
+        public int Volume
+        {
+            get => _volume;
+            set { _volume = value; if (_controller != null) _controller.Volume = value; }
+        }
+
         /// <summary>en-US or en-GB; any other English voice is the fallback.</summary>
         [Export] public string PreferredLocale { get; set; } = EnglishVoicePicker.DefaultLocale;
         [Export] public int MaxCharacters { get; set; } = SpeechTextCleaner.DefaultMaxCharacters;
+
+        /// <summary>
+        /// Seconds after start to ask for the voices again while there is none: Android's engine
+        /// binds asynchronously and answers empty at first. Few and spaced, because each call on a
+        /// voiceless engine blocks the main thread for a while.
+        /// </summary>
+        [Export] public float[] VoiceRetrySeconds { get; set; } = { 1f, 3f, 8f };
 
         private SpeechController _controller;
         private ITextToSpeech _tts;
@@ -38,13 +73,11 @@ namespace G3MM4.Game.Speech
         public bool IsSpeaking => _controller?.IsSpeaking == true;
         public string SpeakingText => _controller?.SpeakingText;
 
-        public bool IsSpeakingText(string text) => _controller?.IsSpeakingText(text) == true;
+        /// <summary>The utterance speaking now, 0 when silent.</summary>
+        public int CurrentUtterance => _controller?.CurrentUtterance ?? 0;
 
-        /// <summary>The button's tap: stops <paramref name="text"/> if it is speaking, else speaks it.</summary>
-        public void Toggle(string text)
-        {
-            if (IsAvailable) _controller.Toggle(text);
-        }
+        /// <summary>Speaks <paramref name="text"/>, replacing whatever was speaking. Its utterance id, or 0 if nothing was said.</summary>
+        public int Speak(string text) => IsAvailable && _controller.Speak(text) ? _controller.CurrentUtterance : 0;
 
         public void Stop() => _controller?.Stop();
 
@@ -66,14 +99,31 @@ namespace G3MM4.Game.Speech
 
         public override void _Ready()
         {
-            if (s_active == this) Use(new DisplayServerSpeech());
+            if (s_active != this) return;
+            var tts = new DisplayServerSpeech();
+            Use(tts);
+            if (DisplayServerSpeech.IsSupported) RetryVoices(tts);
         }
 
         public override void _Notification(int what)
         {
-            if (what != NotificationPredelete || s_active != this) return;
+            if (s_active != this) return;
+            // A voice may have been installed, or the engine changed, while the game was away.
+            if (what == NotificationApplicationResumed && _tts is DisplayServerSpeech) Refresh();
+            if (what != NotificationPredelete) return;
             Release();
             s_active = null;
+        }
+
+        private async void RetryVoices(ITextToSpeech tts)
+        {
+            foreach (float at in VoiceRetrySeconds ?? System.Array.Empty<float>())
+            {
+                double wait = at - Time.GetTicksMsec() / 1000.0;
+                if (wait > 0) await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout);
+                if (!IsInstanceValid(this) || _tts != tts || _controller.IsAvailable) return;
+                Refresh();
+            }
         }
 
         private void Use(ITextToSpeech tts)
