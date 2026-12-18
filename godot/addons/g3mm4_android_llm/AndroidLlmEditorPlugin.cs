@@ -77,6 +77,14 @@ namespace G3MM4.Addons.AndroidLlm
                 : new[] { liteRt };
         }
 
+        // Since Android 11 an app only sees the services it declares: without this query the phone's
+        // TextToSpeech finds no engine and the «Escuchar» buttons never show (speech.md).
+        public const string TtsQuery =
+            "<queries><intent><action android:name=\"android.intent.action.TTS_SERVICE\" /></intent></queries>";
+
+        public override string _GetAndroidManifestElementContents(EditorExportPlatform platform, bool debug) =>
+            platform is EditorExportPlatformAndroid ? TtsQuery : "";
+
         // A local AAR does not carry its Maven dependencies into the app, so they are listed here.
         // This, not the AAR, decides the runtime the phone runs: PluginAarCheck keeps it equal to
         // the one litertlm/build.gradle compiles against.
